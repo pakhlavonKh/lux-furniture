@@ -1167,6 +1167,8 @@
     "newsDesc": "Создавайте и управляйте новостными статьями",
     "discountsManagement": "Управление скидками",
     "discountsDesc": "Создавайте и управляйте промо-скидками",
+    "collectionsManagement": "Управление коллекциями",
+    "ordersManagement": "Управление заказами",
     "addProduct": "Добавить товар",
     "addNews": "Добавить новость",
     "addDiscount": "Добавить скидку",

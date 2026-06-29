@@ -22,30 +22,29 @@ export const calculateOrder = async (cart) => {
     let price = product.basePrice;
     let variantData = null;
 
-    if (cartItem.variantSku) {
-      const variant = product.variants.find(
-        v => v.sku === cartItem.variantSku && v.isActive
-      );
-
-      if (!variant) {
-        throw new Error("Variant not found");
-      }
-
-      if (variant.stock < cartItem.quantity) {
-        throw new Error("Insufficient stock");
-      }
-
-      price = variant.price;
-      variantData = {
-        sku: variant.sku,
-        color: variant.color,
-        size: variant.size,
-      };
-    } else {
-      if (product.totalStock < cartItem.quantity) {
-        throw new Error("Insufficient stock");
-      }
+    if (!cartItem.variantSku) {
+      throw new Error("Variant required");
     }
+
+    const variant = product.variants.find(
+      v => v.sku === cartItem.variantSku && v.isActive
+    );
+
+    if (!variant) {
+      throw new Error("Variant not found");
+    }
+
+    if (variant.stock < cartItem.quantity) {
+      throw new Error("Insufficient stock");
+    }
+
+    price = variant.price;
+    variantData = {
+      sku: variant.sku,
+      color: variant.color,
+      size: variant.size,
+      material: variant.material,
+    };
 
     const itemSubtotal = price * cartItem.quantity;
 

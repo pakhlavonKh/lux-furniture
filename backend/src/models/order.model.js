@@ -28,6 +28,7 @@ const OrderItemSchema = new mongoose.Schema(
       sku: String,
       color: String,
       size: String,
+      material: String,
     },
 
     quantity: {

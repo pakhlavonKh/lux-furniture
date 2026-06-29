@@ -1,60 +1,52 @@
-import { useState, useMemo, useEffect } from "react";
-import { ProductVariant } from "@/data/catalogData";
+import { useState, useEffect } from "react";
+import { type ProductVariantData } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface ProductVariantSelectorProps {
-  variants?: ProductVariant[];
-  onVariantSelect?: (variant: ProductVariant | null) => void;
-  selectedVariantId?: string | null;
+  variants?: ProductVariantData[];
+  onVariantSelect?: (variant: ProductVariantData | null) => void;
+  selectedVariantSku?: string | null;
   className?: string;
 }
 
 export function ProductVariantSelector({
   variants,
   onVariantSelect,
-  selectedVariantId,
+  selectedVariantSku,
   className,
 }: ProductVariantSelectorProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(() => {
-    // Initialize with selectedVariantId if provided, otherwise first variant id
-    return selectedVariantId || variants?.[0]?.id || null;
+  const [selectedSku, setSelectedSku] = useState<string | null>(() => {
+    return (
+      selectedVariantSku ||
+      variants?.find((variant) => variant.isActive !== false)?.sku ||
+      variants?.[0]?.sku ||
+      null
+    );
   });
 
-  // Sync selectedId with the prop from parent
   useEffect(() => {
-    if (selectedVariantId) {
-      setSelectedId(selectedVariantId);
+    if (selectedVariantSku) {
+      setSelectedSku(selectedVariantSku);
     }
-  }, [selectedVariantId]);
+  }, [selectedVariantSku]);
 
-  // Call onVariantSelect when selectedId or variants change
   useEffect(() => {
-    if (selectedId && variants) {
-      const selectedVariant = variants.find((v) => v.id === selectedId);
-      if (selectedVariant) {
-        onVariantSelect?.(selectedVariant);
-      }
+    if (!variants || variants.length === 0) {
+      onVariantSelect?.(null);
+      return;
     }
-  }, [selectedId, variants]);
+    const selectedVariant =
+      variants.find((variant) => variant.sku === selectedSku) ||
+      variants.find((variant) => variant.isActive !== false) ||
+      variants[0];
 
-  const colors = useMemo(() => {
-    const uniqueColors = new Set<string>();
-    variants?.forEach((v) => {
-      if (v.color) uniqueColors.add(v.color);
-    });
-    return Array.from(uniqueColors);
-  }, [variants]);
+    if (selectedVariant) {
+      onVariantSelect?.(selectedVariant);
+    }
+  }, [selectedSku, variants, onVariantSelect]);
 
-  const sizes = useMemo(() => {
-    const uniqueSizes = new Set<string>();
-    variants?.forEach((v) => {
-      if (v.size) uniqueSizes.add(v.size);
-    });
-    return Array.from(uniqueSizes);
-  }, [variants]);
-
-  const handleVariantClick = (variantId: string) => {
-    setSelectedId(variantId);
+  const handleVariantClick = (variantSku: string) => {
+    setSelectedSku(variantSku);
   };
 
   if (!variants || variants.length === 0) {
@@ -63,83 +55,42 @@ export function ProductVariantSelector({
 
   return (
     <div className={cn("variant-selector", className)}>
-      {colors.length > 0 && (
-        <div className="variant-group">
-          <label className="variant-label">Colors</label>
-          <div className="variant-options">
-            {colors.map((color) => {
-              const variantsWithColor = variants.filter(
-                (v) => v.color === color
-              );
-              const variantId = variantsWithColor[0]?.id;
+      <div className="variant-group">
+        <label className="variant-label">Variants</label>
+        <div className="variant-options variant-options--stacked">
+          {variants.map((variant) => {
+            const isSelected = selectedSku === variant.sku;
+            const isDisabled = variant.isActive === false;
 
-              return (
-                <button
-                  key={color}
-                  onClick={() => variantId && handleVariantClick(variantId)}
-                  className={cn(
-                    "variant-button variant-color",
-                    selectedId === variantId && "selected"
+            return (
+              <button
+                key={variant.sku}
+                type="button"
+                onClick={() => !isDisabled && handleVariantClick(variant.sku)}
+                className={cn(
+                  "variant-button variant-button--card",
+                  isSelected && "selected",
+                  isDisabled && "variant-button--disabled"
+                )}
+                title={variant.sku}
+                disabled={isDisabled}
+              >
+                <span className="variant-button__headline">
+                  <span className="variant-sku">{variant.sku}</span>
+                  {variant.stock !== undefined && (
+                    <span className="variant-stock">{variant.stock} in stock</span>
                   )}
-                  title={color}
-                >
-                  <span
-                    className="color-swatch"
-                    style={{
-                      backgroundColor: getColorCode(color),
-                    }}
-                  />
-                  <span className="color-name">{color.charAt(0).toUpperCase() + color.slice(1)}</span>
-                </button>
-              );
-            })}
-          </div>
+                </span>
+                <span className="variant-button__meta">
+                  {[variant.color, variant.size, variant.material]
+                    .filter(Boolean)
+                    .join(" • ") || "Default variant"}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      )}
-
-      {sizes.length > 0 && (
-        <div className="variant-group">
-          <label className="variant-label">Sizes</label>
-          <div className="variant-options">
-            {sizes.map((size) => {
-              const variantsWithSize = variants.filter((v) => v.size === size);
-              const variantId = variantsWithSize[0]?.id;
-
-              return (
-                <button
-                  key={size}
-                  onClick={() => variantId && handleVariantClick(variantId)}
-                  className={cn(
-                    "variant-button variant-size",
-                    selectedId === variantId && "selected"
-                  )}
-                >
-                  {size.charAt(0).toUpperCase() + size.slice(1)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
-}
-
-function getColorCode(colorName: string): string {
-  const colorMap: Record<string, string> = {
-    Black: "#000000",
-    White: "#FFFFFF",
-    Gray: "#808080",
-    "Light Gray": "#D3D3D3",
-    Red: "#FF0000",
-    Blue: "#0000FF",
-    Green: "#00AA00",
-    Brown: "#8B4513",
-    Oak: "#D2B48C",
-    Walnut: "#5D4037",
-    Beige: "#F5F5DC",
-    Cream: "#FFFDD0",
-  };
-
-  return colorMap[colorName] || "#CCCCCC";
 }

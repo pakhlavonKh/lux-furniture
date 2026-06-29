@@ -8,7 +8,10 @@ import {
   News as NewsType,
   Discount as DiscountType,
   ProductData,
+  ProductImage,
   LocalizedString,
+  Collection,
+  Order,
   getAllNews,
   createNews,
   updateNews,
@@ -17,16 +20,24 @@ import {
   createDiscount,
   updateDiscount,
   deleteDiscount,
+  getAllCollections,
+  createCollection,
+  updateCollection,
+  deleteCollection,
+  getAllOrders,
   getApiProducts,
   deleteApiProduct,
   updateVariantStock,
 } from "@/lib/api";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { MultiLangInput } from "@/components/admin/MultiLangInput";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 import { AdminLayout, type AdminTab } from "@/components/admin/AdminLayout";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminProducts } from "@/components/admin/AdminProducts";
 import { AdminInventory } from "@/components/admin/AdminInventory";
+import { AdminCollections } from "@/components/admin/AdminCollections";
+import { AdminOrders } from "@/components/admin/AdminOrders";
 import { AdminNews } from "@/components/admin/AdminNews";
 import { AdminDiscounts } from "@/components/admin/AdminDiscounts";
 import "./admin/admin.css";
@@ -85,6 +96,7 @@ const Admin = () => {
     title: emptyLocalized(),
     description: emptyLocalized(),
     content: emptyLocalized(),
+    image: { url: "", public_id: "", alt: "" },
     isActive: true,
     order: 0,
   });
@@ -95,10 +107,32 @@ const Admin = () => {
   const [showDiscountForm, setShowDiscountForm] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState<DiscountType | null>(null);
   const [discountFormData, setDiscountFormData] = useState<Partial<DiscountType>>({
+    title: emptyLocalized(),
+    description: emptyLocalized(),
     percentage: 0,
+    image: { url: "", public_id: "", alt: "" },
     isActive: true,
+    order: 0,
   });
   const [selectedProductsForDiscount, setSelectedProductsForDiscount] = useState<string[]>([]);
+
+  // Collections
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [showCollectionForm, setShowCollectionForm] = useState(false);
+  const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
+  const [collectionFormData, setCollectionFormData] = useState<Partial<Collection>>({
+    name: "",
+    displayName: "",
+    description: "",
+    order: 0,
+    isActive: true,
+  });
+  const [collectionsLoading, setCollectionsLoading] = useState(false);
+
+  // Orders
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   // === Data loading ===
 
@@ -143,6 +177,38 @@ const Admin = () => {
         description: "Failed to load news and discounts",
         variant: "destructive",
       });
+    }
+  }, [toast]);
+
+  const loadCollections = useCallback(async () => {
+    setCollectionsLoading(true);
+    try {
+      const data = await getAllCollections(false);
+      setCollections(data);
+    } catch {
+      toast({
+        title: "Error",
+        description: "Failed to load collections",
+        variant: "destructive",
+      });
+    } finally {
+      setCollectionsLoading(false);
+    }
+  }, [toast]);
+
+  const loadOrders = useCallback(async () => {
+    setOrdersLoading(true);
+    try {
+      const data = await getAllOrders();
+      setOrders(data);
+    } catch {
+      toast({
+        title: "Error",
+        description: "Failed to load orders",
+        variant: "destructive",
+      });
+    } finally {
+      setOrdersLoading(false);
     }
   }, [toast]);
 
@@ -217,8 +283,10 @@ const Admin = () => {
     if (user) {
       loadNewsAndDiscounts();
       loadDbProducts();
+      loadCollections();
+      loadOrders();
     }
-  }, [user, loadNewsAndDiscounts, loadDbProducts]);
+  }, [user, loadNewsAndDiscounts, loadDbProducts, loadCollections, loadOrders]);
 
   // Listen for unauthorized errors from API
   useEffect(() => {
@@ -417,15 +485,13 @@ const Admin = () => {
     setNewsLoading(true);
     try {
       const discountData = {
-        title: { en: "", ru: "", uz: "" },
-        description: { en: "", ru: "", uz: "" },
+        title: discountFormData.title || { en: "", ru: "", uz: "" },
+        description: discountFormData.description || { en: "", ru: "", uz: "" },
         percentage: discountFormData.percentage || 0,
         productIds: selectedProductsForDiscount,
         isActive: discountFormData.isActive ?? true,
+        image: discountFormData.image,
       };
-      console.log("💾 SAVING DISCOUNT:");
-      console.log("  - Discount data object:", discountData);
-      console.log("  - JSON stringified:", JSON.stringify(discountData));
       if (editingDiscount?._id) {
         await updateDiscount(editingDiscount._id, discountData as DiscountType);
         toast({ title: "Success", description: "Discount updated successfully", duration: 3000 });
@@ -436,7 +502,7 @@ const Admin = () => {
       setShowDiscountForm(false);
       setEditingDiscount(null);
       setSelectedProductsForDiscount([]);
-      setDiscountFormData({ percentage: 0, productIds: [], isActive: true });
+      setDiscountFormData({ title: emptyLocalized(), description: emptyLocalized(), percentage: 0, image: { url: "", public_id: "", alt: "" }, isActive: true, order: 0, productIds: [] });
       await loadNewsAndDiscounts();
     } catch (error) {      console.error("❌ Error saving discount:", error);      toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to save discount", variant: "destructive" });
     } finally {
@@ -446,7 +512,14 @@ const Admin = () => {
 
   const handleEditDiscount = (discount: DiscountType) => {
     setEditingDiscount(discount);
-    setDiscountFormData({ percentage: discount.percentage, isActive: discount.isActive });
+    setDiscountFormData({
+      title: discount.title,
+      description: discount.description,
+      percentage: discount.percentage,
+      isActive: discount.isActive,
+      image: discount.image,
+      productIds: discount.productIds,
+    });
     setSelectedProductsForDiscount(discount.productIds || []);
     setShowDiscountForm(true);
   };
@@ -601,6 +674,41 @@ const Admin = () => {
           </>
         )}
 
+        {activeTab === "collections" && (
+          <AdminCollections
+            collections={collections}
+            loading={collectionsLoading}
+            onAdd={() => {
+              setEditingCollection(null);
+              setCollectionFormData({ name: "", displayName: "", description: "", order: 0, isActive: true });
+              setShowCollectionForm(true);
+            }}
+            onEdit={(item) => {
+              setEditingCollection(item);
+              setCollectionFormData(item);
+              setShowCollectionForm(true);
+            }}
+            onDelete={async (id) => {
+              try {
+                await deleteCollection(id);
+                await loadCollections();
+                toast({ title: "Success", description: "Collection deleted successfully", duration: 3000 });
+              } catch (error) {
+                toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to delete collection", variant: "destructive" });
+              }
+            }}
+          />
+        )}
+
+        {activeTab === "orders" && (
+          <AdminOrders
+            orders={orders}
+            loading={ordersLoading}
+            selectedOrder={selectedOrder}
+            onSelectOrder={(order) => setSelectedOrder(order)}
+          />
+        )}
+
         {/* Product Form Modal */}
         {showProductForm && (
           <div className="modal-overlay" onClick={() => setShowProductForm(false)}>
@@ -624,6 +732,121 @@ const Admin = () => {
                   onSaved={() => { setShowProductForm(false); setEditingProductId(null); loadDbProducts(); }}
                   onClose={() => { setShowProductForm(false); setEditingProductId(null); }}
                 />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Collection Form Modal */}
+        {showCollectionForm && (
+          <div className="modal-overlay" onClick={() => setShowCollectionForm(false)}>
+            <div className="modal-content modal-medium" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <h2 className="modal-title">
+                  {editingCollection ? t("admin.edit") + " " + t("admin.collections") : t("admin.addCollection")}
+                </h2>
+                <button
+                  onClick={() => {
+                    setShowCollectionForm(false);
+                    setEditingCollection(null);
+                    setCollectionFormData({ name: "", displayName: "", description: "", order: 0, isActive: true });
+                  }}
+                  className="modal-close"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <div className="modal-body">
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!collectionFormData.name || !collectionFormData.displayName) {
+                      toast({ title: "Error", description: "Collection name and display name are required.", variant: "destructive" });
+                      return;
+                    }
+                    try {
+                      if (editingCollection?._id) {
+                        await updateCollection(editingCollection._id, collectionFormData as Partial<Collection>);
+                        toast({ title: "Success", description: "Collection updated successfully", duration: 3000 });
+                      } else {
+                        await createCollection(collectionFormData as Omit<Collection, "_id" | "createdAt" | "updatedAt">);
+                        toast({ title: "Success", description: "Collection created successfully", duration: 3000 });
+                      }
+                      setShowCollectionForm(false);
+                      setEditingCollection(null);
+                      setCollectionFormData({ name: "", displayName: "", description: "", order: 0, isActive: true });
+                      await loadCollections();
+                    } catch (error) {
+                      toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to save collection", variant: "destructive" });
+                    }
+                  }}
+                >
+                  <div>
+                    <label className="admin-label">Name</label>
+                    <input
+                      type="text"
+                      value={collectionFormData.name || ""}
+                      onChange={(e) => setCollectionFormData({ ...collectionFormData, name: e.target.value })}
+                      className="admin-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="admin-label">Display Name</label>
+                    <input
+                      type="text"
+                      value={collectionFormData.displayName || ""}
+                      onChange={(e) => setCollectionFormData({ ...collectionFormData, displayName: e.target.value })}
+                      className="admin-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="admin-label">Description</label>
+                    <textarea
+                      value={collectionFormData.description || ""}
+                      onChange={(e) => setCollectionFormData({ ...collectionFormData, description: e.target.value })}
+                      className="admin-input"
+                      rows={4}
+                    />
+                  </div>
+                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                    <div style={{ flex: 1, minWidth: 160 }}>
+                      <label className="admin-label">Order</label>
+                      <input
+                        type="number"
+                        value={collectionFormData.order ?? 0}
+                        onChange={(e) => setCollectionFormData({ ...collectionFormData, order: Number(e.target.value) })}
+                        className="admin-input"
+                      />
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 24 }}>
+                      <input
+                        type="checkbox"
+                        checked={collectionFormData.isActive ?? true}
+                        id="collectionActive"
+                        onChange={(e) => setCollectionFormData({ ...collectionFormData, isActive: e.target.checked })}
+                      />
+                      <label htmlFor="collectionActive">Active</label>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
+                    <button type="submit" className="admin-btn admin-btn-primary">
+                      {t("admin.save")}
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn"
+                      onClick={() => {
+                        setShowCollectionForm(false);
+                        setEditingCollection(null);
+                        setCollectionFormData({ name: "", displayName: "", description: "", order: 0, isActive: true });
+                      }}
+                    >
+                      {t("admin.cancel")}
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
           </div>
@@ -670,6 +893,12 @@ const Admin = () => {
                     multiline
                     rows={5}
                   />
+                  <ImageUploader
+                    images={newsFormData.image ? [newsFormData.image as ProductImage] : []}
+                    onChange={(images) => setNewsFormData({ ...newsFormData, image: images[0] || { url: "", public_id: "", alt: "" } })}
+                    multiple={false}
+                    label={t("admin.uploadImage")}
+                  />
                   <div>
                     <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
                       <input
@@ -690,7 +919,7 @@ const Admin = () => {
                       onClick={() => {
                         setShowNewsForm(false);
                         setEditingNews(null);
-                        setNewsFormData({ title: emptyLocalized(), description: emptyLocalized(), content: emptyLocalized(), isActive: true, order: 0 });
+                        setNewsFormData({ title: emptyLocalized(), description: emptyLocalized(), content: emptyLocalized(), image: { url: "", public_id: "", alt: "" }, isActive: true, order: 0 });
                       }}
                       className="admin-btn"
                     >
@@ -807,6 +1036,12 @@ const Admin = () => {
                       <span style={{ fontSize: 14 }}>{t("admin.active")}</span>
                     </label>
                   </div>
+                  <ImageUploader
+                    images={discountFormData.image ? [discountFormData.image as ProductImage] : []}
+                    onChange={(images) => setDiscountFormData({ ...discountFormData, image: images[0] || { url: "", public_id: "", alt: "" } })}
+                    multiple={false}
+                    label={t("admin.uploadImage")}
+                  />
                   <div style={{ display: "flex", gap: 12 }}>
                     <button type="submit" disabled={newsLoading} className="admin-btn admin-btn-primary">
                       {newsLoading ? t("admin.loading") : t("admin.save")}

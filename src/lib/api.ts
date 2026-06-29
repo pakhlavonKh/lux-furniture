@@ -406,3 +406,79 @@ export async function createCollection(collection: Omit<Collection, "_id" | "cre
   );
   return response.data;
 }
+
+export async function updateCollection(
+  id: string,
+  collection: Partial<Omit<Collection, "_id" | "createdAt" | "updatedAt">>
+): Promise<Collection> {
+  const response = await apiFetch<{ success: boolean; data: Collection }>(
+    `/api/collections/${id}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(collection),
+    }
+  );
+  return response.data;
+}
+
+export async function deleteCollection(id: string): Promise<void> {
+  await apiFetch(`/api/collections/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export interface OrderItem {
+  _id?: string;
+  nameSnapshot?: string;
+  priceSnapshot?: number;
+  variantSnapshot?: {
+    sku?: string;
+    color?: string;
+    size?: string;
+  };
+  quantity?: number;
+  assemblySelected?: boolean;
+  assemblyPriceSnapshot?: number;
+  totalItemPrice?: number;
+  product?: {
+    _id?: string;
+    name?: { en?: string; ru?: string; uz?: string } | string;
+  };
+}
+
+export interface Order {
+  _id?: string;
+  orderNumber?: string;
+  orderStatus?: string;
+  paymentStatus?: string;
+  paymentMethod?: string;
+  grandTotal?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  user?: {
+    _id?: string;
+    email?: string;
+    name?: string;
+  };
+  items?: OrderItem[];
+  deliveryAddress?: {
+    fullName?: string;
+    phone?: string;
+    city?: string;
+    address?: string;
+  };
+}
+
+export async function getAllOrders(): Promise<Order[]> {
+  const response = await apiFetch<{ success: boolean; data: Order[] }>(
+    "/api/orders"
+  );
+  return response.data || [];
+}
+
+export async function getOrderById(id: string): Promise<Order> {
+  const response = await apiFetch<{ success: boolean; data: Order }>(
+    `/api/orders/${encodeURIComponent(id)}`
+  );
+  return response.data;
+}

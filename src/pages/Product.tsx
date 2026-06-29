@@ -5,6 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { toast } from "sonner";
 import { getApiProductBySlug, getDiscountForProduct, type ProductData } from "@/lib/api";
+import { ProductVariantSelector } from "@/components/ProductVariantSelector";
 import { motion } from "framer-motion";
 import {
   ChevronLeft,
@@ -29,6 +30,7 @@ const Product = () => {
   const { t, language } = useLanguage();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [selectedVariantSku, setSelectedVariantSku] = useState<string | null>(null);
 
   const [product, setProduct] = useState<ProductData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,7 +42,11 @@ const Product = () => {
     setLoading(true);
     getApiProductBySlug(slug)
       .then((p) => {
-        if (!cancelled) setProduct(p);
+        if (!cancelled) {
+          setProduct(p);
+          const initialVariant = p.variants?.find((variant) => variant.isActive !== false) || p.variants?.[0] || null;
+          setSelectedVariantSku(initialVariant?.sku || null);
+        }
       })
       .catch(() => {
         if (!cancelled) setProduct(null);
@@ -52,6 +58,10 @@ const Product = () => {
   }, [slug]);
 
   const productId = product?._id;
+  const selectedVariant = useMemo(
+    () => product?.variants?.find((variant) => variant.sku === selectedVariantSku) || null,
+    [product?.variants, selectedVariantSku]
+  );
 
   useEffect(() => {
     if (!productId) return;
@@ -64,8 +74,9 @@ const Product = () => {
 
   const images = useMemo(() => product?.images?.map(img => img.url) || [], [product?.images]);
   const productName = product?.name?.[language] || product?.name?.en || product?.slug || "";
-  const displayPrice = product?.basePrice;
+  const displayPrice = selectedVariant?.price ?? product?.basePrice;
   const finalPrice = displayPrice ? getDiscountedPrice(displayPrice, discountPercentage) : undefined;
+  const displayStock = selectedVariant?.stock ?? 0;
 
   if (loading) {
     return (
@@ -209,6 +220,20 @@ const Product = () => {
                 </div>
               )}
 
+              <ProductVariantSelector
+                variants={product.variants}
+                selectedVariantSku={selectedVariantSku}
+                onVariantSelect={(variant) => setSelectedVariantSku(variant?.sku || null)}
+                className="mb-8"
+              />
+
+              {selectedVariant && (
+                <div className="mb-6 text-sm text-muted-foreground space-y-1">
+                  <p>SKU: {selectedVariant.sku}</p>
+                  <p>Stock: {displayStock}</p>
+                </div>
+              )}
+
               {/* Quantity */}
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
                 <div className="qty-wrapper">
@@ -233,39 +258,55 @@ const Product = () => {
                 <button
                   onClick={() => {
                     try {
+                      if (!selectedVariant) {
+                        toast.error("Please choose a variant first");
+                        return;
+                      }
+
                       const cart = JSON.parse(
                         localStorage.getItem("cart") || "[]",
                       ) as Array<{
                         id: string;
+                        productId?: string;
                         slug: string;
                         name: string;
                         price: number;
                         image: string;
                         quantity: number;
+                        variantSku?: string;
+                        color?: string;
+                        size?: string;
+                        material?: string;
                       }>;
                       
-                      const cartKey = product._id || product.slug;
+                      const productKey = product._id || product.slug;
+                      const cartKey = `${productKey}:${selectedVariant.sku}`;
                       const existingItem = cart.find((item) => item.id === cartKey);
-                      const itemPrice = product.basePrice; // Store base price, discount will be applied in cart
+                      const itemPrice = selectedVariant.price ?? product.basePrice; // Store variant price, discount will be applied in cart
                       // Capture image from product - try multiple sources
-                      const itemImage = images && images.length > 0 ? images[0] : (product.image || "");
+                      const itemImage = images && images.length > 0 ? images[0] : (product.images?.[0]?.url || "");
                       
                       if (existingItem) {
                         existingItem.quantity += quantity;
                       } else {
                         cart.push({
                           id: cartKey,
+                          productId: String(productKey),
                           slug: product.slug,
                           name: productName,
                           price: itemPrice,
                           image: itemImage,
                           quantity,
+                          variantSku: selectedVariant.sku,
+                          color: selectedVariant.color,
+                          size: selectedVariant.size,
+                          material: selectedVariant.material,
                         });
                       }
                       localStorage.setItem("cart", JSON.stringify(cart));
                       window.dispatchEvent(new Event("cartUpdated"));
                       toast.success(
-                        `Added ${quantity}x ${productName} to basket`,
+                        `Added ${quantity}x ${productName} (${selectedVariant.sku}) to basket`,
                       );
                       setQuantity(1);
                     } catch (error) {

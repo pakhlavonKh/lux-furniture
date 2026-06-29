@@ -24,10 +24,10 @@ export const addToCart = async (req, res, next) => {
   try {
     const { productId, variantSku, quantity = 1, assemblySelected } = req.body;
 
-    if (!productId || quantity < 1) {
+    if (!productId || !variantSku || quantity < 1) {
       return res.status(400).json({
         success: false,
-        message: "Invalid input data",
+        message: "Product, variant SKU, and quantity are required",
       });
     }
 
@@ -40,22 +40,16 @@ export const addToCart = async (req, res, next) => {
       });
     }
 
-    let availableStock = 0;
+    const variant = product.variants.find((v) => v.sku === variantSku && v.isActive);
 
-    if (variantSku) {
-      const variant = product.variants.find(v => v.sku === variantSku);
-
-      if (!variant) {
-        return res.status(400).json({
-          success: false,
-          message: "Variant not found",
-        });
-      }
-
-      availableStock = variant.stock;
-    } else {
-      availableStock = product.stock || 0;
+    if (!variant) {
+      return res.status(400).json({
+        success: false,
+        message: "Variant not found",
+      });
     }
+
+    const availableStock = variant.stock;
 
     const existingItem = req.cart.items.find(
       item =>
@@ -106,10 +100,10 @@ export const updateCartItem = async (req, res, next) => {
   try {
     const { productId, variantSku, quantity } = req.body;
 
-    if (!productId || quantity < 1) {
+    if (!productId || !variantSku || quantity < 1) {
       return res.status(400).json({
         success: false,
-        message: "Invalid quantity",
+        message: "Product, variant SKU, and quantity are required",
       });
     }
 
@@ -135,18 +129,16 @@ export const updateCartItem = async (req, res, next) => {
       });
     }
 
-    let availableStock = 0;
+    const variant = product.variants.find((v) => v.sku === variantSku && v.isActive);
 
-    if (variantSku) {
-      const variant = product.variants.find(v => v.sku === variantSku);
-      if (!variant) {
-        return res.status(400).json({
-          success: false,
-          message: "Variant not found",
-        });
-      }
-      availableStock = variant.stock;
+    if (!variant) {
+      return res.status(400).json({
+        success: false,
+        message: "Variant not found",
+      });
     }
+
+    const availableStock = variant.stock;
 
     if (quantity > availableStock) {
       return res.status(400).json({

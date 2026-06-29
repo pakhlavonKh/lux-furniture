@@ -169,6 +169,7 @@ export const checkout = async (req, res, next) => {
           sku: variant.sku,
           color: variant.color,
           size: variant.size,
+          material: variant.material,
         },
         quantity: item.quantity,
         assemblySelected: item.assemblySelected,

@@ -3,6 +3,8 @@ import {
   LayoutDashboard,
   Package,
   Warehouse,
+  Layers,
+  FileText,
   Newspaper,
   Percent,
   LogOut,
@@ -11,7 +13,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 
-export type AdminTab = "dashboard" | "products" | "inventory" | "news" | "discounts";
+export type AdminTab = "dashboard" | "products" | "inventory" | "collections" | "orders" | "news" | "discounts";
 
 interface AdminLayoutProps {
   activeTab: AdminTab;
@@ -25,6 +27,8 @@ const NAV_ITEMS: { id: AdminTab; labelKey: string; icon: React.ReactNode }[] = [
   { id: "dashboard", labelKey: "admin.dashboard", icon: <LayoutDashboard /> },
   { id: "products", labelKey: "admin.products", icon: <Package /> },
   { id: "inventory", labelKey: "admin.inventory", icon: <Warehouse /> },
+  { id: "collections", labelKey: "admin.collections", icon: <Layers /> },
+  { id: "orders", labelKey: "admin.orders", icon: <FileText /> },
   { id: "news", labelKey: "admin.news", icon: <Newspaper /> },
   { id: "discounts", labelKey: "admin.discounts", icon: <Percent /> },
 ];

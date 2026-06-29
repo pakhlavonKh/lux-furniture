@@ -1148,6 +1148,8 @@
     "newsDesc": "Create and manage news articles",
     "discountsManagement": "Discounts Management",
     "discountsDesc": "Create and manage promotional discounts",
+    "collectionsManagement": "Collections Management",
+    "ordersManagement": "Orders Management",
     "addProduct": "Add Product",
     "addNews": "Add News",
     "addDiscount": "Add Discount",

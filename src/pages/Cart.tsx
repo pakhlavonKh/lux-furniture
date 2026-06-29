@@ -27,13 +27,16 @@ function resolveImageUrl(imagePath: string): string {
 
 interface CartItem {
   id: string;
+  productId?: string;
   slug: string;
   name: string;
   price: number;
   image: string;
   quantity: number;
+  variantSku?: string;
   color?: string;
   size?: string;
+  material?: string;
 }
 
 interface User {
@@ -100,9 +103,10 @@ export default function Cart() {
   };
 
   const subtotal = cart.reduce((s, i) => {
+    const productId = i.productId || i.id.split(":")[0] || i.id;
     const discount = discounts.find((d) => {
       const ids = Array.isArray(d.productIds) ? d.productIds : [];
-      return ids.some((id) => String(id) === String(i.id)) && d.isActive;
+      return ids.some((id) => String(id) === String(productId)) && d.isActive;
     });
     const itemPrice = discount 
       ? Math.round(i.price * (1 - (discount.percentage || 0) / 100))
@@ -201,6 +205,11 @@ export default function Cart() {
                           {(item.color || item.size) && (
                             <p className="text-sm text-muted-foreground">
                               {[item.color, item.size].filter(Boolean).join(" • ")}
+                            </p>
+                          )}
+                          {item.variantSku && (
+                            <p className="text-xs text-muted-foreground">
+                              SKU: {item.variantSku}{item.material ? ` • ${item.material}` : ""}
                             </p>
                           )}
                           <p className="cart-price-each">
