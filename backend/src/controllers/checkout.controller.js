@@ -5,6 +5,7 @@ import Order from "../models/order.model.js";
 import Discount from "../models/discount.model.js";
 import { Payment } from "../models/payment_model.js";
 import { reserveStock } from "../services/stock_reservation.service.js";
+import telegramService from "../services/telegram_service.js";
 
 export const checkout = async (req, res, next) => {
 
@@ -261,6 +262,28 @@ export const checkout = async (req, res, next) => {
     await session.commitTransaction();
 
     session.endSession();
+
+    try {
+      await telegramService.notifyOrder(
+        {
+          orderId: order.orderNumber || order._id,
+          customerName: user.name,
+          customerEmail: user.email,
+          customerPhone: user.phone || order.deliveryAddress?.phone,
+          amount: order.grandTotal,
+          currency: order.currency,
+          items: order.items,
+          paymentMethod: order.paymentMethod,
+          deliveryAddress: order.deliveryAddress,
+          orderStatus: order.orderStatus,
+        },
+        {
+          reply_markup: telegramService.buildAdminKeyboard(),
+        }
+      );
+    } catch (tgError) {
+      console.warn("Telegram order notify failed:", tgError.message);
+    }
 
     return res.status(201).json({
       success: true,

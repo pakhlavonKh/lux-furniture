@@ -1,5 +1,220 @@
 // backend/src/controllers/telegram_controller.js
+import User from '../models/user_model.js';
+import Order from '../models/order.model.js';
 import telegramService from '../services/telegram_service.js';
+
+const PAGE_SIZE = 10;
+
+const getPageNumber = (value) => {
+  const page = Number.parseInt(value, 10);
+  return Number.isFinite(page) && page > 0 ? page : 1;
+};
+
+const getWindowStart = (hours) => {
+  const date = new Date();
+  date.setHours(date.getHours() - hours);
+  return date;
+};
+
+const buildStatistics = async () => {
+  const since24h = getWindowStart(24);
+
+  const [
+    totalUsers,
+    newUsers24h,
+    totalOrders,
+    newOrders24h,
+    paidOrders,
+    pendingOrders,
+    revenueResult,
+  ] = await Promise.all([
+    User.countDocuments(),
+    User.countDocuments({ createdAt: { $gte: since24h } }),
+    Order.countDocuments(),
+    Order.countDocuments({ createdAt: { $gte: since24h } }),
+    Order.countDocuments({ paymentStatus: 'paid' }),
+    Order.countDocuments({ paymentStatus: 'pending' }),
+    Order.aggregate([
+      { $match: { paymentStatus: 'paid' } },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: '$grandTotal' },
+        },
+      },
+    ]),
+  ]);
+
+  return {
+    totalUsers,
+    newUsers24h,
+    totalOrders,
+    newOrders24h,
+    paidOrders,
+    pendingOrders,
+    totalRevenue: revenueResult[0]?.totalRevenue || 0,
+    currency: 'UZS',
+  };
+};
+
+const buildUsersPage = async (page) => {
+  const safePage = getPageNumber(page);
+  const totalUsers = await User.countDocuments();
+  const totalPages = Math.max(1, Math.ceil(totalUsers / PAGE_SIZE));
+  const currentPage = Math.min(safePage, totalPages);
+  const skip = (currentPage - 1) * PAGE_SIZE;
+
+  const users = await User.find()
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(PAGE_SIZE)
+    .select('name email phone role is_admin createdAt')
+    .lean();
+
+  return {
+    users,
+    page: currentPage,
+    totalPages,
+    totalUsers,
+  };
+};
+
+const buildOrdersPage = async (page) => {
+  const safePage = getPageNumber(page);
+  const totalOrders = await Order.countDocuments();
+  const totalPages = Math.max(1, Math.ceil(totalOrders / PAGE_SIZE));
+  const currentPage = Math.min(safePage, totalPages);
+  const skip = (currentPage - 1) * PAGE_SIZE;
+
+  const orders = await Order.find()
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(PAGE_SIZE)
+    .populate('user', 'name email')
+    .select('orderNumber grandTotal currency paymentStatus orderStatus createdAt user')
+    .lean();
+
+  return {
+    orders,
+    page: currentPage,
+    totalPages,
+    totalOrders,
+  };
+};
+
+const sendPanel = async ({ chatId, messageId, mode, payload, keyboard }) => {
+  const message =
+    mode === 'users'
+      ? telegramService.formatUsersMessage(payload)
+      : mode === 'orders'
+        ? telegramService.formatOrdersMessage(payload)
+        : telegramService.formatStatisticsMessage(payload);
+
+  if (messageId) {
+    return telegramService.editMessageText(chatId, messageId, message, {
+      reply_markup: keyboard,
+    });
+  }
+
+  return telegramService.sendMessage(message, {
+    chat_id: chatId,
+    reply_markup: keyboard,
+  });
+};
+
+const sendMainMenu = async ({ chatId, messageId = null } = {}) => {
+  const stats = await buildStatistics();
+  return sendPanel({
+    chatId,
+    messageId,
+    mode: 'stats',
+    payload: stats,
+    keyboard: telegramService.buildAdminKeyboard(),
+  });
+};
+
+const sendUsersPanel = async ({ chatId, messageId = null, page = 1 } = {}) => {
+  const payload = await buildUsersPage(page);
+  return sendPanel({
+    chatId,
+    messageId,
+    mode: 'users',
+    payload,
+    keyboard: telegramService.buildPaginationKeyboard(
+      'users',
+      payload.page,
+      payload.totalPages
+    ),
+  });
+};
+
+const sendOrdersPanel = async ({ chatId, messageId = null, page = 1 } = {}) => {
+  const payload = await buildOrdersPage(page);
+  return sendPanel({
+    chatId,
+    messageId,
+    mode: 'orders',
+    payload,
+    keyboard: telegramService.buildPaginationKeyboard(
+      'orders',
+      payload.page,
+      payload.totalPages
+    ),
+  });
+};
+
+const handleCommand = async (message) => {
+  const chatId = message.chat?.id;
+  const text = String(message.text || '').trim();
+  const command = text.split(/\s+/)[0].split('@')[0].toLowerCase();
+
+  switch (command) {
+    case '/start':
+    case '/menu':
+    case '/dashboard':
+      await sendMainMenu({ chatId });
+      break;
+    case '/stats':
+      await sendMainMenu({ chatId });
+      break;
+    case '/users':
+      await sendUsersPanel({ chatId, page: 1 });
+      break;
+    case '/orders':
+      await sendOrdersPanel({ chatId, page: 1 });
+      break;
+    default:
+      break;
+  }
+};
+
+const handleCallbackQuery = async (callbackQuery) => {
+  const chatId = callbackQuery.message?.chat?.id;
+  const messageId = callbackQuery.message?.message_id;
+  const data = String(callbackQuery.data || '');
+
+  await telegramService.answerCallbackQuery(callbackQuery.id);
+
+  if (data === 'lf:menu' || data === 'lf:refresh' || data === 'lf:stats') {
+    await sendMainMenu({ chatId, messageId });
+    return;
+  }
+
+  const [prefix, action, pageRaw] = data.split(':');
+
+  if (prefix !== 'lf') {
+    return;
+  }
+
+  if (action === 'users') {
+    await sendUsersPanel({ chatId, messageId, page: getPageNumber(pageRaw) });
+    return;
+  }
+
+  if (action === 'orders') {
+    await sendOrdersPanel({ chatId, messageId, page: getPageNumber(pageRaw) });
+  }
+};
 
 /**
  * Get Telegram configuration status
@@ -14,6 +229,7 @@ export const getTelegramStatus = async (req, res) => {
       configured: isConfigured,
       bot_token: process.env.TELEGRAM_BOT_TOKEN ? '***configured***' : 'not set',
       group_chat_id: process.env.TELEGRAM_GROUP_CHAT_ID ? '***configured***' : 'not set',
+      webhook_url: process.env.TELEGRAM_WEBHOOK_URL ? '***configured***' : 'not set',
       connection_test: testResult,
     });
   } catch (error) {
@@ -49,6 +265,86 @@ export const testTelegramConnection = async (req, res) => {
 };
 
 /**
+ * Configure Telegram webhook
+ */
+export const setupTelegramWebhook = async (req, res) => {
+  try {
+    const webhookUrl = req.body.webhookUrl || process.env.TELEGRAM_WEBHOOK_URL;
+
+    if (!webhookUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'Webhook URL is required',
+      });
+    }
+
+    const result = await telegramService.setWebhook(webhookUrl, {
+      secret_token: req.body.secretToken || process.env.TELEGRAM_WEBHOOK_SECRET,
+      drop_pending_updates: req.body.dropPendingUpdates === true,
+    });
+
+    return res.status(result.success ? 200 : 400).json({
+      success: result.success,
+      message: result.message,
+      result: result.result,
+    });
+  } catch (error) {
+    console.error('Setup Telegram webhook error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to setup webhook',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+/**
+ * Remove Telegram webhook
+ */
+export const removeTelegramWebhook = async (req, res) => {
+  try {
+    const result = await telegramService.deleteWebhook({
+      drop_pending_updates: req.body?.dropPendingUpdates === true,
+    });
+
+    return res.status(result.success ? 200 : 400).json({
+      success: result.success,
+      message: result.message,
+      result: result.result,
+    });
+  } catch (error) {
+    console.error('Remove Telegram webhook error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to remove webhook',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+/**
+ * Telegram webhook receiver for commands and inline buttons
+ */
+export const handleTelegramWebhook = async (req, res) => {
+  try {
+    const update = req.body || {};
+
+    if (update.message?.text) {
+      await handleCommand(update.message);
+    }
+
+    if (update.callback_query) {
+      await handleCallbackQuery(update.callback_query);
+    }
+
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    console.error('Telegram webhook error:', error);
+    return res.status(200).json({ success: false });
+  }
+};
+
+/**
  * Send test message to group
  */
 export const sendTestMessage = async (req, res) => {
@@ -61,7 +357,7 @@ export const sendTestMessage = async (req, res) => {
     }
 
     const testMessage = `
-<b>✅ Test Message from Manaku Admin</b>
+<b>✅ Test Message from Lux Furniture Admin</b>
 
 This is a test message to verify Telegram bot configuration.
 
@@ -69,7 +365,9 @@ This is a test message to verify Telegram bot configuration.
 <b>Time:</b> ${new Date().toLocaleString()}
     `.trim();
 
-    const result = await telegramService.sendMessage(testMessage);
+    const result = await telegramService.sendMessage(testMessage, {
+      reply_markup: telegramService.buildAdminKeyboard(),
+    });
 
     if (result) {
       return res.status(200).json({
@@ -99,7 +397,6 @@ export const submitContactForm = async (req, res) => {
   try {
     const { name, email, phone, subject, message } = req.body;
 
-    // Validate required fields
     if (!name || !email || !subject || !message) {
       return res.status(400).json({
         success: false,
@@ -107,7 +404,6 @@ export const submitContactForm = async (req, res) => {
       });
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return res.status(400).json({
@@ -116,7 +412,6 @@ export const submitContactForm = async (req, res) => {
       });
     }
 
-    // Send Telegram notification
     const contactData = {
       name: name.trim(),
       email: email.toLowerCase(),
@@ -125,7 +420,9 @@ export const submitContactForm = async (req, res) => {
       message: message.trim(),
     };
 
-    await telegramService.notifyContactForm(contactData);
+    await telegramService.notifyContactForm(contactData, {
+      reply_markup: telegramService.buildAdminKeyboard(),
+    });
 
     res.status(200).json({
       success: true,

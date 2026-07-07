@@ -129,6 +129,13 @@ backend/
 - `POST /api/payments/click/callback` - CLICK webhook
 - `POST /api/payments/uzum/callback` - UZUM webhook
 
+### Telegram Bot
+- `POST /api/telegram/webhook` - Telegram webhook receiver for commands and button callbacks
+- `POST /api/telegram/webhook/setup` - Configure the bot webhook URL (admin only)
+- `DELETE /api/telegram/webhook` - Remove the bot webhook (admin only)
+- `GET /api/telegram/status` - Check Telegram configuration (admin only)
+- `POST /api/telegram/test-message` - Send a test admin message (admin only)
+
 ## Environment Variables
 
 See `.env.example` for complete list. Key variables:
@@ -142,6 +149,10 @@ SUPABASE_KEY=your-anon-key
 OAYME_MERCHANT_ID=...
 CLICK_MERCHANT_ID=...
 UZUM_MERCHANT_ID=...
+TELEGRAM_BOT_TOKEN=...
+TELEGRAM_GROUP_CHAT_ID=...
+TELEGRAM_WEBHOOK_URL=...
+TELEGRAM_WEBHOOK_SECRET=...
 ```
 
 ## Database Schema

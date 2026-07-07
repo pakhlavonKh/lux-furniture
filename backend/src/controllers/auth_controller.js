@@ -161,6 +161,8 @@ export const register = async (req, res) => {
         email: user.email,
         name: user.name,
         isAdmin: user.is_admin,
+      }, {
+        reply_markup: telegramService.buildAdminKeyboard(),
       });
     } catch (tgError) {
       console.warn("Telegram notify failed:", tgError.message);

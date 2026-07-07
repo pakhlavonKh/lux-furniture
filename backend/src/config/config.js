@@ -25,6 +25,9 @@ export const config = {
   FRONTEND_URL_PROD:
     process.env.FRONTEND_URL_PROD || "https://lux-furniture.com",
 
+  TELEGRAM_WEBHOOK_URL: process.env.TELEGRAM_WEBHOOK_URL || "",
+  TELEGRAM_WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET || "",
+
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
 

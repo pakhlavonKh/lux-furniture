@@ -273,6 +273,40 @@ Content-Type: application/json
 
 {
   "transaction_id": "TXN-123",
+
+### Telegram Bot
+
+#### Telegram Webhook
+```http
+POST /api/telegram/webhook
+Content-Type: application/json
+```
+
+Handles incoming Telegram updates, including inline button callbacks and simple bot commands like `/start`, `/stats`, `/users`, and `/orders`.
+
+#### Setup Webhook
+```http
+POST /api/telegram/webhook/setup
+Authorization: Bearer {adminToken}
+Content-Type: application/json
+
+{
+  "webhookUrl": "https://your-domain.com/api/telegram/webhook"
+}
+```
+
+#### Remove Webhook
+```http
+DELETE /api/telegram/webhook
+Authorization: Bearer {adminToken}
+```
+
+#### Status / Test
+```http
+GET /api/telegram/status
+POST /api/telegram/test-message
+Authorization: Bearer {adminToken}
+```
   "merchant_transaction_id": "ORD-123",
   "amount": 500000,
   "status": 1,

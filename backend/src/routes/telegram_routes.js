@@ -5,6 +5,9 @@ import {
   testTelegramConnection,
   sendTestMessage,
   submitContactForm,
+  handleTelegramWebhook,
+  setupTelegramWebhook,
+  removeTelegramWebhook,
 } from "../controllers/telegram_controller.js";
 
 import {
@@ -14,7 +17,23 @@ import {
 
 const router = express.Router();
 
+router.post("/webhook", handleTelegramWebhook);
+
 router.post("/contact", submitContactForm);
+
+router.post(
+  "/webhook/setup",
+  authenticate_token,
+  authorize_admin,
+  setupTelegramWebhook
+);
+
+router.delete(
+  "/webhook",
+  authenticate_token,
+  authorize_admin,
+  removeTelegramWebhook
+);
 
 router.get(
   "/status",

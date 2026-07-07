@@ -96,6 +96,7 @@ const apiLimiter = rateLimit({
   max: NODE_ENV === "production" ? 200 : 1000,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.originalUrl.startsWith("/api/telegram/webhook"),
 });
 
 app.use("/api", apiLimiter);
