@@ -1,10 +1,9 @@
 /**
  * validate_seeds.mjs (v2) — валидатор каталога против справочника SKU-MANAKU.
  *
- * ВАЖНО: с обновлением сидов источник истины — src/data/catalogData.ts (фронтенд),
- * а НЕ backend/src/data/seed-products.js. Валидатор парсит catalogData.ts
- * ТЕМ ЖЕ способом, что и seed-products-script.js, чтобы проверять ровно то,
- * что реально попадёт в базу.
+ * ВАЖНО: источник истины — src/data/catalogData.ts (фронтенд).
+ * Валидатор парсит catalogData.ts ТЕМ ЖЕ способом, что и seed-products-script.js,
+ * чтобы проверять ровно то, что реально попадёт в базу.
  *
  * Запуск:  node backend/src/scripts/validate_seeds.mjs
  * Выход 0 = чисто. Выход 1 = ошибки (список в stdout).

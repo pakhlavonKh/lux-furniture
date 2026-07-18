@@ -1,6 +1,7 @@
 // backend/src/scripts/seed-products-script.js
 
 import mongoose from "mongoose";
+import { execSync } from "child_process";
 import { connectDB } from "../config/mongodb_connection.js";
 import Product from "../models/product.model.js";
 import { readFileSync } from "fs";
@@ -29,20 +30,27 @@ let productsData = [];
 
 try {
   const fileContent = readFileSync(catalogDataPath, "utf-8");
-  
+
   // Extract products array using the regex matching the catalogData.ts format
   const productsMatch = fileContent.match(/const products:\s*CatalogProduct\[\]\s*=\s*\[([\s\S]*?)\];/);
   if (!productsMatch) {
     throw new Error("Could not find or match products array declaration in catalogData.ts");
   }
-  
+
   const arrayText = "[" + productsMatch[1] + "]";
-  
+
   // Evaluate the products array string into javascript array
   productsData = new Function(`return ${arrayText}`)();
   console.log(`✓ Successfully parsed ${productsData.length} products dynamically from catalogData.ts`);
 } catch (err) {
   console.error("❌ Failed to parse catalogData.ts:", err.message);
+  process.exit(1);
+}
+
+// Run validator before any DB work — fail fast if catalog is invalid
+try {
+  execSync("node " + join(__dirname, "validate_seeds.mjs"), { stdio: "inherit" });
+} catch {
   process.exit(1);
 }
 
@@ -61,8 +69,28 @@ function getTranslation(key, locale, fallback = "") {
   return value && typeof value === "string" ? value : fallback;
 }
 
-// Transform catalogData format to MongoDB schema format
+let skippedCount = 0;
+
+// Transform catalogData format to MongoDB schema format.
+// Returns null when product must be skipped (missing IKPU or invalid price).
 function transformProduct(catalogProduct) {
+  if (!catalogProduct.ikpuCode) {
+    console.error(
+      `✗ SKIP: missing ikpuCode (id=${catalogProduct.id}, slug=${catalogProduct.slug})`
+    );
+    skippedCount++;
+    return null;
+  }
+
+  const basePrice = catalogProduct.basePrice;
+  if (basePrice == null || basePrice <= 0) {
+    console.error(
+      `✗ SKIP: invalid basePrice=${basePrice} (id=${catalogProduct.id}, slug=${catalogProduct.slug})`
+    );
+    skippedCount++;
+    return null;
+  }
+
   // Ensure we have a default primary image if none exists to satisfy Mongoose length > 0 validation
   let mappedImages = [];
   if (catalogProduct.images && catalogProduct.images.length > 0) {
@@ -81,9 +109,6 @@ function transformProduct(catalogProduct) {
       alt: catalogProduct.slug,
     }];
   }
-
-  // Determine pricing - fallback to 0 if not present
-  const basePrice = catalogProduct.basePrice || 0;
 
   // Build variants - at least one variant is required by schema validation
   let mappedVariants = [];
@@ -130,11 +155,11 @@ function transformProduct(catalogProduct) {
     category: catalogProduct.categoryId,
     subcategory: catalogProduct.subcategoryId || "",
     collections: catalogProduct.collectionIds || [],
-    
+
     // Requirements for Uzbekistan E-commerce integration
-    ikpu: catalogProduct.ikpuCode || "507144100000003", // fallback default IKPU
-    packageNumber: catalogProduct.packageCode || "PKG-DEFAULT", // fallback default Package Code
-    
+    ikpu: catalogProduct.ikpuCode,
+    packageNumber: catalogProduct.packageCode || "PKG-DEFAULT",
+
     basePrice: basePrice,
     vatPercent: catalogProduct.vatPercent !== undefined ? catalogProduct.vatPercent : 12,
     isActive: true,
@@ -150,30 +175,53 @@ async function seedProducts() {
     await connectDB();
     console.log("✓ MongoDB connected successfully");
 
-    // Clear existing products
-    console.log("\nClearing existing products...");
-    const deleteResult = await Product.deleteMany({});
-    console.log(`✓ Deleted ${deleteResult.deletedCount} existing products`);
+    const reset = process.argv.includes("--reset");
 
-    console.log(`\nTransforming and seeding ${productsData.length} products...`);
+    console.log(`\nTransforming ${productsData.length} products...`);
+    skippedCount = 0;
+    const transformedProducts = productsData.map(transformProduct).filter(Boolean);
 
-    // Transform all products to match MongoDB schema
-    const transformedProducts = productsData.map(transformProduct);
+    if (skippedCount > 0) {
+      console.error(`⚠ Skipped ${skippedCount} product(s) (missing IKPU or invalid price)`);
+    }
+    console.log(`✓ ${transformedProducts.length} product(s) ready to seed`);
 
-    // Insert products
-    try {
-      const result = await Product.insertMany(transformedProducts, { ordered: false });
-      console.log(`✓ Successfully created ${result.length} products`);
-    } catch (insertError) {
-      console.log(`✓ Partial insert - ${insertError.result?.nInserted || 0} products created`);
-      if (insertError.writeErrors && insertError.writeErrors.length > 0) {
-        console.log(`⚠ ${insertError.writeErrors.length} products failed validation`);
-        // Log first few validation errors for debugging
-        console.log("First 3 validation errors:");
-        insertError.writeErrors.slice(0, 3).forEach((err, idx) => {
-          console.log(`  [Error ${idx + 1}] Index ${err.index} (slug: ${transformedProducts[err.index]?.slug}):`, err.errmsg || err.message);
-        });
+    if (reset) {
+      // Destructive reset: wipe and re-insert (new _ids — breaks discounts/carts)
+      console.log("\n--reset: clearing existing products...");
+      const deleteResult = await Product.deleteMany({});
+      console.log(`✓ Deleted ${deleteResult.deletedCount} existing products`);
+
+      try {
+        const result = await Product.insertMany(transformedProducts, { ordered: false });
+        console.log(`✓ Successfully created ${result.length} products`);
+      } catch (insertError) {
+        console.log(`✓ Partial insert - ${insertError.result?.nInserted || 0} products created`);
+        if (insertError.writeErrors && insertError.writeErrors.length > 0) {
+          console.log(`⚠ ${insertError.writeErrors.length} products failed validation`);
+          console.log("First 3 validation errors:");
+          insertError.writeErrors.slice(0, 3).forEach((err, idx) => {
+            console.log(
+              `  [Error ${idx + 1}] Index ${err.index} (slug: ${transformedProducts[err.index]?.slug}):`,
+              err.errmsg || err.message
+            );
+          });
+        }
       }
+    } else {
+      // Default UPSERT by slug — preserves _id for discounts and carts
+      console.log("\nUPSERT mode (pass --reset to wipe and re-insert)...");
+      const ops = transformedProducts.map((doc) => ({
+        updateOne: {
+          filter: { slug: doc.slug },
+          update: { $set: doc },
+          upsert: true,
+        },
+      }));
+      const result = await Product.bulkWrite(ops, { ordered: false });
+      console.log(
+        `✓ Upserted: matched=${result.matchedCount}, modified=${result.modifiedCount}, upserted=${result.upsertedCount}`
+      );
     }
 
     // Close connection

@@ -15,7 +15,8 @@
     "seed:content": "node src/scripts/seed_content.js",
     "seed:admin": "node src/scripts/seed_admin.js",
     "seed:products": "node src/scripts/seed-products-script.js",
-    "delete:products": "node src/scripts/delete_products.js"
+    "delete:products": "node src/scripts/delete_products.js",
+    "validate:seeds": "node src/scripts/validate_seeds.mjs"
   },
   "dependencies": {
     "axios": "^1.4.0",
