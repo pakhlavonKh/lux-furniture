@@ -1,3 +1,4 @@
+// seed-products-script.js
 import mongoose from "mongoose";
 import { connectDB } from "../config/mongodb_connection.js";
 import Product from "../models/product.model.js";

@@ -1,3 +1,4 @@
+// seed_products.js
 import Product from "../models/product.model.js";
 import { connectDB } from "../config/mongodb_connection.js";
 
