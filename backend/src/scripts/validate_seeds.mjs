@@ -8,12 +8,16 @@
  * Запуск:  node backend/src/scripts/validate_seeds.mjs
  * Выход 0 = чисто (или только допустимые предупреждения). Выход 1 = ошибки.
  *
- * Ожидает: src/data/catalogData.ts и backend/src/data/sku_catalog.csv
+ * Ожидает: src/data/catalogData.ts, backend/src/data/sku_catalog.csv, AMBIGUITIES.md
  *
  * Допустимые остатки (phase-2/3 → warning, не blocker):
  *   - пустой/некорректный ikpuCode (сид SKIP)
  *   - basePrice отсутствует или <= 0 (сид SKIP)
  *   - отсутствует sku у id=296, 297 (нет серии в CSV)
+ *
+ * Phase 2C-1: sku варианта либо есть в sku_catalog.csv, либо помечен в
+ * AMBIGUITIES.md («2C: нет строки в CSV»). Суффикс -V допустим только во втором случае.
+ * Один реальный SKU — не более чем у одного варианта (совпадение с product.sku того же товара ок).
  */
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
@@ -93,6 +97,22 @@ const header = csvRows[0];
 const col = (n) => header.indexOf(n);
 const catalogSkus = new Set(csvRows.slice(1).map((r) => r[col("sku_proposed_unique")]).filter(Boolean));
 
+// ---------- AMBIGUITIES: синтетические -V, разрешённые секцией 2C ----------
+const ambText = readFileSync(join(__dirname, "../../../AMBIGUITIES.md"), "utf-8");
+const amb2cMissing = new Set();
+{
+  const m = ambText.match(/### 2C: нет строки в CSV([\s\S]*?)(?=\n### |\n## |$)/);
+  if (m) {
+    for (const line of m[1].split("\n")) {
+      const vm = line.match(/\bid=(\d+)\s*\/\s*([0-9]+-[0-9]+)\b/);
+      const sm = line.match(/синтетический\s+(\S+)/);
+      if (vm) amb2cMissing.add(`${vm[1]}:${vm[2]}`);
+      if (sm) amb2cMissing.add(sm[1]);
+    }
+  }
+}
+const SYNTH_V_RE = /-V\d+$/;
+
 // ---------- правила ----------
 const SKU_RE = /^(OFF|HOM|KDS|KCH)-[A-Z]{3}-[A-Z]{3}-(L16|L32|M16|M19|VNR|MTL)-[A-Z0-9-]+$/;
 // Белый список = id из массива subcategories в catalogData.ts
@@ -122,7 +142,8 @@ const IKPU_FALLBACK = "507144100000003"; // legacy fallback — сид боль�
 const errors = [];
 const warn = [];
 const seenSlug = new Map();
-const seenSku = new Map();
+const seenSku = new Map(); // product.sku → product id
+const seenVariantSku = new Map(); // real variant sku → "id/vid"
 const ikpuByValue = new Map();
 
 for (const p of productsData) {
@@ -132,7 +153,7 @@ for (const p of productsData) {
   if (seenSlug.has(slugLc)) errors.push(`${tag}: slug после toLowerCase() дублирует id=${seenSlug.get(slugLc)}`);
   seenSlug.set(slugLc, p.id);
 
-  // sku товара: обязателен, из справочника, уникален
+  // sku товара: обязателен, из справочника, уникален среди товаров
   // Допустимый остаток (phase-2/3): id=296, 297 — нет серии в CSV → warning, не blocker
   if (!p.sku) {
     const msg = `${tag}: отсутствует поле sku (сид подставит "${slugLc}-default" — это НЕ артикул из SKU-MANAKU)`;
@@ -147,10 +168,33 @@ for (const p of productsData) {
     seenSku.set(p.sku, p.id);
   }
 
-  // sku вариантов: если у товара есть variants, у каждого должен быть детерминированный sku
+  // sku вариантов (phase 2C-1): реальный из CSV, либо синтетический -V из AMBIGUITIES 2C
   for (const v of p.variants ?? []) {
-    if (!v.sku) warn.push(`${tag}: вариант ${v.id} без sku — сид сгенерирует "${slugLc}-${v.id}" вне справочника`);
-    else if (p.sku && !v.sku.startsWith(p.sku)) warn.push(`${tag}: sku варианта "${v.sku}" не производен от sku товара`);
+    if (!v.sku) {
+      warn.push(`${tag}: вариант ${v.id} без sku — сид сгенерирует "${slugLc}-${v.id}" вне справочника`);
+    } else if (catalogSkus.has(v.sku)) {
+      const prev = seenVariantSku.get(v.sku);
+      if (prev) errors.push(`${tag}: вариант ${v.id} sku "${v.sku}" уже у варианта ${prev}`);
+      else seenVariantSku.set(v.sku, `${p.id}/${v.id}`);
+      // совпадение с product.sku того же товара — ожидаемо (базовый = первый размер)
+      if (seenSku.has(v.sku) && seenSku.get(v.sku) !== p.id) {
+        errors.push(
+          `${tag}: вариант ${v.id} sku "${v.sku}" совпадает с product.sku id=${seenSku.get(v.sku)}`
+        );
+      }
+    } else if (SYNTH_V_RE.test(v.sku)) {
+      const allowed =
+        amb2cMissing.has(v.sku) || amb2cMissing.has(`${p.id}:${v.id}`);
+      if (!allowed) {
+        errors.push(
+          `${tag}: вариант ${v.id} синтетический sku "${v.sku}" не помечен в AMBIGUITIES.md (2C: нет строки в CSV)`
+        );
+      }
+    } else {
+      errors.push(
+        `${tag}: вариант ${v.id} sku "${v.sku}" отсутствует в sku_catalog.csv и не синтетический -V`
+      );
+    }
     if (v.image && /[`'"]/.test(v.image)) errors.push(`${tag}: мусорный символ в картинке варианта "${v.image}"`);
   }
 
