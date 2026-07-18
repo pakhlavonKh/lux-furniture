@@ -6,13 +6,19 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Гарантированная загрузка backend/.env
-dotenv.config({
-  path: path.resolve(__dirname, "../../.env"),
-});
+// SEED_ENV=test → backend/.env.test (изолированная БД для сида / phase-4)
+const envFile =
+  process.env.SEED_ENV === "test" || process.env.NODE_ENV === "test"
+    ? path.resolve(__dirname, "../../.env.test")
+    : path.resolve(__dirname, "../../.env");
 
-if (!process.env.MONGO_URI) {
-  throw new Error("MONGO_URI is not defined in .env");
+dotenv.config({ path: envFile });
+
+const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+if (!mongoUri) {
+  throw new Error(
+    `MONGO_URI (или MONGODB_URI) не задан в ${path.basename(envFile)}`
+  );
 }
 
 export const config = {
@@ -31,7 +37,7 @@ export const config = {
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
 
-  MONGO_URI: process.env.MONGO_URI,
+  MONGO_URI: mongoUri,
 
   ADMIN_REGISTRATION_KEY: process.env.ADMIN_REGISTRATION_KEY || "change-me-in-production",
 

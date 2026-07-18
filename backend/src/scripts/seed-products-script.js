@@ -70,24 +70,30 @@ function getTranslation(key, locale, fallback = "") {
 }
 
 let skippedCount = 0;
+const skipReasons = { missingIkpu: 0, invalidPrice: 0 };
+const skipSamples = [];
 
 // Transform catalogData format to MongoDB schema format.
 // Returns null when product must be skipped (missing IKPU or invalid price).
 function transformProduct(catalogProduct) {
   if (!catalogProduct.ikpuCode) {
-    console.error(
-      `✗ SKIP: missing ikpuCode (id=${catalogProduct.id}, slug=${catalogProduct.slug})`
-    );
+    skipReasons.missingIkpu++;
     skippedCount++;
+    if (skipSamples.length < 5) {
+      skipSamples.push(`missing ikpuCode id=${catalogProduct.id} (${catalogProduct.slug})`);
+    }
     return null;
   }
 
   const basePrice = catalogProduct.basePrice;
   if (basePrice == null || basePrice <= 0) {
-    console.error(
-      `✗ SKIP: invalid basePrice=${basePrice} (id=${catalogProduct.id}, slug=${catalogProduct.slug})`
-    );
+    skipReasons.invalidPrice++;
     skippedCount++;
+    if (skipSamples.length < 5) {
+      skipSamples.push(
+        `invalid basePrice=${basePrice} id=${catalogProduct.id} (${catalogProduct.slug})`
+      );
+    }
     return null;
   }
 
@@ -179,10 +185,19 @@ async function seedProducts() {
 
     console.log(`\nTransforming ${productsData.length} products...`);
     skippedCount = 0;
+    skipReasons.missingIkpu = 0;
+    skipReasons.invalidPrice = 0;
+    skipSamples.length = 0;
     const transformedProducts = productsData.map(transformProduct).filter(Boolean);
 
     if (skippedCount > 0) {
-      console.error(`⚠ Skipped ${skippedCount} product(s) (missing IKPU or invalid price)`);
+      console.log(
+        `⚠ Skipped ${skippedCount} product(s): missingIkpu=${skipReasons.missingIkpu}, invalidPrice=${skipReasons.invalidPrice}`
+      );
+      if (skipSamples.length) {
+        console.log("  samples:", skipSamples.join("; "));
+      }
+      console.log("  (fill ikpuCode/basePrice in catalogData.ts — see PRICING_TODO.md)");
     }
     console.log(`✓ ${transformedProducts.length} product(s) ready to seed`);
 

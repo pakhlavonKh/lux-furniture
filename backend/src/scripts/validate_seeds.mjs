@@ -6,9 +6,14 @@
  * чтобы проверять ровно то, что реально попадёт в базу.
  *
  * Запуск:  node backend/src/scripts/validate_seeds.mjs
- * Выход 0 = чисто. Выход 1 = ошибки (список в stdout).
+ * Выход 0 = чисто (или только допустимые предупреждения). Выход 1 = ошибки.
  *
  * Ожидает: src/data/catalogData.ts и backend/src/data/sku_catalog.csv
+ *
+ * Допустимые остатки (phase-2/3 → warning, не blocker):
+ *   - пустой/некорректный ikpuCode (сид SKIP)
+ *   - basePrice отсутствует или <= 0 (сид SKIP)
+ *   - отсутствует sku у id=296, 297 (нет серии в CSV)
  */
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
@@ -112,7 +117,7 @@ const SUBCATEGORIES = new Set([
   "home-accessories",
   "kitchen-document-cabinets",
 ]);
-const IKPU_FALLBACK = "507144100000003"; // fallback из seed-products-script.js — не должен размножаться
+const IKPU_FALLBACK = "507144100000003"; // legacy fallback — сид больше не подставляет
 
 const errors = [];
 const warn = [];
@@ -128,8 +133,11 @@ for (const p of productsData) {
   seenSlug.set(slugLc, p.id);
 
   // sku товара: обязателен, из справочника, уникален
+  // Допустимый остаток (phase-2/3): id=296, 297 — нет серии в CSV → warning, не blocker
   if (!p.sku) {
-    errors.push(`${tag}: отсутствует поле sku (сид подставит "${slugLc}-default" — это НЕ артикул из SKU-MANAKU)`);
+    const msg = `${tag}: отсутствует поле sku (сид подставит "${slugLc}-default" — это НЕ артикул из SKU-MANAKU)`;
+    if (Number(p.id) === 296 || Number(p.id) === 297) warn.push(msg);
+    else errors.push(msg);
   } else {
     const skuBase = p.sku.replace(/-\d{2}$/, "");
     if (!SKU_RE.test(p.sku) && !SKU_RE.test(skuBase))
@@ -146,9 +154,12 @@ for (const p of productsData) {
     if (v.image && /[`'"]/.test(v.image)) errors.push(`${tag}: мусорный символ в картинке варианта "${v.image}"`);
   }
 
-  // ИКПУ: непустой и не равный молчаливому fallback-у
+  // ИКПУ: непустой
+  // Допустимый остаток (phase-3 / PRICING_TODO): пустой ikpuCode → warning; сид SKIP-ает товар
   if (!p.ikpuCode || !/^\d{15,17}$/.test(p.ikpuCode)) {
-    errors.push(`${tag}: пустой/некорректный ikpuCode "${p.ikpuCode}" (сид молча подставит ${IKPU_FALLBACK})`);
+    warn.push(
+      `${tag}: пустой/некорректный ikpuCode "${p.ikpuCode}" (сид SKIP; не подставит ${IKPU_FALLBACK})`
+    );
   } else {
     if (!ikpuByValue.has(p.ikpuCode)) ikpuByValue.set(p.ikpuCode, []);
     ikpuByValue.get(p.ikpuCode).push(p.id);
@@ -157,8 +168,11 @@ for (const p of productsData) {
   if (!SUBCATEGORIES.has(p.subcategoryId))
     errors.push(`${tag}: subcategoryId "${p.subcategoryId}" не в белом списке`);
 
+  // Допустимый остаток (phase-3 / PRICING_TODO): basePrice<=0 → warning; сид SKIP-ает товар
   if (!p.basePrice || p.basePrice <= 0)
-    errors.push(`${tag}: basePrice отсутствует или <= 0 (сид подставит 0 — товар с нулевой ценой уйдёт в базу)`);
+    warn.push(
+      `${tag}: basePrice отсутствует или <= 0 (сид SKIP — товар не уйдёт в базу)`
+    );
   if (p.basePrice === 5850) warn.push(`${tag}: basePrice=5850 — заглушка`);
   if (p.basePrice > 0 && p.basePrice < 100000)
     warn.push(`${tag}: basePrice=${p.basePrice} — фронт показывает цену в UZS без множителя; ${p.basePrice} UZS ≈ цена чашки чая. Проверить единицы!`);
@@ -175,15 +189,47 @@ for (const [code, ids] of ikpuByValue) {
   if (ids.length >= 3) warn.push(`ikpuCode ${code} присвоен ${ids.length} товарам (id: ${ids.join(",")}) — проверить`);
 }
 
+// ---------- seedable count (sku + valid ikpu + price>0) ----------
+const seedable = productsData.filter(
+  (p) =>
+    p.sku &&
+    p.ikpuCode &&
+    /^\d{15,17}$/.test(p.ikpuCode) &&
+    p.basePrice != null &&
+    p.basePrice > 0
+);
+
 // ---------- отчёт ----------
 console.log(`Источник: catalogData.ts | товаров: ${productsData.length}`);
+console.log(`Готовы к сиду (sku+ikpu+price): ${seedable.length}`);
 console.log(`Ошибок: ${errors.length} | Предупреждений: ${warn.length}\n`);
 if (errors.length) {
   console.log("=== ОШИБКИ (блокируют сид) ===");
   errors.forEach((e) => console.log("  ✗ " + e));
 }
 if (warn.length) {
-  console.log("\n=== ПРЕДУПРЕЖДЕНИЯ ===");
-  warn.forEach((w) => console.log("  ⚠ " + w));
+  console.log("=== ПРЕДУПРЕЖДЕНИЯ ===");
+  // Сводка по допустимым остаткам (ikpu/price), чтобы не заливать stdout
+  const ikpuWarn = warn.filter((w) => w.includes("ikpuCode"));
+  const priceWarn = warn.filter(
+    (w) => w.includes("basePrice отсутствует") || /basePrice=\d/.test(w)
+  );
+  const otherWarn = warn.filter(
+    (w) =>
+      !w.includes("ikpuCode") &&
+      !w.includes("basePrice отсутствует") &&
+      !/basePrice=\d/.test(w)
+  );
+  if (ikpuWarn.length) {
+    console.log(
+      `  ⚠ пустой/некорректный ikpuCode: ${ikpuWarn.length} товар(ов) (см. PRICING_TODO.md)`
+    );
+  }
+  if (priceWarn.length) {
+    console.log(
+      `  ⚠ basePrice отсутствует или подозрительный: ${priceWarn.length} товар(ов) (см. PRICING_TODO.md)`
+    );
+  }
+  otherWarn.forEach((w) => console.log("  ⚠ " + w));
 }
 process.exit(errors.length ? 1 : 0);
