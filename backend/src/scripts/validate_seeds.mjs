@@ -30,14 +30,63 @@ try {
   process.exit(1);
 }
 
-// ---------- загрузка справочника SKU ----------
-const csv = readFileSync(join(__dirname, "../data/sku_catalog.csv"), "utf-8")
-  .replace(/^\uFEFF/, "")
-  .split(/\r?\n/)
-  .filter(Boolean);
-const header = csv[0].split(",");
+// ---------- загрузка справочника SKU (CSV с кавычками) ----------
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let i = 0;
+  let q = false;
+  text = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  while (i < text.length) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i += 2;
+          continue;
+        }
+        q = false;
+        i++;
+        continue;
+      }
+      field += ch;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      q = true;
+      i++;
+      continue;
+    }
+    if (ch === ",") {
+      row.push(field);
+      field = "";
+      i++;
+      continue;
+    }
+    if (ch === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+      i++;
+      continue;
+    }
+    field += ch;
+    i++;
+  }
+  if (field.length || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+const csvRows = parseCSV(readFileSync(join(__dirname, "../data/sku_catalog.csv"), "utf-8"));
+const header = csvRows[0];
 const col = (n) => header.indexOf(n);
-const catalogSkus = new Set(csv.slice(1).map((l) => l.split(",")[col("sku_proposed_unique")]));
+const catalogSkus = new Set(csvRows.slice(1).map((r) => r[col("sku_proposed_unique")]).filter(Boolean));
 
 // ---------- правила ----------
 const SKU_RE = /^(OFF|HOM|KDS|KCH)-[A-Z]{3}-[A-Z]{3}-(L16|L32|M16|M19|VNR|MTL)-[A-Z0-9-]+$/;
