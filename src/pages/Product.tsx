@@ -227,13 +227,6 @@ const Product = () => {
                 className="mb-8"
               />
 
-              {selectedVariant && (
-                <div className="mb-6 text-sm text-muted-foreground space-y-1">
-                  <p>SKU: {selectedVariant.sku}</p>
-                  <p>Stock: {displayStock}</p>
-                </div>
-              )}
-
               {/* Quantity */}
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
                 <div className="qty-wrapper">

@@ -1,7 +1,8 @@
+// backend/src/scripts/seed-products-script.js
+
 import mongoose from "mongoose";
 import { connectDB } from "../config/mongodb_connection.js";
 import Product from "../models/product.model.js";
-import { productsData } from "../data/seed-products.js";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
@@ -9,7 +10,7 @@ import { dirname, join } from "path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Load locale files for product name translations
+// Load locale files for product translations
 const localesPath = join(__dirname, "../../../src/locales");
 let locales = {};
 try {
@@ -22,82 +23,124 @@ try {
   locales = { en: {}, ru: {}, uz: {} };
 }
 
-// Helper to extract translated name from locale using nameKey path
-function getProductName(catalogProduct, locale) {
-  if (!catalogProduct.nameKey) {
-    return `Product ${catalogProduct.id}`;
+// Read and parse products dynamically from catalogData.ts
+const catalogDataPath = join(__dirname, "../../../src/data/catalogData.ts");
+let productsData = [];
+
+try {
+  const fileContent = readFileSync(catalogDataPath, "utf-8");
+  
+  // Extract products array using the regex matching the catalogData.ts format
+  const productsMatch = fileContent.match(/const products:\s*CatalogProduct\[\]\s*=\s*\[([\s\S]*?)\];/);
+  if (!productsMatch) {
+    throw new Error("Could not find or match products array declaration in catalogData.ts");
   }
   
-  // Parse nameKey like "products.catalog.items.1.name"
-  const keyPath = catalogProduct.nameKey.split(".");
-  let value = locales[locale];
+  const arrayText = "[" + productsMatch[1] + "]";
   
-  for (const key of keyPath) {
+  // Evaluate the products array string into javascript array
+  productsData = new Function(`return ${arrayText}`)();
+  console.log(`✓ Successfully parsed ${productsData.length} products dynamically from catalogData.ts`);
+} catch (err) {
+  console.error("❌ Failed to parse catalogData.ts:", err.message);
+  process.exit(1);
+}
+
+// Helper to extract translated name/description from locale using key path
+function getTranslation(key, locale, fallback = "") {
+  if (!key) return fallback;
+  const keyPath = key.split(".");
+  let value = locales[locale];
+  for (const k of keyPath) {
     if (value && typeof value === "object") {
-      value = value[key];
+      value = value[k];
     } else {
-      return `Product ${catalogProduct.id}`; // Fallback
+      return fallback;
     }
   }
-  
-  return value && typeof value === "string" ? value : `Product ${catalogProduct.id}`;
+  return value && typeof value === "string" ? value : fallback;
 }
 
 // Transform catalogData format to MongoDB schema format
 function transformProduct(catalogProduct) {
+  // Ensure we have a default primary image if none exists to satisfy Mongoose length > 0 validation
+  let mappedImages = [];
+  if (catalogProduct.images && catalogProduct.images.length > 0) {
+    mappedImages = catalogProduct.images.map((imageName, idx) => ({
+      url: `/uploads/${imageName}.webp`, // default to webp extension
+      public_id: `lux-furniture/${catalogProduct.slug}-${idx}`,
+      isPrimary: idx === 0,
+      alt: imageName,
+    }));
+  } else {
+    // Fallback placeholder image name to pass validation
+    mappedImages = [{
+      url: `/uploads/placeholder.webp`,
+      public_id: `lux-furniture/${catalogProduct.slug}-placeholder`,
+      isPrimary: true,
+      alt: catalogProduct.slug,
+    }];
+  }
+
+  // Determine pricing - fallback to 0 if not present
+  const basePrice = catalogProduct.basePrice || 0;
+
+  // Build variants - at least one variant is required by schema validation
+  let mappedVariants = [];
+  if (catalogProduct.variants && catalogProduct.variants.length > 0) {
+    mappedVariants = catalogProduct.variants.map(v => ({
+      sku: v.sku || `${catalogProduct.slug}-${v.id}`,
+      color: v.color,
+      size: v.size,
+      material: v.material,
+      price: v.price || basePrice,
+      stock: 10, // default stock
+      isActive: true,
+    }));
+  } else {
+    // If no variants exist, create a default one to satisfy product schema validation
+    mappedVariants = [{
+      sku: catalogProduct.sku || `${catalogProduct.slug}-default`,
+      color: catalogProduct.color,
+      size: catalogProduct.size,
+      material: catalogProduct.material,
+      price: basePrice,
+      stock: 10,
+      isActive: true,
+    }];
+  }
+
   return {
-    // Use actual product names from locale files instead of placeholders
     name: {
-      en: getProductName(catalogProduct, "en"),
-      ru: getProductName(catalogProduct, "ru"),
-      uz: getProductName(catalogProduct, "uz"),
+      en: getTranslation(catalogProduct.nameKey, "en", `Product ${catalogProduct.id}`),
+      ru: getTranslation(catalogProduct.nameKey, "ru", `Product ${catalogProduct.id}`),
+      uz: getTranslation(catalogProduct.nameKey, "uz", `Product ${catalogProduct.id}`),
     },
-    slug: catalogProduct.slug,
-    category: catalogProduct.categoryId, // Use categoryId as category
-    subcategory: catalogProduct.subcategoryId,
-    basePrice: catalogProduct.basePrice * 1000, // Convert from displayed format to cents
-    vatPercent: catalogProduct.vatPercent || 12,
+    slug: catalogProduct.slug.toLowerCase(),
+    description: {
+      en: getTranslation(catalogProduct.descriptionKey, "en", ""),
+      ru: getTranslation(catalogProduct.descriptionKey, "ru", ""),
+      uz: getTranslation(catalogProduct.descriptionKey, "uz", ""),
+    },
+    shortDescription: {
+      en: getTranslation(catalogProduct.shortDescriptionKey, "en", ""),
+      ru: getTranslation(catalogProduct.shortDescriptionKey, "ru", ""),
+      uz: getTranslation(catalogProduct.shortDescriptionKey, "uz", ""),
+    },
+    category: catalogProduct.categoryId,
+    subcategory: catalogProduct.subcategoryId || "",
+    collections: catalogProduct.collectionIds || [],
+    
+    // Requirements for Uzbekistan E-commerce integration
+    ikpu: catalogProduct.ikpuCode || "507144100000003", // fallback default IKPU
+    packageNumber: catalogProduct.packageCode || "PKG-DEFAULT", // fallback default Package Code
+    
+    basePrice: basePrice,
+    vatPercent: catalogProduct.vatPercent !== undefined ? catalogProduct.vatPercent : 12,
     isActive: true,
     isFeatured: false,
-    
-    // Map product images using image names from catalogData
-    // Images are copied from frontend assets to backend uploads
-    images: catalogProduct.images.map((imageName, idx) => {
-      // Try to find matching image in uploads folder
-      // Image names like "Art2_0001" map to actual files in uploads
-      // For now, use a generic mapping - actual files will serve them
-      const imageExtensions = ['.webp', '.jpg', '.png', '.jpeg', '.gif'];
-      let foundImage = imageName;
-      
-      for (const ext of imageExtensions) {
-        // Check if file might exist with these extensions
-        foundImage = imageName + ext;
-        break; // Use webp as primary, backend will serve whatever exists
-      }
-      
-      return {
-        url: `/uploads/${foundImage}`,
-        public_id: `lux-furniture/${catalogProduct.slug}-${idx}`,
-        isPrimary: idx === 0,
-        alt: imageName,
-      };
-    }),
-    
-    // Add default variant if none exists
-    variants: catalogProduct.variants && catalogProduct.variants.length > 0
-      ? catalogProduct.variants.map(v => ({
-          sku: v.id || `${catalogProduct.slug}-${Math.random().toString(36).substr(2, 9)}`,
-          color: v.color,
-          price: v.price || catalogProduct.basePrice * 1000,
-          stock: 10, // Default stock
-          isActive: true,
-        }))
-      : [{
-          sku: `${catalogProduct.slug}-001`,
-          price: catalogProduct.basePrice * 1000,
-          stock: 10,
-          isActive: true,
-        }],
+    images: mappedImages,
+    variants: mappedVariants,
   };
 }
 
@@ -105,7 +148,7 @@ async function seedProducts() {
   try {
     console.log("Connecting to MongoDB...");
     await connectDB();
-    console.log("✓ MongoDB Atlas connected successfully");
+    console.log("✓ MongoDB connected successfully");
 
     // Clear existing products
     console.log("\nClearing existing products...");
@@ -123,8 +166,13 @@ async function seedProducts() {
       console.log(`✓ Successfully created ${result.length} products`);
     } catch (insertError) {
       console.log(`✓ Partial insert - ${insertError.result?.nInserted || 0} products created`);
-      if (insertError.writeErrors?.length > 0) {
+      if (insertError.writeErrors && insertError.writeErrors.length > 0) {
         console.log(`⚠ ${insertError.writeErrors.length} products failed validation`);
+        // Log first few validation errors for debugging
+        console.log("First 3 validation errors:");
+        insertError.writeErrors.slice(0, 3).forEach((err, idx) => {
+          console.log(`  [Error ${idx + 1}] Index ${err.index} (slug: ${transformedProducts[err.index]?.slug}):`, err.errmsg || err.message);
+        });
       }
     }
 
