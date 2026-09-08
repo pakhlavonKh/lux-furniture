@@ -11,12 +11,10 @@
     "search": "Qidirish",
     "pressEnter": "Qidirish uchun Enter bosing yoki yopish uchun Esc"
   },
-
   "breadcrumb": {
     "home": "Bosh sahifa",
     "catalog": "Katalog"
   },
-
   "categories": {
     "storage": "Saqlash",
     "kitchen": "Oshxona mebellari",
@@ -24,9 +22,9 @@
     "office": "Ofis mebellari",
     "children": "Bolalar mebellari",
     "industrial": "Sanoat mebellari",
-    "accessories": "Ichki aksessuarlar"
+    "accessories": "Ichki aksessuarlar",
+    "home": "Домашняя мебель"
   },
-
   "subcategories": {
     "Wardrobes": "Savatlar",
     "Cabinets": "Shkafchiklar",
@@ -58,9 +56,27 @@
     "Rugs": "Gilamlar",
     "Mirrors": "Aynalar",
     "Wall Decor": "Devor bezagi",
-    "Vases": "Kulgunlar"
+    "Vases": "Kulgunlar",
+    "office-desks": "Столы",
+    "office-side-cabinets": "Приставные тумбы",
+    "office-conference-tables": "Столы для переговоров",
+    "office-coffee-tables": "Кофейные и журнальные столики",
+    "office-mobile-cabinets": "Мобильные тумбы",
+    "office-credenzas": "Греденции",
+    "office-document-cabinets": "Шкафы для документов",
+    "office-wardrobes": "Шкафы для одежды",
+    "office-accessories": "Аксессуары",
+    "office-screens": "Настольные экраны и перегородки",
+    "office-reception": "Стойки ресепшен",
+    "office-sets": "Готовые комплекты мебели",
+    "home-beds": "Кровати",
+    "home-desks": "Столы",
+    "home-side-cabinets": "Приставные тумбы",
+    "home-chests": "Комоды",
+    "home-wardrobes": "Шкафы для одежды",
+    "home-accessories": "Аксессуары",
+    "kitchen-document-cabinets": "Шкафы для документов"
   },
-
   "index": {
     "searchPlaceholder": "Mebel, kolleksiya yoki uslublarni qidiring...",
     "shopByCategory": "Kategoriya bo'yicha sotib oling",
@@ -320,579 +336,1490 @@
         "dimensions": "45sm E × 45sm D × 180sm B",
         "care": "Yumshoq matkali bilan muntazam tozalang. Zarur bo'lganda lampochkilarni almashtiring. Suv bilan urinishidan saqlanib qoling."
       },
-
       "items": {
         "1": {
-          "name": "Modulli stol",
-          "shortDescription": "",
+          "name": "Стол письменный",
+          "shortDescription": "Стол письменный EUCLID",
           "description": ""
         },
         "2": {
-          "name": "Modulli stol, ikki kishilik",
-          "shortDescription": "",
+          "name": "Брифинг-приставка",
+          "shortDescription": "Брифинг-приставка EUCLID",
           "description": ""
         },
         "3": {
-          "name": "Tayanch tumba",
-          "shortDescription": "",
+          "name": "Стол для переговоров",
+          "shortDescription": "Стол для переговоров EUCLID",
           "description": ""
         },
         "4": {
-          "name": "Tayanch tumba",
-          "shortDescription": "",
+          "name": "Кофейный столик",
+          "shortDescription": "Кофейный столик EUCLID",
           "description": ""
         },
         "5": {
-          "name": "Tayanch tumba",
-          "shortDescription": "",
+          "name": "Тумба мобильная (ниша и 2 ящика)",
+          "shortDescription": "Тумба мобильная (ниша и 2 ящика) EUCLID",
           "description": ""
         },
         "6": {
-          "name": "Ofis stoli",
-          "shortDescription": "",
+          "name": "Тумба мобильная (3 ящика)",
+          "shortDescription": "Тумба мобильная (3 ящика) EUCLID",
           "description": ""
         },
         "7": {
-          "name": "Tumbali bench-stol",
-          "shortDescription": "",
+          "name": "Тумба с нишей",
+          "shortDescription": "Тумба с нишей EUCLID",
           "description": ""
         },
         "8": {
-          "name": "Yon tokchali shkaf",
-          "shortDescription": "",
+          "name": "Приставная тумба",
+          "shortDescription": "Приставная тумба EUCLID",
           "description": ""
         },
         "9": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Греденция (3 двери)",
+          "shortDescription": "Греденция (3 двери) EUCLID",
           "description": ""
         },
         "10": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Греденция (2 двери с нишами)",
+          "shortDescription": "Греденция (2 двери с нишами) EUCLID",
           "description": ""
         },
         "11": {
-          "name": "Kiyim shkafi",
-          "shortDescription": "",
+          "name": "Греденция (2 двери с 3 ящиками)",
+          "shortDescription": "Греденция (2 двери с 3 ящиками) EUCLID",
           "description": ""
         },
         "12": {
-          "name": "Yon tokchali shkaf",
-          "shortDescription": "",
+          "name": "Греденция (3 двери) с нишей",
+          "shortDescription": "Греденция (3 двери) с нишей EUCLID",
           "description": ""
         },
         "13": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Шкаф стеллаж (малый)",
+          "shortDescription": "Шкаф стеллаж (малый) EUCLID",
           "description": ""
         },
         "14": {
-          "name": "Tokchali shkaf",
-          "shortDescription": "",
+          "name": "Шкаф стеллаж (средний)",
+          "shortDescription": "Шкаф стеллаж (средний) EUCLID",
           "description": ""
         },
         "15": {
-          "name": "Tokchali shkaf",
-          "shortDescription": "",
+          "name": "Шкаф стеллаж (большой)",
+          "shortDescription": "Шкаф стеллаж (большой) EUCLID",
           "description": ""
         },
         "16": {
-          "name": "Ko‘chma tumba",
-          "shortDescription": "",
+          "name": "Гардероб с секцией",
+          "shortDescription": "Гардероб с секцией EUCLID",
           "description": ""
         },
         "17": {
-          "name": "Bench-stol, ikki kishilik tumbali",
-          "shortDescription": "",
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды EUCLID",
           "description": ""
         },
         "18": {
-          "name": "Ofis stoli",
-          "shortDescription": "",
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов EUCLID",
           "description": ""
         },
         "19": {
-          "name": "Brifing qo‘shimcha stoli",
-          "shortDescription": "",
+          "name": "Шкаф для документов (AL фасад)",
+          "shortDescription": "Шкаф для документов (AL фасад) EUCLID",
           "description": ""
         },
         "20": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол письменный",
+          "shortDescription": "Стол письменный RECTANGLE",
           "description": ""
         },
         "21": {
-          "name": "Tumbali stol",
-          "shortDescription": "",
+          "name": "Стол с тумбой",
+          "shortDescription": "Стол с тумбой RECTANGLE",
           "description": ""
         },
         "22": {
-          "name": "Ofis stoli",
-          "shortDescription": "",
+          "name": "Брифинг-приставка",
+          "shortDescription": "Брифинг-приставка RECTANGLE",
           "description": ""
         },
         "23": {
-          "name": "Brifing qo‘shimcha stoli",
-          "shortDescription": "",
+          "name": "Стол для переговоров",
+          "shortDescription": "Стол для переговоров RECTANGLE",
           "description": ""
         },
         "24": {
-          "name": "Ko‘chma tumba",
-          "shortDescription": "",
+          "name": "Кофейный столик",
+          "shortDescription": "Кофейный столик RECTANGLE",
           "description": ""
         },
         "25": {
-          "name": "2 kishilik ish stansiyasi, tumbali",
-          "shortDescription": "",
+          "name": "Тумба мобильная (3 ящика)",
+          "shortDescription": "Тумба мобильная (3 ящика) RECTANGLE",
           "description": ""
         },
         "26": {
-          "name": "2 kishilik ish stansiyasi",
-          "shortDescription": "",
+          "name": "Приставная тумба",
+          "shortDescription": "Приставная тумба RECTANGLE",
           "description": ""
         },
         "27": {
-          "name": "4 kishilik ish stansiyasi",
-          "shortDescription": "",
+          "name": "Греденция (4 двери)",
+          "shortDescription": "Греденция (4 двери) RECTANGLE",
           "description": ""
         },
         "28": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Греденция (открытая, 4 отсека)",
+          "shortDescription": "Греденция (открытая, 4 отсека) RECTANGLE",
           "description": ""
         },
         "29": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Шкаф офисный",
+          "shortDescription": "Шкаф офисный RECTANGLE",
           "description": ""
         },
         "30": {
-          "name": "Kiyim shkafi",
-          "shortDescription": "",
+          "name": "Шкаф стеллаж",
+          "shortDescription": "Шкаф стеллаж RECTANGLE",
           "description": ""
         },
         "31": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Стол офисный",
+          "shortDescription": "Стол офисный ALTO",
           "description": ""
         },
         "32": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Стол на опорной тумбе",
+          "shortDescription": "Стол на опорной тумбе ALTO",
           "description": ""
         },
         "33": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Приставной стол",
+          "shortDescription": "Приставной стол ALTO",
           "description": ""
         },
         "34": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Стол для переговоров",
+          "shortDescription": "Стол для переговоров ALTO",
           "description": ""
         },
-        "35": { "name": "Tumba", "shortDescription": "", "description": "" },
+        "35": {
+          "name": "Стол журнальный",
+          "shortDescription": "Стол журнальный ALTO",
+          "description": ""
+        },
         "36": {
-          "name": "Osma tumba",
-          "shortDescription": "",
+          "name": "Тумба мобильная",
+          "shortDescription": "Тумба мобильная ALTO",
           "description": ""
         },
         "37": {
-          "name": "4 kishilik ish stansiyasi",
-          "shortDescription": "",
+          "name": "Тумба офисная",
+          "shortDescription": "Тумба офисная ALTO",
           "description": ""
         },
         "38": {
-          "name": "Tumbali stol",
-          "shortDescription": "",
+          "name": "Шкаф офисный",
+          "shortDescription": "Шкаф офисный ALTO",
           "description": ""
         },
         "39": {
-          "name": "Tumbali stol",
-          "shortDescription": "",
+          "name": "Шкаф офисный (стеклянные двери)",
+          "shortDescription": "Шкаф офисный (стеклянные двери) ALTO",
           "description": ""
         },
         "40": {
-          "name": "Tumbali stol",
-          "shortDescription": "",
+          "name": "Шкаф офисный (ниша, 2 двери)",
+          "shortDescription": "Шкаф офисный (ниша, 2 двери) ALTO",
           "description": ""
         },
         "41": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Шкаф офисный (2 двери)",
+          "shortDescription": "Шкаф офисный (2 двери) ALTO",
           "description": ""
         },
         "42": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Шкаф для документов (ниша, 2 двери)",
+          "shortDescription": "Шкаф для документов (ниша, 2 двери) ALTO",
           "description": ""
         },
         "43": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Шкаф для документов (2 стекл. Двери)",
+          "shortDescription": "Шкаф для документов (2 стекл. Двери) ALTO",
           "description": ""
         },
         "44": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Шкаф для документов (ниша, 4 двери)",
+          "shortDescription": "Шкаф для документов (ниша, 4 двери) ALTO",
           "description": ""
         },
         "45": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Шкаф для документов (4 вдери)",
+          "shortDescription": "Шкаф для документов (4 вдери) ALTO",
           "description": ""
         },
         "46": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Шкаф для документов (2 двери)",
+          "shortDescription": "Шкаф для документов (2 двери) ALTO",
           "description": ""
         },
         "47": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды ALTO",
           "description": ""
         },
         "48": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Стол письменный",
+          "shortDescription": "Стол письменный CORNER",
           "description": ""
         },
         "49": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Стол с тумбой",
+          "shortDescription": "Стол с тумбой CORNER",
           "description": ""
         },
         "50": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Брифинг-приставка",
+          "shortDescription": "Брифинг-приставка CORNER",
           "description": ""
         },
         "51": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Стол для переговоров",
+          "shortDescription": "Стол для переговоров CORNER",
           "description": ""
         },
         "52": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Кофейный столик",
+          "shortDescription": "Кофейный столик CORNER",
           "description": ""
         },
         "53": {
-          "name": "Ish stoli",
-          "shortDescription": "",
+          "name": "Тумба мобильная (3 ящика)",
+          "shortDescription": "Тумба мобильная (3 ящика) CORNER",
           "description": ""
         },
         "54": {
-          "name": "Bench-stol, ikki kishilik",
-          "shortDescription": "",
+          "name": "Приставная тумба",
+          "shortDescription": "Приставная тумба CORNER",
           "description": ""
         },
         "55": {
-          "name": "Ish stansiyasi (kichik)",
-          "shortDescription": "",
+          "name": "Шкаф для документов (2 двери, 2 стек.)",
+          "shortDescription": "Шкаф для документов (2 двери, 2 стек.) CORNER",
           "description": ""
         },
         "56": {
-          "name": "Ko‘chma tumba",
-          "shortDescription": "",
+          "name": "Шкаф для документов (2 стекл. двери)",
+          "shortDescription": "Шкаф для документов (2 стекл. двери) CORNER",
           "description": ""
         },
-        "57": { "name": "Tumba", "shortDescription": "", "description": "" },
-        "58": { "name": "Tumba", "shortDescription": "", "description": "" },
+        "57": {
+          "name": "Шкаф для документов (2 сплошн.двери)",
+          "shortDescription": "Шкаф для документов (2 сплошн.двери) CORNER",
+          "description": ""
+        },
+        "58": {
+          "name": "Шкаф для документов (узкий)",
+          "shortDescription": "Шкаф для документов (узкий) CORNER",
+          "description": ""
+        },
         "59": {
-          "name": "Hujjatlar uchun tumba",
-          "shortDescription": "",
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды CORNER",
           "description": ""
         },
         "60": {
-          "name": "Hujjatlar uchun tumba",
-          "shortDescription": "",
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов CORNER",
           "description": ""
         },
         "61": {
-          "name": "Hujjatlar uchun tumba",
-          "shortDescription": "",
+          "name": "Шкаф для документов (стекл.двери)",
+          "shortDescription": "Шкаф для документов (стекл.двери) CORNER",
           "description": ""
         },
         "62": {
-          "name": "Hujjatlar uchun tumba",
-          "shortDescription": "",
+          "name": "Стол письменный",
+          "shortDescription": "Стол письменный NEW LINE",
           "description": ""
         },
         "63": {
-          "name": "Hujjatlar uchun tumba",
-          "shortDescription": "",
+          "name": "Брифинг-приставка",
+          "shortDescription": "Брифинг-приставка NEW LINE",
           "description": ""
         },
         "64": {
-          "name": "Hujjatlar uchun tumba",
-          "shortDescription": "",
+          "name": "Стол письменный (малый)",
+          "shortDescription": "Стол письменный (малый) NEW LINE",
           "description": ""
         },
         "65": {
-          "name": "Hujjatlar uchun tumba",
-          "shortDescription": "",
+          "name": "Стол письменный (средний)",
+          "shortDescription": "Стол письменный (средний) NEW LINE",
           "description": ""
         },
         "66": {
-          "name": "Hujjatlar uchun tumba",
-          "shortDescription": "",
+          "name": "Стол письменный (большой)",
+          "shortDescription": "Стол письменный (большой) NEW LINE",
           "description": ""
         },
         "67": {
-          "name": "Bo‘luvchi tokcha-stellaj",
-          "shortDescription": "",
+          "name": "Стол письменный (эргоном. Вырез)",
+          "shortDescription": "Стол письменный (эргоном. Вырез) NEW LINE",
           "description": ""
         },
         "68": {
-          "name": "Ofis stoli",
-          "shortDescription": "",
+          "name": "Стол приставной",
+          "shortDescription": "Стол приставной NEW LINE",
           "description": ""
         },
         "69": {
-          "name": "Ofis stoli",
-          "shortDescription": "",
+          "name": "Стол для переговоров",
+          "shortDescription": "Стол для переговоров NEW LINE",
           "description": ""
         },
         "70": {
-          "name": "Ofis stoli",
-          "shortDescription": "",
+          "name": "Стол журнальный",
+          "shortDescription": "Стол журнальный NEW LINE",
           "description": ""
         },
         "71": {
-          "name": "Qo‘shimcha stol",
-          "shortDescription": "",
+          "name": "Стол письменный (на метал.каркасе)",
+          "shortDescription": "Стол письменный (на метал.каркасе) NEW LINE",
           "description": ""
         },
         "72": {
-          "name": "Ofis stoli",
-          "shortDescription": "",
+          "name": "Стол письменный (на мет.каркасе эрго)",
+          "shortDescription": "Стол письменный (на мет.каркасе эрго) NEW LINE",
           "description": ""
         },
         "73": {
-          "name": "Tayanch tumbali stol",
-          "shortDescription": "",
+          "name": "Стол бенч (на метал.каркасе)",
+          "shortDescription": "Стол бенч (на метал.каркасе) NEW LINE",
           "description": ""
         },
         "74": {
-          "name": "Tayanch tumbali stol",
-          "shortDescription": "",
+          "name": "Стол приставной (на метал.каркасе)",
+          "shortDescription": "Стол приставной (на метал.каркасе) NEW LINE",
           "description": ""
         },
         "75": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол письменный (на м/к приставной)",
+          "shortDescription": "Стол письменный (на м/к приставной) NEW LINE",
           "description": ""
         },
         "76": {
-          "name": "Jurnal stoli",
-          "shortDescription": "",
+          "name": "Стол приставной (на метал.каркас эрго)",
+          "shortDescription": "Стол приставной (на метал.каркас эрго) NEW LINE",
           "description": ""
         },
         "77": {
-          "name": "Ko‘chma tumba",
-          "shortDescription": "",
+          "name": "Модуль бенч-стола (на м/к)",
+          "shortDescription": "Модуль бенч-стола (на м/к) NEW LINE",
           "description": ""
         },
         "78": {
-          "name": "Ofis tumbasi",
-          "shortDescription": "",
+          "name": "Стол приставной (на метал.каркас угл)",
+          "shortDescription": "Стол приставной (на метал.каркас угл) NEW LINE",
           "description": ""
         },
         "79": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Тумба мобильная (2 ящика)",
+          "shortDescription": "Тумба мобильная (2 ящика) NEW LINE",
           "description": ""
         },
         "80": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Тумба мобильная (3 ящика)",
+          "shortDescription": "Тумба мобильная (3 ящика) NEW LINE",
           "description": ""
         },
         "81": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Тумба приставная",
+          "shortDescription": "Тумба приставная NEW LINE",
           "description": ""
         },
         "82": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Тумба под телефон",
+          "shortDescription": "Тумба под телефон NEW LINE",
           "description": ""
         },
         "83": {
-          "name": "Ofis shkafi",
-          "shortDescription": "",
+          "name": "Греденция",
+          "shortDescription": "Греденция NEW LINE",
           "description": ""
         },
         "84": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов NEW LINE",
           "description": ""
         },
         "85": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
-          "description": "="
+          "name": "Шкаф комбинированный (с зеркалом)",
+          "shortDescription": "Шкаф комбинированный (с зеркалом) NEW LINE",
+          "description": ""
         },
         "86": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Стеллаж-перегородка",
+          "shortDescription": "Стеллаж-перегородка NEW LINE",
           "description": ""
         },
         "87": {
-          "name": "Hujjatlar shkafi",
-          "shortDescription": "",
+          "name": "Стеллаж",
+          "shortDescription": "Стеллаж NEW LINE",
           "description": ""
         },
         "88": {
-          "name": "Kiyim shkafi",
-          "shortDescription": "",
+          "name": "Подставка под системный блок",
+          "shortDescription": "Подставка под системный блок NEW LINE",
           "description": ""
         },
         "89": {
-          "name": "4 kishilik muzokara stoli",
-          "shortDescription": "",
+          "name": "Полка для клавитуры",
+          "shortDescription": "Полка для клавитуры NEW LINE",
           "description": ""
         },
         "90": {
-          "name": "4 kishilik muzokara stoli",
-          "shortDescription": "",
+          "name": "Настольный экран (перегородка)",
+          "shortDescription": "Настольный экран (перегородка) NEW LINE",
           "description": ""
         },
         "91": {
-          "name": "8 kishilik muzokara stoli",
-          "shortDescription": "",
+          "name": "Стойка ресепшен",
+          "shortDescription": "Стойка ресепшен NEW LINE",
           "description": ""
         },
         "92": {
-          "name": "10 kishilik muzokara stoli",
-          "shortDescription": "",
+          "name": "Модуль стойки ресепшен",
+          "shortDescription": "Модуль стойки ресепшен NEW LINE",
           "description": ""
         },
         "93": {
-          "name": "12 kishilik muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол ресепшен",
+          "shortDescription": "Стол ресепшен NEW LINE",
           "description": ""
         },
         "94": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол ресепшен (угловой)",
+          "shortDescription": "Стол ресепшен (угловой) NEW LINE",
           "description": ""
         },
         "95": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 1",
+          "shortDescription": "Компановка комплекта мебели 1 NEW LINE",
           "description": ""
         },
         "96": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 2",
+          "shortDescription": "Компановка комплекта мебели 2 NEW LINE",
           "description": ""
         },
         "97": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 3",
+          "shortDescription": "Компановка комплекта мебели 3 NEW LINE",
           "description": ""
         },
         "98": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 4",
+          "shortDescription": "Компановка комплекта мебели 4 NEW LINE",
           "description": ""
         },
         "99": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 5",
+          "shortDescription": "Компановка комплекта мебели 5 NEW LINE",
           "description": ""
         },
         "100": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 6",
+          "shortDescription": "Компановка комплекта мебели 6 NEW LINE",
           "description": ""
         },
         "101": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 7",
+          "shortDescription": "Компановка комплекта мебели 7 NEW LINE",
           "description": ""
         },
         "102": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 8",
+          "shortDescription": "Компановка комплекта мебели 8 NEW LINE",
           "description": ""
         },
         "103": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Компановка комплекта мебели 9",
+          "shortDescription": "Компановка комплекта мебели 9 NEW LINE",
           "description": ""
         },
         "104": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол письменный с тумбой",
+          "shortDescription": "Стол письменный с тумбой VELION",
           "description": ""
         },
         "105": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол для переговоров",
+          "shortDescription": "Стол для переговоров VELION",
           "description": ""
         },
         "106": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол приставной",
+          "shortDescription": "Стол приставной VELION",
           "description": ""
         },
         "107": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол журнальный",
+          "shortDescription": "Стол журнальный VELION",
           "description": ""
         },
         "108": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Стол центральный",
+          "shortDescription": "Стол центральный VELION",
           "description": ""
         },
         "109": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Тумба",
+          "shortDescription": "Тумба VELION",
           "description": ""
         },
         "110": {
-          "name": "Boshlang‘ich modul",
-          "shortDescription": "",
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов VELION",
           "description": ""
         },
         "111": {
-          "name": "O‘tuvchi modul",
-          "shortDescription": "",
+          "name": "Шкаф для документов (1 дверь, 4 полок)",
+          "shortDescription": "Шкаф для документов (1 дверь, 4 полок) VELION",
           "description": ""
         },
         "112": {
-          "name": "O‘tuvchi modul",
-          "shortDescription": "",
+          "name": "Шкаф для документов (2 дверь, 2 полки)",
+          "shortDescription": "Шкаф для документов (2 дверь, 2 полки) VELION",
           "description": ""
         },
         "113": {
-          "name": "Muzokara stoli",
-          "shortDescription": "",
+          "name": "Шкаф для документов (1 дверь, 2 полки)",
+          "shortDescription": "Шкаф для документов (1 дверь, 2 полки) VELION",
           "description": ""
         },
         "114": {
-          "name": "Burchakli o‘tuvchi modul",
-          "shortDescription": "",
+          "name": "Шкаф для документов (2 двери)",
+          "shortDescription": "Шкаф для документов (2 двери) VELION",
           "description": ""
         },
         "115": {
-          "name": "Yakunlovchi modul",
-          "shortDescription": "",
+          "name": "Шкаф для документов (1 дверь, 1 ал. Проф)",
+          "shortDescription": "Шкаф для документов (1 дверь, 1 ал. Проф) VELION",
           "description": ""
         },
         "116": {
-          "name": "Burchakli yakunlovchi modul",
-          "shortDescription": "",
+          "name": "Шкаф для документов (3 двери)",
+          "shortDescription": "Шкаф для документов (3 двери) VELION",
           "description": ""
         },
         "117": {
-          "name": "Yakunlovchi modul",
-          "shortDescription": "",
+          "name": "Шкаф для документов (1 дверь)",
+          "shortDescription": "Шкаф для документов (1 дверь) VELION",
+          "description": ""
+        },
+        "118": {
+          "name": "Шкаф для документов (низкий, 2 двери)",
+          "shortDescription": "Шкаф для документов (низкий, 2 двери) VELION",
+          "description": ""
+        },
+        "119": {
+          "name": "Шкаф для документов (2 двери и 2 полки)",
+          "shortDescription": "Шкаф для документов (2 двери и 2 полки) VELION",
+          "description": ""
+        },
+        "120": {
+          "name": "Шкаф для документов (4 двери)",
+          "shortDescription": "Шкаф для документов (4 двери) VELION",
+          "description": ""
+        },
+        "121": {
+          "name": "Шкаф для документов (2 двери, 4 полки)",
+          "shortDescription": "Шкаф для документов (2 двери, 4 полки) VELION",
+          "description": ""
+        },
+        "122": {
+          "name": "Шкаф для документов (4 двери, 2 полки)",
+          "shortDescription": "Шкаф для документов (4 двери, 2 полки) VELION",
+          "description": ""
+        },
+        "123": {
+          "name": "Шкаф для документов (2 двери, 2 полки)",
+          "shortDescription": "Шкаф для документов (2 двери, 2 полки) VELION",
+          "description": ""
+        },
+        "124": {
+          "name": "Шкаф для документов (2 дверь, 2 ал. Проф)",
+          "shortDescription": "Шкаф для документов (2 дверь, 2 ал. Проф) VELION",
+          "description": ""
+        },
+        "125": {
+          "name": "Шкаф для документов (6 дверц)",
+          "shortDescription": "Шкаф для документов (6 дверц) VELION",
+          "description": ""
+        },
+        "126": {
+          "name": "Шкаф для одежды (2 двери)",
+          "shortDescription": "Шкаф для одежды (2 двери) VELION",
+          "description": ""
+        },
+        "127": {
+          "name": "Компановка комплекта мебели 1",
+          "shortDescription": "Компановка комплекта мебели 1 VELION",
+          "description": ""
+        },
+        "128": {
+          "name": "Компановка комплекта мебели 2",
+          "shortDescription": "Компановка комплекта мебели 2 VELION",
+          "description": ""
+        },
+        "129": {
+          "name": "Компановка комплекта мебели 3",
+          "shortDescription": "Компановка комплекта мебели 3 VELION",
+          "description": ""
+        },
+        "130": {
+          "name": "Стол письменный",
+          "shortDescription": "Стол письменный LINE",
+          "description": ""
+        },
+        "131": {
+          "name": "Брифинг-приставка",
+          "shortDescription": "Брифинг-приставка LINE",
+          "description": ""
+        },
+        "132": {
+          "name": "Стол для переговоров",
+          "shortDescription": "Стол для переговоров LINE",
+          "description": ""
+        },
+        "133": {
+          "name": "Стол журнальный",
+          "shortDescription": "Стол журнальный LINE",
+          "description": ""
+        },
+        "134": {
+          "name": "Тумба",
+          "shortDescription": "Тумба LINE",
+          "description": ""
+        },
+        "135": {
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов LINE",
+          "description": ""
+        },
+        "136": {
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды LINE",
+          "description": ""
+        },
+        "137": {
+          "name": "Стол письменный (на метал.каркасе)",
+          "shortDescription": "Стол письменный (на метал.каркасе) RIFT",
+          "description": ""
+        },
+        "138": {
+          "name": "Стол письменный с тумбой (на метал.каркасе)",
+          "shortDescription": "Стол письменный с тумбой (на метал.каркасе) RIFT",
+          "description": ""
+        },
+        "139": {
+          "name": "Стол бенч (на метал.каркасе)",
+          "shortDescription": "Стол бенч (на метал.каркасе) RIFT",
+          "description": ""
+        },
+        "140": {
+          "name": "Брифинг-приставка (на метал.каркасе)",
+          "shortDescription": "Брифинг-приставка (на метал.каркасе) RIFT",
+          "description": ""
+        },
+        "141": {
+          "name": "Стол для переговоров (на метал.каркасе)",
+          "shortDescription": "Стол для переговоров (на метал.каркасе) RIFT",
+          "description": ""
+        },
+        "142": {
+          "name": "Тумба мобильная",
+          "shortDescription": "Тумба мобильная RIFT",
+          "description": ""
+        },
+        "143": {
+          "name": "Тумба офисная",
+          "shortDescription": "Тумба офисная RIFT",
+          "description": ""
+        },
+        "144": {
+          "name": "Шкаф комбинированный (на метал.каркасе)",
+          "shortDescription": "Шкаф комбинированный (на метал.каркасе) RIFT",
+          "description": ""
+        },
+        "145": {
+          "name": "Шкаф для документов (на метал.каркасе)",
+          "shortDescription": "Шкаф для документов (на метал.каркасе) RIFT",
+          "description": ""
+        },
+        "146": {
+          "name": "Компановка комплекта мебели 1",
+          "shortDescription": "Компановка комплекта мебели 1 RIFT",
+          "description": ""
+        },
+        "147": {
+          "name": "Компановка комплекта мебели 2",
+          "shortDescription": "Компановка комплекта мебели 2 RIFT",
+          "description": ""
+        },
+        "148": {
+          "name": "Компановка комплекта мебели 3",
+          "shortDescription": "Компановка комплекта мебели 3 RIFT",
+          "description": ""
+        },
+        "149": {
+          "name": "Компановка комплекта мебели 4",
+          "shortDescription": "Компановка комплекта мебели 4 RIFT",
+          "description": ""
+        },
+        "150": {
+          "name": "Компановка комплекта мебели 5",
+          "shortDescription": "Компановка комплекта мебели 5 RIFT",
+          "description": ""
+        },
+        "151": {
+          "name": "Компановка комплекта мебели 6",
+          "shortDescription": "Компановка комплекта мебели 6 RIFT",
+          "description": ""
+        },
+        "152": {
+          "name": "Стол рабочий (на метал.каркасе)",
+          "shortDescription": "Стол рабочий (на метал.каркасе) GENESIS",
+          "description": ""
+        },
+        "153": {
+          "name": "Бенч-стол, двухсторонний (на метал.каркасе)",
+          "shortDescription": "Бенч-стол, двухсторонний (на метал.каркасе) GENESIS",
+          "description": ""
+        },
+        "154": {
+          "name": "Стол рабочий с тумбой  (на метал.каркасе)",
+          "shortDescription": "Стол рабочий с тумбой  (на метал.каркасе) GENESIS",
+          "description": ""
+        },
+        "155": {
+          "name": "Брифинг-приставка (на метал.каркасе)",
+          "shortDescription": "Брифинг-приставка (на метал.каркасе) GENESIS",
+          "description": ""
+        },
+        "156": {
+          "name": "Рабочая станция (малая) (на метал.каркасе)",
+          "shortDescription": "Рабочая станция (малая) (на метал.каркасе) GENESIS",
+          "description": ""
+        },
+        "157": {
+          "name": "Рабочая станция (на метал.каркасе)",
+          "shortDescription": "Рабочая станция (на метал.каркасе) GENESIS",
+          "description": ""
+        },
+        "158": {
+          "name": "Модуль двойной стол (на метал.каркасе)",
+          "shortDescription": "Модуль двойной стол (на метал.каркасе) GENESIS",
+          "description": ""
+        },
+        "159": {
+          "name": "Тумба",
+          "shortDescription": "Тумба GENESIS",
+          "description": ""
+        },
+        "160": {
+          "name": "Тумба мобильная",
+          "shortDescription": "Тумба мобильная GENESIS",
+          "description": ""
+        },
+        "161": {
+          "name": "Тумба офисная",
+          "shortDescription": "Тумба офисная GENESIS",
+          "description": ""
+        },
+        "162": {
+          "name": "Тумба для документов",
+          "shortDescription": "Тумба для документов GENESIS",
+          "description": ""
+        },
+        "163": {
+          "name": "Тумба для документов (алюм. фасад)",
+          "shortDescription": "Тумба для документов (алюм. фасад) GENESIS",
+          "description": ""
+        },
+        "164": {
+          "name": "Шкаф офисный",
+          "shortDescription": "Шкаф офисный GENESIS",
+          "description": ""
+        },
+        "165": {
+          "name": "Шкаф офисный (алюм. фасад)",
+          "shortDescription": "Шкаф офисный (алюм. фасад) GENESIS",
+          "description": ""
+        },
+        "166": {
+          "name": "Шкаф комбинированный",
+          "shortDescription": "Шкаф комбинированный GENESIS",
+          "description": ""
+        },
+        "167": {
+          "name": "Шкаф комбинированный (алюм. фасад)",
+          "shortDescription": "Шкаф комбинированный (алюм. фасад) GENESIS",
+          "description": ""
+        },
+        "168": {
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов GENESIS",
+          "description": ""
+        },
+        "169": {
+          "name": "Стеллаж встраиваемый",
+          "shortDescription": "Стеллаж встраиваемый GENESIS",
+          "description": ""
+        },
+        "170": {
+          "name": "Ресепшен",
+          "shortDescription": "Ресепшен GENESIS",
+          "description": ""
+        },
+        "171": {
+          "name": "Компановка комплекта мебели 1",
+          "shortDescription": "Компановка комплекта мебели 1 GENESIS",
+          "description": ""
+        },
+        "172": {
+          "name": "Компановка комплекта мебели 2",
+          "shortDescription": "Компановка комплекта мебели 2 GENESIS",
+          "description": ""
+        },
+        "173": {
+          "name": "Компановка комплекта мебели 3",
+          "shortDescription": "Компановка комплекта мебели 3 GENESIS",
+          "description": ""
+        },
+        "174": {
+          "name": "Компановка комплекта мебели 4",
+          "shortDescription": "Компановка комплекта мебели 4 GENESIS",
+          "description": ""
+        },
+        "175": {
+          "name": "Компановка комплекта мебели 5",
+          "shortDescription": "Компановка комплекта мебели 5 GENESIS",
+          "description": ""
+        },
+        "176": {
+          "name": "Компановка комплекта мебели 6",
+          "shortDescription": "Компановка комплекта мебели 6 GENESIS",
+          "description": ""
+        },
+        "177": {
+          "name": "Компановка комплекта мебели 7",
+          "shortDescription": "Компановка комплекта мебели 7 GENESIS",
+          "description": ""
+        },
+        "178": {
+          "name": "Компановка комплекта мебели 8",
+          "shortDescription": "Компановка комплекта мебели 8 GENESIS",
+          "description": ""
+        },
+        "179": {
+          "name": "Компановка комплекта мебели 9",
+          "shortDescription": "Компановка комплекта мебели 9 GENESIS",
+          "description": ""
+        },
+        "180": {
+          "name": "Стол с тумбой (на метал.каркасе)",
+          "shortDescription": "Стол с тумбой (на метал.каркасе) DRIVE",
+          "description": ""
+        },
+        "181": {
+          "name": "Стол офисный (на метал.каркасе)",
+          "shortDescription": "Стол офисный (на метал.каркасе) DRIVE",
+          "description": ""
+        },
+        "182": {
+          "name": "Брифинг-приставка (на метал.каркасе)",
+          "shortDescription": "Брифинг-приставка (на метал.каркасе) DRIVE",
+          "description": ""
+        },
+        "183": {
+          "name": "Стол переговоров (на метал.каркасе)",
+          "shortDescription": "Стол переговоров (на метал.каркасе) DRIVE",
+          "description": ""
+        },
+        "184": {
+          "name": "Рабочая станция на 2 места (на метал.к-се)",
+          "shortDescription": "Рабочая станция на 2 места (на метал.к-се) DRIVE",
+          "description": ""
+        },
+        "185": {
+          "name": "Рабочая станция на 4 места (на метал.к-се)",
+          "shortDescription": "Рабочая станция на 4 места (на метал.к-се) DRIVE",
+          "description": ""
+        },
+        "186": {
+          "name": "Рабочая станция на 2 места с тумбой",
+          "shortDescription": "Рабочая станция на 2 места с тумбой DRIVE",
+          "description": ""
+        },
+        "187": {
+          "name": "Стол офисный",
+          "shortDescription": "Стол офисный DRIVE",
+          "description": ""
+        },
+        "188": {
+          "name": "Тумба мобильная",
+          "shortDescription": "Тумба мобильная DRIVE",
+          "description": ""
+        },
+        "189": {
+          "name": "Тумба офисная",
+          "shortDescription": "Тумба офисная DRIVE",
+          "description": ""
+        },
+        "190": {
+          "name": "Тумба подвесная",
+          "shortDescription": "Тумба подвесная DRIVE",
+          "description": ""
+        },
+        "191": {
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов DRIVE",
+          "description": ""
+        },
+        "192": {
+          "name": "Шкаф для документов (алюм. фасад)",
+          "shortDescription": "Шкаф для документов (алюм. фасад) DRIVE",
+          "description": ""
+        },
+        "193": {
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды DRIVE",
+          "description": ""
+        },
+        "194": {
+          "name": "Шкаф комбинированный",
+          "shortDescription": "Шкаф комбинированный DRIVE",
+          "description": ""
+        },
+        "195": {
+          "name": "Стол офисный (на метал.каркасе)",
+          "shortDescription": "Стол офисный (на метал.каркасе) ART VISION",
+          "description": ""
+        },
+        "196": {
+          "name": "Бенч-стол с тумбой (на метал.каркасе)",
+          "shortDescription": "Бенч-стол с тумбой (на метал.каркасе) ART VISION",
+          "description": ""
+        },
+        "197": {
+          "name": "Бенч-стол 2-ой с тумбой (на метал. каркасе)",
+          "shortDescription": "Бенч-стол 2-ой с тумбой (на метал. каркасе) ART VISION",
+          "description": ""
+        },
+        "198": {
+          "name": "Брифинг-приставка",
+          "shortDescription": "Брифинг-приставка ART VISION",
+          "description": ""
+        },
+        "199": {
+          "name": "Модульный стол",
+          "shortDescription": "Модульный стол ART VISION",
+          "description": ""
+        },
+        "200": {
+          "name": "Модульный стол, двойной",
+          "shortDescription": "Модульный стол, двойной ART VISION",
+          "description": ""
+        },
+        "201": {
+          "name": "Тумба мобильная",
+          "shortDescription": "Тумба мобильная ART VISION",
+          "description": ""
+        },
+        "202": {
+          "name": "Тумба опорная",
+          "shortDescription": "Тумба опорная ART VISION",
+          "description": ""
+        },
+        "203": {
+          "name": "Шкаф-стеллаж торцевой",
+          "shortDescription": "Шкаф-стеллаж торцевой ART VISION",
+          "description": ""
+        },
+        "204": {
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов ART VISION",
+          "description": ""
+        },
+        "205": {
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды ART VISION",
+          "description": ""
+        },
+        "206": {
+          "name": "Шкаф стеллаж",
+          "shortDescription": "Шкаф стеллаж ART VISION",
+          "description": ""
+        },
+        "207": {
+          "name": "Стол офисный",
+          "shortDescription": "Стол офисный METAR",
+          "description": ""
+        },
+        "208": {
+          "name": "Приставной стол",
+          "shortDescription": "Приставной стол METAR",
+          "description": ""
+        },
+        "209": {
+          "name": "Стол для переговоров",
+          "shortDescription": "Стол для переговоров NEGOZIATORE",
+          "description": ""
+        },
+        "210": {
+          "name": "Начальный модуль",
+          "shortDescription": "Начальный модуль NEGOZIATORE",
+          "description": ""
+        },
+        "211": {
+          "name": "Проходной модуль",
+          "shortDescription": "Проходной модуль NEGOZIATORE",
+          "description": ""
+        },
+        "212": {
+          "name": "Проходной-угловой модуль",
+          "shortDescription": "Проходной-угловой модуль NEGOZIATORE",
+          "description": ""
+        },
+        "213": {
+          "name": "Завершающий модуль",
+          "shortDescription": "Завершающий модуль NEGOZIATORE",
+          "description": ""
+        },
+        "214": {
+          "name": "Завершающий-угловой модуль",
+          "shortDescription": "Завершающий-угловой модуль NEGOZIATORE",
+          "description": ""
+        },
+        "215": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный VESTA",
+          "description": ""
+        },
+        "216": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный ALTAGAMMA",
+          "description": ""
+        },
+        "217": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный GOLIATH",
+          "description": ""
+        },
+        "218": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный QUEBEC",
+          "description": ""
+        },
+        "219": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный HAVANA",
+          "description": ""
+        },
+        "220": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный ZION",
+          "description": ""
+        },
+        "221": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный FLEX",
+          "description": ""
+        },
+        "222": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный NEGOZIATORE LITE",
+          "description": ""
+        },
+        "223": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный SHIFT",
+          "description": ""
+        },
+        "224": {
+          "name": "Стол переговорный",
+          "shortDescription": "Стол переговорный ANCONA",
+          "description": ""
+        },
+        "225": {
+          "name": "Стол офисный",
+          "shortDescription": "Стол офисный ONIX",
+          "description": ""
+        },
+        "226": {
+          "name": "Модульный стол",
+          "shortDescription": "Модульный стол ONIX",
+          "description": ""
+        },
+        "227": {
+          "name": "Модульная тумба (приставная)",
+          "shortDescription": "Модульная тумба (приставная) ONIX",
+          "description": ""
+        },
+        "228": {
+          "name": "Стол комбинированный",
+          "shortDescription": "Стол комбинированный LOFTIS",
+          "description": ""
+        },
+        "229": {
+          "name": "Стол рабочий",
+          "shortDescription": "Стол рабочий LOFTIS",
+          "description": ""
+        },
+        "230": {
+          "name": "Рабочая станция",
+          "shortDescription": "Рабочая станция AESTHETICS",
+          "description": ""
+        },
+        "231": {
+          "name": "Стол рабочий",
+          "shortDescription": "Стол рабочий IDEA",
+          "description": ""
+        },
+        "232": {
+          "name": "Стол рабочий",
+          "shortDescription": "Стол рабочий ERGOLINE",
+          "description": ""
+        },
+        "233": {
+          "name": "Система эргономичных столов",
+          "shortDescription": "Система эргономичных столов ERGOLINE",
+          "description": ""
+        },
+        "234": {
+          "name": "Стол офисный",
+          "shortDescription": "Стол офисный TESS",
+          "description": ""
+        },
+        "235": {
+          "name": "Рабочая станция",
+          "shortDescription": "Рабочая станция BEATRIX",
+          "description": ""
+        },
+        "236": {
+          "name": "Тумба под принтер",
+          "shortDescription": "Тумба под принтер DECO RAFT",
+          "description": ""
+        },
+        "237": {
+          "name": "Шкаф для документов",
+          "shortDescription": "Шкаф для документов DECO RAFT",
+          "description": ""
+        },
+        "238": {
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды DECO RAFT",
+          "description": ""
+        },
+        "239": {
+          "name": "Шкаф комбинированный",
+          "shortDescription": "Шкаф комбинированный DECO RAFT",
+          "description": ""
+        },
+        "240": {
+          "name": "Стеллаж",
+          "shortDescription": "Стеллаж DECO RAFT",
+          "description": ""
+        },
+        "241": {
+          "name": "Тумба офисная",
+          "shortDescription": "Тумба офисная DECO RAFT",
+          "description": ""
+        },
+        "242": {
+          "name": "Операторский стол",
+          "shortDescription": "Операторский стол OPERATOR",
+          "description": ""
+        },
+        "243": {
+          "name": "Стойка ресепшен",
+          "shortDescription": "Стойка ресепшен LOUNGE",
+          "description": ""
+        },
+        "244": {
+          "name": "Тумба приставная",
+          "shortDescription": "Тумба приставная LOUNGE",
+          "description": ""
+        },
+        "245": {
+          "name": "Стойка ресепшен",
+          "shortDescription": "Стойка ресепшен PARAMETRIUM",
+          "description": ""
+        },
+        "246": {
+          "name": "Шкаф",
+          "shortDescription": "Шкаф PARAMETRIUM",
+          "description": ""
+        },
+        "247": {
+          "name": "Настенное панно",
+          "shortDescription": "Настенное панно PARAMETRIUM",
+          "description": ""
+        },
+        "248": {
+          "name": "Журнальные столы",
+          "shortDescription": "Журнальные столы GAU",
+          "description": ""
+        },
+        "249": {
+          "name": "Журнальные столы",
+          "shortDescription": "Журнальные столы CLICK",
+          "description": ""
+        },
+        "250": {
+          "name": "Кофейный столик",
+          "shortDescription": "Кофейный столик ZEO",
+          "description": ""
+        },
+        "251": {
+          "name": "Журнальный столик",
+          "shortDescription": "Журнальный столик STIAN",
+          "description": ""
+        },
+        "252": {
+          "name": "Журнальный столик",
+          "shortDescription": "Журнальный столик CLICK LITE",
+          "description": ""
+        },
+        "253": {
+          "name": "Журнальный столик",
+          "shortDescription": "Журнальный столик TURN",
+          "description": ""
+        },
+        "254": {
+          "name": "Журнальный столик",
+          "shortDescription": "Журнальный столик DOM",
+          "description": ""
+        },
+        "255": {
+          "name": "Кофейный столик",
+          "shortDescription": "Кофейный столик MEINPOSTEN",
+          "description": ""
+        },
+        "256": {
+          "name": "Кофейный столик",
+          "shortDescription": "Кофейный столик MOBLE",
+          "description": ""
+        },
+        "257": {
+          "name": "Кофейный столик",
+          "shortDescription": "Кофейный столик COCKTAIL",
+          "description": ""
+        },
+        "258": {
+          "name": "Журнальный столик",
+          "shortDescription": "Журнальный столик GLOBB",
+          "description": ""
+        },
+        "259": {
+          "name": "Кровать двуспальная",
+          "shortDescription": "Кровать двуспальная MALM",
+          "description": ""
+        },
+        "260": {
+          "name": "Кровать двуспальная с выдв. 2 ящиками",
+          "shortDescription": "Кровать двуспальная с выдв. 2 ящиками MALM",
+          "description": ""
+        },
+        "261": {
+          "name": "Кровать двуспальная с выдв. 4 ящиками",
+          "shortDescription": "Кровать двуспальная с выдв. 4 ящиками MALM",
+          "description": ""
+        },
+        "262": {
+          "name": "Кровать двуспальная с мягк. Обивкой",
+          "shortDescription": "Кровать двуспальная с мягк. Обивкой MALM",
+          "description": ""
+        },
+        "263": {
+          "name": "Кровать двуспальная с мягк выдв. 2 ящиками",
+          "shortDescription": "Кровать двуспальная с мягк выдв. 2 ящиками MALM",
+          "description": ""
+        },
+        "264": {
+          "name": "Кровать двуспальная с мягк выдв. 4 ящиками",
+          "shortDescription": "Кровать двуспальная с мягк выдв. 4 ящиками MALM",
+          "description": ""
+        },
+        "265": {
+          "name": "Кровать односпальная",
+          "shortDescription": "Кровать односпальная MALM",
+          "description": ""
+        },
+        "266": {
+          "name": "Кровать односпальаня с выдв. 2 ящиками",
+          "shortDescription": "Кровать односпальаня с выдв. 2 ящиками MALM",
+          "description": ""
+        },
+        "267": {
+          "name": "Кровать односпальная с выдв. 4 ящиками",
+          "shortDescription": "Кровать односпальная с выдв. 4 ящиками MALM",
+          "description": ""
+        },
+        "268": {
+          "name": "Кровать односпальная с мягк. обивкой",
+          "shortDescription": "Кровать односпальная с мягк. обивкой MALM",
+          "description": ""
+        },
+        "269": {
+          "name": "Письменный стол",
+          "shortDescription": "Письменный стол MALM",
+          "description": ""
+        },
+        "270": {
+          "name": "Пиьсменный стол с выдв.панелью",
+          "shortDescription": "Пиьсменный стол с выдв.панелью MALM",
+          "description": ""
+        },
+        "271": {
+          "name": "Туалетный столик",
+          "shortDescription": "Туалетный столик MALM",
+          "description": ""
+        },
+        "272": {
+          "name": "Тумба прикроватная",
+          "shortDescription": "Тумба прикроватная MALM",
+          "description": ""
+        },
+        "273": {
+          "name": "Комод",
+          "shortDescription": "Комод MALM",
+          "description": ""
+        },
+        "274": {
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды MALM",
+          "description": ""
+        },
+        "275": {
+          "name": "Кровать монтессори",
+          "shortDescription": "Кровать монтессори COZY",
+          "description": ""
+        },
+        "276": {
+          "name": "Шкаф для одежды",
+          "shortDescription": "Шкаф для одежды COZY",
+          "description": ""
+        },
+        "277": {
+          "name": "Комод",
+          "shortDescription": "Комод COZY",
+          "description": ""
+        },
+        "278": {
+          "name": "Зеркало",
+          "shortDescription": "Зеркало COZY",
+          "description": ""
+        },
+        "279": {
+          "name": "Стол рабочий",
+          "shortDescription": "Стол рабочий COZY",
+          "description": ""
+        },
+        "280": {
+          "name": "Кровать односпальная",
+          "shortDescription": "Кровать односпальная FIONA",
+          "description": ""
+        },
+        "281": {
+          "name": "Тумба прикроватная",
+          "shortDescription": "Тумба прикроватная FIONA",
+          "description": ""
+        },
+        "282": {
+          "name": "Рабочая зона",
+          "shortDescription": "Рабочая зона FIONA",
+          "description": ""
+        },
+        "283": {
+          "name": "Комод",
+          "shortDescription": "Комод FIONA",
+          "description": ""
+        },
+        "284": {
+          "name": "Шкаф",
+          "shortDescription": "Шкаф FIONA",
+          "description": ""
+        },
+        "285": {
+          "name": "Кровать монтессори",
+          "shortDescription": "Кровать монтессори DILIA",
+          "description": ""
+        },
+        "286": {
+          "name": "Комод",
+          "shortDescription": "Комод DILIA",
+          "description": ""
+        },
+        "287": {
+          "name": "Шкаф",
+          "shortDescription": "Шкаф DILIA",
+          "description": ""
+        },
+        "288": {
+          "name": "Кровать монтессори",
+          "shortDescription": "Кровать монтессори MIA",
+          "description": ""
+        },
+        "289": {
+          "name": "Комод",
+          "shortDescription": "Комод MIA",
+          "description": ""
+        },
+        "290": {
+          "name": "Шкаф",
+          "shortDescription": "Шкаф MIA",
+          "description": ""
+        },
+        "291": {
+          "name": "Кровать",
+          "shortDescription": "Кровать SWEET",
+          "description": ""
+        },
+        "292": {
+          "name": "Комод",
+          "shortDescription": "Комод SWEET",
+          "description": ""
+        },
+        "293": {
+          "name": "Органайзер для комода",
+          "shortDescription": "Органайзер для комода SWEET",
+          "description": ""
+        },
+        "294": {
+          "name": "Шкаф",
+          "shortDescription": "Шкаф SWEET",
+          "description": ""
+        },
+        "295": {
+          "name": "Кровать",
+          "shortDescription": "Кровать LEGO",
+          "description": ""
+        },
+        "296": {
+          "name": "Шкаф кухонный",
+          "shortDescription": "Шкаф кухонный",
+          "description": ""
+        },
+        "297": {
+          "name": "Шкаф для кофемашины",
+          "shortDescription": "Шкаф для кофемашины",
           "description": ""
         }
       }
@@ -905,33 +1832,213 @@
     },
     "explore": "Tadqiq qiling",
     "items": {
-      "artVision": {
-        "name": "Art Vision Kolleksiyasi",
-        "description": "ART VISION — ish zonalarini jihozlash uchun zamonaviy ofis mebeli tizimi. Kolleksiya modulli tamoyilga asoslangan va turli xil makon konfiguratsiyalarini shakllantirishga imkon beradi. Konstruksiya ashipmaya chidamli qirrali LDSP/LMDF dan tayyorlangan va original geometrik shakldagi metall tayanchlarga o'rnatilgan. Seriya ish stollarini, bench-tizimlarni, tumbalarni va rahbar kabineti yechimlarini o'z ichiga oladi, bu esa ofisni yagona arxitektura uslubida jihozlash imkonini beradi."
+      "ueclid": {
+        "name": "EUCLID",
+        "description": ""
       },
-      "drive": {
-        "name": "Drive Kolleksiyasi",
-        "description": "DRIVE — rahbar kabineti, xodimlar ish joylari va muzokara zonalarini kompleks jihozlash uchun ofis mebeli seriyasi. Kolleksiyaning o'ziga xos xususiyati — trapetsiyasimon metall tayanchlar va stol yuzalarining qat'iy geometriyasi bo'lib, zamonaviy ishbilarmonlik interyerini shakllantiradi. Ish yuzalari qalinlashtirilgan mebel plitasidan tayyorlangan va simlarni qulay tartibga solish uchun kabel chiqishlari bilan jihozlangan. Konstruksiya yuqori mustahkamlikdagi metall tayanchlar va har qanday pol qoplamalarida barqarorlik uchun sozlanuvchi oyoqlarni o'z ichiga oladi. Seriya saqlash tizimlari va operativ mebel bilan oson integratsiyalanadi, ofisni yagona uslubda jihozlash imkonini beradi — rahbar kabinetidan open-space zonalarigacha."
-      },
-      "genesis": {
-        "name": "Genesis Kolleksiyasi",
-        "description": "GENESIS — boshqaruv makonlari uchun zamonaviy Hi-Tech arxitekturadagi kabinet seriyasi. Aniq geometriya, trapetsiyasimon metall tayanchlar va \"suzuvchi\" stol yuzasi effekti ifodali zamonaviy interyerni shakllantiradi. Ish yuzalari qiyshiq frezerlangan qirrali LMDF/LDSP dan tayyorlangan bo'lib, ko'rinadigan qirrasiz yaxlit monolitik geometriyani ta'minlaydi. Metall karkasi konstruksiya mustahkamligini va kundalik foydalanishdagi barqarorlikni oshiradi. Seriya kabinet va muzokara zonasini yagona uslubda to'liq jihozlash imkonini beradi. Zamonaviy mebel arxitekturasi, funksionallik va uzoq muddatli foydalanish muhim bo'lgan loyihalar uchun yechim."
+      "rectangle": {
+        "name": "RECTANGLE",
+        "description": ""
       },
       "alto": {
-        "name": "Alto Kolleksiyasi",
-        "description": "ALTO — korporativ va boshqaruv makonlari uchun kabinet seriyasi. Ikki rangli dizayn qat'iy, zamonaviy ishbilarmonlik uslubini shakllantiradi. Konstruksiya aşınmaya chidamli qoplamali LDSP/LMDF dan tayyorlangan, qalinlashtirilgan stol yuzalari kundalik yuklamada mustahkamlik va barqarorlikni ta'minlaydi. Metall furnitura va sozlanuvchi tayanchlar uzoq muddatli foydalanish uchun mo'ljallangan. Seriya stollar, muzokara yechimlari, tumba va shkaf guruhlarini o'z ichiga oladi — kabinet yagona uslubda to'liq jihozlanadi. Ishonchlilik va nazorat qilinadigan byudjetga yo'naltirilgan kompaniyalar uchun oqilona tanlov."
+        "name": "ALTO",
+        "description": ""
+      },
+      "corner": {
+        "name": "CORNER",
+        "description": ""
+      },
+      "new-line": {
+        "name": "NEW LINE",
+        "description": ""
+      },
+      "velion": {
+        "name": "VELION",
+        "description": ""
+      },
+      "line": {
+        "name": "LINE",
+        "description": ""
+      },
+      "rift": {
+        "name": "RIFT",
+        "description": ""
+      },
+      "genesis": {
+        "name": "GENESIS",
+        "description": ""
+      },
+      "drive": {
+        "name": "DRIVE",
+        "description": ""
+      },
+      "art-vision": {
+        "name": "ART VISION",
+        "description": ""
       },
       "metar": {
-        "name": "Metar Kolleksiyasi",
-        "description": "METAR — premium darajadagi boshqaruv makonlari uchun kabinet seriyasi. Aniq arxitektura shakllari va ifodali geometriya kuchli vizual urg'u yaratadi va obro'li ishbilarmonlik interyerini shakllantiradi. Konstruksiya qimmatbaho yog'och shponi bilan MDF va metall elementlarni birlashtiradi, konstruksiya mustahkamligi va uzoq muddatli foydalanishni ta'minlaydi. Kolleksiyaning o'ziga xos detali — o'rnatilgan kabel-menejment va USB chiqishlari bilan jihozlangan stol yuzasining xarakterli chizig'i. Seriya kabinet va muhokama zonasini yagona arxitekturada tashkil etish imkonini beradi. Kabinet vakolatxona darajasi, funksionallik va taniqli dizayn muhim bo'lgan kompaniyalar uchun yechim."
+        "name": "METAR",
+        "description": ""
       },
       "negoziatore": {
-        "name": "Negoziatore Kolleksiyasi",
-        "description": "NEGOZIATORE — mustahkam metall karkasli LDSP/LMDF ni birlashtiradigan zamonaviy modulli muzokara stollari kolleksiyasi. Minimalistik dizayn, ranglarning keng tanlovi va o'rnatilgan rozetkalar hamda kabel-menejmentni o'z ichiga olgan funksionallik bilan ajralib turadi. Har qanday kattalikdagi muzokara xonalari uchun mos."
+        "name": "NEGOZIATORE",
+        "description": ""
       },
-      "vestar": {
-        "name": "Vestar Kolleksiyasi",
-        "description": "Mutaxassislik konferentsiya va uchrashuvlar jadvali"
+      "vesta": {
+        "name": "VESTA",
+        "description": ""
+      },
+      "altagamma": {
+        "name": "ALTAGAMMA",
+        "description": ""
+      },
+      "goliath": {
+        "name": "GOLIATH",
+        "description": ""
+      },
+      "quebec": {
+        "name": "QUEBEC",
+        "description": ""
+      },
+      "havana": {
+        "name": "HAVANA",
+        "description": ""
+      },
+      "zion": {
+        "name": "ZION",
+        "description": ""
+      },
+      "flex": {
+        "name": "FLEX",
+        "description": ""
+      },
+      "negoziatore-lite": {
+        "name": "NEGOZIATORE LITE",
+        "description": ""
+      },
+      "shift": {
+        "name": "SHIFT",
+        "description": ""
+      },
+      "ancona": {
+        "name": "ANCONA",
+        "description": ""
+      },
+      "onix": {
+        "name": "ONIX",
+        "description": ""
+      },
+      "loftis": {
+        "name": "LOFTIS",
+        "description": ""
+      },
+      "aesthetics": {
+        "name": "AESTHETICS",
+        "description": ""
+      },
+      "idea": {
+        "name": "IDEA",
+        "description": ""
+      },
+      "ergoline": {
+        "name": "ERGOLINE",
+        "description": ""
+      },
+      "tess": {
+        "name": "TESS",
+        "description": ""
+      },
+      "beatrix": {
+        "name": "BEATRIX",
+        "description": ""
+      },
+      "deco-raft": {
+        "name": "DECO RAFT",
+        "description": ""
+      },
+      "operator": {
+        "name": "OPERATOR",
+        "description": ""
+      },
+      "lounge": {
+        "name": "LOUNGE",
+        "description": ""
+      },
+      "parametrium": {
+        "name": "PARAMETRIUM",
+        "description": ""
+      },
+      "gau": {
+        "name": "GAU",
+        "description": ""
+      },
+      "click": {
+        "name": "CLICK",
+        "description": ""
+      },
+      "zeo": {
+        "name": "ZEO",
+        "description": ""
+      },
+      "stian": {
+        "name": "STIAN",
+        "description": ""
+      },
+      "click-lite": {
+        "name": "CLICK LITE",
+        "description": ""
+      },
+      "turn": {
+        "name": "TURN",
+        "description": ""
+      },
+      "dom": {
+        "name": "DOM",
+        "description": ""
+      },
+      "meinposten": {
+        "name": "MEINPOSTEN",
+        "description": ""
+      },
+      "moble": {
+        "name": "MOBLE",
+        "description": ""
+      },
+      "cocktail": {
+        "name": "COCKTAIL",
+        "description": ""
+      },
+      "globb": {
+        "name": "GLOBB",
+        "description": ""
+      },
+      "malm": {
+        "name": "MALM",
+        "description": ""
+      },
+      "cozy": {
+        "name": "COZY",
+        "description": ""
+      },
+      "fiona": {
+        "name": "FIONA",
+        "description": ""
+      },
+      "dilia": {
+        "name": "DILIA",
+        "description": ""
+      },
+      "mia": {
+        "name": "MIA",
+        "description": ""
+      },
+      "sweet": {
+        "name": "SWEET",
+        "description": ""
+      },
+      "lego": {
+        "name": "LEGO",
+        "description": ""
       }
     },
     "title": "Kolleksiyalar",
@@ -953,19 +2060,14 @@
     "paragraph1": "Manaku go‘zallik va sifat inson yashaydigan makonning asosiy qadriyatlari bo‘lishi kerak degan ishonch asosida tashkil etilgan.",
     "paragraph2": "Biz Toshkent shahrida korpus va ofis mebellarini ishlab chiqaramiz, xususiy mijozlar hamda biznes bilan hamkorlik qilamiz.",
     "paragraph3": "O‘z ishlab chiqarishimiz va har bir bosqichdagi nazorat tufayli mahsulotlarimiz uzoq muddat xizmat qiladi.",
-
     "valuesSection": "Qadriyatlarimiz",
     "valuesTitle": "Mahoratning asoslari",
-
     "artisanalTitle": "Ijro mahorati",
     "artisanalDesc": "Har bir mahsulot tajribali ustalar tomonidan yaratiladi. Sifat detallarda namoyon bo‘ladi.",
-
     "materialsTitle": "Material yaxlitligi",
     "materialsDesc": "Ishonchli yetkazib beruvchilardan sifatli materiallar tanlanadi. Har bir qism mustahkamlik va estetika asosida saralanadi.",
-
     "designTitle": "Vaqtdan ustun dizayn",
     "designDesc": "Biz trendlardan mustaqil dizayn yaratamiz. U yillar davomida dolzarbligini saqlaydi.",
-
     "sustainabilitySection": "Barqarorlik",
     "sustainabilityTitle": "Kelajak uchun yaratamiz",
     "sustainabilityText1": "Javobgarlikli ishlab chiqarish — bizning tamoyilimiz. Chiqindilarni kamaytirishga e’tibor beramiz.",
@@ -975,12 +2077,10 @@
     "manufacturingLine2": "Sanoat uskunalarida teshik ochish va yig‘ish",
     "manufacturingLine3": "Avtomatik chiziqli bo‘yash",
     "manufacturingLine4": "Qadoqlashdan oldin sifat nazorati",
-
     "statMaterials": "Ekologik materiallar",
     "statWaste": "Poligon chiqindisi",
     "statLifespan": "O‘rtacha xizmat muddati",
     "statCarbon": "Uglerod neytral",
-
     "experienceSection": "Bizni ko‘ring",
     "experienceTitle": "Manaku tajribasi",
     "experienceDesc": "Toshkentdagi shourumimizga tashrif buyurib, sifatni shaxsan baholang.",
@@ -1019,7 +2119,6 @@
     },
     "allProducts": "Barcha mahsulotlar"
   },
-
   "contact": {
     "seo": {
       "title": "Aloqa | Manaku",
@@ -1062,7 +2161,6 @@
     "hoursSunday": "Yakshanba: oldindan yozilish orqali",
     "map": "Interaktiv xarita"
   },
-
   "login": {
     "seo": {
       "title": "Kirish | Manaku",
@@ -1085,7 +2183,6 @@
     "errorDesc": "Xatolik yuz berdi",
     "loginFailedErr": "Kirish muvaffaqiyatsiz"
   },
-
   "signup": {
     "seo": {
       "title": "Ro'yxatdan o'tish | Manaku",
@@ -1109,7 +2206,6 @@
     "errorTitle": "Xato",
     "errorDesc": "Xatolik yuz berdi"
   },
-
   "account": {
     "seo": {
       "title": "Hisob | Manaku",
@@ -1149,7 +2245,6 @@
     "order": "Buyurtma",
     "noOrders": "Sizda hali buyurtmalar yo'q"
   },
-
   "checkout": {
     "title": "Pul to'lash",
     "description": "To'lov usulini tanlang. Biz sizning buyurtmangizni tayyorlaylamiz.",
@@ -1197,19 +2292,16 @@
     "cancelled": "Bekor qilindi",
     "viewBasket": "Savatni ko'rish"
   },
-
   "discounts": {
     "specialOffers": "Maxsus takliflar",
     "discountedProducts": "Chegirmali mahsulotlar",
     "viewDetails": "Batafsil",
     "off": "CHEGIRMA"
   },
-
   "news": {
     "title": "So'nggi yangiliklar",
     "readMore": "Batafsil"
   },
-
   "admin": {
     "title": "Admin paneli",
     "dashboard": "Boshqaruv paneli",
@@ -1364,7 +2456,6 @@
     "errorTitle": "Xato",
     "errorDesc": "Xatolik yuz berdi"
   },
-
   "errors": {
     "notFound": "Sahifa topilmadi",
     "notFoundDesc": "Siz izlayotgan sahifa mavjud emas",

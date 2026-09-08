@@ -712,6 +712,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.1.description",
     shortDescriptionKey: "products.catalog.items.1.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-TBL-L16-1809075",
     sizes: ["1800*900*750", "2000*900*750"],
     ikpuCode: "",
     packageCode: "",
@@ -755,6 +756,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.2.description",
     shortDescriptionKey: "products.catalog.items.2.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-TBA-L16-1206075",
     sizes: ["1200*600*750", "1400*800*750"],
     ikpuCode: "",
     packageCode: "",
@@ -798,6 +800,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.3.description",
     shortDescriptionKey: "products.catalog.items.3.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-TMT-L16-22010075",
     sizes: ["2200*1000*750", "1400*1000*750"],
     ikpuCode: "",
     packageCode: "",
@@ -841,6 +844,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.4.description",
     shortDescriptionKey: "products.catalog.items.4.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-CST-L16-1206045",
     size: "1200*600*450",
     ikpuCode: "",
     packageCode: "",
@@ -872,6 +876,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.5.description",
     shortDescriptionKey: "products.catalog.items.5.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-TBM-L16-1-434560",
     size: "430*450*600",
     ikpuCode: "",
     packageCode: "",
@@ -903,6 +908,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.6.description",
     shortDescriptionKey: "products.catalog.items.6.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-TBM-L16-2-434560",
     size: "430*450*600",
     ikpuCode: "",
     packageCode: "",
@@ -934,6 +940,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.7.description",
     shortDescriptionKey: "products.catalog.items.7.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-TBA-L16-434560",
     sizes: ["430*450*600", "900*450*740"],
     ikpuCode: "",
     packageCode: "",
@@ -977,6 +984,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.8.description",
     shortDescriptionKey: "products.catalog.items.8.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-TBA-L16-1504560-01",
     size: "1500*450*600",
     ikpuCode: "",
     packageCode: "",
@@ -986,25 +994,25 @@ const products: CatalogProduct[] = [
         id: "8-1",
         size: "1500*450*600",
         material: "ЛДСП",
-        sku: "OFF-EUC-TBA-L16-1504560",
+        sku: "OFF-EUC-TBA-L16-1504560-01",
       },
       {
         id: "8-2",
         size: "1500*450*600",
         material: "ЛДСП",
-        sku: "OFF-EUC-TBA-L16-1504560",
+        sku: "OFF-EUC-TBA-L16-1504560-02",
       },
       {
         id: "8-3",
         size: "1500*450*600",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-EUC-TBA-M16-1504560",
+        sku: "OFF-EUC-TBA-M16-1504560-01",
       },
       {
         id: "8-4",
         size: "1500*450*600",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-EUC-TBA-M16-1504560",
+        sku: "OFF-EUC-TBA-M16-1504560-02",
       },
     ],
   },
@@ -1020,6 +1028,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.9.description",
     shortDescriptionKey: "products.catalog.items.9.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-GRD-L16-1-1354574",
     size: "1350*450*740",
     ikpuCode: "",
     packageCode: "",
@@ -1051,6 +1060,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.10.description",
     shortDescriptionKey: "products.catalog.items.10.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-GRD-L16-2-1354574",
     size: "1350*450*740",
     ikpuCode: "",
     packageCode: "",
@@ -1082,6 +1092,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.11.description",
     shortDescriptionKey: "products.catalog.items.11.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-GRD-L16-3-1354574",
     size: "1350*450*740",
     ikpuCode: "",
     packageCode: "",
@@ -1113,6 +1124,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.12.description",
     shortDescriptionKey: "products.catalog.items.12.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-GRD-L16-1354574",
     size: "1350*450*740",
     ikpuCode: "",
     packageCode: "",
@@ -1144,6 +1156,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.13.description",
     shortDescriptionKey: "products.catalog.items.13.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-CBD-L16-1354586",
     size: "1350*450*860",
     ikpuCode: "",
     packageCode: "",
@@ -1175,6 +1188,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.14.description",
     shortDescriptionKey: "products.catalog.items.14.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-CBD-L16-13545125",
     size: "1350*450*1250",
     ikpuCode: "",
     packageCode: "",
@@ -1206,6 +1220,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.15.description",
     shortDescriptionKey: "products.catalog.items.15.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-CBD-L16-13545165",
     size: "1350*450*1650",
     ikpuCode: "",
     packageCode: "",
@@ -1237,6 +1252,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.16.description",
     shortDescriptionKey: "products.catalog.items.16.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-CBW-L16-13545205",
     size: "1350*450*2050",
     ikpuCode: "",
     packageCode: "",
@@ -1268,6 +1284,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.17.description",
     shortDescriptionKey: "products.catalog.items.17.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-CBW-L16-9045205",
     size: "900*450*2056",
     ikpuCode: "",
     packageCode: "",
@@ -1299,6 +1316,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.18.description",
     shortDescriptionKey: "products.catalog.items.18.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-CBD-L16-1-9045205",
     size: "900*450*2056",
     ikpuCode: "",
     packageCode: "",
@@ -1330,6 +1348,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.19.description",
     shortDescriptionKey: "products.catalog.items.19.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-EUC-CBD-L16-2-9045205",
     size: "900*450*2056",
     ikpuCode: "",
     packageCode: "",
@@ -1361,6 +1380,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.20.description",
     shortDescriptionKey: "products.catalog.items.20.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-TBL-L16-1-1808575-01",
     sizes: ["1800*850*750", "2000*850*750"],
     ikpuCode: "",
     packageCode: "",
@@ -1370,25 +1390,25 @@ const products: CatalogProduct[] = [
         id: "20-1",
         size: "1800*850*750",
         material: "ЛДСП",
-        sku: "OFF-REC-TBL-L16-1-1808575",
+        sku: "OFF-REC-TBL-L16-1-1808575-01",
       },
       {
         id: "20-2",
         size: "2000*850*750",
         material: "ЛДСП",
-        sku: "OFF-REC-TBL-L16-2-2008575",
+        sku: "OFF-REC-TBL-L16-2-2008575-01",
       },
       {
         id: "20-3",
         size: "1800*850*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-REC-TBL-M16-1-1808575",
+        sku: "OFF-REC-TBL-M16-1-1808575-01",
       },
       {
         id: "20-4",
         size: "2000*850*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-REC-TBL-M16-2-2008575",
+        sku: "OFF-REC-TBL-M16-2-2008575-01",
       },
     ],
   },
@@ -1404,6 +1424,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.21.description",
     shortDescriptionKey: "products.catalog.items.21.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-TBL-L16-1-1808575-02",
     sizes: ["1800*850*750", "2000*850*750"],
     ikpuCode: "",
     packageCode: "",
@@ -1413,25 +1434,25 @@ const products: CatalogProduct[] = [
         id: "21-1",
         size: "1800*850*750",
         material: "ЛДСП",
-        sku: "OFF-REC-TBL-L16-1-1808575",
+        sku: "OFF-REC-TBL-L16-1-1808575-02",
       },
       {
         id: "21-2",
         size: "2000*850*750",
         material: "ЛДСП",
-        sku: "OFF-REC-TBL-L16-2-2008575",
+        sku: "OFF-REC-TBL-L16-2-2008575-02",
       },
       {
         id: "21-3",
         size: "1800*850*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-REC-TBL-M16-1-1808575",
+        sku: "OFF-REC-TBL-M16-1-1808575-02",
       },
       {
         id: "21-4",
         size: "2000*850*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-REC-TBL-M16-2-2008575",
+        sku: "OFF-REC-TBL-M16-2-2008575-02",
       },
     ],
   },
@@ -1447,6 +1468,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.22.description",
     shortDescriptionKey: "products.catalog.items.22.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-TBA-L16-955075",
     sizes: ["950*500*750", "1300*850*750"],
     ikpuCode: "",
     packageCode: "",
@@ -1490,6 +1512,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.23.description",
     shortDescriptionKey: "products.catalog.items.23.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-TMT-L16-24014075",
     sizes: ["2400*1400*750", "4000*1400*750"],
     ikpuCode: "",
     packageCode: "",
@@ -1533,6 +1556,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.24.description",
     shortDescriptionKey: "products.catalog.items.24.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-CST-L16-1005060",
     size: "1000*500*600",
     ikpuCode: "",
     packageCode: "",
@@ -1564,6 +1588,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.25.description",
     shortDescriptionKey: "products.catalog.items.25.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-TBM-L16-505060",
     size: "500*500*600",
     ikpuCode: "",
     packageCode: "",
@@ -1595,6 +1620,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.26.description",
     shortDescriptionKey: "products.catalog.items.26.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-TBA-L16-1565069",
     size: "1560*500*690",
     ikpuCode: "",
     packageCode: "",
@@ -1626,6 +1652,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.27.description",
     shortDescriptionKey: "products.catalog.items.27.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-GRD-L16-1-20850119",
     size: "2080*500*1190",
     ikpuCode: "",
     packageCode: "",
@@ -1657,6 +1684,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.28.description",
     shortDescriptionKey: "products.catalog.items.28.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-GRD-L16-2-20850119",
     size: "2080*500*1190",
     ikpuCode: "",
     packageCode: "",
@@ -1688,6 +1716,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.29.description",
     shortDescriptionKey: "products.catalog.items.29.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-CBD-L16-1-18050185",
     size: "1800*500*1850",
     ikpuCode: "",
     packageCode: "",
@@ -1719,6 +1748,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.30.description",
     shortDescriptionKey: "products.catalog.items.30.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-REC-CBD-L16-2-18050185",
     size: "1800*500*1850",
     ikpuCode: "",
     packageCode: "",
@@ -1750,6 +1780,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.31.description",
     shortDescriptionKey: "products.catalog.items.31.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-TBL-L16-1609075",
     sizes: ["1600*900*750", "1800*900*750", "2000*900*750"],
     ikpuCode: "",
     packageCode: "",
@@ -1805,6 +1836,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.32.description",
     shortDescriptionKey: "products.catalog.items.32.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-TBL-L16-17516075",
     sizes: ["1750*1600*750", "1900*1600*750", "1900*1800*750", "2100*1800*750"],
     ikpuCode: "",
     packageCode: "",
@@ -1872,6 +1904,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.33.description",
     shortDescriptionKey: "products.catalog.items.33.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-TBA-L16-1207075",
     size: "1200*700*750",
     ikpuCode: "",
     packageCode: "",
@@ -1903,6 +1936,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.34.description",
     shortDescriptionKey: "products.catalog.items.34.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-TMT-L16-12012075",
     size: "1200*1200*750",
     ikpuCode: "",
     packageCode: "",
@@ -1934,6 +1968,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.35.description",
     shortDescriptionKey: "products.catalog.items.35.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CST-L16-1005050",
     size: "1000*500*500",
     ikpuCode: "",
     packageCode: "",
@@ -1965,6 +2000,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.36.description",
     shortDescriptionKey: "products.catalog.items.36.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-TBM-L16-464564",
     size: "465*452*647",
     ikpuCode: "",
     packageCode: "",
@@ -1996,6 +2032,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.37.description",
     shortDescriptionKey: "products.catalog.items.37.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-TBA-L16-1724983",
     size: "1722*490*835",
     ikpuCode: "",
     packageCode: "",
@@ -2027,6 +2064,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.38.description",
     shortDescriptionKey: "products.catalog.items.38.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-804583",
     size: "800*456*830",
     ikpuCode: "",
     packageCode: "",
@@ -2058,6 +2096,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.39.description",
     shortDescriptionKey: "products.catalog.items.39.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-1-8045120",
     size: "800*456*1200",
     ikpuCode: "",
     packageCode: "",
@@ -2089,6 +2128,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.40.description",
     shortDescriptionKey: "products.catalog.items.40.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-2-8045120",
     size: "800*456*1200",
     ikpuCode: "",
     packageCode: "",
@@ -2120,6 +2160,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.41.description",
     shortDescriptionKey: "products.catalog.items.41.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-3-8045120",
     size: "800*456*1200",
     ikpuCode: "",
     packageCode: "",
@@ -2151,6 +2192,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.42.description",
     shortDescriptionKey: "products.catalog.items.42.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-4-8045196",
     size: "800*456*1968",
     ikpuCode: "",
     packageCode: "",
@@ -2182,6 +2224,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.43.description",
     shortDescriptionKey: "products.catalog.items.43.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-5-8045196",
     size: "800*456*1968",
     ikpuCode: "",
     packageCode: "",
@@ -2213,6 +2256,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.44.description",
     shortDescriptionKey: "products.catalog.items.44.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-6-8045196",
     size: "800*456*1968",
     ikpuCode: "",
     packageCode: "",
@@ -2244,6 +2288,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.45.description",
     shortDescriptionKey: "products.catalog.items.45.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-7-8045196",
     size: "800*456*1968",
     ikpuCode: "",
     packageCode: "",
@@ -2275,6 +2320,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.46.description",
     shortDescriptionKey: "products.catalog.items.46.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBD-L16-8-8045196",
     size: "800*456*1968",
     ikpuCode: "",
     packageCode: "",
@@ -2306,6 +2352,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.47.description",
     shortDescriptionKey: "products.catalog.items.47.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALT-CBW-L16-8045196",
     size: "800*456*1968",
     ikpuCode: "",
     packageCode: "",
@@ -2337,6 +2384,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.48.description",
     shortDescriptionKey: "products.catalog.items.48.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-TBL-L16-1609075",
     sizes: ["1600*900*750", "1800*900*750", "2000*900*750"],
     ikpuCode: "",
     packageCode: "",
@@ -2392,6 +2440,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.49.description",
     shortDescriptionKey: "products.catalog.items.49.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-TBL-L16-18018075",
     sizes: ["1800*1800*750", "2000*1800*750"],
     ikpuCode: "",
     packageCode: "",
@@ -2435,6 +2484,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.50.description",
     shortDescriptionKey: "products.catalog.items.50.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-TBA-L16-808075",
     sizes: ["800*800*750", "1400*800*750"],
     ikpuCode: "",
     packageCode: "",
@@ -2478,6 +2528,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.51.description",
     shortDescriptionKey: "products.catalog.items.51.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-TMT-L16-18012075",
     sizes: ["1800*1200*750", "2400*1200*750"],
     ikpuCode: "",
     packageCode: "",
@@ -2521,6 +2572,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.52.description",
     shortDescriptionKey: "products.catalog.items.52.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-CST-L16-806045",
     size: "800*600*450",
     ikpuCode: "",
     packageCode: "",
@@ -2552,6 +2604,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.53.description",
     shortDescriptionKey: "products.catalog.items.53.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-TBM-L16-484560",
     size: "480*450*600",
     ikpuCode: "",
     packageCode: "",
@@ -2583,6 +2636,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.54.description",
     shortDescriptionKey: "products.catalog.items.54.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-TBA-L16-1304569",
     size: "1300*450*690",
     ikpuCode: "",
     packageCode: "",
@@ -2614,6 +2668,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.55.description",
     shortDescriptionKey: "products.catalog.items.55.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-CBD-L16-1-9045200",
     size: "900*450*2000",
     ikpuCode: "",
     packageCode: "",
@@ -2645,6 +2700,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.56.description",
     shortDescriptionKey: "products.catalog.items.56.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-CBD-L16-2-9045200",
     size: "900*450*2000",
     ikpuCode: "",
     packageCode: "",
@@ -2676,6 +2732,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.57.description",
     shortDescriptionKey: "products.catalog.items.57.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-CBD-L16-3-9045200",
     size: "900*450*2000",
     ikpuCode: "",
     packageCode: "",
@@ -2707,6 +2764,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.58.description",
     shortDescriptionKey: "products.catalog.items.58.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-CBD-L16-6945200",
     size: "690*450*2000",
     ikpuCode: "",
     packageCode: "",
@@ -2738,6 +2796,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.59.description",
     shortDescriptionKey: "products.catalog.items.59.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-CBW-L16-6945200",
     size: "690*450*2000",
     ikpuCode: "",
     packageCode: "",
@@ -2769,6 +2828,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.60.description",
     shortDescriptionKey: "products.catalog.items.60.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-CBD-L16-1-9045123-01",
     sizes: ["900*450*1230", "900*450*850"],
     ikpuCode: "",
     packageCode: "",
@@ -2778,7 +2838,7 @@ const products: CatalogProduct[] = [
         id: "60-1",
         size: "900*450*1230",
         material: "ЛДСП",
-        sku: "OFF-COR-CBD-L16-1-9045123",
+        sku: "OFF-COR-CBD-L16-1-9045123-01",
       },
       {
         id: "60-2",
@@ -2790,7 +2850,7 @@ const products: CatalogProduct[] = [
         id: "60-3",
         size: "900*450*1230",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-COR-CBD-M16-1-9045123",
+        sku: "OFF-COR-CBD-M16-1-9045123-01",
       },
       {
         id: "60-4",
@@ -2812,6 +2872,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.61.description",
     shortDescriptionKey: "products.catalog.items.61.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-COR-CBD-L16-1-9045123-02",
     size: "900*450*1230",
     ikpuCode: "",
     packageCode: "",
@@ -2821,13 +2882,13 @@ const products: CatalogProduct[] = [
         id: "61-1",
         size: "900*450*1230",
         material: "ЛДСП",
-        sku: "OFF-COR-CBD-L16-1-9045123",
+        sku: "OFF-COR-CBD-L16-1-9045123-02",
       },
       {
         id: "61-2",
         size: "900*450*1230",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-COR-CBD-M16-1-9045123",
+        sku: "OFF-COR-CBD-M16-1-9045123-02",
       },
     ],
   },
@@ -2843,6 +2904,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.62.description",
     shortDescriptionKey: "products.catalog.items.62.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-1809075",
     size: "1800*900*750",
     ikpuCode: "",
     packageCode: "",
@@ -2874,6 +2936,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.63.description",
     shortDescriptionKey: "products.catalog.items.63.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBA-L16-1008075",
     sizes: ["1000*800*750", "1400*800*750"],
     ikpuCode: "",
     packageCode: "",
@@ -2917,6 +2980,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.64.description",
     shortDescriptionKey: "products.catalog.items.64.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-1207275-01",
     size: "1200*720*750",
     ikpuCode: "",
     packageCode: "",
@@ -2926,13 +2990,13 @@ const products: CatalogProduct[] = [
         id: "64-1",
         size: "1200*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1207275",
+        sku: "OFF-NWL-TBL-L16-1207275-01",
       },
       {
         id: "64-2",
         size: "1200*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1207275",
+        sku: "OFF-NWL-TBL-M16-1207275-01",
       },
     ],
   },
@@ -2948,6 +3012,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.65.description",
     shortDescriptionKey: "products.catalog.items.65.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-1357275-01",
     size: "1350*720*750",
     ikpuCode: "",
     packageCode: "",
@@ -2957,13 +3022,13 @@ const products: CatalogProduct[] = [
         id: "65-1",
         size: "1350*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1357275",
+        sku: "OFF-NWL-TBL-L16-1357275-01",
       },
       {
         id: "65-2",
         size: "1350*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1357275",
+        sku: "OFF-NWL-TBL-M16-1357275-01",
       },
     ],
   },
@@ -2979,6 +3044,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.66.description",
     shortDescriptionKey: "products.catalog.items.66.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-1507275-01",
     size: "1500*720*750",
     ikpuCode: "",
     packageCode: "",
@@ -2988,13 +3054,13 @@ const products: CatalogProduct[] = [
         id: "66-1",
         size: "1500*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1507275",
+        sku: "OFF-NWL-TBL-L16-1507275-01",
       },
       {
         id: "66-2",
         size: "1500*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1507275",
+        sku: "OFF-NWL-TBL-M16-1507275-01",
       },
     ],
   },
@@ -3010,6 +3076,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.67.description",
     shortDescriptionKey: "products.catalog.items.67.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-1357275-02",
     sizes: ["1350*720*750", "1500*720*750"],
     ikpuCode: "",
     packageCode: "",
@@ -3019,25 +3086,25 @@ const products: CatalogProduct[] = [
         id: "67-1",
         size: "1350*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1357275",
+        sku: "OFF-NWL-TBL-L16-1357275-02",
       },
       {
         id: "67-2",
         size: "1500*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1507275",
+        sku: "OFF-NWL-TBL-L16-1507275-02",
       },
       {
         id: "67-3",
         size: "1350*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1357275",
+        sku: "OFF-NWL-TBL-M16-1357275-02",
       },
       {
         id: "67-4",
         size: "1500*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1507275",
+        sku: "OFF-NWL-TBL-M16-1507275-02",
       },
     ],
   },
@@ -3053,6 +3120,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.68.description",
     shortDescriptionKey: "products.catalog.items.68.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBA-L16-905165-01",
     size: "900*510*650",
     ikpuCode: "",
     packageCode: "",
@@ -3062,13 +3130,13 @@ const products: CatalogProduct[] = [
         id: "68-1",
         size: "900*510*650",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBA-L16-905165",
+        sku: "OFF-NWL-TBA-L16-905165-01",
       },
       {
         id: "68-2",
         size: "900*510*650",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBA-M16-905165",
+        sku: "OFF-NWL-TBA-M16-905165-01",
       },
     ],
   },
@@ -3084,6 +3152,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.69.description",
     shortDescriptionKey: "products.catalog.items.69.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TMT-L16-12075",
     sizes: ["1200*750", "2200*1200*750"],
     ikpuCode: "",
     packageCode: "",
@@ -3127,6 +3196,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.70.description",
     shortDescriptionKey: "products.catalog.items.70.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-CST-L16-905050",
     size: "900*500*500",
     ikpuCode: "",
     packageCode: "",
@@ -3158,6 +3228,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.71.description",
     shortDescriptionKey: "products.catalog.items.71.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-1207275-02",
     sizes: ["1200*720*750", "1350*720*750", "1500*720*750"],
     ikpuCode: "",
     packageCode: "",
@@ -3167,37 +3238,37 @@ const products: CatalogProduct[] = [
         id: "71-1",
         size: "1200*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1207275",
+        sku: "OFF-NWL-TBL-L16-1207275-02",
       },
       {
         id: "71-2",
         size: "1350*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1357275",
+        sku: "OFF-NWL-TBL-L16-1357275-03",
       },
       {
         id: "71-3",
         size: "1500*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1507275",
+        sku: "OFF-NWL-TBL-L16-1507275-03",
       },
       {
         id: "71-4",
         size: "1200*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1207275",
+        sku: "OFF-NWL-TBL-M16-1207275-02",
       },
       {
         id: "71-5",
         size: "1350*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1357275",
+        sku: "OFF-NWL-TBL-M16-1357275-03",
       },
       {
         id: "71-6",
         size: "1500*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1507275",
+        sku: "OFF-NWL-TBL-M16-1507275-03",
       },
     ],
   },
@@ -3213,6 +3284,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.72.description",
     shortDescriptionKey: "products.catalog.items.72.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-1357275-03",
     sizes: ["1350*720*750", "1500*720*750"],
     ikpuCode: "",
     packageCode: "",
@@ -3222,25 +3294,25 @@ const products: CatalogProduct[] = [
         id: "72-1",
         size: "1350*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1357275",
+        sku: "OFF-NWL-TBL-L16-1357275-04",
       },
       {
         id: "72-2",
         size: "1500*720*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-1507275",
+        sku: "OFF-NWL-TBL-L16-1507275-04",
       },
       {
         id: "72-3",
         size: "1350*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1357275",
+        sku: "OFF-NWL-TBL-M16-1357275-04",
       },
       {
         id: "72-4",
         size: "1500*720*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-1507275",
+        sku: "OFF-NWL-TBL-M16-1507275-04",
       },
     ],
   },
@@ -3256,6 +3328,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.73.description",
     shortDescriptionKey: "products.catalog.items.73.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-12014675-01",
     sizes: ["1200*1466*750", "1350*1466*750", "1500*1466*750"],
     ikpuCode: "",
     packageCode: "",
@@ -3265,37 +3338,37 @@ const products: CatalogProduct[] = [
         id: "73-1",
         size: "1200*1466*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-12014675",
+        sku: "OFF-NWL-TBL-L16-12014675-01",
       },
       {
         id: "73-2",
         size: "1350*1466*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-13514675",
+        sku: "OFF-NWL-TBL-L16-13514675-01",
       },
       {
         id: "73-3",
         size: "1500*1466*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-15014675",
+        sku: "OFF-NWL-TBL-L16-15014675-01",
       },
       {
         id: "73-4",
         size: "1200*1466*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-12014675",
+        sku: "OFF-NWL-TBL-M16-12014675-01",
       },
       {
         id: "73-5",
         size: "1350*1466*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-13514675",
+        sku: "OFF-NWL-TBL-M16-13514675-01",
       },
       {
         id: "73-6",
         size: "1500*1466*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-15014675",
+        sku: "OFF-NWL-TBL-M16-15014675-01",
       },
     ],
   },
@@ -3311,6 +3384,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.74.description",
     shortDescriptionKey: "products.catalog.items.74.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBA-L16-905165-02",
     size: "900*510*650",
     ikpuCode: "",
     packageCode: "",
@@ -3320,13 +3394,13 @@ const products: CatalogProduct[] = [
         id: "74-1",
         size: "900*510*650",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBA-L16-905165",
+        sku: "OFF-NWL-TBA-L16-905165-02",
       },
       {
         id: "74-2",
         size: "900*510*650",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBA-M16-905165",
+        sku: "OFF-NWL-TBA-M16-905165-02",
       },
     ],
   },
@@ -3342,6 +3416,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.75.description",
     shortDescriptionKey: "products.catalog.items.75.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBA-L16-1207275",
     sizes: ["1200*720*750", "1350*720*750", "1500*720*750"],
     ikpuCode: "",
     packageCode: "",
@@ -3397,6 +3472,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.76.description",
     shortDescriptionKey: "products.catalog.items.76.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBA-L16-727275",
     size: "720*720*750",
     ikpuCode: "",
     packageCode: "",
@@ -3428,6 +3504,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.77.description",
     shortDescriptionKey: "products.catalog.items.77.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBL-L16-12014675-02",
     sizes: ["1200*1466*750", "1350*1466*750", "1500*1466*750"],
     ikpuCode: "",
     packageCode: "",
@@ -3437,37 +3514,37 @@ const products: CatalogProduct[] = [
         id: "77-1",
         size: "1200*1466*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-12014675",
+        sku: "OFF-NWL-TBL-L16-12014675-02",
       },
       {
         id: "77-2",
         size: "1350*1466*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-13514675",
+        sku: "OFF-NWL-TBL-L16-13514675-02",
       },
       {
         id: "77-3",
         size: "1500*1466*750",
         material: "ЛДСП",
-        sku: "OFF-NWL-TBL-L16-15014675",
+        sku: "OFF-NWL-TBL-L16-15014675-02",
       },
       {
         id: "77-4",
         size: "1200*1466*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-12014675",
+        sku: "OFF-NWL-TBL-M16-12014675-02",
       },
       {
         id: "77-5",
         size: "1350*1466*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-13514675",
+        sku: "OFF-NWL-TBL-M16-13514675-02",
       },
       {
         id: "77-6",
         size: "1500*1466*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-TBL-M16-15014675",
+        sku: "OFF-NWL-TBL-M16-15014675-02",
       },
     ],
   },
@@ -3483,6 +3560,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.78.description",
     shortDescriptionKey: "products.catalog.items.78.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBA-L16-1744075",
     size: "1740*406*750",
     ikpuCode: "",
     packageCode: "",
@@ -3514,6 +3592,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.79.description",
     shortDescriptionKey: "products.catalog.items.79.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBM-L16-405245",
     size: "406*525*452",
     ikpuCode: "",
     packageCode: "",
@@ -3545,6 +3624,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.80.description",
     shortDescriptionKey: "products.catalog.items.80.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBM-L16-405262",
     size: "406*525*620",
     ikpuCode: "",
     packageCode: "",
@@ -3576,6 +3656,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.81.description",
     shortDescriptionKey: "products.catalog.items.81.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBA-L16-405175",
     size: "406*510*750",
     ikpuCode: "",
     packageCode: "",
@@ -3607,6 +3688,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.82.description",
     shortDescriptionKey: "products.catalog.items.82.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-TBA-L16-805162",
     size: "800*510*620",
     ikpuCode: "",
     packageCode: "",
@@ -3638,6 +3720,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.83.description",
     shortDescriptionKey: "products.catalog.items.83.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-GRD-L16-1475175",
     sizes: ["1470*510*750", "1470*510*1100"],
     ikpuCode: "",
     packageCode: "",
@@ -3681,6 +3764,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.84.description",
     shortDescriptionKey: "products.catalog.items.84.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-CBD-L16-8037200-01",
     sizes: ["800*370*2000", "800*470*2000"],
     ikpuCode: "",
     packageCode: "",
@@ -3690,7 +3774,7 @@ const products: CatalogProduct[] = [
         id: "84-1",
         size: "800*370*2000",
         material: "ЛДСП",
-        sku: "OFF-NWL-CBD-L16-8037200",
+        sku: "OFF-NWL-CBD-L16-8037200-01",
       },
       {
         id: "84-2",
@@ -3702,7 +3786,7 @@ const products: CatalogProduct[] = [
         id: "84-3",
         size: "800*370*2000",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-CBD-M16-8037200",
+        sku: "OFF-NWL-CBD-M16-8037200-01",
       },
       {
         id: "84-4",
@@ -3724,6 +3808,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.85.description",
     shortDescriptionKey: "products.catalog.items.85.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-CBD-L16-12060200",
     size: "1200*600*2000",
     ikpuCode: "",
     packageCode: "",
@@ -3755,6 +3840,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.86.description",
     shortDescriptionKey: "products.catalog.items.86.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-CBD-L16-7251110",
     size: "720*510*1100",
     ikpuCode: "",
     packageCode: "",
@@ -3786,6 +3872,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.87.description",
     shortDescriptionKey: "products.catalog.items.87.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-CBD-L16-403785-01",
     sizes: ["403*370*850", "403*370*1233", "403*370*2000", "800*370*850", "800*370*1233", "800*370*2000"],
     ikpuCode: "",
     packageCode: "",
@@ -3795,7 +3882,7 @@ const products: CatalogProduct[] = [
         id: "87-1",
         size: "403*370*850",
         material: "ЛДСП",
-        sku: "OFF-NWL-CBD-L16-403785",
+        sku: "OFF-NWL-CBD-L16-403785-01",
       },
       {
         id: "87-2",
@@ -3807,7 +3894,7 @@ const products: CatalogProduct[] = [
         id: "87-3",
         size: "403*370*2000",
         material: "ЛДСП",
-        sku: "OFF-NWL-CBD-L16-403785",
+        sku: "OFF-NWL-CBD-L16-403785-02",
       },
       {
         id: "87-4",
@@ -3825,13 +3912,13 @@ const products: CatalogProduct[] = [
         id: "87-6",
         size: "800*370*2000",
         material: "ЛДСП",
-        sku: "OFF-NWL-CBD-L16-8037200",
+        sku: "OFF-NWL-CBD-L16-8037200-02",
       },
       {
         id: "87-7",
         size: "403*370*850",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-CBD-M16-403785",
+        sku: "OFF-NWL-CBD-M16-403785-01",
       },
       {
         id: "87-8",
@@ -3843,7 +3930,7 @@ const products: CatalogProduct[] = [
         id: "87-9",
         size: "403*370*2000",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-CBD-M16-403785",
+        sku: "OFF-NWL-CBD-M16-403785-02",
       },
       {
         id: "87-10",
@@ -3861,7 +3948,7 @@ const products: CatalogProduct[] = [
         id: "87-12",
         size: "800*370*2000",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-CBD-M16-8037200",
+        sku: "OFF-NWL-CBD-M16-8037200-02",
       },
     ],
   },
@@ -3877,6 +3964,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.88.description",
     shortDescriptionKey: "products.catalog.items.88.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-ACC-L16-285015-01",
     size: "280*500*153",
     ikpuCode: "",
     packageCode: "",
@@ -3886,13 +3974,13 @@ const products: CatalogProduct[] = [
         id: "88-1",
         size: "280*500*153",
         material: "ЛДСП",
-        sku: "OFF-NWL-ACC-L16-285015",
+        sku: "OFF-NWL-ACC-L16-285015-01",
       },
       {
         id: "88-2",
         size: "280*500*153",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-ACC-M16-285015",
+        sku: "OFF-NWL-ACC-M16-285015-01",
       },
     ],
   },
@@ -3908,6 +3996,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.89.description",
     shortDescriptionKey: "products.catalog.items.89.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-ACC-L16-285015-02",
     size: "280*500*153",
     ikpuCode: "",
     packageCode: "",
@@ -3917,13 +4006,13 @@ const products: CatalogProduct[] = [
         id: "89-1",
         size: "280*500*153",
         material: "ЛДСП",
-        sku: "OFF-NWL-ACC-L16-285015",
+        sku: "OFF-NWL-ACC-L16-285015-02",
       },
       {
         id: "89-2",
         size: "280*500*153",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-NWL-ACC-M16-285015",
+        sku: "OFF-NWL-ACC-M16-285015-02",
       },
     ],
   },
@@ -3939,6 +4028,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.90.description",
     shortDescriptionKey: "products.catalog.items.90.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SCR-L16-12037",
     sizes: ["1200*375", "1350*375", "1500*375", "630*445", "730*445", "630*595", "730*595"],
     ikpuCode: "",
     packageCode: "",
@@ -4042,6 +4132,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.91.description",
     shortDescriptionKey: "products.catalog.items.91.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-REC-L16-8035123",
     sizes: ["804*354*1235", "1004*354*1235", "1204*354*1235", "1404*354*1235"],
     ikpuCode: "",
     packageCode: "",
@@ -4109,6 +4200,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.92.description",
     shortDescriptionKey: "products.catalog.items.92.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-REC-L16-3535123",
     size: "354*354*1235",
     ikpuCode: "",
     packageCode: "",
@@ -4140,6 +4232,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.93.description",
     shortDescriptionKey: "products.catalog.items.93.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-REC-L16-804074",
     sizes: ["804*400*740", "1004*400*740", "1204*400*740", "1404*400*740"],
     ikpuCode: "",
     packageCode: "",
@@ -4207,6 +4300,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.94.description",
     shortDescriptionKey: "products.catalog.items.94.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-REC-L16-757574",
     size: "754*754*740",
     ikpuCode: "",
     packageCode: "",
@@ -4238,6 +4332,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.95.description",
     shortDescriptionKey: "products.catalog.items.95.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-01",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4266,6 +4361,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.96.description",
     shortDescriptionKey: "products.catalog.items.96.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-02",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4294,6 +4390,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.97.description",
     shortDescriptionKey: "products.catalog.items.97.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-03",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4322,6 +4419,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.98.description",
     shortDescriptionKey: "products.catalog.items.98.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-04",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4350,6 +4448,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.99.description",
     shortDescriptionKey: "products.catalog.items.99.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-05",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4378,6 +4477,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.100.description",
     shortDescriptionKey: "products.catalog.items.100.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-06",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4406,6 +4506,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.101.description",
     shortDescriptionKey: "products.catalog.items.101.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-07",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4434,6 +4535,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.102.description",
     shortDescriptionKey: "products.catalog.items.102.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-08",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4462,6 +4564,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.103.description",
     shortDescriptionKey: "products.catalog.items.103.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NWL-SET-L16-09",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -4490,6 +4593,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.104.description",
     shortDescriptionKey: "products.catalog.items.104.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-TBL-L16-1809075",
     sizes: ["1800*900*750", "2000*900*750", "2100*900*750", "2200*900*750", "2300*900*750", "1900*1900*750", "2100*1900*750", "2300*1900*750"],
     ikpuCode: "",
     packageCode: "",
@@ -4605,6 +4709,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.105.description",
     shortDescriptionKey: "products.catalog.items.105.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-TMT-L16-22010075",
     size: "2200*1000*750",
     ikpuCode: "",
     packageCode: "",
@@ -4636,6 +4741,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.106.description",
     shortDescriptionKey: "products.catalog.items.106.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-TBA-L16-12012075",
     sizes: ["1200*1200*750", "1400*700*750"],
     ikpuCode: "",
     packageCode: "",
@@ -4679,6 +4785,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.107.description",
     shortDescriptionKey: "products.catalog.items.107.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CST-L16-907055",
     size: "900*700*550",
     ikpuCode: "",
     packageCode: "",
@@ -4710,6 +4817,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.108.description",
     shortDescriptionKey: "products.catalog.items.108.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CST-L16-12012055",
     size: "1200*1200*550",
     ikpuCode: "",
     packageCode: "",
@@ -4741,6 +4849,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.109.description",
     shortDescriptionKey: "products.catalog.items.109.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-TBA-L16-865580",
     size: "860*550*800",
     ikpuCode: "",
     packageCode: "",
@@ -4772,6 +4881,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.110.description",
     shortDescriptionKey: "products.catalog.items.110.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-404387",
     sizes: ["400*430*781", "400*430*1517", "1600*450*1517"],
     ikpuCode: "",
     packageCode: "",
@@ -4827,6 +4937,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.111.description",
     shortDescriptionKey: "products.catalog.items.111.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-4043225-01",
     size: "400*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -4836,13 +4947,13 @@ const products: CatalogProduct[] = [
         id: "111-1",
         size: "400*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-4043225",
+        sku: "OFF-VEL-CBD-L16-4043225-01",
       },
       {
         id: "111-2",
         size: "400*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-4043225",
+        sku: "OFF-VEL-CBD-M16-4043225-01",
       },
     ],
   },
@@ -4858,6 +4969,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.112.description",
     shortDescriptionKey: "products.catalog.items.112.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-4043225-02",
     size: "400*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -4867,13 +4979,13 @@ const products: CatalogProduct[] = [
         id: "112-1",
         size: "400*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-4043225",
+        sku: "OFF-VEL-CBD-L16-4043225-02",
       },
       {
         id: "112-2",
         size: "400*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-4043225",
+        sku: "OFF-VEL-CBD-M16-4043225-02",
       },
     ],
   },
@@ -4889,6 +5001,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.113.description",
     shortDescriptionKey: "products.catalog.items.113.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-4043225-03",
     size: "400*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -4898,13 +5011,13 @@ const products: CatalogProduct[] = [
         id: "113-1",
         size: "400*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-4043225",
+        sku: "OFF-VEL-CBD-L16-4043225-03",
       },
       {
         id: "113-2",
         size: "400*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-4043225",
+        sku: "OFF-VEL-CBD-M16-4043225-03",
       },
     ],
   },
@@ -4920,6 +5033,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.114.description",
     shortDescriptionKey: "products.catalog.items.114.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-4043225-04",
     sizes: ["400*430*2253", "800*430*1517", "800*430*2253"],
     ikpuCode: "",
     packageCode: "",
@@ -4929,37 +5043,37 @@ const products: CatalogProduct[] = [
         id: "114-1",
         size: "400*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-4043225",
+        sku: "OFF-VEL-CBD-L16-4043225-04",
       },
       {
         id: "114-2",
         size: "800*430*1517",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043151",
+        sku: "OFF-VEL-CBD-L16-8043151-03",
       },
       {
         id: "114-3",
         size: "800*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043225",
+        sku: "OFF-VEL-CBD-L16-8043225-07",
       },
       {
         id: "114-4",
         size: "400*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-4043225",
+        sku: "OFF-VEL-CBD-M16-4043225-04",
       },
       {
         id: "114-5",
         size: "800*430*1517",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043151",
+        sku: "OFF-VEL-CBD-M16-8043151-03",
       },
       {
         id: "114-6",
         size: "800*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043225",
+        sku: "OFF-VEL-CBD-M16-8043225-07",
       },
     ],
   },
@@ -4975,6 +5089,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.115.description",
     shortDescriptionKey: "products.catalog.items.115.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-4043225-05",
     size: "400*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -4984,13 +5099,13 @@ const products: CatalogProduct[] = [
         id: "115-1",
         size: "400*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-4043225",
+        sku: "OFF-VEL-CBD-L16-4043225-05",
       },
       {
         id: "115-2",
         size: "400*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-4043225",
+        sku: "OFF-VEL-CBD-M16-4043225-05",
       },
     ],
   },
@@ -5006,6 +5121,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.116.description",
     shortDescriptionKey: "products.catalog.items.116.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-4043225-06",
     size: "400*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -5015,13 +5131,13 @@ const products: CatalogProduct[] = [
         id: "116-1",
         size: "400*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-4043225",
+        sku: "OFF-VEL-CBD-L16-4043225-06",
       },
       {
         id: "116-2",
         size: "400*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-4043225",
+        sku: "OFF-VEL-CBD-M16-4043225-06",
       },
     ],
   },
@@ -5037,6 +5153,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.117.description",
     shortDescriptionKey: "products.catalog.items.117.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-4043225-07",
     size: "400*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -5046,13 +5163,13 @@ const products: CatalogProduct[] = [
         id: "117-1",
         size: "400*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-4043225",
+        sku: "OFF-VEL-CBD-L16-4043225-07",
       },
       {
         id: "117-2",
         size: "400*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-4043225",
+        sku: "OFF-VEL-CBD-M16-4043225-07",
       },
     ],
   },
@@ -5068,6 +5185,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.118.description",
     shortDescriptionKey: "products.catalog.items.118.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-804378",
     size: "800*430*781",
     ikpuCode: "",
     packageCode: "",
@@ -5099,6 +5217,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.119.description",
     shortDescriptionKey: "products.catalog.items.119.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-8043151-01",
     size: "800*430*1517",
     ikpuCode: "",
     packageCode: "",
@@ -5108,13 +5227,13 @@ const products: CatalogProduct[] = [
         id: "119-1",
         size: "800*430*1517",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043151",
+        sku: "OFF-VEL-CBD-L16-8043151-01",
       },
       {
         id: "119-2",
         size: "800*430*1517",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043151",
+        sku: "OFF-VEL-CBD-M16-8043151-01",
       },
     ],
   },
@@ -5130,6 +5249,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.120.description",
     shortDescriptionKey: "products.catalog.items.120.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-8043151-02",
     sizes: ["800*430*1517", "800*430*2253"],
     ikpuCode: "",
     packageCode: "",
@@ -5139,25 +5259,25 @@ const products: CatalogProduct[] = [
         id: "120-1",
         size: "800*430*1517",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043151",
+        sku: "OFF-VEL-CBD-L16-8043151-02",
       },
       {
         id: "120-2",
         size: "800*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043225",
+        sku: "OFF-VEL-CBD-L16-8043225-04",
       },
       {
         id: "120-3",
         size: "800*430*1517",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043151",
+        sku: "OFF-VEL-CBD-M16-8043151-02",
       },
       {
         id: "120-4",
         size: "800*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043225",
+        sku: "OFF-VEL-CBD-M16-8043225-04",
       },
     ],
   },
@@ -5173,6 +5293,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.121.description",
     shortDescriptionKey: "products.catalog.items.121.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-8043225-01",
     size: "800*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -5182,13 +5303,13 @@ const products: CatalogProduct[] = [
         id: "121-1",
         size: "800*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043225",
+        sku: "OFF-VEL-CBD-L16-8043225-01",
       },
       {
         id: "121-2",
         size: "800*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043225",
+        sku: "OFF-VEL-CBD-M16-8043225-01",
       },
     ],
   },
@@ -5204,6 +5325,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.122.description",
     shortDescriptionKey: "products.catalog.items.122.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-8043225-02",
     size: "800*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -5213,13 +5335,13 @@ const products: CatalogProduct[] = [
         id: "122-1",
         size: "800*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043225",
+        sku: "OFF-VEL-CBD-L16-8043225-02",
       },
       {
         id: "122-2",
         size: "800*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043225",
+        sku: "OFF-VEL-CBD-M16-8043225-02",
       },
     ],
   },
@@ -5235,6 +5357,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.123.description",
     shortDescriptionKey: "products.catalog.items.123.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-8043225-03",
     size: "800*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -5244,13 +5367,13 @@ const products: CatalogProduct[] = [
         id: "123-1",
         size: "800*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043225",
+        sku: "OFF-VEL-CBD-L16-8043225-03",
       },
       {
         id: "123-2",
         size: "800*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043225",
+        sku: "OFF-VEL-CBD-M16-8043225-03",
       },
     ],
   },
@@ -5266,6 +5389,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.124.description",
     shortDescriptionKey: "products.catalog.items.124.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-8043225-04",
     size: "800*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -5275,13 +5399,13 @@ const products: CatalogProduct[] = [
         id: "124-1",
         size: "800*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043225",
+        sku: "OFF-VEL-CBD-L16-8043225-05",
       },
       {
         id: "124-2",
         size: "800*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043225",
+        sku: "OFF-VEL-CBD-M16-8043225-05",
       },
     ],
   },
@@ -5297,6 +5421,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.125.description",
     shortDescriptionKey: "products.catalog.items.125.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBD-L16-8043225-05",
     size: "800*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -5306,13 +5431,13 @@ const products: CatalogProduct[] = [
         id: "125-1",
         size: "800*430*2253",
         material: "ЛДСП",
-        sku: "OFF-VEL-CBD-L16-8043225",
+        sku: "OFF-VEL-CBD-L16-8043225-06",
       },
       {
         id: "125-2",
         size: "800*430*2253",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-VEL-CBD-M16-8043225",
+        sku: "OFF-VEL-CBD-M16-8043225-06",
       },
     ],
   },
@@ -5328,6 +5453,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.126.description",
     shortDescriptionKey: "products.catalog.items.126.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-CBW-L16-8043225",
     size: "800*430*2253",
     ikpuCode: "",
     packageCode: "",
@@ -5359,6 +5485,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.127.description",
     shortDescriptionKey: "products.catalog.items.127.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-SET-L16-01",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -5387,6 +5514,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.128.description",
     shortDescriptionKey: "products.catalog.items.128.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-SET-L16-02",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -5415,6 +5543,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.129.description",
     shortDescriptionKey: "products.catalog.items.129.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VEL-SET-L16-03",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -5443,6 +5572,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.130.description",
     shortDescriptionKey: "products.catalog.items.130.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LIN-TBL-L16-2229076",
     sizes: ["2225*900*762", "2225*1800*762"],
     ikpuCode: "",
     packageCode: "",
@@ -5486,6 +5616,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.131.description",
     shortDescriptionKey: "products.catalog.items.131.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LIN-TBA-L16-928176",
     sizes: ["920*810*762", "1520*810*762"],
     ikpuCode: "",
     packageCode: "",
@@ -5529,6 +5660,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.132.description",
     shortDescriptionKey: "products.catalog.items.132.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LIN-TMT-L16-22013475",
     sizes: ["2200*1340*754", "3460*1340*754"],
     ikpuCode: "",
     packageCode: "",
@@ -5572,6 +5704,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.133.description",
     shortDescriptionKey: "products.catalog.items.133.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LIN-CST-L16-757550",
     size: "750*750*500",
     ikpuCode: "",
     packageCode: "",
@@ -5603,6 +5736,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.134.description",
     shortDescriptionKey: "products.catalog.items.134.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LIN-TBA-L16-865580",
     sizes: ["860*550*800", "1300*430*645", "1030*430*814"],
     ikpuCode: "",
     packageCode: "",
@@ -5658,6 +5792,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.135.description",
     shortDescriptionKey: "products.catalog.items.135.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LIN-CBD-L16-464330",
     sizes: ["464*430*1305", "900*430*1305", "464*430*2100", "900*430*2100"],
     ikpuCode: "",
     packageCode: "",
@@ -5725,6 +5860,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.136.description",
     shortDescriptionKey: "products.catalog.items.136.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LIN-CBW-L16-9043210",
     size: "900*430*2100",
     ikpuCode: "",
     packageCode: "",
@@ -5756,6 +5892,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.137.description",
     shortDescriptionKey: "products.catalog.items.137.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-TBL-L16-1388075",
     sizes: ["1380*800*750", "1580*800*750", "1780*800*750"],
     ikpuCode: "",
     packageCode: "",
@@ -5811,6 +5948,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.138.description",
     shortDescriptionKey: "products.catalog.items.138.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-TBL-L16-15816075",
     sizes: ["1580*1600*750", "1780*1600*750"],
     ikpuCode: "",
     packageCode: "",
@@ -5854,6 +5992,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.139.description",
     shortDescriptionKey: "products.catalog.items.139.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-TBL-L16-9812375",
     sizes: ["980*1232*750", "1180*1232*750", "1380*1232*750", "1180*1432*750", "1380*1432*750", "1580*1432*750", "1780*1432*750"],
     ikpuCode: "",
     packageCode: "",
@@ -5957,6 +6096,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.140.description",
     shortDescriptionKey: "products.catalog.items.140.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-TBA-L16-987075",
     sizes: ["980*700*750", "1380*700*750"],
     ikpuCode: "",
     packageCode: "",
@@ -6000,6 +6140,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.141.description",
     shortDescriptionKey: "products.catalog.items.141.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-TMT-L16-989875",
     sizes: ["980*980*750", "1780*1180*750"],
     ikpuCode: "",
     packageCode: "",
@@ -6043,6 +6184,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.142.description",
     shortDescriptionKey: "products.catalog.items.142.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-TBM-L16-414644",
     sizes: ["416*460*448", "416*460*615", "416*460*665", "416*460*797"],
     ikpuCode: "",
     packageCode: "",
@@ -6110,6 +6252,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.143.description",
     shortDescriptionKey: "products.catalog.items.143.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-TBA-L16-604552-01",
     sizes: ["600*450*523", "700*450*523", "1232*450*523", "1432*450*523", "416*460*747"],
     ikpuCode: "",
     packageCode: "",
@@ -6119,37 +6262,37 @@ const products: CatalogProduct[] = [
         id: "143-1",
         size: "600*450*523",
         material: "ЛДСП",
-        sku: "OFF-RIF-TBA-L16-604552",
+        sku: "OFF-RIF-TBA-L16-604552-01",
       },
       {
         id: "143-2",
         size: "700*450*523",
         material: "ЛДСП",
-        sku: "OFF-RIF-TBA-L16-704552",
+        sku: "OFF-RIF-TBA-L16-704552-01",
       },
       {
         id: "143-3",
         size: "600*450*523",
         material: "ЛДСП",
-        sku: "OFF-RIF-TBA-L16-604552",
+        sku: "OFF-RIF-TBA-L16-604552-02",
       },
       {
         id: "143-4",
         size: "700*450*523",
         material: "ЛДСП",
-        sku: "OFF-RIF-TBA-L16-704552",
+        sku: "OFF-RIF-TBA-L16-704552-02",
       },
       {
         id: "143-5",
         size: "1232*450*523",
         material: "ЛДСП",
-        sku: "OFF-RIF-TBA-L16-1234552",
+        sku: "OFF-RIF-TBA-L16-1234552-01",
       },
       {
         id: "143-6",
         size: "1432*450*523",
         material: "ЛДСП",
-        sku: "OFF-RIF-TBA-L16-1434552",
+        sku: "OFF-RIF-TBA-L16-1434552-01",
       },
       {
         id: "143-7",
@@ -6161,49 +6304,49 @@ const products: CatalogProduct[] = [
         id: "143-8",
         size: "1232*450*523",
         material: "ЛДСП",
-        sku: "OFF-RIF-TBA-L16-1234552",
+        sku: "OFF-RIF-TBA-L16-1234552-02",
       },
       {
         id: "143-9",
         size: "1432*450*523",
         material: "ЛДСП",
-        sku: "OFF-RIF-TBA-L16-1434552",
+        sku: "OFF-RIF-TBA-L16-1434552-02",
       },
       {
         id: "143-10",
         size: "600*450*523",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-TBA-M16-604552",
+        sku: "OFF-RIF-TBA-M16-604552-01",
       },
       {
         id: "143-11",
         size: "700*450*523",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-TBA-M16-704552",
+        sku: "OFF-RIF-TBA-M16-704552-01",
       },
       {
         id: "143-12",
         size: "600*450*523",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-TBA-M16-604552",
+        sku: "OFF-RIF-TBA-M16-604552-02",
       },
       {
         id: "143-13",
         size: "700*450*523",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-TBA-M16-704552",
+        sku: "OFF-RIF-TBA-M16-704552-02",
       },
       {
         id: "143-14",
         size: "1232*450*523",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-TBA-M16-1234552",
+        sku: "OFF-RIF-TBA-M16-1234552-01",
       },
       {
         id: "143-15",
         size: "1432*450*523",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-TBA-M16-1434552",
+        sku: "OFF-RIF-TBA-M16-1434552-01",
       },
       {
         id: "143-16",
@@ -6215,13 +6358,13 @@ const products: CatalogProduct[] = [
         id: "143-17",
         size: "1232*450*523",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-TBA-M16-1234552",
+        sku: "OFF-RIF-TBA-M16-1234552-02",
       },
       {
         id: "143-18",
         size: "1432*450*523",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-TBA-M16-1434552",
+        sku: "OFF-RIF-TBA-M16-1434552-02",
       },
     ],
   },
@@ -6237,6 +6380,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.144.description",
     shortDescriptionKey: "products.catalog.items.144.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-CBD-L16-20239201",
     sizes: ["2020*396*2010", "1598*396*1286", "1576*396*1286", "820*396*2010"],
     ikpuCode: "",
     packageCode: "",
@@ -6304,6 +6448,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.145.description",
     shortDescriptionKey: "products.catalog.items.145.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-CBD-L16-823992",
     sizes: ["820*396*924", "420*396*924", "798*396*924", "420*396*1286", "420*396*1648", "420*396*2010", "798*396*2010", "798*396*1286", "798*396*1648", "420*396*925", "798*396*925", "420*396*1287", "420*396*1288", "420*396*1649", "420*396*1650", "420*396*1651", "420*396*2011", "420*396*2012", "420*396*2013", "798*396*2011", "798*396*2012", "798*396*2013", "798*396*1287", "798*396*1288", "798*396*1649", "798*396*1650", "798*396*1651"],
     ikpuCode: "",
     packageCode: "",
@@ -6343,133 +6488,133 @@ const products: CatalogProduct[] = [
         id: "145-6",
         size: "420*396*1286",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239128",
+        sku: "OFF-RIF-CBD-L16-4239128-01",
       },
       {
         id: "145-7",
         size: "420*396*1286",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239128",
+        sku: "OFF-RIF-CBD-L16-4239128-02",
       },
       {
         id: "145-8",
         size: "420*396*1286",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239128",
+        sku: "OFF-RIF-CBD-L16-4239128-03",
       },
       {
         id: "145-9",
         size: "420*396*1648",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239164",
+        sku: "OFF-RIF-CBD-L16-4239164-01",
       },
       {
         id: "145-10",
         size: "420*396*1648",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239164",
+        sku: "OFF-RIF-CBD-L16-4239164-02",
       },
       {
         id: "145-11",
         size: "420*396*1648",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239164",
+        sku: "OFF-RIF-CBD-L16-4239164-03",
       },
       {
         id: "145-12",
         size: "420*396*1648",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239164",
+        sku: "OFF-RIF-CBD-L16-4239164-04",
       },
       {
         id: "145-13",
         size: "420*396*2010",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239201",
+        sku: "OFF-RIF-CBD-L16-4239201-01",
       },
       {
         id: "145-14",
         size: "420*396*2010",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239201",
+        sku: "OFF-RIF-CBD-L16-4239201-02",
       },
       {
         id: "145-15",
         size: "420*396*2010",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239201",
+        sku: "OFF-RIF-CBD-L16-4239201-03",
       },
       {
         id: "145-16",
         size: "420*396*2010",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-4239201",
+        sku: "OFF-RIF-CBD-L16-4239201-04",
       },
       {
         id: "145-17",
         size: "798*396*2010",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939201",
+        sku: "OFF-RIF-CBD-L16-7939201-01",
       },
       {
         id: "145-18",
         size: "798*396*2010",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939201",
+        sku: "OFF-RIF-CBD-L16-7939201-02",
       },
       {
         id: "145-19",
         size: "798*396*2010",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939201",
+        sku: "OFF-RIF-CBD-L16-7939201-03",
       },
       {
         id: "145-20",
         size: "798*396*2010",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939201",
+        sku: "OFF-RIF-CBD-L16-7939201-04",
       },
       {
         id: "145-21",
         size: "798*396*1286",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939128",
+        sku: "OFF-RIF-CBD-L16-7939128-01",
       },
       {
         id: "145-22",
         size: "798*396*1286",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939128",
+        sku: "OFF-RIF-CBD-L16-7939128-02",
       },
       {
         id: "145-23",
         size: "798*396*1286",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939128",
+        sku: "OFF-RIF-CBD-L16-7939128-03",
       },
       {
         id: "145-24",
         size: "798*396*1648",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939164",
+        sku: "OFF-RIF-CBD-L16-7939164-01",
       },
       {
         id: "145-25",
         size: "798*396*1648",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939164",
+        sku: "OFF-RIF-CBD-L16-7939164-02",
       },
       {
         id: "145-26",
         size: "798*396*1648",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939164",
+        sku: "OFF-RIF-CBD-L16-7939164-03",
       },
       {
         id: "145-27",
         size: "798*396*1648",
         material: "ЛДСП",
-        sku: "OFF-RIF-CBD-L16-7939164",
+        sku: "OFF-RIF-CBD-L16-7939164-04",
       },
       {
         id: "145-28",
@@ -6505,133 +6650,133 @@ const products: CatalogProduct[] = [
         id: "145-33",
         size: "420*396*1286",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239128",
+        sku: "OFF-RIF-CBD-M16-4239128-01",
       },
       {
         id: "145-34",
         size: "420*396*1287",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239128",
+        sku: "OFF-RIF-CBD-M16-4239128-02",
       },
       {
         id: "145-35",
         size: "420*396*1288",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239128",
+        sku: "OFF-RIF-CBD-M16-4239128-03",
       },
       {
         id: "145-36",
         size: "420*396*1648",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239164",
+        sku: "OFF-RIF-CBD-M16-4239164-01",
       },
       {
         id: "145-37",
         size: "420*396*1649",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239164",
+        sku: "OFF-RIF-CBD-M16-4239164-02",
       },
       {
         id: "145-38",
         size: "420*396*1650",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239164",
+        sku: "OFF-RIF-CBD-M16-4239164-03",
       },
       {
         id: "145-39",
         size: "420*396*1651",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239164",
+        sku: "OFF-RIF-CBD-M16-4239164-04",
       },
       {
         id: "145-40",
         size: "420*396*2010",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239201",
+        sku: "OFF-RIF-CBD-M16-4239201-01",
       },
       {
         id: "145-41",
         size: "420*396*2011",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239201",
+        sku: "OFF-RIF-CBD-M16-4239201-02",
       },
       {
         id: "145-42",
         size: "420*396*2012",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239201",
+        sku: "OFF-RIF-CBD-M16-4239201-03",
       },
       {
         id: "145-43",
         size: "420*396*2013",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-4239201",
+        sku: "OFF-RIF-CBD-M16-4239201-04",
       },
       {
         id: "145-44",
         size: "798*396*2010",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939201",
+        sku: "OFF-RIF-CBD-M16-7939201-01",
       },
       {
         id: "145-45",
         size: "798*396*2011",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939201",
+        sku: "OFF-RIF-CBD-M16-7939201-02",
       },
       {
         id: "145-46",
         size: "798*396*2012",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939201",
+        sku: "OFF-RIF-CBD-M16-7939201-03",
       },
       {
         id: "145-47",
         size: "798*396*2013",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939201",
+        sku: "OFF-RIF-CBD-M16-7939201-04",
       },
       {
         id: "145-48",
         size: "798*396*1286",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939128",
+        sku: "OFF-RIF-CBD-M16-7939128-01",
       },
       {
         id: "145-49",
         size: "798*396*1287",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939128",
+        sku: "OFF-RIF-CBD-M16-7939128-02",
       },
       {
         id: "145-50",
         size: "798*396*1288",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939128",
+        sku: "OFF-RIF-CBD-M16-7939128-03",
       },
       {
         id: "145-51",
         size: "798*396*1648",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939164",
+        sku: "OFF-RIF-CBD-M16-7939164-01",
       },
       {
         id: "145-52",
         size: "798*396*1649",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939164",
+        sku: "OFF-RIF-CBD-M16-7939164-02",
       },
       {
         id: "145-53",
         size: "798*396*1650",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939164",
+        sku: "OFF-RIF-CBD-M16-7939164-03",
       },
       {
         id: "145-54",
         size: "798*396*1651",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-RIF-CBD-M16-7939164",
+        sku: "OFF-RIF-CBD-M16-7939164-04",
       },
     ],
   },
@@ -6647,6 +6792,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.146.description",
     shortDescriptionKey: "products.catalog.items.146.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-SET-L16-01",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -6675,6 +6821,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.147.description",
     shortDescriptionKey: "products.catalog.items.147.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-SET-L16-02",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -6703,6 +6850,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.148.description",
     shortDescriptionKey: "products.catalog.items.148.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-SET-L16-03",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -6731,6 +6879,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.149.description",
     shortDescriptionKey: "products.catalog.items.149.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-SET-L16-04",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -6759,6 +6908,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.150.description",
     shortDescriptionKey: "products.catalog.items.150.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-SET-L16-05",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -6787,6 +6937,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.151.description",
     shortDescriptionKey: "products.catalog.items.151.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-RIF-SET-L16-06",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -6815,6 +6966,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.152.description",
     shortDescriptionKey: "products.catalog.items.152.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBL-L16-1407075",
     sizes: ["1400*700*750", "1600*700*750", "1750*700*750", "1900*900*750"],
     ikpuCode: "",
     packageCode: "",
@@ -6842,7 +6994,7 @@ const products: CatalogProduct[] = [
         id: "152-4",
         size: "1900*900*750",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBL-L16-1909075",
+        sku: "OFF-GEN-TBL-L16-1909075-01",
       },
       {
         id: "152-5",
@@ -6866,7 +7018,7 @@ const products: CatalogProduct[] = [
         id: "152-8",
         size: "1900*900*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBL-M16-1909075",
+        sku: "OFF-GEN-TBL-M16-1909075-01",
       },
     ],
   },
@@ -6882,6 +7034,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.153.description",
     shortDescriptionKey: "products.catalog.items.153.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBL-L16-14014475",
     sizes: ["1400*1440*750", "1600*1440*750", "1800*1440*750", "2000*1440*750"],
     ikpuCode: "",
     packageCode: "",
@@ -6949,6 +7102,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.154.description",
     shortDescriptionKey: "products.catalog.items.154.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBL-L16-2259075",
     sizes: ["2250*900*750", "1900*900*750"],
     ikpuCode: "",
     packageCode: "",
@@ -6964,7 +7118,7 @@ const products: CatalogProduct[] = [
         id: "154-2",
         size: "1900*900*750",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBL-L16-1909075",
+        sku: "OFF-GEN-TBL-L16-1909075-02",
       },
       {
         id: "154-3",
@@ -6976,7 +7130,7 @@ const products: CatalogProduct[] = [
         id: "154-4",
         size: "1900*900*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBL-M16-1909075",
+        sku: "OFF-GEN-TBL-M16-1909075-02",
       },
     ],
   },
@@ -6992,6 +7146,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.155.description",
     shortDescriptionKey: "products.catalog.items.155.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBA-L16-1206075",
     size: "1200*600*750",
     ikpuCode: "",
     packageCode: "",
@@ -7023,6 +7178,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.156.description",
     shortDescriptionKey: "products.catalog.items.156.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBL-L16-14014075-01",
     sizes: ["1400*1400*750", "1600*1400*750"],
     ikpuCode: "",
     packageCode: "",
@@ -7032,25 +7188,25 @@ const products: CatalogProduct[] = [
         id: "156-1",
         size: "1400*1400*750",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBL-L16-14014075",
+        sku: "OFF-GEN-TBL-L16-14014075-01",
       },
       {
         id: "156-2",
         size: "1600*1400*750",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBL-L16-16014075",
+        sku: "OFF-GEN-TBL-L16-16014075-01",
       },
       {
         id: "156-3",
         size: "1400*1400*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBL-M16-14014075",
+        sku: "OFF-GEN-TBL-M16-14014075-01",
       },
       {
         id: "156-4",
         size: "1600*1400*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBL-M16-16014075",
+        sku: "OFF-GEN-TBL-M16-16014075-01",
       },
     ],
   },
@@ -7066,6 +7222,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.157.description",
     shortDescriptionKey: "products.catalog.items.157.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBL-L16-21517075",
     sizes: ["2150*1700*750", "2800*2425*750"],
     ikpuCode: "",
     packageCode: "",
@@ -7109,6 +7266,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.158.description",
     shortDescriptionKey: "products.catalog.items.158.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBL-L16-14014075-02",
     sizes: ["1400*1400*750", "1600*1400*750"],
     ikpuCode: "",
     packageCode: "",
@@ -7118,25 +7276,25 @@ const products: CatalogProduct[] = [
         id: "158-1",
         size: "1400*1400*750",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBL-L16-14014075",
+        sku: "OFF-GEN-TBL-L16-14014075-02",
       },
       {
         id: "158-2",
         size: "1600*1400*750",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBL-L16-16014075",
+        sku: "OFF-GEN-TBL-L16-16014075-02",
       },
       {
         id: "158-3",
         size: "1400*1400*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBL-M16-14014075",
+        sku: "OFF-GEN-TBL-M16-14014075-02",
       },
       {
         id: "158-4",
         size: "1600*1400*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBL-M16-16014075",
+        sku: "OFF-GEN-TBL-M16-16014075-02",
       },
     ],
   },
@@ -7152,6 +7310,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.159.description",
     shortDescriptionKey: "products.catalog.items.159.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBA-L16-494469",
     sizes: ["496*446*692", "446*472*692"],
     ikpuCode: "",
     packageCode: "",
@@ -7195,6 +7354,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.160.description",
     shortDescriptionKey: "products.catalog.items.160.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBM-L16-444863",
     sizes: ["446*480*630", "440*550*602"],
     ikpuCode: "",
     packageCode: "",
@@ -7238,6 +7398,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.161.description",
     shortDescriptionKey: "products.catalog.items.161.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBA-L16-1204863",
     sizes: ["1200*480*630", "420*900*700"],
     ikpuCode: "",
     packageCode: "",
@@ -7281,6 +7442,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.162.description",
     shortDescriptionKey: "products.catalog.items.162.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBA-L16-4223070",
     sizes: ["420*2300*700", "420*900*1405", "420*1400*1405", "420*2300*1405"],
     ikpuCode: "",
     packageCode: "",
@@ -7296,13 +7458,13 @@ const products: CatalogProduct[] = [
         id: "162-2",
         size: "420*900*1405",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBA-L16-4290140",
+        sku: "OFF-GEN-TBA-L16-4290140-01",
       },
       {
         id: "162-3",
         size: "420*1400*1405",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBA-L16-42140140",
+        sku: "OFF-GEN-TBA-L16-42140140-01",
       },
       {
         id: "162-4",
@@ -7320,13 +7482,13 @@ const products: CatalogProduct[] = [
         id: "162-6",
         size: "420*900*1405",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBA-M16-4290140",
+        sku: "OFF-GEN-TBA-M16-4290140-01",
       },
       {
         id: "162-7",
         size: "420*1400*1405",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBA-M16-42140140",
+        sku: "OFF-GEN-TBA-M16-42140140-01",
       },
       {
         id: "162-8",
@@ -7348,6 +7510,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.163.description",
     shortDescriptionKey: "products.catalog.items.163.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-TBA-L16-4290140-01",
     sizes: ["420*900*1405", "420*1400*1405", "420*2300*1405"],
     ikpuCode: "",
     packageCode: "",
@@ -7357,13 +7520,13 @@ const products: CatalogProduct[] = [
         id: "163-1",
         size: "420*900*1405",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBA-L16-4290140",
+        sku: "OFF-GEN-TBA-L16-4290140-02",
       },
       {
         id: "163-2",
         size: "420*1400*1405",
         material: "ЛДСП",
-        sku: "OFF-GEN-TBA-L16-42140140",
+        sku: "OFF-GEN-TBA-L16-42140140-02",
       },
       {
         id: "163-3",
@@ -7381,13 +7544,13 @@ const products: CatalogProduct[] = [
         id: "163-5",
         size: "420*900*1405",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBA-M16-4290140",
+        sku: "OFF-GEN-TBA-M16-4290140-02",
       },
       {
         id: "163-6",
         size: "420*1400*1405",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-TBA-M16-42140140",
+        sku: "OFF-GEN-TBA-M16-42140140-02",
       },
       {
         id: "163-7",
@@ -7415,6 +7578,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.164.description",
     shortDescriptionKey: "products.catalog.items.164.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-CBD-L16-9042206-01",
     sizes: ["900*420*2063", "1400*420*2063"],
     ikpuCode: "",
     packageCode: "",
@@ -7424,25 +7588,25 @@ const products: CatalogProduct[] = [
         id: "164-1",
         size: "900*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-9042206",
+        sku: "OFF-GEN-CBD-L16-9042206-01",
       },
       {
         id: "164-2",
         size: "1400*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-1404206",
+        sku: "OFF-GEN-CBD-L16-1404206-03",
       },
       {
         id: "164-3",
         size: "900*420*2063",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-9042206",
+        sku: "OFF-GEN-CBD-M16-9042206-01",
       },
       {
         id: "164-4",
         size: "1400*420*2063",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-1404206",
+        sku: "OFF-GEN-CBD-M16-1404206-03",
       },
     ],
   },
@@ -7458,6 +7622,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.165.description",
     shortDescriptionKey: "products.catalog.items.165.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-CBD-L16-9042206-02",
     sizes: ["900*420*2063", "1400*420*2063", "900*420*2064", "900*420*2065"],
     ikpuCode: "",
     packageCode: "",
@@ -7467,49 +7632,49 @@ const products: CatalogProduct[] = [
         id: "165-1",
         size: "900*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-9042206",
+        sku: "OFF-GEN-CBD-L16-9042206-02",
       },
       {
         id: "165-2",
         size: "900*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-9042206",
+        sku: "OFF-GEN-CBD-L16-9042206-03",
       },
       {
         id: "165-3",
         size: "1400*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-1404206",
+        sku: "OFF-GEN-CBD-L16-1404206-01",
       },
       {
         id: "165-4",
         size: "1400*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-1404206",
+        sku: "OFF-GEN-CBD-L16-1404206-02",
       },
       {
         id: "165-5",
         size: "900*420*2064",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-9042206",
+        sku: "OFF-GEN-CBD-M16-9042206-02",
       },
       {
         id: "165-6",
         size: "900*420*2065",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-9042206",
+        sku: "OFF-GEN-CBD-M16-9042206-03",
       },
       {
         id: "165-7",
         size: "1400*420*2063",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-1404206",
+        sku: "OFF-GEN-CBD-M16-1404206-01",
       },
       {
         id: "165-8",
         size: "1400*420*2063",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-1404206",
+        sku: "OFF-GEN-CBD-M16-1404206-02",
       },
     ],
   },
@@ -7525,6 +7690,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.166.description",
     shortDescriptionKey: "products.catalog.items.166.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-CBD-L16-23042206-01",
     size: "2300*420*2063",
     ikpuCode: "",
     packageCode: "",
@@ -7534,13 +7700,13 @@ const products: CatalogProduct[] = [
         id: "166-1",
         size: "2300*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-23042206",
+        sku: "OFF-GEN-CBD-L16-23042206-01",
       },
       {
         id: "166-2",
         size: "2300*420*2063",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-23042206",
+        sku: "OFF-GEN-CBD-M16-23042206-01",
       },
     ],
   },
@@ -7556,6 +7722,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.167.description",
     shortDescriptionKey: "products.catalog.items.167.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-CBD-L16-23042206-02",
     sizes: ["2300*420*2063", "2300*420*2064", "2300*420*2065", "2300*420*2066"],
     ikpuCode: "",
     packageCode: "",
@@ -7565,37 +7732,37 @@ const products: CatalogProduct[] = [
         id: "167-1",
         size: "2300*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-23042206",
+        sku: "OFF-GEN-CBD-L16-23042206-02",
       },
       {
         id: "167-2",
         size: "2300*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-23042206",
+        sku: "OFF-GEN-CBD-L16-23042206-03",
       },
       {
         id: "167-3",
         size: "2300*420*2063",
         material: "ЛДСП",
-        sku: "OFF-GEN-CBD-L16-23042206",
+        sku: "OFF-GEN-CBD-L16-23042206-04",
       },
       {
         id: "167-4",
         size: "2300*420*2064",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-23042206",
+        sku: "OFF-GEN-CBD-M16-23042206-02",
       },
       {
         id: "167-5",
         size: "2300*420*2065",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-23042206",
+        sku: "OFF-GEN-CBD-M16-23042206-03",
       },
       {
         id: "167-6",
         size: "2300*420*2066",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-GEN-CBD-M16-23042206",
+        sku: "OFF-GEN-CBD-M16-23042206-04",
       },
     ],
   },
@@ -7611,6 +7778,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.168.description",
     shortDescriptionKey: "products.catalog.items.168.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-CBD-L16-18042206",
     size: "1800*420*2063",
     ikpuCode: "",
     packageCode: "",
@@ -7642,6 +7810,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.169.description",
     shortDescriptionKey: "products.catalog.items.169.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-CBD-L16-446925",
     size: "446*694*250",
     ikpuCode: "",
     packageCode: "",
@@ -7673,6 +7842,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.170.description",
     shortDescriptionKey: "products.catalog.items.170.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-REC-L16-180178121",
     sizes: ["1805*1785*1210", "3405*1785*1210", "2005*1390*1210", "2005*800*1210"],
     ikpuCode: "",
     packageCode: "",
@@ -7740,6 +7910,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.171.description",
     shortDescriptionKey: "products.catalog.items.171.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-01",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7768,6 +7939,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.172.description",
     shortDescriptionKey: "products.catalog.items.172.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-02",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7796,6 +7968,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.173.description",
     shortDescriptionKey: "products.catalog.items.173.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-03",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7824,6 +7997,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.174.description",
     shortDescriptionKey: "products.catalog.items.174.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-04",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7852,6 +8026,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.175.description",
     shortDescriptionKey: "products.catalog.items.175.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-05",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7880,6 +8055,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.176.description",
     shortDescriptionKey: "products.catalog.items.176.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-06",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7908,6 +8084,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.177.description",
     shortDescriptionKey: "products.catalog.items.177.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-07",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7936,6 +8113,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.178.description",
     shortDescriptionKey: "products.catalog.items.178.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-08",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7964,6 +8142,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.179.description",
     shortDescriptionKey: "products.catalog.items.179.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GEN-SET-L16-09",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7992,6 +8171,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.180.description",
     shortDescriptionKey: "products.catalog.items.180.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBL-L16-20017075",
     size: "2000*1700*750",
     ikpuCode: "",
     packageCode: "",
@@ -8023,6 +8203,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.181.description",
     shortDescriptionKey: "products.catalog.items.181.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBL-L16-1509075",
     size: "1500*900*750",
     ikpuCode: "",
     packageCode: "",
@@ -8054,6 +8235,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.182.description",
     shortDescriptionKey: "products.catalog.items.182.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBA-L16-907075",
     size: "900*700*750",
     ikpuCode: "",
     packageCode: "",
@@ -8085,6 +8267,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.183.description",
     shortDescriptionKey: "products.catalog.items.183.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TMT-L16-28014075",
     size: "2800*1400*750",
     ikpuCode: "",
     packageCode: "",
@@ -8116,6 +8299,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.184.description",
     shortDescriptionKey: "products.catalog.items.184.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBL-L16-14014075-01",
     size: "1400*1400*750",
     ikpuCode: "",
     packageCode: "",
@@ -8125,13 +8309,13 @@ const products: CatalogProduct[] = [
         id: "184-1",
         size: "1400*1400*750",
         material: "ЛДСП",
-        sku: "OFF-DRV-TBL-L16-14014075",
+        sku: "OFF-DRV-TBL-L16-14014075-01",
       },
       {
         id: "184-2",
         size: "1400*1400*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-TBL-M16-14014075",
+        sku: "OFF-DRV-TBL-M16-14014075-01",
       },
     ],
   },
@@ -8147,6 +8331,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.185.description",
     shortDescriptionKey: "products.catalog.items.185.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBL-L16-28014075-01",
     sizes: ["2800*1400*750", "3500*1300*755"],
     ikpuCode: "",
     packageCode: "",
@@ -8156,7 +8341,7 @@ const products: CatalogProduct[] = [
         id: "185-1",
         size: "2800*1400*750",
         material: "ЛДСП",
-        sku: "OFF-DRV-TBL-L16-28014075",
+        sku: "OFF-DRV-TBL-L16-28014075-01",
       },
       {
         id: "185-2",
@@ -8168,7 +8353,7 @@ const products: CatalogProduct[] = [
         id: "185-3",
         size: "2800*1400*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-TBL-M16-28014075",
+        sku: "OFF-DRV-TBL-M16-28014075-01",
       },
       {
         id: "185-4",
@@ -8190,6 +8375,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.186.description",
     shortDescriptionKey: "products.catalog.items.186.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBL-L16-16515075",
     size: "1650*1500*750",
     ikpuCode: "",
     packageCode: "",
@@ -8221,6 +8407,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.187.description",
     shortDescriptionKey: "products.catalog.items.187.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBL-L16-1407075",
     sizes: ["1400*700*750", "1400*1400*750", "2800*1400*750"],
     ikpuCode: "",
     packageCode: "",
@@ -8236,13 +8423,13 @@ const products: CatalogProduct[] = [
         id: "187-2",
         size: "1400*1400*750",
         material: "ЛДСП",
-        sku: "OFF-DRV-TBL-L16-14014075",
+        sku: "OFF-DRV-TBL-L16-14014075-02",
       },
       {
         id: "187-3",
         size: "2800*1400*750",
         material: "ЛДСП",
-        sku: "OFF-DRV-TBL-L16-28014075",
+        sku: "OFF-DRV-TBL-L16-28014075-02",
       },
       {
         id: "187-4",
@@ -8254,13 +8441,13 @@ const products: CatalogProduct[] = [
         id: "187-5",
         size: "1400*1400*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-TBL-M16-14014075",
+        sku: "OFF-DRV-TBL-M16-14014075-02",
       },
       {
         id: "187-6",
         size: "2800*1400*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-TBL-M16-28014075",
+        sku: "OFF-DRV-TBL-M16-28014075-02",
       },
     ],
   },
@@ -8276,6 +8463,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.188.description",
     shortDescriptionKey: "products.catalog.items.188.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBM-L16-454965",
     size: "450*490*650",
     ikpuCode: "",
     packageCode: "",
@@ -8307,6 +8495,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.189.description",
     shortDescriptionKey: "products.catalog.items.189.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBA-L16-444465",
     size: "440*440*655",
     ikpuCode: "",
     packageCode: "",
@@ -8338,6 +8527,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.190.description",
     shortDescriptionKey: "products.catalog.items.190.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-TBA-L16-293467",
     size: "296*341*67",
     ikpuCode: "",
     packageCode: "",
@@ -8369,6 +8559,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.191.description",
     shortDescriptionKey: "products.catalog.items.191.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-CBD-L16-8040190-01",
     sizes: ["800*400*1900", "800*400*2000", "1800*400*1900", "1800*400*2000", "1700*400*1350"],
     ikpuCode: "",
     packageCode: "",
@@ -8378,13 +8569,13 @@ const products: CatalogProduct[] = [
         id: "191-1",
         size: "800*400*1900",
         material: "ЛДСП",
-        sku: "OFF-DRV-CBD-L16-8040190",
+        sku: "OFF-DRV-CBD-L16-8040190-01",
       },
       {
         id: "191-2",
         size: "800*400*2000",
         material: "ЛДСП",
-        sku: "OFF-DRV-CBD-L16-8040200",
+        sku: "OFF-DRV-CBD-L16-8040200-01",
       },
       {
         id: "191-3",
@@ -8402,19 +8593,19 @@ const products: CatalogProduct[] = [
         id: "191-5",
         size: "1700*400*1350",
         material: "ЛДСП",
-        sku: "OFF-DRV-CBD-L16-17040135",
+        sku: "OFF-DRV-CBD-L16-17040135-01",
       },
       {
         id: "191-6",
         size: "800*400*1900",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-CBD-M16-8040190",
+        sku: "OFF-DRV-CBD-M16-8040190-01",
       },
       {
         id: "191-7",
         size: "800*400*2000",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-CBD-M16-8040200",
+        sku: "OFF-DRV-CBD-M16-8040200-01",
       },
       {
         id: "191-8",
@@ -8432,7 +8623,7 @@ const products: CatalogProduct[] = [
         id: "191-10",
         size: "1700*400*1350",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-CBD-M16-17040135",
+        sku: "OFF-DRV-CBD-M16-17040135-01",
       },
     ],
   },
@@ -8448,6 +8639,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.192.description",
     shortDescriptionKey: "products.catalog.items.192.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-CBD-L16-8040190-02",
     sizes: ["800*400*1900", "800*400*2000", "1700*400*1350"],
     ikpuCode: "",
     packageCode: "",
@@ -8457,37 +8649,37 @@ const products: CatalogProduct[] = [
         id: "192-1",
         size: "800*400*1900",
         material: "ЛДСП",
-        sku: "OFF-DRV-CBD-L16-8040190",
+        sku: "OFF-DRV-CBD-L16-8040190-02",
       },
       {
         id: "192-2",
         size: "800*400*2000",
         material: "ЛДСП",
-        sku: "OFF-DRV-CBD-L16-8040200",
+        sku: "OFF-DRV-CBD-L16-8040200-02",
       },
       {
         id: "192-3",
         size: "1700*400*1350",
         material: "ЛДСП",
-        sku: "OFF-DRV-CBD-L16-17040135",
+        sku: "OFF-DRV-CBD-L16-17040135-02",
       },
       {
         id: "192-4",
         size: "800*400*1900",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-CBD-M16-8040190",
+        sku: "OFF-DRV-CBD-M16-8040190-02",
       },
       {
         id: "192-5",
         size: "800*400*2000",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-CBD-M16-8040200",
+        sku: "OFF-DRV-CBD-M16-8040200-02",
       },
       {
         id: "192-6",
         size: "1700*400*1350",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-CBD-M16-17040135",
+        sku: "OFF-DRV-CBD-M16-17040135-02",
       },
     ],
   },
@@ -8503,6 +8695,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.193.description",
     shortDescriptionKey: "products.catalog.items.193.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-CBW-L16-8040190",
     sizes: ["800*400*1900", "800*400*2000"],
     ikpuCode: "",
     packageCode: "",
@@ -8546,6 +8739,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.194.description",
     shortDescriptionKey: "products.catalog.items.194.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DRV-CBD-L16-17040135-01",
     size: "1700*400*1350",
     ikpuCode: "",
     packageCode: "",
@@ -8555,13 +8749,13 @@ const products: CatalogProduct[] = [
         id: "194-1",
         size: "1700*400*1350",
         material: "ЛДСП",
-        sku: "OFF-DRV-CBD-L16-17040135",
+        sku: "OFF-DRV-CBD-L16-17040135-03",
       },
       {
         id: "194-2",
         size: "1700*400*1350",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-DRV-CBD-M16-17040135",
+        sku: "OFF-DRV-CBD-M16-17040135-03",
       },
     ],
   },
@@ -8577,6 +8771,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.195.description",
     shortDescriptionKey: "products.catalog.items.195.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-TBL-L16-16516575",
     sizes: ["1650*1650*750", "1637*870*750"],
     ikpuCode: "",
     packageCode: "",
@@ -8620,6 +8815,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.196.description",
     shortDescriptionKey: "products.catalog.items.196.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-TBL-L16-16317875",
     size: "1637*1780*750",
     ikpuCode: "",
     packageCode: "",
@@ -8651,6 +8847,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.197.description",
     shortDescriptionKey: "products.catalog.items.197.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-TBL-L16-28317875",
     size: "2837*1780*750",
     ikpuCode: "",
     packageCode: "",
@@ -8682,6 +8879,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.198.description",
     shortDescriptionKey: "products.catalog.items.198.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-TBA-L16-16516575",
     size: "1650*1650*750",
     ikpuCode: "",
     packageCode: "",
@@ -8713,6 +8911,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.199.description",
     shortDescriptionKey: "products.catalog.items.199.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-TBL-L16-1208075",
     sizes: ["1200*800*750", "1400*800*750", "1600*800*750"],
     ikpuCode: "",
     packageCode: "",
@@ -8768,6 +8967,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.200.description",
     shortDescriptionKey: "products.catalog.items.200.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-TBL-L16-12012475",
     sizes: ["1200*1240*750", "1400*1240*750", "1600*1240*750"],
     ikpuCode: "",
     packageCode: "",
@@ -8823,6 +9023,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.201.description",
     shortDescriptionKey: "products.catalog.items.201.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-TBM-L16-434467",
     size: "437*440*670",
     ikpuCode: "",
     packageCode: "",
@@ -8854,6 +9055,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.202.description",
     shortDescriptionKey: "products.catalog.items.202.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-TBA-L16-438075",
     sizes: ["437*500*750", "437*370*750", "780*437*750"],
     ikpuCode: "",
     packageCode: "",
@@ -8909,6 +9111,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.203.description",
     shortDescriptionKey: "products.catalog.items.203.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-CBD-L16-3541126",
     sizes: ["350*417*1267", "350*414*2017"],
     ikpuCode: "",
     packageCode: "",
@@ -8952,6 +9155,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.204.description",
     shortDescriptionKey: "products.catalog.items.204.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-CBD-L16-7041126",
     sizes: ["700*414*1267", "390*414*1267", "550*414*1267", "700*414*2017"],
     ikpuCode: "",
     packageCode: "",
@@ -9019,6 +9223,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.205.description",
     shortDescriptionKey: "products.catalog.items.205.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-CBW-L16-7041126",
     size: "700*414*1267",
     ikpuCode: "",
     packageCode: "",
@@ -9050,6 +9255,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.206.description",
     shortDescriptionKey: "products.catalog.items.206.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AVS-CBD-L16-3941201",
     sizes: ["390*414*2017", "550*414*2017"],
     ikpuCode: "",
     packageCode: "",
@@ -9093,6 +9299,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.207.description",
     shortDescriptionKey: "products.catalog.items.207.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-MTR-TBL-M16-22010075-01",
     sizes: ["2200*1000*750", "2400*1000*750", "1600*760*750"],
     material: "ЛМДФ/МДФ",
     ikpuCode: "",
@@ -9103,7 +9310,7 @@ const products: CatalogProduct[] = [
         id: "207-1",
         size: "2200*1000*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-MTR-TBL-M16-22010075",
+        sku: "OFF-MTR-TBL-M16-22010075-01",
       },
       {
         id: "207-2",
@@ -9121,7 +9328,7 @@ const products: CatalogProduct[] = [
         id: "207-4",
         size: "2200*1000*750",
         material: "ЛМДФ/МДФ",
-        sku: "OFF-MTR-TBL-M16-22010075",
+        sku: "OFF-MTR-TBL-M16-22010075-02",
       },
     ],
   },
@@ -9156,6 +9363,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.209.description",
     shortDescriptionKey: "products.catalog.items.209.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NEG-TMT-L16-32016075",
     sizes: ["3200*1600*750", "4000*1600*750", "4800*1600*750", "6000*1600*750", "6400*1600*750", "8000*1600*750", "1600*3200*750", "3200*3200*750", "4800*3200*750", "1600*1600*750", "4000*4000*750", "4800*4800*750", "6000*400*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9214,13 +9422,13 @@ const products: CatalogProduct[] = [
         id: "209-9",
         size: "4800*3200*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-48032075",
+        sku: "OFF-NEG-TMT-L16-48032075-01",
       },
       {
         id: "209-10",
         size: "1600*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-16016075",
+        sku: "OFF-NEG-TMT-L16-16016075-01",
       },
       {
         id: "209-11",
@@ -9244,7 +9452,7 @@ const products: CatalogProduct[] = [
         id: "209-14",
         size: "4800*3200*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-48032075",
+        sku: "OFF-NEG-TMT-L16-48032075-02",
       },
       {
         id: "209-15",
@@ -9266,6 +9474,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.210.description",
     shortDescriptionKey: "products.catalog.items.210.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NEG-TMT-L16-16016075-01",
     sizes: ["1600*1600*750", "2000*1600*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9276,13 +9485,13 @@ const products: CatalogProduct[] = [
         id: "210-1",
         size: "1600*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-16016075",
+        sku: "OFF-NEG-TMT-L16-16016075-02",
       },
       {
         id: "210-2",
         size: "2000*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-20016075",
+        sku: "OFF-NEG-TMT-L16-20016075-01",
       },
     ],
   },
@@ -9298,6 +9507,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.211.description",
     shortDescriptionKey: "products.catalog.items.211.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NEG-TMT-L16-16016075-02",
     sizes: ["1600*1600*750", "2000*1600*750", "1600*800*750", "2000*800*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9308,25 +9518,25 @@ const products: CatalogProduct[] = [
         id: "211-1",
         size: "1600*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-16016075",
+        sku: "OFF-NEG-TMT-L16-16016075-03",
       },
       {
         id: "211-2",
         size: "2000*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-20016075",
+        sku: "OFF-NEG-TMT-L16-20016075-02",
       },
       {
         id: "211-3",
         size: "1600*800*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-1608075",
+        sku: "OFF-NEG-TMT-L16-1608075-01",
       },
       {
         id: "211-4",
         size: "2000*800*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-2008075",
+        sku: "OFF-NEG-TMT-L16-2008075-01",
       },
     ],
   },
@@ -9342,6 +9552,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.212.description",
     shortDescriptionKey: "products.catalog.items.212.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NEG-TMT-L16-16016075-03",
     sizes: ["1600*1600*750", "2000*1600*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9352,13 +9563,13 @@ const products: CatalogProduct[] = [
         id: "212-1",
         size: "1600*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-16016075",
+        sku: "OFF-NEG-TMT-L16-16016075-04",
       },
       {
         id: "212-2",
         size: "2000*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-20016075",
+        sku: "OFF-NEG-TMT-L16-20016075-03",
       },
     ],
   },
@@ -9374,6 +9585,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.213.description",
     shortDescriptionKey: "products.catalog.items.213.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NEG-TMT-L16-1608075-01",
     sizes: ["1600*800*750", "2000*800*750", "1600*1600*750", "2000*1600*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9384,25 +9596,25 @@ const products: CatalogProduct[] = [
         id: "213-1",
         size: "1600*800*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-1608075",
+        sku: "OFF-NEG-TMT-L16-1608075-02",
       },
       {
         id: "213-2",
         size: "2000*800*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-2008075",
+        sku: "OFF-NEG-TMT-L16-2008075-02",
       },
       {
         id: "213-3",
         size: "1600*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-16016075",
+        sku: "OFF-NEG-TMT-L16-16016075-05",
       },
       {
         id: "213-4",
         size: "2000*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-20016075",
+        sku: "OFF-NEG-TMT-L16-20016075-04",
       },
     ],
   },
@@ -9418,6 +9630,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.214.description",
     shortDescriptionKey: "products.catalog.items.214.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NEG-TMT-L16-16016075-04",
     sizes: ["1600*1600*750", "2000*1600*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9428,13 +9641,13 @@ const products: CatalogProduct[] = [
         id: "214-1",
         size: "1600*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-16016075",
+        sku: "OFF-NEG-TMT-L16-16016075-06",
       },
       {
         id: "214-2",
         size: "2000*1600*750",
         material: "ЛДСП",
-        sku: "OFF-NEG-TMT-L16-20016075",
+        sku: "OFF-NEG-TMT-L16-20016075-05",
       },
     ],
   },
@@ -9450,6 +9663,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.215.description",
     shortDescriptionKey: "products.catalog.items.215.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-VES-TMT-L16-1608075",
     sizes: ["1600*800*750", "1600*1000*750", "2200*1000*750", "3200*1000*750", "3800*1000*750", "4140*1800*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9506,6 +9720,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.216.description",
     shortDescriptionKey: "products.catalog.items.216.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ALG-TMT-L16-22013075",
     sizes: ["2200*1300*750", "3000*1500*750", "4000*1500*750", "5000*1500*750", "6000*1500*750", "2300*1200*750", "4000*1200*750", "5800*1200*750", "3100*1500*750", "3500*1500*750", "4600*1500*750", "6100*1500*750", "7600*1500*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9604,6 +9819,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.217.description",
     shortDescriptionKey: "products.catalog.items.217.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GOL-TMT-L16-D12075",
     sizes: ["1200*750", "1350*750", "2200*750*750", "3200*1350*750", "4050*1350*750", "5250*1350*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9660,6 +9876,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.218.description",
     shortDescriptionKey: "products.catalog.items.218.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-QUB-TMT-L16-10010075",
     sizes: ["1000*1000*750", "1000*800*750", "2000*900*750", "3000*1300*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9704,6 +9921,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.219.description",
     shortDescriptionKey: "products.catalog.items.219.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-HAV-TMT-L16-D20075",
     sizes: ["2000*750", "2500*900*750", "2900*900*750", "3600*2000*750", "3600*3600*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9754,6 +9972,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.220.description",
     shortDescriptionKey: "products.catalog.items.220.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ZIO-TMT-L16-D807575",
     sizes: ["800*750", "1100*1100*750", "2200*1000*750", "2400*1200*750", "3600*1200*750", "4800*1200*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9810,6 +10029,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.221.description",
     shortDescriptionKey: "products.catalog.items.221.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-FLX-TMT-L16-D10075",
     sizes: ["1000*750", "1800*1200*750", "2300*1200*750", "3200*1200*750", "4740*1200*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9860,6 +10080,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.222.description",
     shortDescriptionKey: "products.catalog.items.222.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-NGL-TMT-L16-14014075",
     sizes: ["1400*1400*750", "2400*1200*750", "2800*1400*750", "3600*1200*750", "4200*1400*750", "3600*2400*750", "4200*2800*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9922,6 +10143,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.223.description",
     shortDescriptionKey: "products.catalog.items.223.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-SHF-TMT-L16-11011075",
     sizes: ["1100*1100*750", "1200*750", "2200*1100*750", "3300*1100*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -9966,6 +10188,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.224.description",
     shortDescriptionKey: "products.catalog.items.224.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ANC-TMT-L16-12012075",
     sizes: ["1200*1200*750", "2400*1100*750", "3200*1200*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10004,6 +10227,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.225.description",
     shortDescriptionKey: "products.catalog.items.225.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ONI-TBL-L16-23980112",
     sizes: ["2392*800*1120", "2792*800*1120", "2392*1675*1120", "2792*1675*1120"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10048,6 +10272,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.226.description",
     shortDescriptionKey: "products.catalog.items.226.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ONI-TBL-L16-787275",
     sizes: ["780*720*750", "780*800*750", "980*720*750", "980*800*750", "1180*720*750", "1180*800*750", "1380*720*750", "1380*800*750", "1580*720*750", "1580*800*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10128,6 +10353,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.227.description",
     shortDescriptionKey: "products.catalog.items.227.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ONI-TBA-L16-4372112",
     sizes: ["432*720*1120", "432*800*1120", "432*720*750", "432*800*750", "432*1475*750", "432*1635*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10232,6 +10458,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.228.description",
     shortDescriptionKey: "products.catalog.items.228.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LOF-TBL-L16-15684151",
     sizes: ["1560*842*1517", "1042*600*1500", "1160*500*930"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10270,6 +10497,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.229.description",
     shortDescriptionKey: "products.catalog.items.229.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LOF-TBL-L16-13616075",
     sizes: ["1360*1606*750", "1560*1606*750", "1760*1606*750"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10308,6 +10536,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.230.description",
     shortDescriptionKey: "products.catalog.items.230.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-AES-TBL-L16-300159152",
     sizes: ["3000*1590*1520", "3000*1790*1520", "3000*1990*1520", "2770*1500*1520", "3170*1500*1520", "3570*1500*1520", "1590*1500*1135", "1790*1500*1135", "1990*1500*1135"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10382,6 +10611,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.231.description",
     shortDescriptionKey: "products.catalog.items.231.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-IDE-TBL-L16-1357085",
     sizes: ["1350*700*850", "1320*580*760", "1400*650*760", "1200*470*760"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10426,6 +10656,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.232.description",
     shortDescriptionKey: "products.catalog.items.232.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-ERG-TBL-L16-1216982",
     sizes: ["1212*690*822", "1412*690*822", "1612*690*822", "1412*1600*1187", "1612*1600*1187", "2408*1380*1187", "2808*1380*1187", "3208*1380*1187"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10513,6 +10744,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.234.description",
     shortDescriptionKey: "products.catalog.items.234.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-TES-TBL-L16-124207113",
     sizes: ["1240*2070*1130", "1140*2070*1130", "1640*2070*1130", "1840*2070*1130"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10557,6 +10789,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.235.description",
     shortDescriptionKey: "products.catalog.items.235.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-BEA-TBL-L16-28012075",
     sizes: ["2800*1200*750", "2400*1200*1120", "1200*1200*750", "1400*1200*750", "1400*2400*750", "1600*2400*1120", "1600*1200*1120", "1500*1200*1120", "1500*600*1120"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10643,6 +10876,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.236.description",
     shortDescriptionKey: "products.catalog.items.236.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DEC-TBA-L16-1-545074",
     sizes: ["540*500*740", "740*500*740"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10693,6 +10927,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.237.description",
     shortDescriptionKey: "products.catalog.items.237.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DEC-CBD-L16-1-6040210",
     sizes: ["600*400*2100", "800*400*2100"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10761,6 +10996,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.238.description",
     shortDescriptionKey: "products.catalog.items.238.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DEC-CBW-L16-6040210",
     sizes: ["600*400*2100", "800*400*2100"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10812,6 +11048,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.240.description",
     shortDescriptionKey: "products.catalog.items.240.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DEC-CBD-L16-11039220",
     sizes: ["1100*390*2200", "1200*300*2100"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10844,6 +11081,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.241.description",
     shortDescriptionKey: "products.catalog.items.241.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-DEC-TBA-L16-1203560",
     sizes: ["1200*350*600", "1200*600*600"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10876,6 +11114,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.242.description",
     shortDescriptionKey: "products.catalog.items.242.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-OPE-TBL-L16-1-9890120",
     sizes: ["980*900*1200", "1400*1016*1320"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10914,6 +11153,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.243.description",
     shortDescriptionKey: "products.catalog.items.243.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LOU-REC-L16-24375114",
     sizes: ["2432*750*1149", "2344*1765*1149", "2832*901*1161", "4232*901*1149"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10958,6 +11198,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.244.description",
     shortDescriptionKey: "products.catalog.items.244.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-LOU-TBA-L16-385372",
     sizes: ["388*536*725", "416*729*1129", "419*729*1129"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -10974,13 +11215,13 @@ const products: CatalogProduct[] = [
         id: "244-2",
         size: "416*729*1129",
         material: "ЛДСП",
-        sku: "OFF-LOU-TBA-L16-4172112",
+        sku: "OFF-LOU-TBA-L16-4172112-01",
       },
       {
         id: "244-3",
         size: "419*729*1129",
         material: "ЛДСП",
-        sku: "OFF-LOU-TBA-L16-4172112",
+        sku: "OFF-LOU-TBA-L16-4172112-02",
       },
     ],
   },
@@ -10996,6 +11237,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.245.description",
     shortDescriptionKey: "products.catalog.items.245.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-PAR-REC-L16-20080120",
     sizes: ["2000*800*1200", "3500*650*1100", "2000*700*1100"],
     material: "ЛДСП",
     ikpuCode: "",
@@ -11071,6 +11313,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.248.description",
     shortDescriptionKey: "products.catalog.items.248.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-GAU-CST-L16-D4545",
     sizes: ["450*450", "650*300", "650*350", "650*400", "850*300", "850*350", "1100*300", "1100*350"],
     ikpuCode: "",
     packageCode: "",
@@ -11130,6 +11373,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.249.description",
     shortDescriptionKey: "products.catalog.items.249.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-CLK-CST-L16-D10043",
     sizes: ["1000*430", "700*480", "500*540"],
     ikpuCode: "",
     packageCode: "",
@@ -11200,6 +11444,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.252.description",
     shortDescriptionKey: "products.catalog.items.252.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "OFF-CLL-CST-L16-D5054",
     sizes: ["500*540", "700*480", "1000*430"],
     ikpuCode: "",
     packageCode: "",
@@ -11414,6 +11659,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.263.description",
     shortDescriptionKey: "products.catalog.items.263.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "HOM-MLM-BED-M16-165210100-2DR",
     sizes: ["1650*2100*1001", "1570*2120*950"],
     ikpuCode: "",
     packageCode: "",
@@ -11443,6 +11689,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.264.description",
     shortDescriptionKey: "products.catalog.items.264.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "HOM-MLM-BED-M16-165210100-4DR",
     sizes: ["1650*2100*1002", "1570*2120*950"],
     ikpuCode: "",
     packageCode: "",
@@ -11598,6 +11845,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.272.description",
     shortDescriptionKey: "products.catalog.items.272.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "HOM-MLM-TBA-M16-1-404855",
     size: "400*480*550",
     ikpuCode: "",
     packageCode: "",
@@ -11632,6 +11880,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.273.description",
     shortDescriptionKey: "products.catalog.items.273.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "HOM-MLM-COM-M16-804878",
     sizes: ["803*480*780", "803*480*1000", "803*480*1230"],
     ikpuCode: "",
     packageCode: "",
@@ -11666,6 +11915,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.274.description",
     shortDescriptionKey: "products.catalog.items.274.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "HOM-MLM-CBW-M16-6057181",
     sizes: ["600*570*1810", "1070*570*1810", "1000*600*2010", "1105*880*2012", "1050*570*2000"],
     ikpuCode: "",
     packageCode: "",
@@ -11782,6 +12032,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.279.description",
     shortDescriptionKey: "products.catalog.items.279.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "KDS-COZ-TBL-M16-9355101",
     sizes: ["936*550*1010", "1200*625*1720"],
     ikpuCode: "",
     packageCode: "",
@@ -11811,6 +12062,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.280.description",
     shortDescriptionKey: "products.catalog.items.280.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "KDS-FIO-BED-M16-200120120",
     sizes: ["2000*1200*1200", "2000*1000*1200", "2200*1600*1200"],
     ikpuCode: "",
     packageCode: "",
@@ -11904,6 +12156,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.284.description",
     shortDescriptionKey: "products.catalog.items.284.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "KDS-FIO-CBW-M16-6030176",
     sizes: ["600*300*1760", "1350*505*2015"],
     ikpuCode: "",
     packageCode: "",
@@ -12005,6 +12258,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.289.description",
     shortDescriptionKey: "products.catalog.items.289.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "KDS-MIA-COM-M16-904688",
     sizes: ["906*460*887", "906*490*880"],
     ikpuCode: "",
     packageCode: "",
@@ -12052,6 +12306,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.291.description",
     shortDescriptionKey: "products.catalog.items.291.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "KDS-SWE-BED-M16-1959680",
     sizes: ["1950*960*800", "850*560*960"],
     ikpuCode: "",
     packageCode: "",
@@ -12135,6 +12390,7 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.295.description",
     shortDescriptionKey: "products.catalog.items.295.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
+    sku: "KDS-LEG-BED-M16-1-208200190",
     sizes: ["2080*2000*1900", "2080*960*1900", "2080*1000*1900"],
     ikpuCode: "",
     packageCode: "",

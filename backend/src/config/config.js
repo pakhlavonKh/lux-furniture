@@ -6,10 +6,13 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load backend/.env
-dotenv.config({
-  path: path.resolve(__dirname, "../../.env"),
-});
+// SEED_ENV=test → backend/.env.test (isolated DB for seeding / testing)
+const envFile =
+  process.env.SEED_ENV === "test" || process.env.NODE_ENV === "test"
+    ? path.resolve(__dirname, "../../.env.test")
+    : path.resolve(__dirname, "../../.env");
+
+dotenv.config({ path: envFile });
 
 const defaultDbUrl =
   process.env.DATABASE_URL ||
