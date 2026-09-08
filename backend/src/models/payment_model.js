@@ -1,9 +1,5 @@
 // backend/src/models/payment_model.js
-import mongoose from "mongoose";
-
-/* ===========================
-   CONSTANTS
-=========================== */
+import prisma, { withMongoId } from "../config/prisma.js";
 
 export const PAYMENT_STATUS = {
   PENDING: "pending",
@@ -20,151 +16,135 @@ export const PAYMENT_METHOD = {
   UZUM: "uzum",
 };
 
-/* ===========================
-   SCHEMA
-=========================== */
+class PaymentDocument {
+  constructor(data) {
+    Object.assign(this, withMongoId(data));
+  }
 
-const paymentSchema = new mongoose.Schema(
-  {
-    /* ===========================
-       RELATIONS
-    ============================ */
+  isCompleted() {
+    return this.status === PAYMENT_STATUS.COMPLETED;
+  }
 
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      index: true,
-    },
+  isPending() {
+    return this.status === PAYMENT_STATUS.PENDING;
+  }
 
-    order: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Order",
-      required: true,
-      index: true,
-    },
+  async save() {
+    const updated = await prisma.payment.update({
+      where: { id: this.id },
+      data: {
+        status: this.status,
+        completed_at:
+          this.status === PAYMENT_STATUS.COMPLETED && !this.completed_at
+            ? new Date()
+            : this.completed_at,
+        transaction_id: this.transaction_id,
+        provider_payload: this.provider_payload,
+      },
+    });
+    Object.assign(this, withMongoId(updated));
+    return this;
+  }
+}
 
-    /* ===========================
-       FINANCIAL
-    ============================ */
+export const Payment = {
+  create: async (data) => {
+    const itemsToCreate = Array.isArray(data) ? data : [data];
+    const createdPayments = [];
 
-    amount: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
+    for (const item of itemsToCreate) {
+      const payment = await prisma.payment.create({
+        data: {
+          userId: item.user || item.userId,
+          orderId: item.order || item.orderId || null,
+          amount: Number(item.amount),
+          currency: item.currency || "UZS",
+          method: item.method,
+          status: item.status || PAYMENT_STATUS.PENDING,
+          idempotency_key: item.idempotency_key || null,
+          transaction_id: item.transaction_id || null,
+          provider_payload: item.provider_payload || null,
+          completed_at: item.completed_at || null,
+        },
+      });
+      createdPayments.push(new PaymentDocument(payment));
+    }
 
-    currency: {
-      type: String,
-      default: "UZS",
-      enum: ["UZS", "USD", "EUR"],
-    },
-
-    method: {
-      type: String,
-      required: true,
-      enum: Object.values(PAYMENT_METHOD),
-      index: true,
-    },
-
-    status: {
-      type: String,
-      default: PAYMENT_STATUS.PENDING,
-      enum: Object.values(PAYMENT_STATUS),
-      index: true,
-    },
-
-    /* ===========================
-       IDEMPOTENCY (CRITICAL)
-    ============================ */
-
-    idempotency_key: {
-      type: String,
-      unique: true,
-      sparse: true,
-      index: true,
-    },
-
-    /* ===========================
-       PROVIDER DATA
-    ============================ */
-
-    transaction_id: {
-      type: String,
-      unique: true,
-      sparse: true,
-      index: true,
-    },
-
-    provider_payload: {
-      type: mongoose.Schema.Types.Mixed,
-    },
-
-    completed_at: {
-      type: Date,
-    },
+    return Array.isArray(data) ? createdPayments : createdPayments[0];
   },
-  {
-    timestamps: true,
-    collection: "payments",
-  }
-);
 
-/* ===========================
-   INDEXES (PRODUCTION SAFE)
-=========================== */
+  findById: async (id) => {
+    if (!id) return null;
+    const payment = await prisma.payment.findUnique({ where: { id } });
+    if (!payment) return null;
+    return new PaymentDocument(payment);
+  },
 
-// Быстрый доступ к заказам пользователя
-paymentSchema.index({ user: 1, createdAt: -1 });
+  findOne: async (where) => {
+    const payment = await prisma.payment.findFirst({ where });
+    if (!payment) return null;
+    return new PaymentDocument(payment);
+  },
 
-// Быстрый доступ к платежам по заказу
-paymentSchema.index({ order: 1 });
+  find: async (filter = {}) => {
+    const where = {};
+    if (filter.user || filter.userId) {
+      where.userId = filter.user || filter.userId;
+    }
+    if (filter.order || filter.orderId) {
+      where.orderId = filter.order || filter.orderId;
+    }
+    if (filter.status) where.status = filter.status;
+    if (filter.method) where.method = filter.method;
 
-// Быстрый поиск по статусу
-paymentSchema.index({ status: 1 });
+    const payments = await prisma.payment.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+    });
+    return withMongoId(payments.map((p) => new PaymentDocument(p)));
+  },
 
-// По способу оплаты
-paymentSchema.index({ method: 1 });
+  findByIdAndUpdate: async (id, updates) => {
+    const data = { ...updates };
+    if (
+      data.status === PAYMENT_STATUS.COMPLETED &&
+      !data.completed_at
+    ) {
+      data.completed_at = new Date();
+    }
+    const payment = await prisma.payment.update({
+      where: { id },
+      data,
+    });
+    return new PaymentDocument(payment);
+  },
 
-// Быстрый поиск по transaction_id
-paymentSchema.index({ transaction_id: 1 });
+  findOneAndUpdate: async (where, updates) => {
+    const existing = await prisma.payment.findFirst({ where });
+    if (!existing) return null;
 
-// Быстрый поиск по idempotency_key
-paymentSchema.index({ idempotency_key: 1 });
+    const data = { ...updates };
+    if (
+      data.status === PAYMENT_STATUS.COMPLETED &&
+      !data.completed_at
+    ) {
+      data.completed_at = new Date();
+    }
 
-/* ===========================
-   HOOKS
-=========================== */
+    const payment = await prisma.payment.update({
+      where: { id: existing.id },
+      data,
+    });
+    return new PaymentDocument(payment);
+  },
 
-// Автоматически выставляем completed_at
-paymentSchema.pre("save", function (next) {
-  if (
-    this.isModified("status") &&
-    this.status === PAYMENT_STATUS.COMPLETED &&
-    !this.completed_at
-  ) {
-    this.completed_at = new Date();
-  }
+  count: async (where = {}) => {
+    return prisma.payment.count({ where });
+  },
 
-  next();
-});
-
-/* ===========================
-   METHODS
-=========================== */
-
-paymentSchema.methods.isCompleted = function () {
-  return this.status === PAYMENT_STATUS.COMPLETED;
+  deleteMany: async (where = {}) => {
+    return prisma.payment.deleteMany({ where });
+  },
 };
 
-paymentSchema.methods.isPending = function () {
-  return this.status === PAYMENT_STATUS.PENDING;
-};
-
-/* ===========================
-   MODEL EXPORT
-=========================== */
-
-export const Payment =
-  mongoose.models.Payment ||
-  mongoose.model("Payment", paymentSchema);
+export default Payment;

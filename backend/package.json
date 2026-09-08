@@ -18,6 +18,7 @@
     "delete:products": "node src/scripts/delete_products.js"
   },
   "dependencies": {
+    "@prisma/client": "5.22.0",
     "axios": "^1.4.0",
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.9.0",
@@ -30,8 +31,6 @@
     "express-validator": "^7.0.0",
     "helmet": "^7.0.0",
     "jsonwebtoken": "^9.0.0",
-    "mongodb": "^7.1.0",
-    "mongoose": "^7.5.0",
     "morgan": "^1.10.0",
     "multer": "^2.0.2",
     "uuid": "^9.0.0"
@@ -39,6 +38,7 @@
   "devDependencies": {
     "eslint": "^8.56.0",
     "nodemon": "^3.0.2",
-    "prettier": "^3.1.1"
+    "prettier": "^3.1.1",
+    "prisma": "5.22.0"
   }
 }

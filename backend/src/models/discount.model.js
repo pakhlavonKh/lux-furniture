@@ -1,76 +1,82 @@
 // backend/src/models/discount.model.js
-import mongoose from "mongoose";
+import prisma, { withMongoId } from "../config/prisma.js";
 
-const LocalizedStringSchema = new mongoose.Schema(
-  {
-    en: { type: String, trim: true, default: "" },
-    ru: { type: String, trim: true, default: "" },
-    uz: { type: String, trim: true, default: "" },
+const Discount = {
+  find: async (filter = {}) => {
+    const where = {};
+    if (filter.isActive !== undefined) where.isActive = filter.isActive;
+
+    const discounts = await prisma.discount.findMany({
+      where,
+      orderBy: { order: "asc" },
+    });
+    return withMongoId(discounts);
   },
-  { _id: false }
-);
 
-const DiscountSchema = new mongoose.Schema(
-  {
-    title: {
-      type: LocalizedStringSchema,
-      default: { en: "", ru: "", uz: "" },
-    },
-    description: {
-      type: LocalizedStringSchema,
-      default: { en: "", ru: "", uz: "" },
-    },
-    code: {
-      type: String,
-      trim: true,
-      uppercase: true,
-    },
-    percentage: {
-      type: Number,
-      required: [true, "Discount percentage is required"],
-      min: [0, "Percentage cannot be less than 0"],
-      max: [100, "Percentage cannot exceed 100"],
-    },
-    productIds: [
-      {
-        type: String,
-        trim: true,
-      },
-    ],
-    image: {
-      url: {
-        type: String,
-        required: false,
-      },
-      public_id: {
-        type: String,
-        required: false,
-      },
-      alt: {
-        type: String,
-        trim: true,
-      },
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
-    startDate: {
-      type: Date,
-      default: Date.now,
-    },
-    endDate: {
-      type: Date,
-      required: false,
-    },
-    order: {
-      type: Number,
-      default: 0,
-    },
+  findById: async (id) => {
+    if (!id) return null;
+    const discount = await prisma.discount.findUnique({ where: { id } });
+    return withMongoId(discount);
   },
-  {
-    timestamps: true,
-  }
-);
 
-export default mongoose.model("Discount", DiscountSchema);
+  findOne: async (where) => {
+    const discount = await prisma.discount.findFirst({ where });
+    return withMongoId(discount);
+  },
+
+  create: async (data) => {
+    const discount = await prisma.discount.create({
+      data: {
+        title: data.title || { en: "", ru: "", uz: "" },
+        description: data.description || { en: "", ru: "", uz: "" },
+        code: data.code?.toUpperCase().trim() || null,
+        percentage: Number(data.percentage),
+        productIds: data.productIds || [],
+        image: data.image || null,
+        isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
+        startDate: data.startDate ? new Date(data.startDate) : new Date(),
+        endDate: data.endDate ? new Date(data.endDate) : null,
+        order: data.order !== undefined ? Number(data.order) : 0,
+      },
+    });
+    return withMongoId(discount);
+  },
+
+  findByIdAndUpdate: async (id, data) => {
+    const updateData = { ...data };
+    if (updateData.code) {
+      updateData.code = updateData.code.toUpperCase().trim();
+    }
+    if (updateData.percentage !== undefined) {
+      updateData.percentage = Number(updateData.percentage);
+    }
+    if (updateData.startDate) {
+      updateData.startDate = new Date(updateData.startDate);
+    }
+    if (updateData.endDate) {
+      updateData.endDate = new Date(updateData.endDate);
+    }
+    const discount = await prisma.discount.update({
+      where: { id },
+      data: updateData,
+    });
+    return withMongoId(discount);
+  },
+
+  findByIdAndDelete: async (id) => {
+    const discount = await prisma.discount.delete({
+      where: { id },
+    });
+    return withMongoId(discount);
+  },
+
+  count: async (where = {}) => {
+    return prisma.discount.count({ where });
+  },
+
+  deleteMany: async (where = {}) => {
+    return prisma.discount.deleteMany({ where });
+  },
+};
+
+export default Discount;

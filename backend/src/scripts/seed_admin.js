@@ -1,5 +1,4 @@
 // backend/src/scripts/seed_admin.js
-
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
@@ -12,16 +11,14 @@ dotenv.config({
   path: path.resolve(__dirname, "../../.env"),
 });
 
-import { connectDB, disconnectDB } from "../config/mongodb_connection.js";
+import { connectDB, disconnectDB } from "../config/prisma.js";
 import User from "../models/user_model.js";
 
-// Create readline interface for user input
 const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout,
 });
 
-// Helper function to get user input
 const getUserInput = (prompt) => {
   return new Promise((resolve) => {
     rl.question(prompt, (answer) => {
@@ -30,7 +27,6 @@ const getUserInput = (prompt) => {
   });
 };
 
-// Helper function to get password input (hidden)
 const getPasswordInput = (prompt) => {
   return new Promise((resolve) => {
     rl.question(prompt, (answer) => {
@@ -44,17 +40,32 @@ const seedAdmin = async () => {
     console.log("\n🌱 Creating Admin Account...\n");
 
     await connectDB();
-    console.log("✅ Connected to MongoDB\n");
+    console.log("✅ Connected to PostgreSQL\n");
 
-    // Get email from user
-    let email = await getUserInput("Enter admin email: ");
-    email = email.trim();
+    // Optional automated mode if env vars provided
+    let email = process.env.ADMIN_EMAIL;
+    let password = process.env.ADMIN_PASSWORD;
+    let name = process.env.ADMIN_NAME;
 
-    if (!email || !email.includes("@")) {
-      throw new Error("Invalid email format");
+    if (!email || !password || !name) {
+      email = await getUserInput("Enter admin email: ");
+      email = email.trim();
+
+      if (!email || !email.includes("@")) {
+        throw new Error("Invalid email format");
+      }
+
+      password = await getPasswordInput("Enter admin password (min 6 characters): ");
+      if (!password || password.length < 6) {
+        throw new Error("Password must be at least 6 characters");
+      }
+
+      name = await getUserInput("Enter admin name: ");
+      if (!name) {
+        throw new Error("Name is required");
+      }
     }
 
-    // Check if admin already exists
     const existingAdmin = await User.findOne({ email });
 
     if (existingAdmin) {
@@ -64,30 +75,13 @@ const seedAdmin = async () => {
       return;
     }
 
-    // Get password from user
-    const password = await getPasswordInput("Enter admin password (min 6 characters): ");
-
-    if (!password || password.length < 6) {
-      throw new Error("Password must be at least 6 characters");
-    }
-
-    // Get name from user
-    const name = await getUserInput("Enter admin name: ");
-
-    if (!name) {
-      throw new Error("Name is required");
-    }
-
-    // Create admin user
-    const admin = new User({
+    const admin = await User.create({
       email,
       password,
       name: name.trim(),
       is_admin: true,
       role: "admin",
     });
-
-    await admin.save();
 
     console.log("\n✅ Admin account created successfully!");
     console.log(`📧 Email: ${email}`);

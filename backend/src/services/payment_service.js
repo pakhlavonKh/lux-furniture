@@ -1,5 +1,3 @@
-// backend/src/services/payment_service.js
-import mongoose from "mongoose";
 import { Payment } from "../models/payment_model.js";
 import Order from "../models/order.model.js";
 import { UzumTransaction } from "../models/uzum_transaction_model.js";
@@ -295,9 +293,9 @@ class PaymentService {
 
   map_to_payment(data) {
     return {
-      id: data._id?.toString(),
-      user_id: data.user,
-      order_id: data.order,
+      id: (data.id || data._id)?.toString(),
+      user_id: data.user || data.userId,
+      order_id: data.order || data.orderId,
       amount: data.amount,
       currency: data.currency || "UZS",
       method: data.method,

@@ -1,17 +1,51 @@
 // backend/src/controllers/orders.controller.js
 import Order from "../models/order.model.js";
+import prisma, { withMongoId } from "../config/prisma.js";
+
+async function populateOrderProducts(order) {
+  if (!order || !Array.isArray(order.items)) return order;
+
+  const productIds = order.items
+    .map((item) =>
+      typeof item.product === "object" && item.product !== null
+        ? item.product.id || item.product._id
+        : item.product
+    )
+    .filter(Boolean);
+
+  if (productIds.length > 0) {
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+    });
+    const productMap = new Map(products.map((p) => [p.id, withMongoId(p)]));
+
+    order.items = order.items.map((item) => {
+      const prodId =
+        typeof item.product === "object" && item.product !== null
+          ? item.product.id || item.product._id
+          : item.product;
+
+      return {
+        ...item,
+        product: productMap.get(prodId) || item.product,
+      };
+    });
+  }
+
+  return order;
+}
 
 export const getMyOrders = async (req, res, next) => {
   try {
-    const orders = await Order.find({ user: req.user._id })
-      .sort({ createdAt: -1 })
-      .populate("user", "email name")
-      .populate("items.product")
-      .lean();
+    const userId = req.user.id || req.user._id;
+    const orders = await Order.find({ userId });
+    const populatedOrders = await Promise.all(
+      orders.map((o) => populateOrderProducts(o))
+    );
 
     res.json({
       success: true,
-      orders,
+      orders: populatedOrders,
     });
   } catch (error) {
     next(error);
@@ -20,15 +54,14 @@ export const getMyOrders = async (req, res, next) => {
 
 export const getAllOrders = async (req, res, next) => {
   try {
-    const orders = await Order.find()
-      .sort({ createdAt: -1 })
-      .populate("user", "email name")
-      .populate("items.product")
-      .lean();
+    const orders = await Order.find({});
+    const populatedOrders = await Promise.all(
+      orders.map((o) => populateOrderProducts(o))
+    );
 
     res.json({
       success: true,
-      data: orders,
+      data: populatedOrders,
     });
   } catch (error) {
     next(error);
@@ -38,10 +71,7 @@ export const getAllOrders = async (req, res, next) => {
 export const getOrderById = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const order = await Order.findById(id)
-      .populate("user", "email name")
-      .populate("items.product")
-      .lean();
+    let order = await Order.findById(id);
 
     if (!order) {
       return res.status(404).json({
@@ -50,12 +80,21 @@ export const getOrderById = async (req, res, next) => {
       });
     }
 
-    if (!req.user.is_admin && String(order.user) !== String(req.user._id)) {
+    const orderUserId =
+      typeof order.user === "object" && order.user !== null
+        ? order.user.id || order.user._id
+        : order.userId || order.user;
+
+    const currentUserId = req.user.id || req.user._id;
+
+    if (!req.user.is_admin && String(orderUserId) !== String(currentUserId)) {
       return res.status(403).json({
         success: false,
         message: "Not authorized to view this order",
       });
     }
+
+    order = await populateOrderProducts(order);
 
     res.json({
       success: true,

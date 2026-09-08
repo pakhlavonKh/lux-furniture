@@ -1,207 +1,162 @@
 // backend/src/models/order.model.js
-import mongoose from "mongoose";
+import prisma, { withMongoId } from "../config/prisma.js";
 
-/* ===========================
-   ORDER ITEM
-=========================== */
+function generateOrderNumber() {
+  return (
+    "ORD-" +
+    Date.now().toString().slice(-6) +
+    "-" +
+    Math.floor(Math.random() * 1000)
+  );
+}
 
-const OrderItemSchema = new mongoose.Schema(
-  {
-    product: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Product",
-      required: true,
-    },
-
-    nameSnapshot: {
-      type: String,
-      required: true,
-    },
-
-    priceSnapshot: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    variantSnapshot: {
-      sku: String,
-      color: String,
-      size: String,
-      material: String,
-    },
-
-    quantity: {
-      type: Number,
-      required: true,
-      min: 1,
-    },
-
-    assemblySelected: {
-      type: Boolean,
-      default: false,
-    },
-
-    assemblyPriceSnapshot: {
-      type: Number,
-      min: 0,
-    },
-
-    totalItemPrice: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-  },
-  { _id: false }
-);
-
-/* ===========================
-   MAIN ORDER
-=========================== */
-
-const OrderSchema = new mongoose.Schema(
-  {
-    /* Relations */
-
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      index: true,
-    },
-
-    payment: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Payment",
-      index: true,
-    },
-
-    /* Business ID */
-
-    orderNumber: {
-      type: String,
-      unique: true,
-      index: true,
-    },
-
-    /* Items */
-
-    items: {
-      type: [OrderItemSchema],
-      required: true,
-    },
-
-    /* Totals */
-
-    subtotal: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    vatAmount: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    deliveryPrice: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-
-    assemblyTotal: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-
-    discountAmount: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-
-    grandTotal: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    currency: {
-      type: String,
-      default: "UZS",
-      enum: ["UZS", "USD", "EUR"],
-    },
-
-    /* Payment */
-
-    paymentMethod: {
-      type: String,
-      enum: ["payme", "click", "uzum"],
-      required: true,
-      index: true,
-    },
-
-    paymentStatus: {
-      type: String,
-      enum: ["pending", "paid", "failed", "refunded"],
-      default: "pending",
-      index: true,
-    },
-
-    /* Order Lifecycle */
-
-    orderStatus: {
-      type: String,
-      enum: [
-        "created",
-        "confirmed",
-        "in_production",
-        "ready",
-        "shipped",
-        "delivered",
-        "cancelled",
-      ],
-      default: "created",
-      index: true,
-    },
-
-    /* Delivery */
-
-    deliveryAddress: {
-      fullName: { type: String, required: true },
-      phone: { type: String, required: true },
-      city: { type: String, required: true },
-      address: { type: String, required: true },
-    },
-  },
-  { timestamps: true }
-);
-
-/* ===========================
-   INDEXES
-=========================== */
-
-OrderSchema.index({ user: 1, createdAt: -1 });
-OrderSchema.index({ orderStatus: 1, paymentStatus: 1 });
-OrderSchema.index({ createdAt: -1 });
-
-/* ===========================
-   ORDER NUMBER GENERATION
-=========================== */
-
-OrderSchema.pre("save", function (next) {
-  if (!this.orderNumber) {
-    this.orderNumber =
-      "ORD-" +
-      Date.now().toString().slice(-6) +
-      "-" +
-      Math.floor(Math.random() * 1000);
+class OrderDocument {
+  constructor(data) {
+    Object.assign(this, withMongoId(data));
   }
-  next();
-});
 
-export default mongoose.models.Order || mongoose.model("Order", OrderSchema);
+  async save() {
+    const updated = await prisma.order.update({
+      where: { id: this.id },
+      data: {
+        paymentId: this.paymentId || this.payment,
+        paymentStatus: this.paymentStatus,
+        orderStatus: this.orderStatus,
+        deliveryAddress: this.deliveryAddress,
+        items: this.items,
+        subtotal: this.subtotal,
+        vatAmount: this.vatAmount,
+        deliveryPrice: this.deliveryPrice,
+        assemblyTotal: this.assemblyTotal,
+        discountAmount: this.discountAmount,
+        grandTotal: this.grandTotal,
+      },
+    });
+    Object.assign(this, withMongoId(updated));
+    return this;
+  }
+}
+
+const Order = {
+  find: async (filter = {}) => {
+    const where = {};
+    if (filter.user || filter.userId) {
+      where.userId = filter.user || filter.userId;
+    }
+    if (filter.paymentStatus) where.paymentStatus = filter.paymentStatus;
+    if (filter.orderStatus) where.orderStatus = filter.orderStatus;
+
+    const orders = await prisma.order.findMany({
+      where,
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            phone: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return withMongoId(
+      orders.map((o) => ({
+        ...o,
+        user: o.user ? withMongoId(o.user) : o.userId,
+      }))
+    );
+  },
+
+  findById: async (id) => {
+    if (!id) return null;
+    const order = await prisma.order.findUnique({
+      where: { id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            phone: true,
+          },
+        },
+      },
+    });
+    if (!order) return null;
+    return new OrderDocument({
+      ...order,
+      user: order.user ? withMongoId(order.user) : order.userId,
+    });
+  },
+
+  findOne: async (where) => {
+    const order = await prisma.order.findFirst({ where });
+    if (!order) return null;
+    return new OrderDocument(order);
+  },
+
+  create: async (data) => {
+    // Support array or single object (e.g. Order.create([{ ... }]))
+    const itemsToCreate = Array.isArray(data) ? data : [data];
+    const createdOrders = [];
+
+    for (const item of itemsToCreate) {
+      const orderNumber = item.orderNumber || generateOrderNumber();
+      const order = await prisma.order.create({
+        data: {
+          orderNumber,
+          userId: item.user || item.userId,
+          paymentId: item.payment || item.paymentId || null,
+          items: item.items,
+          subtotal: Number(item.subtotal),
+          vatAmount: Number(item.vatAmount),
+          deliveryPrice: Number(item.deliveryPrice || 0),
+          assemblyTotal: Number(item.assemblyTotal || 0),
+          discountAmount: Number(item.discountAmount || 0),
+          grandTotal: Number(item.grandTotal),
+          currency: item.currency || "UZS",
+          paymentMethod: item.paymentMethod,
+          paymentStatus: item.paymentStatus || "pending",
+          orderStatus: item.orderStatus || "created",
+          deliveryAddress: item.deliveryAddress,
+        },
+      });
+      createdOrders.push(new OrderDocument(order));
+    }
+
+    return Array.isArray(data) ? createdOrders : createdOrders[0];
+  },
+
+  findByIdAndUpdate: async (id, updates) => {
+    const data = { ...updates };
+    if (data.payment) {
+      data.paymentId = data.payment;
+      delete data.payment;
+    }
+    if (data.user) {
+      data.userId = data.user;
+      delete data.user;
+    }
+    const order = await prisma.order.update({
+      where: { id },
+      data,
+    });
+    return new OrderDocument(order);
+  },
+
+  count: async (where = {}) => {
+    return prisma.order.count({ where });
+  },
+
+  countDocuments: async (where = {}) => {
+    return prisma.order.count({ where });
+  },
+
+  deleteMany: async (where = {}) => {
+    return prisma.order.deleteMany({ where });
+  },
+};
+
+export default Order;

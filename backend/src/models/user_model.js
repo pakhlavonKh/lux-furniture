@@ -1,104 +1,75 @@
 // backend/src/models/user_model.js
-import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import prisma, { withMongoId } from "../config/prisma.js";
 
-const userSchema = new mongoose.Schema(
-  {
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-      index: true,
-    },
-
-    phone: {
-      type: String,
-      sparse: true,
-      trim: true,
-    },
-
-    address: {
-      type: String,
-      sparse: true,
-      trim: true,
-    },
-
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-
-    password: {
-      type: String,
-      required: true,
-      select: false,
-    },
-
-    role: {
-      type: String,
-      enum: ["user", "admin"],
-      default: "user",
-      index: true,
-    },
-
-    is_admin: {
-      type: Boolean,
-      default: false,
-      index: true,
-    },
-
-    is_email_verified: {
-      type: Boolean,
-      default: false,
-    },
-
-    is_phone_verified: {
-      type: Boolean,
-      default: false,
-    },
-
-    last_login_at: Date,
-  },
-  {
-    timestamps: true,
-    collection: "users",
-  }
-);
-
-/* ===========================
-   INDEXES
-=========================== */
-
-userSchema.index({ email: 1 });
-userSchema.index({ phone: 1 });
-userSchema.index({ createdAt: -1 });
-
-/* ===========================
-   PASSWORD HASH
-=========================== */
-
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
-
-  try {
-    const salt = await bcrypt.genSalt(12); // усиливаем
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
-
-/* ===========================
-   METHODS
-=========================== */
-
-userSchema.methods.comparePassword = async function (enteredPassword) {
-  return bcrypt.compare(enteredPassword, this.password);
+export const hashPassword = async (plainPassword) => {
+  const salt = await bcrypt.genSalt(12);
+  return bcrypt.hash(plainPassword, salt);
 };
 
-export default mongoose.models.User ||
-  mongoose.model("User", userSchema);
+export const comparePassword = async (plainPassword, hashedPassword) => {
+  return bcrypt.compare(plainPassword, hashedPassword);
+};
+
+const User = {
+  findUnique: async (args) => {
+    const user = await prisma.user.findUnique(args);
+    return withMongoId(user);
+  },
+  findFirst: async (args) => {
+    const user = await prisma.user.findFirst(args);
+    return withMongoId(user);
+  },
+  findOne: async (where) => {
+    const user = await prisma.user.findFirst({ where });
+    if (!user) return null;
+    return {
+      ...withMongoId(user),
+      comparePassword: (pwd) => comparePassword(pwd, user.password),
+    };
+  },
+  findById: async (id) => {
+    const user = await prisma.user.findUnique({ where: { id } });
+    if (!user) return null;
+    return {
+      ...withMongoId(user),
+      comparePassword: (pwd) => comparePassword(pwd, user.password),
+    };
+  },
+  create: async (data) => {
+    const hashedPassword = await hashPassword(data.password);
+    const user = await prisma.user.create({
+      data: {
+        ...data,
+        password: hashedPassword,
+      },
+    });
+    return withMongoId(user);
+  },
+  update: async (args) => {
+    const user = await prisma.user.update(args);
+    return withMongoId(user);
+  },
+  findByIdAndUpdate: async (id, data) => {
+    if (data.password) {
+      data.password = await hashPassword(data.password);
+    }
+    const user = await prisma.user.update({
+      where: { id },
+      data,
+    });
+    return withMongoId(user);
+  },
+  find: async (where = {}) => {
+    const users = await prisma.user.findMany({ where });
+    return withMongoId(users);
+  },
+  count: async (where = {}) => {
+    return prisma.user.count({ where });
+  },
+  deleteMany: async (where = {}) => {
+    return prisma.user.deleteMany({ where });
+  },
+};
+
+export default User;

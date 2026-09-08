@@ -1,0 +1,229 @@
+// backend/prisma/schema.prisma
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  name              String
+  password          String
+  phone             String?
+  address           String?
+  role              String    @default("user")
+  is_admin          Boolean   @default(false)
+  is_email_verified Boolean   @default(false)
+  is_phone_verified Boolean   @default(false)
+  last_login_at     DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  orders            Order[]
+  payments          Payment[]
+  cart              Cart?
+
+  @@index([email])
+  @@index([phone])
+  @@index([role])
+  @@index([is_admin])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Product {
+  id                 String   @id @default(uuid())
+  slug               String   @unique
+  name               Json     // { en: String, ru: String, uz: String }
+  description        Json?    // { en: String, ru: String, uz: String }
+  shortDescription   Json?    // { en: String, ru: String, uz: String }
+  category           String
+  subcategory        String?
+  collections        Json     @default("[]") // Array of strings e.g. ["premium", "living-room"]
+  ikpu               String
+  packageNumber      String
+  basePrice          Float
+  vatPercent         Float    @default(12)
+  totalStock         Int      @default(0)
+  availability       String   @default("in_stock") // in_stock, preorder, made_to_order
+  images             Json     @default("[]") // [{ url, public_id, alt, isPrimary }]
+  variants           Json     @default("[]") // [{ sku, color, size, material, price, stock, isActive }]
+  materials          Json?    // { frame, upholstery, legs }
+  dimensions         Json?    // { width, height, depth }
+  weight             Float?
+  shippingClass      String?
+  productionTimeDays Int?
+  warrantyMonths     Int?
+  assemblyAvailable  Boolean  @default(false)
+  assemblyPrice      Float    @default(0)
+  assemblyTimeDays   Int?
+  customizable       Boolean  @default(false)
+  seo                Json?    // { title: { en, ru, uz }, description: { en, ru, uz } }
+  viewsCount         Int      @default(0)
+  salesCount         Int      @default(0)
+  isFeatured         Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([category, isActive])
+  @@index([availability, isActive])
+  @@index([isFeatured, isActive])
+  @@index([createdAt])
+  @@map("products")
+}
+
+model Cart {
+  id        String   @id @default(uuid())
+  userId    String?  @unique
+  guestId   String?  @unique
+  items     Json     @default("[]") // [{ product: productId, variantSku: String, quantity: Int, assemblySelected: Boolean }]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([guestId])
+  @@map("carts")
+}
+
+model Order {
+  id              String   @id @default(uuid())
+  orderNumber     String   @unique
+  userId          String
+  paymentId       String?  @unique
+  items           Json     // [{ product, nameSnapshot, priceSnapshot, variantSnapshot, quantity, assemblySelected, assemblyPriceSnapshot, totalItemPrice }]
+  subtotal        Float
+  vatAmount       Float
+  deliveryPrice   Float    @default(0)
+  assemblyTotal   Float    @default(0)
+  discountAmount  Float    @default(0)
+  grandTotal      Float
+  currency        String   @default("UZS")
+  paymentMethod   String   // payme, click, uzum
+  paymentStatus   String   @default("pending") // pending, paid, failed, refunded
+  orderStatus     String   @default("created") // created, confirmed, in_production, ready, shipped, delivered, cancelled
+  deliveryAddress Json     // { fullName, phone, city, address }
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payment         Payment? @relation(fields: [paymentId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([orderStatus, paymentStatus])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model Payment {
+  id               String    @id @default(uuid())
+  userId           String
+  orderId          String?
+  amount           Float
+  currency         String    @default("UZS")
+  method           String    // payme, click, uzum
+  status           String    @default("pending") // pending, processing, completed, failed, cancelled, refunded
+  idempotency_key  String?   @unique
+  transaction_id   String?   @unique
+  provider_payload Json?
+  completed_at     DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order            Order?
+
+  @@index([userId, createdAt])
+  @@index([orderId])
+  @@index([status])
+  @@index([method])
+  @@index([transaction_id])
+  @@index([idempotency_key])
+  @@map("payments")
+}
+
+model Discount {
+  id          String    @id @default(uuid())
+  title       Json      // { en: String, ru: String, uz: String }
+  description Json      // { en: String, ru: String, uz: String }
+  code        String?
+  percentage  Float
+  productIds  Json      @default("[]") // Array of string IDs
+  image       Json?     // { url, public_id, alt }
+  isActive    Boolean   @default(true)
+  startDate   DateTime  @default(now())
+  endDate     DateTime?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isActive])
+  @@index([order])
+  @@map("discounts")
+}
+
+model News {
+  id          String   @id @default(uuid())
+  title       Json     // { en: String, ru: String, uz: String }
+  description Json     // { en: String, ru: String, uz: String }
+  content     Json?    // { en: String, ru: String, uz: String }
+  image       Json?    // { url, public_id, alt }
+  isActive    Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([isActive])
+  @@index([order])
+  @@map("news")
+}
+
+model Collection {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  displayName String
+  description String?
+  image       Json?    // { url, public_id }
+  order       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([name])
+  @@index([order])
+  @@index([isActive])
+  @@map("collections")
+}
+
+model UzumTransaction {
+  id                          String    @id @default(uuid())
+  transaction_id              String    @unique
+  service_id                  Int
+  account                     String?
+  amount                      Float
+  status                      String    @default("PENDING") // PENDING, CREATED, CONFIRMED, REVERSED, FAILED
+  trans_time                  DateTime?
+  confirm_time                DateTime?
+  reverse_time                DateTime?
+  payment_source              String?
+  phone                       String?
+  card_type                   Int?
+  processing_reference_number String?
+  payment_id                  String?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  @@index([transaction_id])
+  @@index([service_id])
+  @@index([status])
+  @@index([payment_id])
+  @@index([createdAt])
+  @@map("uzum_transactions")
+}

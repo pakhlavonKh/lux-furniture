@@ -1,339 +1,85 @@
 // backend/src/models/product.model.js
-import mongoose from "mongoose";
+import prisma, { withMongoId } from "../config/prisma.js";
 
-/* ===========================
-   LOCALIZED STRING SCHEMAS
-=========================== */
-
-const LocalizedStringSchema = new mongoose.Schema(
-  {
-    en: { type: String, required: [true, "English text is required"], trim: true },
-    ru: { type: String, required: [true, "Russian text is required"], trim: true },
-    uz: { type: String, required: [true, "Uzbek text is required"], trim: true },
-  },
-  { _id: false }
-);
-
-const LocalizedStringOptionalSchema = new mongoose.Schema(
-  {
-    en: { type: String, trim: true, default: "" },
-    ru: { type: String, trim: true, default: "" },
-    uz: { type: String, trim: true, default: "" },
-  },
-  { _id: false }
-);
-
-/* ===========================
-   IMAGE SCHEMA
-=========================== */
-
-const ImageSchema = new mongoose.Schema(
-  {
-    url: {
-      type: String,
-      required: true,
-    },
-    public_id: {
-      type: String,
-      required: true,
-    },
-    alt: {
-      type: String,
-      trim: true,
-    },
-    isPrimary: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  { _id: false }
-);
-
-/* ===========================
-   VARIANT SCHEMA
-=========================== */
-
-const VariantSchema = new mongoose.Schema(
-  {
-    sku: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-
-    color: {
-      type: String,
-      trim: true,
-    },
-
-    size: {
-      type: String,
-      trim: true,
-    },
-
-    material: {
-      type: String,
-      trim: true,
-    },
-
-    price: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    stock: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-
-    isActive: {
-      type: Boolean,
-      default: true,
-      index: true,
-    },
-  },
-  { _id: false }
-);
-
-/* ===========================
-   MAIN PRODUCT SCHEMA
-=========================== */
-
-const ProductSchema = new mongoose.Schema(
-  {
-    /* Basic */
-    name: {
-      type: LocalizedStringSchema,
-      required: true,
-    },
-
-    slug: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-      index: true,
-    },
-
-    description: {
-      type: LocalizedStringOptionalSchema,
-    },
-
-    shortDescription: {
-      type: LocalizedStringOptionalSchema,
-    },
-
-    /* Classification */
-    category: {
-      type: String,
-      required: true,
-      trim: true,
-      index: true,
-    },
-
-    subcategory: {
-      type: String,
-      trim: true,
-      index: true,
-    },
-
-    collections: [
-      {
-        type: String,
-        trim: true,
-        index: true,
-      },
-    ],
-
-    /* Classification - Uzbekistan Requirements */
-    ikpu: {
-      type: String,
-      required: [true, "IKPU (Product Classification) is required"],
-      trim: true,
-      index: true,
-    },
-
-    packageNumber: {
-      type: String,
-      required: [true, "Package Number is required"],
-      trim: true,
-      index: true,
-    },
-
-    /* Pricing */
-    basePrice: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    vatPercent: {
-      type: Number,
-      default: 12,
-      min: 0,
-    },
-
-    /* Inventory */
-    totalStock: {
-      type: Number,
-      default: 0,
-      min: 0,
-      index: true,
-    },
-
-    availability: {
-      type: String,
-      enum: ["in_stock", "preorder", "made_to_order"],
-      default: "in_stock",
-      index: true,
-    },
-
-    /* Media */
-    images: {
-      type: [ImageSchema],
-      validate: {
-        validator: function (value) {
-          return value.length > 0;
-        },
-        message: "At least one image is required",
-      },
-    },
-
-    /* Variants */
-    variants: {
-      type: [VariantSchema],
-      validate: {
-        validator: function (value) {
-          return value.length > 0;
-        },
-        message: "At least one variant is required",
-      },
-    },
-
-    /* Physical Properties */
-    materials: {
-      frame: String,
-      upholstery: String,
-      legs: String,
-    },
-
-    dimensions: {
-      width: Number,
-      height: Number,
-      depth: Number,
-    },
-
-    weight: {
-      type: Number,
-      min: 0,
-    },
-
-    shippingClass: String,
-
-    /* Production */
-    productionTimeDays: {
-      type: Number,
-      min: 0,
-    },
-
-    warrantyMonths: {
-      type: Number,
-      min: 0,
-    },
-
-    /* Assembly */
-    assemblyAvailable: {
-      type: Boolean,
-      default: false,
-    },
-
-    assemblyPrice: {
-      type: Number,
-      min: 0,
-      default: 0,
-    },
-
-    assemblyTimeDays: {
-      type: Number,
-      min: 0,
-    },
-
-    /* Customization */
-    customizable: {
-      type: Boolean,
-      default: false,
-    },
-
-    /* SEO */
-    seo: {
-      title: LocalizedStringOptionalSchema,
-      description: LocalizedStringOptionalSchema,
-    },
-
-    /* Analytics */
-    viewsCount: {
-      type: Number,
-      default: 0,
-    },
-
-    salesCount: {
-      type: Number,
-      default: 0,
-    },
-
-    /* Control */
-    isFeatured: {
-      type: Boolean,
-      default: false,
-      index: true,
-    },
-
-    isActive: {
-      type: Boolean,
-      default: true,
-      index: true,
-    },
-  },
-  { timestamps: true }
-);
-
-/* ===========================
-   INDEXES
-=========================== */
-
-ProductSchema.index({ category: 1, isActive: 1 });
-ProductSchema.index({ availability: 1, isActive: 1 });
-ProductSchema.index({ isFeatured: 1, isActive: 1 });
-ProductSchema.index({ createdAt: -1 });
-
-/* ===========================
-   PRE-SAVE LOGIC
-=========================== */
-
-// Auto-calc totalStock from variants
-ProductSchema.pre("save", function (next) {
-  if (this.variants && this.variants.length > 0) {
-    this.totalStock = this.variants.reduce(
-      (acc, variant) => acc + (variant.stock || 0),
-      0
-    );
-  } else {
-    this.totalStock = 0;
+function calcTotalStock(variants) {
+  if (Array.isArray(variants)) {
+    return variants.reduce((acc, v) => acc + (Number(v.stock) || 0), 0);
   }
+  return 0;
+}
 
-  next();
-});
+const Product = {
+  find: async (query = {}) => {
+    // query could contain isActive, isFeatured, category, collections, etc.
+    const where = {};
 
-/* ===========================
-   METHODS
-=========================== */
+    if (query.isActive !== undefined) where.isActive = query.isActive;
+    if (query.isFeatured !== undefined) where.isFeatured = query.isFeatured;
+    if (query.category) where.category = query.category;
+    if (query.subcategory) where.subcategory = query.subcategory;
 
-// Check if product purchasable
-ProductSchema.methods.isPurchasable = function () {
-  return this.isActive && this.totalStock > 0;
+    const products = await prisma.product.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+    });
+    return withMongoId(products);
+  },
+
+  findById: async (id) => {
+    if (!id) return null;
+    const product = await prisma.product.findUnique({ where: { id } });
+    return withMongoId(product);
+  },
+
+  findOne: async (where) => {
+    const product = await prisma.product.findFirst({ where });
+    return withMongoId(product);
+  },
+
+  create: async (data) => {
+    const totalStock =
+      data.totalStock !== undefined
+        ? data.totalStock
+        : calcTotalStock(data.variants);
+
+    const product = await prisma.product.create({
+      data: {
+        ...data,
+        totalStock,
+      },
+    });
+    return withMongoId(product);
+  },
+
+  findByIdAndUpdate: async (id, updates) => {
+    if (updates.variants) {
+      updates.totalStock = calcTotalStock(updates.variants);
+    }
+    const product = await prisma.product.update({
+      where: { id },
+      data: updates,
+    });
+    return withMongoId(product);
+  },
+
+  findByIdAndDelete: async (id) => {
+    const product = await prisma.product.delete({
+      where: { id },
+    });
+    return withMongoId(product);
+  },
+
+  count: async (where = {}) => {
+    return prisma.product.count({ where });
+  },
+
+  countDocuments: async (where = {}) => {
+    return prisma.product.count({ where });
+  },
+
+  deleteMany: async (where = {}) => {
+    return prisma.product.deleteMany({ where });
+  },
 };
 
-export default mongoose.models.Product || mongoose.model("Product", ProductSchema);
+export default Product;

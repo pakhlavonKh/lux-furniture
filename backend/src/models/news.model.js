@@ -1,71 +1,70 @@
 // backend/src/models/news.model.js
-import mongoose from "mongoose";
+import prisma, { withMongoId } from "../config/prisma.js";
 
-const LocalizedStringSchema = new mongoose.Schema(
-  {
-    en: { type: String, required: [true, "English text is required"], trim: true },
-    ru: { type: String, required: [true, "Russian text is required"], trim: true },
-    uz: { type: String, required: [true, "Uzbek text is required"], trim: true },
+const News = {
+  find: async (filter = {}) => {
+    const where = {};
+    if (filter.isActive !== undefined) where.isActive = filter.isActive;
+
+    const newsList = await prisma.news.findMany({
+      where,
+      orderBy: [{ order: "asc" }, { publishedAt: "desc" }],
+    });
+    return withMongoId(newsList);
   },
-  { _id: false }
-);
 
-const LocalizedStringOptionalSchema = new mongoose.Schema(
-  {
-    en: { type: String, trim: true, default: "" },
-    ru: { type: String, trim: true, default: "" },
-    uz: { type: String, trim: true, default: "" },
+  findById: async (id) => {
+    if (!id) return null;
+    const news = await prisma.news.findUnique({ where: { id } });
+    return withMongoId(news);
   },
-  { _id: false }
-);
 
-const NewsSchema = new mongoose.Schema(
-  {
-    title: {
-      type: LocalizedStringSchema,
-      required: [true, "Title is required"],
-    },
-    description: {
-      type: LocalizedStringSchema,
-      required: [true, "Description is required"],
-    },
-    content: {
-      type: LocalizedStringOptionalSchema,
-    },
-    image: {
-      url: {
-        type: String,
-        required: false,
-      },
-      public_id: {
-        type: String,
-        required: false,
-      },
-      alt: {
-        type: String,
-        trim: true,
-      },
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
-    publishedAt: {
-      type: Date,
-      default: Date.now,
-    },
-    updatedAt: {
-      type: Date,
-      default: Date.now,
-    },
-    order: {
-      type: Number,
-      default: 0,
-    },
+  findOne: async (where) => {
+    const news = await prisma.news.findFirst({ where });
+    return withMongoId(news);
   },
-  {
-    timestamps: true,
-  }
-);
 
-export default mongoose.model("News", NewsSchema);
+  create: async (data) => {
+    const news = await prisma.news.create({
+      data: {
+        title: data.title,
+        description: data.description,
+        content: data.content || null,
+        image: data.image || null,
+        isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
+        publishedAt: data.publishedAt ? new Date(data.publishedAt) : new Date(),
+        order: data.order !== undefined ? Number(data.order) : 0,
+      },
+    });
+    return withMongoId(news);
+  },
+
+  findByIdAndUpdate: async (id, data) => {
+    const updateData = { ...data };
+    if (updateData.publishedAt) {
+      updateData.publishedAt = new Date(updateData.publishedAt);
+    }
+    const news = await prisma.news.update({
+      where: { id },
+      data: updateData,
+    });
+    return withMongoId(news);
+  },
+
+  findByIdAndDelete: async (id) => {
+    const news = await prisma.news.delete({
+      where: { id },
+    });
+    return withMongoId(news);
+  },
+
+  count: async (where = {}) => {
+    return prisma.news.count({ where });
+  },
+
+  deleteMany: async (where = {}) => {
+    return prisma.news.deleteMany({ where });
+  },
+};
+
+export default News;

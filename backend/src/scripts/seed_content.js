@@ -1,7 +1,7 @@
 // backend/src/scripts/seed_content.js
 import News from "../models/news.model.js";
 import Discount from "../models/discount.model.js";
-import { connectDB, disconnectDB } from "../config/mongodb_connection.js";
+import { connectDB, disconnectDB } from "../config/prisma.js";
 
 const seedContent = async () => {
   try {

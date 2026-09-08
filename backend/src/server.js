@@ -26,7 +26,7 @@ import rateLimit from "express-rate-limit";
    ROUTES & MODULES
 ============================== */
 
-import { connectDB, disconnectDB } from "./config/mongodb_connection.js";
+import { connectDB, disconnectDB } from "./config/prisma.js";
 
 import usersRoutes from "./routes/users.routes.js";
 import auth_routes from "./routes/auth_routes.js";
@@ -262,7 +262,7 @@ const start_server = async () => {
   Environment: ${NODE_ENV.padEnd(43)}
   Port: ${String(PORT).padEnd(51)}
   URL: http://localhost:${String(PORT).padEnd(38)}
-  Database: MongoDB Atlas                                   
+  Database: PostgreSQL (Prisma)                                   
       `);
     });
 

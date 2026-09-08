@@ -8,7 +8,7 @@ export function Footer() {
 
   return (
     <footer className="footer">
-      <div className="footer-container">
+      <div className="container-luxury footer-container">
         <Link to="/" className="footer-logo">
           <img src={manakuLogoReversed} alt="Manaku Logo" />
           <span className="logo-tm">™</span>
@@ -115,13 +115,15 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="footer-bottom">
-        <p>
-          © {new Date().getFullYear()} {t("footer.rights")}
-        </p>
-        <div className="footer-bottom-links">
-          <Link to="/privacy">{t("footer.privacy")}</Link>
-          <Link to="/terms">{t("footer.terms")}</Link>
+      <div className="footer-bottom-wrapper">
+        <div className="container-luxury footer-bottom">
+          <p>
+            © {new Date().getFullYear()} {t("footer.rights")}
+          </p>
+          <div className="footer-bottom-links">
+            <Link to="/privacy">{t("footer.privacy")}</Link>
+            <Link to="/terms">{t("footer.terms")}</Link>
+          </div>
         </div>
       </div>
     </footer>

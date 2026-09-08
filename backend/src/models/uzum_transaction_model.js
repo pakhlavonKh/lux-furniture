@@ -1,35 +1,64 @@
 // backend/src/models/uzum_transaction_model.js
-import mongoose from 'mongoose';
+import prisma, { withMongoId } from "../config/prisma.js";
 
-const uzum_transaction_schema = new mongoose.Schema(
-  {
-    transaction_id: { type: String, required: true, unique: true },
-    service_id: { type: Number, required: true },
-    account: { type: String },
-    amount: { type: Number, required: true, min: 0 },
-    status: {
-      type: String,
-      required: true,
-      enum: ['PENDING', 'CREATED', 'CONFIRMED', 'REVERSED', 'FAILED'],
-      default: 'PENDING'
-    },
-    trans_time: { type: Date },
-    confirm_time: { type: Date },
-    reverse_time: { type: Date },
-    payment_source: { type: String },
-    phone: { type: String },
-    card_type: { type: Number },
-    processing_reference_number: { type: String },
-    payment_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Payment', sparse: true },
+export const UzumTransaction = {
+  create: async (data) => {
+    const tx = await prisma.uzumTransaction.create({
+      data: {
+        transaction_id: data.transaction_id,
+        service_id: Number(data.service_id),
+        account: data.account || null,
+        amount: Number(data.amount),
+        status: data.status || "PENDING",
+        trans_time: data.trans_time ? new Date(data.trans_time) : null,
+        confirm_time: data.confirm_time ? new Date(data.confirm_time) : null,
+        reverse_time: data.reverse_time ? new Date(data.reverse_time) : null,
+        payment_source: data.payment_source || null,
+        phone: data.phone || null,
+        card_type: data.card_type ? Number(data.card_type) : null,
+        processing_reference_number: data.processing_reference_number || null,
+        payment_id: data.payment_id || null,
+      },
+    });
+    return withMongoId(tx);
   },
-  { timestamps: true, collection: 'uzum_transactions' }
-);
 
-// Create indexes
-uzum_transaction_schema.index({ transaction_id: 1 });
-uzum_transaction_schema.index({ service_id: 1 });
-uzum_transaction_schema.index({ status: 1 });
-uzum_transaction_schema.index({ payment_id: 1 });
-uzum_transaction_schema.index({ createdAt: -1 });
+  findOne: async (where) => {
+    const tx = await prisma.uzumTransaction.findFirst({ where });
+    return withMongoId(tx);
+  },
 
-export const UzumTransaction = mongoose.model('UzumTransaction', uzum_transaction_schema);
+  findOneAndUpdate: async (where, updates) => {
+    const existing = await prisma.uzumTransaction.findFirst({ where });
+    if (!existing) return null;
+
+    const data = { ...updates };
+    if (data.trans_time) data.trans_time = new Date(data.trans_time);
+    if (data.confirm_time) data.confirm_time = new Date(data.confirm_time);
+    if (data.reverse_time) data.reverse_time = new Date(data.reverse_time);
+
+    const tx = await prisma.uzumTransaction.update({
+      where: { id: existing.id },
+      data,
+    });
+    return withMongoId(tx);
+  },
+
+  find: async (where = {}) => {
+    const list = await prisma.uzumTransaction.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+    });
+    return withMongoId(list);
+  },
+
+  count: async (where = {}) => {
+    return prisma.uzumTransaction.count({ where });
+  },
+
+  deleteMany: async (where = {}) => {
+    return prisma.uzumTransaction.deleteMany({ where });
+  },
+};
+
+export default UzumTransaction;

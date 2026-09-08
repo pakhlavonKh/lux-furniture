@@ -1,4 +1,5 @@
 // backend/src/controllers/products.controller.js
+import prisma, { withMongoId } from "../config/prisma.js";
 import Product from "../models/product.model.js";
 
 /* ===========================
@@ -7,31 +8,47 @@ import Product from "../models/product.model.js";
 export const getAllProducts = async (req, res) => {
   try {
     const { category, collection, active, featured, search } = req.query;
-    const filter = {};
+    const where = {};
 
-    if (active === "true") filter.isActive = true;
-    if (active === "false") filter.isActive = false;
-    if (featured === "true") filter.isFeatured = true;
-    if (category) filter.category = category;
-    if (collection) filter.collections = collection;
-    if (search) {
-      filter.$or = [
-        { "name.en": { $regex: search, $options: "i" } },
-        { "name.ru": { $regex: search, $options: "i" } },
-        { "name.uz": { $regex: search, $options: "i" } },
-        { "description.en": { $regex: search, $options: "i" } },
-        { "description.ru": { $regex: search, $options: "i" } },
-        { "description.uz": { $regex: search, $options: "i" } },
-      ];
+    if (active === "true") where.isActive = true;
+    if (active === "false") where.isActive = false;
+    if (featured === "true") where.isFeatured = true;
+    if (category) where.category = category;
+
+    let products = await prisma.product.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+    });
+
+    // Filter by collection if requested
+    if (collection) {
+      products = products.filter((p) => {
+        const colList = Array.isArray(p.collections) ? p.collections : [];
+        return colList.includes(collection);
+      });
     }
 
-    const products = await Product.find(filter)
-      .sort({ createdAt: -1 })
-      .lean();
+    // Filter by search query if requested
+    if (search) {
+      const q = search.toLowerCase();
+      products = products.filter((p) => {
+        const n = p.name || {};
+        const d = p.description || {};
+        const matchName =
+          (n.en && n.en.toLowerCase().includes(q)) ||
+          (n.ru && n.ru.toLowerCase().includes(q)) ||
+          (n.uz && n.uz.toLowerCase().includes(q));
+        const matchDesc =
+          (d.en && d.en.toLowerCase().includes(q)) ||
+          (d.ru && d.ru.toLowerCase().includes(q)) ||
+          (d.uz && d.uz.toLowerCase().includes(q));
+        return matchName || matchDesc;
+      });
+    }
 
     res.status(200).json({
       success: true,
-      data: products,
+      data: withMongoId(products),
     });
   } catch (error) {
     res.status(500).json({
@@ -153,18 +170,27 @@ export const createProduct = async (req, res) => {
     }
 
     const product = await Product.create({
-      name, slug, description, shortDescription,
+      name, slug: slug.toLowerCase().trim(), description, shortDescription,
       category, subcategory, collections: collections || [],
       ikpu: ikpu.trim(), packageNumber: packageNumber.trim(),
-      basePrice, vatPercent,
-      availability,
-      images, variants,
-      materials, dimensions, weight, shippingClass,
-      productionTimeDays, warrantyMonths,
-      assemblyAvailable, assemblyPrice, assemblyTimeDays,
-      customizable,
-      seo,
-      isFeatured, isActive,
+      basePrice: Number(basePrice),
+      vatPercent: vatPercent !== undefined ? Number(vatPercent) : 12,
+      availability: availability || "in_stock",
+      images: images || [],
+      variants: variants || [],
+      materials: materials || null,
+      dimensions: dimensions || null,
+      weight: weight ? Number(weight) : null,
+      shippingClass: shippingClass || null,
+      productionTimeDays: productionTimeDays ? Number(productionTimeDays) : null,
+      warrantyMonths: warrantyMonths ? Number(warrantyMonths) : null,
+      assemblyAvailable: Boolean(assemblyAvailable),
+      assemblyPrice: assemblyPrice ? Number(assemblyPrice) : 0,
+      assemblyTimeDays: assemblyTimeDays ? Number(assemblyTimeDays) : null,
+      customizable: Boolean(customizable),
+      seo: seo || null,
+      isFeatured: Boolean(isFeatured),
+      isActive: isActive !== undefined ? Boolean(isActive) : true,
     });
 
     res.status(201).json({
@@ -173,13 +199,6 @@ export const createProduct = async (req, res) => {
       data: product,
     });
   } catch (error) {
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        success: false,
-        message: "Validation failed",
-        error: error.message,
-      });
-    }
     res.status(500).json({
       success: false,
       message: "Error creating product",
@@ -194,15 +213,13 @@ export const createProduct = async (req, res) => {
 export const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const updates = { ...req.body };
 
     // If slug is being changed, check uniqueness
     if (updates.slug) {
-      const existing = await Product.findOne({
-        slug: updates.slug,
-        _id: { $ne: id },
-      });
-      if (existing) {
+      updates.slug = updates.slug.toLowerCase().trim();
+      const existing = await Product.findOne({ slug: updates.slug });
+      if (existing && existing.id !== id && existing._id !== id) {
         return res.status(409).json({
           success: false,
           message: "A product with this slug already exists",
@@ -210,10 +227,15 @@ export const updateProduct = async (req, res) => {
       }
     }
 
-    const product = await Product.findByIdAndUpdate(id, updates, {
-      new: true,
-      runValidators: true,
-    });
+    if (updates.basePrice !== undefined) updates.basePrice = Number(updates.basePrice);
+    if (updates.vatPercent !== undefined) updates.vatPercent = Number(updates.vatPercent);
+    if (updates.weight !== undefined) updates.weight = Number(updates.weight);
+    if (updates.productionTimeDays !== undefined) updates.productionTimeDays = Number(updates.productionTimeDays);
+    if (updates.warrantyMonths !== undefined) updates.warrantyMonths = Number(updates.warrantyMonths);
+    if (updates.assemblyPrice !== undefined) updates.assemblyPrice = Number(updates.assemblyPrice);
+    if (updates.assemblyTimeDays !== undefined) updates.assemblyTimeDays = Number(updates.assemblyTimeDays);
+
+    const product = await Product.findByIdAndUpdate(id, updates);
 
     if (!product) {
       return res.status(404).json({
@@ -228,13 +250,6 @@ export const updateProduct = async (req, res) => {
       data: product,
     });
   } catch (error) {
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        success: false,
-        message: "Validation failed",
-        error: error.message,
-      });
-    }
     res.status(500).json({
       success: false,
       message: "Error updating product",
@@ -294,21 +309,22 @@ export const updateVariantStock = async (req, res) => {
       });
     }
 
-    const variant = product.variants.find((v) => v.sku === sku);
-    if (!variant) {
+    const variants = Array.isArray(product.variants) ? [...product.variants] : [];
+    const variantIndex = variants.findIndex((v) => v.sku === sku);
+    if (variantIndex === -1) {
       return res.status(404).json({
         success: false,
         message: "Variant not found",
       });
     }
 
-    variant.stock = stock;
-    await product.save();
+    variants[variantIndex].stock = Number(stock);
+    const updated = await Product.findByIdAndUpdate(id, { variants });
 
     res.status(200).json({
       success: true,
       message: "Stock updated successfully",
-      data: product,
+      data: updated,
     });
   } catch (error) {
     res.status(500).json({
