@@ -54,9 +54,12 @@ export default function Login() {
         duration: 4000,
       });
 
-      // Redirect to admin or account page based on user role
+      // Redirect to admin, requested redirect URL, or account page
+      const redirectParam = new URLSearchParams(window.location.search).get("redirect");
       if (data.user.is_admin) {
         window.location.href = "/admin";
+      } else if (redirectParam && redirectParam.startsWith("/")) {
+        window.location.href = redirectParam;
       } else {
         window.location.href = "/account";
       }
@@ -166,7 +169,14 @@ export default function Login() {
                 <div className="mt-6 text-center">
                   <p className="text-sm text-muted-foreground">
                     {t("login.dontHaveAccount")}{" "}
-                    <a href="/signup" className="text-foreground hover:underline">
+                    <a
+                      href={
+                        new URLSearchParams(window.location.search).get("redirect")
+                          ? `/signup?redirect=${encodeURIComponent(new URLSearchParams(window.location.search).get("redirect")!)}`
+                          : "/signup"
+                      }
+                      className="text-foreground hover:underline"
+                    >
                       {t("login.signupLink")}
                     </a>
                   </p>

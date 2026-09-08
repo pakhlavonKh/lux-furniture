@@ -8,7 +8,7 @@ const Discount = {
 
     const discounts = await prisma.discount.findMany({
       where,
-      orderBy: { order: "asc" },
+      orderBy: [{ order: "asc" }, { createdAt: "desc" }],
     });
     return withMongoId(discounts);
   },
@@ -22,6 +22,29 @@ const Discount = {
   findOne: async (where) => {
     const discount = await prisma.discount.findFirst({ where });
     return withMongoId(discount);
+  },
+
+  /**
+   * Find the best discount for a given product.
+   * productIds is a JSON array column, so we use Prisma's `array_contains`.
+   */
+  findForProduct: async (productId, now = new Date()) => {
+    const discounts = await prisma.discount.findMany({
+      where: {
+        isActive: true,
+        productIds: {
+          array_contains: productId,
+        },
+        startDate: { lte: now },
+        OR: [
+          { endDate: null },
+          { endDate: { gte: now } },
+        ],
+      },
+      orderBy: { percentage: "desc" },
+      take: 1,
+    });
+    return withMongoId(discounts[0] || null);
   },
 
   create: async (data) => {

@@ -4,7 +4,7 @@ import { useParams, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { toast } from "sonner";
-import { getApiProductBySlug, getDiscountForProduct, type ProductData } from "@/lib/api";
+import { getApiProductBySlug, getDiscountForProduct, type ProductData, type ProductVariantData } from "@/lib/api";
 import { ProductVariantSelector } from "@/components/ProductVariantSelector";
 import { motion } from "framer-motion";
 import {
@@ -23,6 +23,39 @@ import { cn } from "@/lib/utils";
 function getDiscountedPrice(basePrice: number, discount?: number): number {
   if (!discount || discount <= 0) return basePrice;
   return Math.round(basePrice * (1 - discount / 100));
+}
+
+function getVariantDisplayName(variant: ProductVariantData | null, currentLang: string): string {
+  if (!variant) return "";
+  if (typeof variant.name === "string" && variant.name.trim()) {
+    return variant.name.trim();
+  }
+  if (variant.name && typeof variant.name === "object") {
+    const loc = (variant.name as any)[currentLang] || (variant.name as any).en || (variant.name as any).ru || (variant.name as any).uz;
+    if (loc && typeof loc === "string" && loc.trim()) return loc.trim();
+  }
+
+  const formatWord = (str?: string | null) => {
+    if (!str) return "";
+    const trimmed = str.trim();
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  };
+
+  const parts = [
+    formatWord(variant.color),
+    variant.size ? variant.size.trim() : "",
+    formatWord(variant.material),
+  ].filter(Boolean);
+
+  if (parts.length > 0) {
+    return parts.join(" • ");
+  }
+
+  if (variant.sku && !variant.sku.endsWith("-default")) {
+    return variant.sku;
+  }
+
+  return "";
 }
 
 const Product = () => {
@@ -298,9 +331,19 @@ const Product = () => {
                       }
                       localStorage.setItem("cart", JSON.stringify(cart));
                       window.dispatchEvent(new Event("cartUpdated"));
-                      toast.success(
-                        `Added ${quantity}x ${productName} (${selectedVariant.sku}) to basket`,
-                      );
+                      const variantName = getVariantDisplayName(selectedVariant, language);
+                      const message = variantName
+                        ? `Added ${quantity}x ${productName} (${variantName}) to basket`
+                        : `Added ${quantity}x ${productName} to basket`;
+
+                      toast.success(message, {
+                        className: "toast-basket-primary",
+                        style: {
+                          backgroundColor: "hsl(var(--primary))",
+                          color: "hsl(var(--primary-foreground))",
+                          borderColor: "hsl(var(--primary))",
+                        },
+                      });
                       setQuantity(1);
                     } catch (error) {
                       toast.error("Failed to add item to basket");

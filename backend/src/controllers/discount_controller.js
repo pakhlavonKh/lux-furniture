@@ -7,11 +7,9 @@ import Discount from "../models/discount.model.js";
 export const getAllDiscounts = async (req, res) => {
   try {
     const activeOnly = req.query.active === "true";
-    
+
     const filter = activeOnly ? { isActive: true } : {};
-    const discounts = await Discount.find(filter)
-      .sort({ order: 1, createdAt: -1 })
-      .lean();
+    const discounts = await Discount.find(filter);
 
     console.log("📦 GET ALL DISCOUNTS DEBUG:");
     console.log("  - Active only:", activeOnly);
@@ -70,14 +68,12 @@ export const createDiscount = async (req, res) => {
     const { title, description, percentage, productIds, image, isActive, startDate, endDate, order } = req.body;
 
     console.log("🔍 CREATE DISCOUNT - RECEIVED DATA:");
-    console.log("  - Full body:", JSON.stringify(req.body, null, 2));
     console.log("  - Percentage:", percentage, "Type:", typeof percentage);
-    console.log("  - ProductIds:", productIds, "Type:", typeof productIds, "Is Array:", Array.isArray(productIds));
+    console.log("  - ProductIds:", productIds, "Is Array:", Array.isArray(productIds));
     console.log("  - IsActive:", isActive, "Type:", typeof isActive);
 
     // Validation
     if (percentage === undefined || percentage === null) {
-      console.log("❌ Validation failed: percentage is undefined/null");
       return res.status(400).json({
         success: false,
         message: "Discount percentage is required",
@@ -86,7 +82,6 @@ export const createDiscount = async (req, res) => {
 
     const percentageNum = Number(percentage);
     if (isNaN(percentageNum) || percentageNum <= 0 || percentageNum > 100) {
-      console.log("❌ Validation failed: percentage out of range:", percentageNum);
       return res.status(400).json({
         success: false,
         message: "Discount percentage must be between 1 and 100",
@@ -94,14 +89,13 @@ export const createDiscount = async (req, res) => {
     }
 
     if (!productIds || !Array.isArray(productIds) || productIds.length === 0) {
-      console.log("❌ Validation failed: productIds invalid:", productIds);
       return res.status(400).json({
         success: false,
         message: "At least one product ID is required",
       });
     }
 
-    const discount = new Discount({
+    const discount = await Discount.create({
       title: title || { en: "", ru: "", uz: "" },
       description: description || { en: "", ru: "", uz: "" },
       percentage: percentageNum,
@@ -113,9 +107,7 @@ export const createDiscount = async (req, res) => {
       order,
     });
 
-    await discount.save();
-
-    console.log("✅ DISCOUNT SAVED:", discount._id);
+    console.log("✅ DISCOUNT SAVED:", discount._id || discount.id);
 
     res.status(201).json({
       success: true,
@@ -140,11 +132,7 @@ export const updateDiscount = async (req, res) => {
     const { id } = req.params;
     const updates = req.body;
 
-    const discount = await Discount.findByIdAndUpdate(
-      id,
-      updates,
-      { new: true, runValidators: true }
-    );
+    const discount = await Discount.findByIdAndUpdate(id, updates);
 
     if (!discount) {
       return res.status(404).json({
@@ -168,9 +156,6 @@ export const updateDiscount = async (req, res) => {
 };
 
 /* ===========================
-   DELETE DISCOUNT
-=========================== */
-/* ===========================
    GET DISCOUNT FOR PRODUCT
 =========================== */
 export const getDiscountForProduct = async (req, res) => {
@@ -178,18 +163,8 @@ export const getDiscountForProduct = async (req, res) => {
     const { productId } = req.params;
     const now = new Date();
 
-    const discount = await Discount.findOne({
-      productIds: productId,
-      isActive: true,
-      startDate: { $lte: now },
-      $or: [
-        { endDate: { $exists: false } },
-        { endDate: null },
-        { endDate: { $gte: now } },
-      ],
-    })
-      .sort({ percentage: -1 })
-      .lean();
+    // Use Prisma-compatible findForProduct method
+    const discount = await Discount.findForProduct(productId, now);
 
     res.status(200).json({
       success: true,

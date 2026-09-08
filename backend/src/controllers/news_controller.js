@@ -9,9 +9,7 @@ export const getAllNews = async (req, res) => {
     const activeOnly = req.query.active === "true";
     
     const filter = activeOnly ? { isActive: true } : {};
-    const news = await News.find(filter)
-      .sort({ order: 1, publishedAt: -1 })
-      .lean();
+    const news = await News.find(filter);
 
     res.status(200).json({
       success: true,
@@ -74,7 +72,7 @@ export const createNews = async (req, res) => {
       });
     }
 
-    const news = new News({
+    const news = await News.create({
       title,
       description,
       content,
@@ -82,8 +80,6 @@ export const createNews = async (req, res) => {
       isActive,
       order,
     });
-
-    await news.save();
 
     res.status(201).json({
       success: true,
@@ -107,11 +103,7 @@ export const updateNews = async (req, res) => {
     const { id } = req.params;
     const updates = req.body;
 
-    const news = await News.findByIdAndUpdate(
-      id,
-      { ...updates, updatedAt: Date.now() },
-      { new: true, runValidators: true }
-    );
+    const news = await News.findByIdAndUpdate(id, updates);
 
     if (!news) {
       return res.status(404).json({

@@ -244,6 +244,7 @@ export interface ProductImage {
 
 export interface ProductVariantData {
   sku: string;
+  name?: string | LocalizedString;
   color?: string;
   size?: string;
   material?: string;

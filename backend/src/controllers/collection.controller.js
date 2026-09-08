@@ -10,9 +10,7 @@ export const getAllCollections = async (req, res) => {
     const filter = {};
     if (active === "true") filter.isActive = true;
 
-    const collections = await Collection.find(filter)
-      .sort({ order: 1, createdAt: -1 })
-      .lean();
+    const collections = await Collection.find(filter);
 
     res.status(200).json({
       success: true,
@@ -118,7 +116,7 @@ export const updateCollection = async (req, res) => {
     if (updates.name) {
       const existing = await Collection.findOne({
         name: updates.name.toLowerCase(),
-        _id: { $ne: id },
+        NOT: { id: id },
       });
       if (existing) {
         return res.status(409).json({
@@ -129,10 +127,7 @@ export const updateCollection = async (req, res) => {
       updates.name = updates.name.toLowerCase();
     }
 
-    const collection = await Collection.findByIdAndUpdate(id, updates, {
-      new: true,
-      runValidators: true,
-    });
+    const collection = await Collection.findByIdAndUpdate(id, updates);
 
     if (!collection) {
       return res.status(404).json({

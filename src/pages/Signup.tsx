@@ -69,8 +69,13 @@ export default function Signup() {
         duration: 4000,
       });
 
-      // Redirect to account page
-      window.location.href = "/account";
+      // Redirect to requested redirect URL or account page
+      const redirectParam = new URLSearchParams(window.location.search).get("redirect");
+      if (redirectParam && redirectParam.startsWith("/")) {
+        window.location.href = redirectParam;
+      } else {
+        window.location.href = "/account";
+      }
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "An error occurred";
@@ -223,7 +228,11 @@ export default function Signup() {
                       {t("signup.haveAccount")}{" "}
                     </span>
                     <a
-                      href="/login"
+                      href={
+                        new URLSearchParams(window.location.search).get("redirect")
+                          ? `/login?redirect=${encodeURIComponent(new URLSearchParams(window.location.search).get("redirect")!)}`
+                          : "/login"
+                      }
                       className="text-[#3091B1]"
                     >
                       {t("signup.signinLink")}

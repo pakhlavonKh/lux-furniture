@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { AlertCircle } from "lucide-react";
+import { AuthPromptModal } from "@/components/auth/AuthPromptModal";
 
 type PaymentMethod = "payme" | "click" | "uzum";
 
@@ -187,16 +188,11 @@ export default function CheckoutPage() {
     return (
       <Layout>
         <div className="pt-28 pb-12 min-h-screen bg-gradient-to-br from-background to-background/50">
-          <div className="container-luxury">
-            <div className="max-w-md mx-auto">
-              <Card className="p-6 space-y-4">
-                <p className="font-semibold text-lg">{t("checkout.loginRequired") || "Please log in"}</p>
-                <Button size="lg" className="w-full justify-center h-12 text-base font-semibold" onClick={() => navigate("/login")}>
-                  {t("checkout.goToLogin") || "Go to login"}
-                </Button>
-              </Card>
-            </div>
-          </div>
+          <AuthPromptModal
+            isOpen={true}
+            onClose={() => navigate("/cart")}
+            redirectUrl="/checkout"
+          />
         </div>
       </Layout>
     );

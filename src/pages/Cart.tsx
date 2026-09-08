@@ -8,6 +8,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getImageUrl } from "@/data/catalogData";
 import { apiFetch, getAllDiscounts, type Discount } from "@/lib/api";
+import { AuthPromptModal } from "@/components/auth/AuthPromptModal";
 
 // Helper to resolve image URLs - handles both local assets and backend uploads
 function resolveImageUrl(imagePath: string): string {
@@ -53,6 +54,7 @@ export default function Cart() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [discounts, setDiscounts] = useState<Discount[]>([]);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const token = localStorage.getItem("authToken");
 
   const { data: userData } = useQuery({
@@ -202,14 +204,15 @@ export default function Cart() {
                           >
                             {item.name}
                           </Link>
-                          {(item.color || item.size) && (
+                          {(item.color || item.size || item.material) && (
                             <p className="text-sm text-muted-foreground">
-                              {[item.color, item.size].filter(Boolean).join(" • ")}
-                            </p>
-                          )}
-                          {item.variantSku && (
-                            <p className="text-xs text-muted-foreground">
-                              SKU: {item.variantSku}{item.material ? ` • ${item.material}` : ""}
+                              {[
+                                item.color ? item.color.charAt(0).toUpperCase() + item.color.slice(1) : null,
+                                item.size,
+                                item.material,
+                              ]
+                                .filter(Boolean)
+                                .join(" • ")}
                             </p>
                           )}
                           <p className="cart-price-each">
@@ -314,7 +317,14 @@ export default function Cart() {
                 ) : (
                   <button
                     className="checkout-btn btn-luxury"
-                    onClick={() => navigate("/checkout")}
+                    onClick={() => {
+                      const currentToken = localStorage.getItem("authToken");
+                      if (!currentToken) {
+                        setShowAuthModal(true);
+                        return;
+                      }
+                      navigate("/checkout");
+                    }}
                   >
                     {t("cart.checkout") || "Proceed to Checkout"}
                   </button>
@@ -327,6 +337,11 @@ export default function Cart() {
             </div>
           </div>
         </section>
+        <AuthPromptModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          redirectUrl="/checkout"
+        />
       </Layout>
     </>
   );
