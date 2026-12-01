@@ -2137,7 +2137,14 @@
     "showProducts": "Mahsulotlarni ko'rsatish",
     "sortDefault": "Standart",
     "allInCategory": "Kategoriyadagi barcha mahsulotlar",
-    "subcategory": "Turi"
+    "subcategory": "Turi",
+    "countProducts": {
+      "one": "{count} ta mahsulot",
+      "few": "{count} ta mahsulot",
+      "many": "{count} ta mahsulot",
+      "other": "{count} ta mahsulot"
+    },
+    "typesLabel": "Mebel turlari"
   },
   "contact": {
     "seo": {
@@ -2610,5 +2617,27 @@
       "failed": "To'lov amalga oshmadi",
       "refunded": "Qaytarildi"
     }
+  },
+  "furnitureTypes": {
+    "desks": "Stollar",
+    "conference-tables": "Muzokara stollari",
+    "side-cabinets": "Yon tumbalar",
+    "mobile-pedestals": "Mobil tumbalar",
+    "document-cabinets": "Hujjatlar uchun shkaflar",
+    "wardrobes": "Kiyim shkaflari",
+    "credenzas": "Kredensalar",
+    "coffee-tables": "Jurnal stolchalari",
+    "sets": "Tayyor to'plamlar",
+    "partitions": "Ekranlar va to'siqlar",
+    "accessories": "Aksessuarlar",
+    "reception": "Resepshn stoykalari",
+    "beds": "Karavotlar",
+    "chests": "Komodlar",
+    "kitchen": "Oshxona shkaflari"
+  },
+  "megaMenu": {
+    "summary": "Butun assortiment: {products}, seriyalar — {series}",
+    "goToCatalog": "Katalogga o'tish",
+    "allCollections": "Barcha kolleksiyalar"
   }
 }

@@ -16,19 +16,18 @@ import { resolveMediaUrl } from "@/lib/api";
 import {
   activeVariants,
   applyDiscount,
-  categories,
   discountFor,
   getCollectionMeta,
   isOrderableId,
   localized,
   productName,
   productSeries,
-  subcategories,
   variantLabel,
   variantPrice,
 } from "@/lib/catalog";
 import { addToCart, MAX_QUANTITY } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { typeOfSubcategory } from "@/data/furnitureTypes";
 import { cn } from "@/lib/utils";
 import "@/components/catalog/catalog.css";
 import "./product-page.css";
@@ -45,7 +44,13 @@ function Gallery({ product, name, seriesName }: { product: ProductData; name: st
   return (
     <div className="pgallery">
       <div className="pgallery__main">
-        <ProductImage src={current} alt={t("product.photoAlt", { name, index: index + 1 })} label={seriesName} priority />
+        <ProductImage
+          src={current}
+          alt={t("product.photoAlt", { name, index: index + 1 })}
+          label={seriesName}
+          priority
+          icon={typeOfSubcategory(product.subcategory)?.id}
+        />
         {images.length > 1 && (
           <>
             <button
@@ -96,8 +101,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
   const seriesId = productSeries(product);
   const seriesMeta = getCollectionMeta(seriesId);
   const seriesName = seriesMeta ? t(seriesMeta.nameKey) : "";
-  const category = categories.find((c) => c.id === product.category);
-  const subcategory = subcategories.find((s) => s.id === product.subcategory);
+  const furnitureType = typeOfSubcategory(product.subcategory);
 
   const variants = activeVariants(product);
   const [selectedSku, setSelectedSku] = useState(variants[0]?.sku);
@@ -157,18 +161,10 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
 
       <nav className="pbreadcrumb" aria-label="breadcrumb">
         <Link to="/">{t("breadcrumb.catalog")}</Link>
-        {category && (
+        {furnitureType && (
           <>
             <span aria-hidden="true">/</span>
-            <Link to={`/?category=${category.id}`}>{t(category.nameKey)}</Link>
-          </>
-        )}
-        {subcategory && (
-          <>
-            <span aria-hidden="true">/</span>
-            <Link to={`/?category=${subcategory.categoryId}&subcategory=${subcategory.id}`}>
-              {t(subcategory.nameKey)}
-            </Link>
+            <Link to={`/?type=${furnitureType.id}`}>{t(`furnitureTypes.${furnitureType.id}`)}</Link>
           </>
         )}
       </nav>
