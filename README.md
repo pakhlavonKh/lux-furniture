@@ -68,7 +68,13 @@ npm run seed:products --prefix backend
 npm run seed:admin --prefix backend
 ```
 
+Запустите в двух отдельных терминалах:
+
 ```bash
+# Терминал 1 — backend API (порт 5001)
+npm run dev:api
+
+# Терминал 2 — frontend Vite (порт 8080)
 npm run dev
 ```
 
