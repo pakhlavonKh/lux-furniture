@@ -1,4 +1,5 @@
 // backend/src/models/order.model.js
+import crypto from "crypto";
 import mongoose from "mongoose";
 
 /* ===========================
@@ -140,7 +141,8 @@ const OrderSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["payme", "click", "uzum"],
+      // "manual": no online payment, a manager confirms the order and payment.
+      enum: ["manual", "payme", "click", "uzum"],
       required: true,
       index: true,
     },
@@ -193,13 +195,16 @@ OrderSchema.index({ createdAt: -1 });
    ORDER NUMBER GENERATION
 =========================== */
 
+// ORD-YYMMDD-XXXXXX: readable over the phone, random part makes collisions negligible.
 OrderSchema.pre("save", function (next) {
   if (!this.orderNumber) {
-    this.orderNumber =
-      "ORD-" +
-      Date.now().toString().slice(-6) +
-      "-" +
-      Math.floor(Math.random() * 1000);
+    const d = new Date();
+    const date =
+      String(d.getFullYear()).slice(-2) +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      String(d.getDate()).padStart(2, "0");
+    const random = crypto.randomBytes(4).readUInt32BE(0).toString(36).toUpperCase().padStart(6, "0").slice(-6);
+    this.orderNumber = `ORD-${date}-${random}`;
   }
   next();
 });

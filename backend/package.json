@@ -3,19 +3,20 @@
   "version": "1.0.0",
   "description": "Lux Furniture Backend - Authentication and Payment Integration",
   "type": "module",
-  "main": "dist/server.js",
+  "main": "src/server.js",
   "scripts": {
     "dev": "node src/server.js",
     "dev:watch": "nodemon src/server.js",
     "start": "node src/server.js",
-    "test": "node tests/run_tests.js",
-    "lint": "eslint src --ext .js",
+    "test": "node --test tests/*.test.js",
+    "lint": "ESLINT_USE_FLAT_CONFIG=false eslint src tests --ext .js,.mjs",
     "format": "prettier --write \"src/**/*.js\"",
-    "seed": "node src/scripts/seed.js",
-    "seed:content": "node src/scripts/seed_content.js",
-    "seed:admin": "node src/scripts/seed_admin.js",
     "seed:products": "node src/scripts/seed-products-script.js",
+    "seed:products:sync": "node src/scripts/seed-products-script.js --sync",
     "seed:products:test": "node src/scripts/seed-products-test.js",
+    "seed:admin": "node src/scripts/seed_admin.js",
+    "seed:content": "node src/scripts/seed_content.js",
+    "copy-assets": "node src/scripts/copy-assets.js",
     "delete:products": "node src/scripts/delete_products.js",
     "validate:seeds": "node src/scripts/validate_seeds.mjs"
   },
@@ -42,5 +43,8 @@
     "eslint": "^8.56.0",
     "nodemon": "^3.0.2",
     "prettier": "^3.1.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

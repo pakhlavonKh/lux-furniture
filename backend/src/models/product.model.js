@@ -148,22 +148,32 @@ const ProductSchema = new mongoose.Schema(
       },
     ],
 
-    /* Classification - Uzbekistan Requirements */
+    /* Classification - Uzbekistan Requirements
+       Needed for fiscal receipts of online payments, so checkout refuses online
+       payment for products without IKPU. Optional here so that catalog items can be
+       published before the owner fills the codes (see PRICING_TODO.md). */
     ikpu: {
       type: String,
-      required: [true, "IKPU (Product Classification) is required"],
       trim: true,
+      default: "",
       index: true,
     },
 
     packageNumber: {
       type: String,
-      required: [true, "Package Number is required"],
       trim: true,
+      default: "",
       index: true,
     },
 
-    /* Pricing */
+    /* Position in the catalog source (catalogData.ts id); admin-created products go last. */
+    catalogOrder: {
+      type: Number,
+      default: 100000,
+      index: true,
+    },
+
+    /* Pricing. 0 = "price on request": shown in the catalog, cannot be ordered. */
     basePrice: {
       type: Number,
       required: true,
@@ -191,15 +201,10 @@ const ProductSchema = new mongoose.Schema(
       index: true,
     },
 
-    /* Media */
+    /* Media. May be empty: the storefront shows a placeholder until photos are uploaded. */
     images: {
       type: [ImageSchema],
-      validate: {
-        validator: function (value) {
-          return value.length > 0;
-        },
-        message: "At least one image is required",
-      },
+      default: [],
     },
 
     /* Variants */

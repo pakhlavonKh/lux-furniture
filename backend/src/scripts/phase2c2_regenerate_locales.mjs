@@ -34,19 +34,6 @@ function getByPath(obj, keyPath) {
   return cur;
 }
 
-function setByPath(obj, keyPath, value) {
-  const parts = keyPath.split(".");
-  let cur = obj;
-  for (let i = 0; i < parts.length - 1; i++) {
-    const p = parts[i];
-    if (!(p in cur) || typeof cur[p] !== "object" || cur[p] === null) {
-      cur[p] = {};
-    }
-    cur = cur[p];
-  }
-  cur[parts[parts.length - 1]] = value;
-}
-
 function parseCatalog(src) {
   // Product blocks: comment immediately above { id: "N"
   // Forms:

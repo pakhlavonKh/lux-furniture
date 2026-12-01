@@ -2,266 +2,114 @@
 import mongoose from "mongoose";
 import Cart from "../models/cart.model.js";
 import Order from "../models/order.model.js";
+import Product from "../models/product.model.js";
 import Discount from "../models/discount.model.js";
-import { Payment } from "../models/payment_model.js";
-import { reserveStock } from "../services/stock_reservation.service.js";
+import User from "../models/user_model.js";
+import { HttpError } from "../middleware/error_handler.js";
+import { activeDiscountFilter } from "../services/discount.service.js";
+import {
+  buildDeliveryAddress,
+  normalizeRequestedItems,
+  priceOrder,
+} from "../services/checkout.service.js";
+import payment_service from "../services/payment_service.js";
 import telegramService from "../services/telegram_service.js";
 
+/** "manual" = no online payment; a manager confirms the order and arranges payment. */
+export const MANUAL_PAYMENT = "manual";
+
+/**
+ * POST /api/checkout
+ * body: { items: [{ productId, variantSku, quantity }], paymentMethod, comment? }
+ *
+ * The storefront keeps the cart in localStorage, so the lines come with the request.
+ * Older clients that did not send items fall back to the server-side cart.
+ * Prices, discounts and stock are always taken from the database.
+ */
 export const checkout = async (req, res, next) => {
-
-  const session = await mongoose.startSession();
-
   try {
-
-    await session.startTransaction();
-
-    /* ===========================
-       AUTH CHECK
-    ============================ */
-
-    if (!req.user_id) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication required for checkout",
-      });
-    }
-
-    /* ===========================
-       VALIDATE USER DATA
-    ============================ */
-
-    const user = await mongoose.model('User').findById(req.user_id).session(session);
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
+    const user = await User.findById(req.user_id);
+    if (!user) throw new HttpError(404, "User not found");
 
     if (!user.phone) {
-      return res.status(400).json({
-        success: false,
-        message: "Phone number is required to proceed with checkout",
-        code: "MISSING_PHONE",
-      });
+      throw new HttpError(400, "Phone number is required to proceed with checkout", "MISSING_PHONE");
     }
-
     if (!user.address) {
-      return res.status(400).json({
-        success: false,
-        message: "Delivery address is required to proceed with checkout",
-        code: "MISSING_ADDRESS",
+      throw new HttpError(400, "Delivery address is required to proceed with checkout", "MISSING_ADDRESS");
+    }
+
+    const paymentMethod = String(req.body.paymentMethod || MANUAL_PAYMENT);
+    const isOnline = paymentMethod !== MANUAL_PAYMENT;
+    if (isOnline && !payment_service.is_method_available(paymentMethod)) {
+      throw new HttpError(400, "This payment method is not available", "METHOD_UNAVAILABLE");
+    }
+
+    const serverCart = await Cart.findOne({ user: user._id });
+    const requested = Array.isArray(req.body.items)
+      ? req.body.items
+      : (serverCart?.items || []).map((i) => ({
+          productId: String(i.product),
+          variantSku: i.variantSku,
+          quantity: i.quantity,
+        }));
+
+    const items = normalizeRequestedItems(requested);
+
+    const products = await Product.find({
+      _id: { $in: items.map((i) => i.productId) },
+    }).lean();
+    const productsById = new Map(products.map((p) => [String(p._id), p]));
+    const discounts = await Discount.find(activeDiscountFilter()).lean();
+
+    const priced = priceOrder(items, productsById, discounts, { requireIkpu: isOnline });
+
+    let order;
+    const session = await mongoose.startSession();
+    try {
+      await session.withTransaction(async () => {
+        // Atomic, conditional decrement: two buyers cannot take the last unit.
+        for (const r of priced.stockReservations) {
+          const result = await Product.updateOne(
+            {
+              _id: r.productId,
+              variants: { $elemMatch: { sku: r.sku, stock: { $gte: r.quantity } } },
+            },
+            { $inc: { "variants.$.stock": -r.quantity, totalStock: -r.quantity } },
+            { session }
+          );
+          if (result.modifiedCount !== 1) {
+            throw new HttpError(409, "Not enough stock", "OUT_OF_STOCK");
+          }
+        }
+
+        [order] = await Order.create(
+          [
+            {
+              user: user._id,
+              items: priced.orderItems,
+              subtotal: priced.subtotal,
+              vatAmount: priced.vatAmount,
+              assemblyTotal: 0,
+              discountAmount: priced.discountAmount,
+              deliveryPrice: 0,
+              grandTotal: priced.grandTotal,
+              currency: "UZS",
+              paymentMethod,
+              paymentStatus: "pending",
+              orderStatus: "created",
+              deliveryAddress: buildDeliveryAddress(user, req.body.comment),
+            },
+          ],
+          { session }
+        );
+
+        if (serverCart && serverCart.items.length > 0) {
+          await Cart.updateOne({ _id: serverCart._id }, { $set: { items: [] } }, { session });
+        }
       });
+    } finally {
+      await session.endSession();
     }
-
-    /* ===========================
-       VALIDATE PAYMENT METHOD
-    ============================ */
-
-    const paymentMethod = req.body.paymentMethod;
-
-    if (!paymentMethod) {
-      return res.status(400).json({
-        success: false,
-        message: "Payment method is required",
-      });
-    }
-
-    /* ===========================
-       1. LOAD CART
-    ============================ */
-
-    const cart = await Cart.findOne({ user: req.user_id })
-      .populate("items.product")
-      .session(session);
-
-    if (!cart || cart.items.length === 0) {
-      throw new Error("Cart is empty");
-    }
-
-    /* ===========================
-       2. LOAD ACTIVE DISCOUNTS
-    ============================ */
-
-    const now = new Date();
-    const activeDiscounts = await Discount.find({
-      isActive: true,
-      startDate: { $lte: now },
-      $or: [
-        { endDate: { $exists: false } },
-        { endDate: null },
-        { endDate: { $gte: now } },
-      ],
-    })
-      .lean()
-      .session(session);
-
-    /* ===========================
-       3. CALCULATE ORDER
-    ============================ */
-
-    let subtotal = 0;
-    let vatAmount = 0;
-    let assemblyTotal = 0;
-    let discountAmount = 0;
-
-    const orderItems = [];
-
-    for (const item of cart.items) {
-
-      const product = item.product;
-
-      if (!product || !product.isActive) {
-        throw new Error("Product unavailable");
-      }
-
-      const variant = product.variants.find(
-        (v) => v.sku === item.variantSku && v.isActive
-      );
-
-      if (!variant) {
-        throw new Error("Variant not found");
-      }
-
-      /* ===========================
-         STOCK CHECK
-      ============================ */
-
-      if (variant.stock < item.quantity) {
-        throw new Error("Insufficient stock");
-      }
-
-      const price = variant.price;
-
-      /* ===========================
-         APPLY PRODUCT DISCOUNT
-      ============================ */
-
-      const productId = product._id.toString();
-      const applicableDiscount = activeDiscounts
-        .filter((d) => d.productIds.includes(productId))
-        .sort((a, b) => b.percentage - a.percentage)[0];
-
-      let discountedPrice = price;
-      if (applicableDiscount) {
-        discountedPrice = Math.round(price * (1 - applicableDiscount.percentage / 100));
-        discountAmount += (price - discountedPrice) * item.quantity;
-      }
-
-      const itemSubtotal = discountedPrice * item.quantity;
-
-      let assemblyPrice = 0;
-
-      if (item.assemblySelected && product.assemblyAvailable) {
-
-        assemblyPrice = product.assemblyPrice || 0;
-
-        assemblyTotal += assemblyPrice * item.quantity;
-      }
-
-      subtotal += itemSubtotal;
-
-      orderItems.push({
-        product: product._id,
-        nameSnapshot: product.name,
-        priceSnapshot: discountedPrice,
-        variantSnapshot: {
-          sku: variant.sku,
-          color: variant.color,
-          size: variant.size,
-          material: variant.material,
-        },
-        quantity: item.quantity,
-        assemblySelected: item.assemblySelected,
-        assemblyPriceSnapshot: assemblyPrice,
-        totalItemPrice:
-          itemSubtotal + assemblyPrice * item.quantity,
-      });
-    }
-
-    /* ===========================
-       VAT CALCULATION
-    ============================ */
-
-    // Product prices already include VAT (12%).
-    // So we compute only the VAT portion for display, but we do NOT add VAT again.
-    vatAmount = Math.round(subtotal * (0.12 / 1.12));
-
-    const grandTotal = subtotal + assemblyTotal;
-
-    /* ===========================
-       4. RESERVE STOCK
-    ============================ */
-
-    await reserveStock(cart, session);
-
-    /* ===========================
-       5. CREATE ORDER
-    ============================ */
-
-    const [order] = await Order.create(
-      [
-        {
-          user: req.user_id,
-          items: orderItems,
-          subtotal,
-          vatAmount,
-          assemblyTotal,
-          discountAmount,
-          deliveryPrice: 0,
-          grandTotal,
-          currency: "UZS",
-          paymentMethod,
-          paymentStatus: "pending",
-          orderStatus: "created",
-          deliveryAddress: req.body.deliveryAddress,
-        },
-      ],
-      { session }
-    );
-
-    /* ===========================
-       6. CREATE PAYMENT
-    ============================ */
-
-    const [payment] = await Payment.create(
-      [
-        {
-          user: req.user_id,
-          order: order._id,
-          amount: grandTotal,
-          currency: "UZS",
-          method: paymentMethod,
-          status: "pending",
-        },
-      ],
-      { session }
-    );
-
-    /* ===========================
-       7. LINK PAYMENT
-    ============================ */
-
-    order.payment = payment._id;
-
-    await order.save({ session });
-
-    /* ===========================
-       8. CLEAR CART
-    ============================ */
-
-    cart.items = [];
-
-    await cart.save({ session });
-
-    /* ===========================
-       COMMIT TRANSACTION
-    ============================ */
-
-    await session.commitTransaction();
-
-    session.endSession();
 
     try {
       await telegramService.notifyOrder(
@@ -269,34 +117,25 @@ export const checkout = async (req, res, next) => {
           orderId: order.orderNumber || order._id,
           customerName: user.name,
           customerEmail: user.email,
-          customerPhone: user.phone || order.deliveryAddress?.phone,
+          customerPhone: user.phone,
           amount: order.grandTotal,
           currency: order.currency,
-          items: order.items,
+          items: order.items.map((i) => ({
+            ...i.toObject(),
+            nameSnapshot: [i.nameSnapshot, i.variantSnapshot?.size].filter(Boolean).join(" — "),
+          })),
           paymentMethod: order.paymentMethod,
           deliveryAddress: order.deliveryAddress,
           orderStatus: order.orderStatus,
         },
-        {
-          reply_markup: telegramService.buildAdminKeyboard(),
-        }
+        { reply_markup: telegramService.buildAdminKeyboard() }
       );
     } catch (tgError) {
       console.warn("Telegram order notify failed:", tgError.message);
     }
 
-    return res.status(201).json({
-      success: true,
-      order,
-      payment,
-    });
-
+    return res.status(201).json({ success: true, order });
   } catch (error) {
-
-    await session.abortTransaction();
-
-    session.endSession();
-
     next(error);
   }
 };

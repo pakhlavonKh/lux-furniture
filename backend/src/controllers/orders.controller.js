@@ -1,4 +1,5 @@
 // backend/src/controllers/orders.controller.js
+import mongoose from "mongoose";
 import Order from "../models/order.model.js";
 
 export const getMyOrders = async (req, res, next) => {
@@ -38,6 +39,10 @@ export const getAllOrders = async (req, res, next) => {
 export const getOrderById = async (req, res, next) => {
   try {
     const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
     const order = await Order.findById(id)
       .populate("user", "email name")
       .populate("items.product")
@@ -50,7 +55,9 @@ export const getOrderById = async (req, res, next) => {
       });
     }
 
-    if (!req.user.is_admin && String(order.user) !== String(req.user._id)) {
+    // `user` is populated here, so compare its _id (String(populatedDoc) is never the id).
+    const ownerId = order.user?._id ?? order.user;
+    if (!req.user.is_admin && String(ownerId) !== String(req.user._id)) {
       return res.status(403).json({
         success: false,
         message: "Not authorized to view this order",
