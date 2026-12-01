@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 
-type PaymentMethod = "payme" | "click" | "uzum";
+type PaymentMethod = "manual" | "payme" | "click" | "uzum";
 
 export interface MeUser {
   _id: string;
@@ -14,11 +14,16 @@ export interface MeUser {
 export interface OrderItem {
   nameSnapshot: string;
   quantity: number;
+  priceSnapshot?: number;
   totalItemPrice: number;
-  // Populated in some responses
+  variantSnapshot?: { sku?: string; size?: string; color?: string; material?: string };
+  // Populated by /api/orders/my and /api/orders/:id
   product?: {
+    _id?: string;
+    slug?: string;
     name?: { en?: string; ru?: string; uz?: string } | string;
-  };
+    images?: { url: string; isPrimary?: boolean }[];
+  } | string;
 }
 
 export interface DeliveryAddress {
@@ -82,31 +87,8 @@ export function useOrder(id?: string) {
   return useQuery({
     queryKey: ["order", id],
     queryFn: async () => {
-      try {
-        const res = await apiFetch<unknown>(`/api/orders/${id}`);
-
-        // Support multiple possible response shapes without relying on `any`.
-        const resObj = res as Record<string, unknown>;
-        const data = resObj?.data as unknown;
-        const dataObj =
-          typeof data === "object" && data ? (data as Record<string, unknown>) : undefined;
-
-        const orderFromData = dataObj?.order as Order | undefined;
-        const orderFromRes = resObj?.order as Order | undefined;
-        const orderFromOrderData = resObj?.orderData as Order | undefined;
-
-        return (orderFromData ??
-          (data as Order) ??
-          orderFromRes ??
-          orderFromOrderData ??
-          (res as Order)) as Order;
-      } catch (error) {
-        // Fallback: derive order details from "my orders".
-        const resOrders = await apiFetch<{ success: boolean; orders: Order[] }>("/api/orders/my");
-        const found = resOrders.orders?.find((o) => String(o._id) === String(id));
-        if (found) return found;
-        throw error;
-      }
+      const res = await apiFetch<{ success: boolean; data: Order }>(`/api/orders/${encodeURIComponent(id!)}`);
+      return res.data;
     },
     enabled: !!token && !!id,
     retry: false,
@@ -114,41 +96,24 @@ export function useOrder(id?: string) {
 }
 
 export type UpdateProfilePayload = {
-  city: string;
-  district: string;
-  streetHouseApartment: string;
-  comment?: string;
   fullAddress: string;
+  phone?: string;
 };
 
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (payload: UpdateProfilePayload) => {
-      // Spec endpoint
-      try {
-        return await apiFetch("/api/users/profile", {
-          method: "PATCH",
-          body: JSON.stringify({
-            city: payload.city,
-            district: payload.district,
-            streetHouseApartment: payload.streetHouseApartment,
-            comment: payload.comment || "",
-            address: payload.fullAddress,
-          }),
-        });
-      } catch {
-        // Compatibility fallback for current backend shape in this repo.
-        return await apiFetch("/api/users/me", {
-          method: "PUT",
-          body: JSON.stringify({ address: payload.fullAddress }),
-        });
-      }
-    },
+    mutationFn: (payload: UpdateProfilePayload) =>
+      apiFetch("/api/users/me", {
+        method: "PUT",
+        body: JSON.stringify({
+          address: payload.fullAddress,
+          ...(payload.phone !== undefined && { phone: payload.phone }),
+        }),
+      }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
     },
   });
 }
-

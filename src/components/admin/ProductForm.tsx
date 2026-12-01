@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { categories as catalogCategories, subcategories as catalogSubcategories } from "@/data/catalogStructure";
 import { motion } from "framer-motion";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
 import { ImageUploader } from "./ImageUploader";
@@ -27,15 +28,8 @@ interface ProductFormProps {
 const inputCls =
   "w-full px-4 py-2 border border-border bg-transparent text-sm rounded focus:border-foreground focus:outline-none transition-colors";
 
-const CATEGORIES = [
-  "storage",
-  "kitchen",
-  "garden",
-  "office",
-  "children",
-  "industrial",
-  "accessories",
-];
+// Same structure as the storefront filters (src/data/catalogStructure.ts).
+const CATEGORIES = [...catalogCategories].sort((a, b) => a.displayOrder - b.displayOrder).map((c) => c.id);
 
 function slugify(text: string): string {
   return text
@@ -192,18 +186,18 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
     if (!name.uz.trim()) errs.name_uz = "Name (UZ) is required";
     if (!slug.trim()) errs.slug = "Slug is required";
     if (!category) errs.category = "Category is required";
-    if (!ikpu.trim()) errs.ikpu = "IKPU (Product Classification) is required";
-    if (!packageNumber.trim()) errs.packageNumber = "Package Number is required";
-    if (basePrice <= 0) errs.basePrice = "Base price must be greater than 0";
-    if (images.length === 0) errs.images = "At least one image is required";
+    // IKPU, package number, photos and price may be filled later: a product without a
+    // price is shown as "price on request", and without IKPU it cannot be paid online.
+    if (ikpu.trim() && !/^\d{15,17}$/.test(ikpu.trim())) errs.ikpu = "IKPU must be 15–17 digits";
+    if (basePrice < 0) errs.basePrice = "Price cannot be negative (0 = price on request)";
 
     // Validate variants only if user added any
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i];
       if (!v.sku.trim())
         errs[`variant_${i}_sku`] = `Variant #${i + 1}: SKU is required`;
-      if (v.price <= 0)
-        errs[`variant_${i}_price`] = `Variant #${i + 1}: Price must be > 0`;
+      if (v.price < 0)
+        errs[`variant_${i}_price`] = `Variant #${i + 1}: Price cannot be negative (0 = base price)`;
     }
 
     // Check duplicate SKUs
@@ -212,7 +206,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
     if (dupes.length > 0) errs.variants_dup = `Duplicate SKU: ${dupes[0]}`;
 
     return errs;
-  }, [name, slug, category, ikpu, packageNumber, basePrice, images, variants]);
+  }, [name, slug, category, ikpu, basePrice, variants]);
 
   const buildPayload = useCallback((): Omit<ProductData, "_id"> => {
     const trimLocalized = (v: LocalizedString): LocalizedString => ({
@@ -340,13 +334,10 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
   }, [newCollectionName, collectionsData, collections, toast]);
 
   const handleSubmit = useCallback(async () => {
-    console.log("=== SAVE CLICKED ===");
     const errs = validate();
-    console.log("Validation errors:", errs);
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
       const missing = Object.values(errs).join("; ");
-      console.log("Validation failed:", missing);
       toast({
         title: "Missing required fields",
         description: missing,
@@ -358,19 +349,14 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
     setSaving(true);
     try {
       const payload = buildPayload();
-      console.log("Payload:", JSON.stringify(payload, null, 2));
       if (isEditing && productId) {
-        console.log("Updating product:", productId);
         await updateApiProduct(productId, payload);
-        console.log("Product updated successfully");
         toast({
           title: "Success",
           description: "Product updated successfully",
         });
       } else {
-        console.log("Creating new product...");
-        const result = await createApiProduct(payload);
-        console.log("Product created successfully:", result);
+        await createApiProduct(payload);
         toast({
           title: "Success",
           description: "Product created successfully",
@@ -461,12 +447,15 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
             </label>
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setSubcategory("");
+              }}
               className="product-input"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat}
+                  {t(`categories.${cat}`)}
                 </option>
               ))}
             </select>
@@ -474,36 +463,43 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
 
           <div className="product-field">
             <label>Subcategory</label>
-            <input
+            <select
               value={subcategory}
               onChange={(e) => setSubcategory(e.target.value)}
-              placeholder="e.g., Leather, Wood"
               className="product-input"
-            />
+            >
+              <option value="">—</option>
+              {catalogSubcategories
+                .filter((sub) => sub.categoryId === category)
+                .map((sub) => (
+                  <option key={sub.id} value={sub.id}>
+                    {t(sub.nameKey)}
+                  </option>
+                ))}
+            </select>
           </div>
         </div>
 
         <div className="product-grid product-grid-2">
           <div className="product-field">
-            <label>IKPU (Product Classification) *</label>
+            <label>IKPU (needed for online payment)</label>
             <input
               value={ikpu}
               onChange={(e) => setIkpu(e.target.value)}
-              placeholder="e.g., 94.01"
+              placeholder="17 digits, e.g. 09401001001000000"
+              inputMode="numeric"
               className="product-input"
-              required
             />
             {errors.ikpu && <p className="product-error">{errors.ikpu}</p>}
           </div>
 
           <div className="product-field">
-            <label>Package Number *</label>
+            <label>Package Number</label>
             <input
               value={packageNumber}
               onChange={(e) => setPackageNumber(e.target.value)}
               placeholder="e.g., PKG-001"
               className="product-input"
-              required
             />
             {errors.packageNumber && <p className="product-error">{errors.packageNumber}</p>}
           </div>

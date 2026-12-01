@@ -1,6 +1,6 @@
 import { useState, useCallback, memo } from "react";
 import { Upload, X, Loader2 } from "lucide-react";
-import { uploadImages, type ProductImage } from "@/lib/api";
+import { resolveMediaUrl, uploadImages, type ProductImage } from "@/lib/api";
 
 interface ImageUploaderProps {
   images: ProductImage[];
@@ -105,7 +105,7 @@ function ImageUploaderInner({
             className={`image-item ${img.isPrimary ? "primary" : ""}`}
           >
             <img 
-              src={img.url.startsWith('http') ? img.url : `${import.meta.env.VITE_API_URL}${img.url}`}
+              src={resolveMediaUrl(img.url)}
               alt={img.alt || "Product"}
               className="image-img"
               crossOrigin="anonymous"
@@ -114,9 +114,6 @@ function ImageUploaderInner({
                 console.error('Image failed to load:', img.url, 'Error: Unknown error');
                 target.style.opacity = '0.5';
                 target.style.filter = 'grayscale(1)';
-              }}
-              onLoad={() => {
-                console.log('Image loaded successfully:', img.url);
               }}
             />
 

@@ -1,6 +1,6 @@
 import { Plus, Edit2, Trash2, Loader2, Package } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import type { ProductData } from "@/lib/api";
+import { resolveMediaUrl, type ProductData } from "@/lib/api";
 
 interface AdminProductsProps {
   products: ProductData[];
@@ -62,11 +62,7 @@ export function AdminProducts({
                 <div key={product._id} className="admin-product-row">
                   {product.images?.[0]?.url ? (
                     <img
-                      src={
-                        product.images[0].url.startsWith("http")
-                          ? product.images[0].url
-                          : `${import.meta.env.VITE_API_URL}${product.images[0].url}`
-                      }
+                      src={resolveMediaUrl(product.images[0].url)}
                       alt={product.name?.[language] || ""}
                       className="admin-product-thumb"
                     />

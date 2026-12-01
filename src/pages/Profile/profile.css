@@ -32,7 +32,8 @@
     hsl(195 30% 95%) 65%,
     hsl(0 0% 99%) 100%
   );
-  padding: 4rem 1.5rem 3.5rem;
+  /* top padding clears the fixed 80px header */
+  padding: 7rem 1.5rem 3.5rem;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -677,4 +678,28 @@
     padding: 0 0.75rem !important;
     font-size: 0.75rem !important;
   }
+}
+
+/* Order thumbnails now wrap <ProductImage> (photo or branded placeholder). */
+.profile-order-row-img,
+.profile-order-thumb {
+  overflow: hidden;
+}
+
+.profile-order-row-img .pimage,
+.profile-order-thumb .pimage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-order-row-img .pimage__label {
+  display: none;
+}
+
+.profile-support-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
