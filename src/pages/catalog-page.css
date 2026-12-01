@@ -1,0 +1,222 @@
+/* src/pages/catalog-page.css — catalog (home) page layout */
+
+.catalog-page {
+  padding-top: 6.5rem;
+  padding-bottom: 4rem;
+}
+
+@media (min-width: 768px) {
+  .catalog-page {
+    padding-top: 8rem;
+  }
+}
+
+.catalog-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.catalog-page__title {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+}
+
+@media (min-width: 768px) {
+  .catalog-page__title {
+    font-size: 2.25rem;
+  }
+}
+
+.catalog-page__count {
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---------- chips (horizontally scrollable on phones) ---------- */
+.chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem 0 0.5rem;
+  margin: 0 -1rem 0.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: #fff;
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.chip:hover {
+  border-color: hsl(var(--primary));
+}
+
+.chip--active,
+.chip--active:hover {
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: #fff;
+}
+
+.chip--small {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8125rem;
+}
+
+.chips--secondary .chip:not(.chip--active) {
+  background: hsl(195 30% 97%);
+}
+
+/* ---------- tools row ---------- */
+.catalog-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.catalog-search {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .catalog-tools {
+    grid-template-columns: minmax(16rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr) auto;
+    align-items: center;
+  }
+
+  .catalog-search {
+    grid-column: auto;
+  }
+}
+
+.catalog-search__icon {
+  position: absolute;
+  left: 0.9rem;
+  width: 1rem;
+  height: 1rem;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+}
+
+.catalog-search input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 2.5rem 0 2.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: #fff;
+  font-size: 1rem; /* 16px avoids iOS zoom on focus */
+  color: hsl(var(--foreground));
+}
+
+.catalog-search input:focus,
+.catalog-select:focus {
+  outline: none;
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+}
+
+.catalog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.catalog-search__clear {
+  position: absolute;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+
+.catalog-select {
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 2rem 0 0.9rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 0.85rem center;
+  appearance: none;
+  font-size: 0.9375rem;
+  color: hsl(var(--foreground));
+  text-overflow: ellipsis;
+}
+
+.catalog-reset {
+  grid-column: 1 / -1;
+  justify-self: start;
+  border: none;
+  background: none;
+  padding: 0.25rem 0;
+  color: hsl(var(--primary));
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .catalog-reset {
+    grid-column: auto;
+  }
+}
+
+.catalog-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.is-refreshing {
+  opacity: 0.85;
+}

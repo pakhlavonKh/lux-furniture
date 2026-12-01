@@ -6,11 +6,11 @@ import { motion } from "framer-motion";
 import { Eye, EyeOff, UserPlus } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useToast } from "@/hooks/use-toast";
+import { API_URL } from "@/lib/api";
 
 export default function Signup() {
   const { t } = useLanguage();
   const { toast } = useToast();
-  const API_BASE = import.meta.env.DEV ? "" : import.meta.env.VITE_API_URL || "http://localhost:5000";
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,7 +42,7 @@ export default function Signup() {
 
     try {
       const response = await fetch(
-        `${API_BASE}/api/auth/register`,
+        `${API_URL}/api/auth/register`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

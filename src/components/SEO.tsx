@@ -1,84 +1,46 @@
 import { useEffect } from "react";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { SITE_URL } from "@/lib/site";
 
 interface SEOProps {
   title: string;
   description: string;
+  /** Page URL; only its path is used, the origin always comes from SITE_URL. */
   url: string;
   image?: string;
 }
 
-export function SEO({ title, description, url, image = "/src/assets/og.png" }: SEOProps) {
+function setMeta(selector: string, value: string) {
+  document.querySelector(selector)?.setAttribute("content", value);
+}
+
+export function SEO({ title, description, url, image = `${SITE_URL}/og.jpg` }: SEOProps) {
   const { language } = useLanguage();
 
   useEffect(() => {
-    // Update title
+    const path = new URL(url, SITE_URL).pathname;
+    const canonical = `${SITE_URL}${path}`;
+
     document.title = title;
-
-    // Update meta description
-    const descriptionMeta = document.querySelector('meta[name="description"]');
-    if (descriptionMeta) {
-      descriptionMeta.setAttribute("content", description);
-    }
-
-    // Update HTML lang attribute
     document.documentElement.lang = language;
+    setMeta('meta[name="description"]', description);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', description);
+    setMeta('meta[property="og:url"]', canonical);
+    setMeta('meta[property="og:image"]', image);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', description);
 
-    // Update OG tags
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute("content", title);
-
-    const ogDescription = document.querySelector('meta[property="og:description"]');
-    if (ogDescription) ogDescription.setAttribute("content", description);
-
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) ogUrl.setAttribute("content", url);
-
-    const ogImage = document.querySelector('meta[property="og:image"]');
-    if (ogImage) ogImage.setAttribute("content", image);
-
-    // Update Twitter tags
-    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
-    if (twitterTitle) twitterTitle.setAttribute("content", title);
-
-    const twitterDescription = document.querySelector('meta[name="twitter:description"]');
-    if (twitterDescription) twitterDescription.setAttribute("content", description);
-
-    // Update hreflang tags for language variants
-    updateHrefLangTags(url, language);
+    // Each page is its own canonical URL (index.html ships the home page URL).
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
+    link.href = canonical;
+    // No hreflang alternates: the language is a client setting, there are no /ru or /uz URLs.
   }, [title, description, url, image, language]);
 
   return null;
-}
-
-function updateHrefLangTags(baseUrl: string, currentLanguage: string) {
-  // Remove existing hreflang tags
-  document.querySelectorAll('link[rel="alternate"]').forEach((tag) => tag.remove());
-
-  // Add hreflang tags for all language versions
-  const languages: string[] = ["en", "ru", "uz"];
-  const baseUrlWithoutLang = baseUrl.replace(/\/(en|ru|uz)(\/|$)/, "/");
-
-  languages.forEach((lang) => {
-    const link = document.createElement("link");
-    link.rel = "alternate";
-    link.setAttribute("hreflang", lang === "en" ? "en-US" : lang);
-    
-    // Construct the language-specific URL
-    const langUrl = baseUrlWithoutLang === "/" 
-      ? lang === "en" ? "/" : `/${lang}`
-      : lang === "en" 
-        ? baseUrlWithoutLang 
-        : `/${lang}${baseUrlWithoutLang}`;
-    
-    link.href = langUrl;
-    document.head.appendChild(link);
-  });
-
-  // Add x-default hreflang
-  const xDefaultLink = document.createElement("link");
-  xDefaultLink.rel = "alternate";
-  xDefaultLink.setAttribute("hreflang", "x-default");
-  xDefaultLink.href = baseUrlWithoutLang === "/" ? "/" : baseUrlWithoutLang;
-  document.head.appendChild(xDefaultLink);
 }

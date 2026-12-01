@@ -5,7 +5,7 @@ import { SEO } from "@/components/SEO";
 
 import craftsmanshipImage from "@/assets/craftsmanship.jpg";
 import heroImage from "@/assets/hero-living-room.jpg";
-import factoryImgage from "@/assets/factory.png";
+import factoryImgage from "@/assets/factory.webp";
 
 const About = () => {
   const { t } = useLanguage();
