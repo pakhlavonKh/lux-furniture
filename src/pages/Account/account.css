@@ -118,13 +118,14 @@
 
 /* Account Main Section */
 .account-main {
-  padding: 3rem 0;
+  /* top padding clears the fixed header (account.css loads after the global .pt-28) */
+  padding: 7rem 0 3rem;
   background: linear-gradient(to bottom, hsl(var(--background)), hsl(var(--secondary) / 0.05));
 }
 
 @media (min-width: 768px) {
   .account-main {
-    padding: 4rem 0;
+    padding: 8rem 0 4rem;
   }
 }
 

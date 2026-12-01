@@ -115,7 +115,7 @@ const SYNTH_V_RE = /-V\d+$/;
 
 // ---------- правила ----------
 const SKU_RE = /^(OFF|HOM|KDS|KCH)-[A-Z]{3}-[A-Z]{3}-(L16|L32|M16|M19|VNR|MTL)-[A-Z0-9-]+$/;
-// Белый список = id из массива subcategories в catalogData.ts
+// Белый список = id из массива subcategories в src/data/catalogStructure.ts
 const SUBCATEGORIES = new Set([
   "office-desks",
   "office-side-cabinets",

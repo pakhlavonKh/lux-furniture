@@ -1,7 +1,6 @@
-import axios from 'axios';
 import { config } from '../../config/config.js';
 import { PAYMENT_STATUS } from '../../models/payment_model.js';
-import { generate_sha256_hash } from '../../utils/encryption.js';
+import { safe_equal } from '../../utils/encryption.js';
 import { generate_transaction_id } from '../../utils/crypto.js';
 import { UzumTransaction } from '../../models/uzum_transaction_model.js';
 import { Payment } from '../../models/payment_model.js';
@@ -22,9 +21,21 @@ class UzumPaymentService {
   }
 
   /**
+   * True only when every credential this template needs is present.
+   */
+  isConfigured() {
+    return Boolean(
+      this.api_url && this.merchant_id && this.username && this.password && this.secret_key
+    );
+  }
+
+  /**
    * Verify Basic Auth header
    */
   verify_basic_auth(auth_header) {
+    if (!this.isConfigured()) {
+      return false;
+    }
     if (!auth_header || !auth_header.startsWith('Basic ')) {
       return false;
     }
@@ -33,7 +44,7 @@ class UzumPaymentService {
     const decoded = Buffer.from(credentials, 'base64').toString('utf-8');
     const [username, password] = decoded.split(':');
 
-    return username === this.username && password === this.password;
+    return safe_equal(username, this.username) && safe_equal(password, this.password);
   }
 
   /**

@@ -1,6 +1,6 @@
 import { Search, Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import type { ProductData } from "@/lib/api";
+import { resolveMediaUrl, type ProductData } from "@/lib/api";
 
 interface AdminInventoryProps {
   products: ProductData[];
@@ -82,11 +82,7 @@ export function AdminInventory({
                 <div key={product._id} className="inventory-item">
                   {primaryImage ? (
                     <img
-                      src={
-                        primaryImage.url.startsWith("http")
-                          ? primaryImage.url
-                          : `${import.meta.env.VITE_API_URL}${primaryImage.url}`
-                      }
+                      src={resolveMediaUrl(primaryImage.url)}
                       alt={product.name.en}
                       className="inventory-item-image"
                       onError={(e) => {

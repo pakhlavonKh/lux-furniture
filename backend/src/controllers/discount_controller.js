@@ -1,24 +1,19 @@
 // backend/src/controllers/discount_controller.js
 import Discount from "../models/discount.model.js";
+import { activeDiscountFilter } from "../services/discount.service.js";
 
 /* ===========================
    GET ALL DISCOUNTS
 =========================== */
 export const getAllDiscounts = async (req, res) => {
   try {
+    // "active" means "applies right now" (flag + date window), the same rule checkout uses,
+    // so the storefront never shows a discount that the order will not get.
     const activeOnly = req.query.active === "true";
-    
-    const filter = activeOnly ? { isActive: true } : {};
+    const filter = activeOnly ? activeDiscountFilter() : {};
     const discounts = await Discount.find(filter)
       .sort({ order: 1, createdAt: -1 })
       .lean();
-
-    console.log("📦 GET ALL DISCOUNTS DEBUG:");
-    console.log("  - Active only:", activeOnly);
-    console.log("  - Total discounts:", discounts.length);
-    discounts.forEach((d, i) => {
-      console.log(`  - Discount ${i}: "${d.title?.en}" - productIds:`, d.productIds);
-    });
 
     res.status(200).json({
       success: true,
@@ -69,15 +64,9 @@ export const createDiscount = async (req, res) => {
   try {
     const { title, description, percentage, productIds, image, isActive, startDate, endDate, order } = req.body;
 
-    console.log("🔍 CREATE DISCOUNT - RECEIVED DATA:");
-    console.log("  - Full body:", JSON.stringify(req.body, null, 2));
-    console.log("  - Percentage:", percentage, "Type:", typeof percentage);
-    console.log("  - ProductIds:", productIds, "Type:", typeof productIds, "Is Array:", Array.isArray(productIds));
-    console.log("  - IsActive:", isActive, "Type:", typeof isActive);
 
     // Validation
     if (percentage === undefined || percentage === null) {
-      console.log("❌ Validation failed: percentage is undefined/null");
       return res.status(400).json({
         success: false,
         message: "Discount percentage is required",
@@ -86,7 +75,6 @@ export const createDiscount = async (req, res) => {
 
     const percentageNum = Number(percentage);
     if (isNaN(percentageNum) || percentageNum <= 0 || percentageNum > 100) {
-      console.log("❌ Validation failed: percentage out of range:", percentageNum);
       return res.status(400).json({
         success: false,
         message: "Discount percentage must be between 1 and 100",
@@ -94,7 +82,6 @@ export const createDiscount = async (req, res) => {
     }
 
     if (!productIds || !Array.isArray(productIds) || productIds.length === 0) {
-      console.log("❌ Validation failed: productIds invalid:", productIds);
       return res.status(400).json({
         success: false,
         message: "At least one product ID is required",
@@ -115,7 +102,6 @@ export const createDiscount = async (req, res) => {
 
     await discount.save();
 
-    console.log("✅ DISCOUNT SAVED:", discount._id);
 
     res.status(201).json({
       success: true,
@@ -179,14 +165,8 @@ export const getDiscountForProduct = async (req, res) => {
     const now = new Date();
 
     const discount = await Discount.findOne({
-      productIds: productId,
-      isActive: true,
-      startDate: { $lte: now },
-      $or: [
-        { endDate: { $exists: false } },
-        { endDate: null },
-        { endDate: { $gte: now } },
-      ],
+      productIds: String(productId),
+      ...activeDiscountFilter(now),
     })
       .sort({ percentage: -1 })
       .lean();

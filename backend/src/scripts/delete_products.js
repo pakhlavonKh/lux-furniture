@@ -73,7 +73,9 @@ const deleteProducts = async () => {
     if (rl) rl.close();
     try {
       await disconnectDB();
-    } catch (_) {}
+    } catch {
+      // already disconnected
+    }
     process.exit(1);
   }
 };

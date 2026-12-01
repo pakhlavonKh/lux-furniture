@@ -1,351 +1,342 @@
-// Product.tsx - Product detail page with image gallery, quantity selector, and add to basket functionality.
-import { useState, useMemo, useCallback, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
-import { Layout } from "@/components/layout/Layout";
-import { useLanguage } from "@/contexts/useLanguageHook";
+// src/pages/Product.tsx — product details: gallery, options, price / price request, add to cart.
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Minus, Phone, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
-import { getApiProductBySlug, getDiscountForProduct, type ProductData } from "@/lib/api";
-import { ProductVariantSelector } from "@/components/ProductVariantSelector";
-import { motion } from "framer-motion";
+import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
+import { useLanguage } from "@/contexts/useLanguageHook";
+import { useDiscounts, useProduct, useProducts } from "@/hooks/useCatalog";
+import { ProductImage } from "@/components/catalog/ProductImage";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { CatalogError } from "@/components/catalog/CatalogStates";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
+import type { ProductData } from "@/lib/api";
+import { resolveMediaUrl } from "@/lib/api";
 import {
-  ChevronLeft,
-  ChevronRight,
-  Minus,
-  Plus,
-  Truck,
-  Shield,
-  RefreshCw,
-  ShoppingBag,
-  Loader2,
-} from "lucide-react";
+  activeVariants,
+  applyDiscount,
+  categories,
+  discountFor,
+  getCollectionMeta,
+  isOrderableId,
+  localized,
+  productName,
+  productSeries,
+  subcategories,
+  variantLabel,
+  variantPrice,
+} from "@/lib/catalog";
+import { addToCart, MAX_QUANTITY } from "@/lib/cart";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import "@/components/catalog/catalog.css";
+import "./product-page.css";
 
-function getDiscountedPrice(basePrice: number, discount?: number): number {
-  if (!discount || discount <= 0) return basePrice;
-  return Math.round(basePrice * (1 - discount / 100));
+function Gallery({ product, name, seriesName }: { product: ProductData; name: string; seriesName: string }) {
+  const { t } = useLanguage();
+  const images = useMemo(
+    () => (product.images || []).map((img) => resolveMediaUrl(img.url)).filter(Boolean),
+    [product.images]
+  );
+  const [index, setIndex] = useState(0);
+  const current = images[index] || images[0];
+
+  return (
+    <div className="pgallery">
+      <div className="pgallery__main">
+        <ProductImage src={current} alt={t("product.photoAlt", { name, index: index + 1 })} label={seriesName} priority />
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              className="pgallery__nav pgallery__nav--prev"
+              onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)}
+              aria-label={t("product.prevPhoto")}
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              className="pgallery__nav pgallery__nav--next"
+              onClick={() => setIndex((i) => (i + 1) % images.length)}
+              aria-label={t("product.nextPhoto")}
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </>
+        )}
+      </div>
+      {images.length > 1 && (
+        <div className="pgallery__thumbs">
+          {images.map((src, i) => (
+            <button
+              key={`${src}-${i}`}
+              type="button"
+              className={cn("pgallery__thumb", i === index && "is-active")}
+              onClick={() => setIndex(i)}
+              aria-label={t("product.photoAlt", { name, index: i + 1 })}
+            >
+              <img src={src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProductDetails({ product, offline }: { product: ProductData; offline: boolean }) {
+  const { t, language } = useLanguage();
+  const navigate = useNavigate();
+  const { discounts } = useDiscounts();
+  const { data: catalog } = useProducts();
+
+  const name = productName(product, language);
+  const seriesId = productSeries(product);
+  const seriesMeta = getCollectionMeta(seriesId);
+  const seriesName = seriesMeta ? t(seriesMeta.nameKey) : "";
+  const category = categories.find((c) => c.id === product.category);
+  const subcategory = subcategories.find((s) => s.id === product.subcategory);
+
+  const variants = activeVariants(product);
+  const [selectedSku, setSelectedSku] = useState(variants[0]?.sku);
+  const [quantity, setQuantity] = useState(1);
+  const selected = variants.find((v) => v.sku === selectedSku) || variants[0];
+
+  const price = variantPrice(product, selected);
+  const onRequest = price <= 0;
+  const discount = onRequest ? undefined : discountFor(product._id, discounts);
+  const finalPrice = applyDiscount(price, discount?.percentage);
+  const canOrder = !onRequest && !offline && isOrderableId(product._id) && Boolean(selected);
+
+  const description = localized(product.description, language);
+  const related = useMemo(
+    () =>
+      (catalog?.products || [])
+        .filter((p) => p.slug !== product.slug && seriesId && (p.collections || []).includes(seriesId))
+        .slice(0, 4),
+    [catalog, product.slug, seriesId]
+  );
+
+  const requestUrl = `/contact?product=${encodeURIComponent(product.slug)}&name=${encodeURIComponent(
+    [name, seriesName, selected ? variantLabel(selected) : ""].filter(Boolean).join(" · ")
+  )}`;
+
+  const handleAdd = () => {
+    if (!selected || !product._id) return;
+    addToCart(
+      {
+        productId: product._id,
+        slug: product.slug,
+        name,
+        nameI18n: product.name,
+        price,
+        image: product.images?.[0]?.url || "",
+        variantSku: selected.sku,
+        size: selected.size,
+        color: selected.color,
+        material: selected.material,
+      },
+      quantity
+    );
+    setQuantity(1);
+    toast.success(t("product.addedToCart"), {
+      description: name,
+      action: { label: t("product.goToCart"), onClick: () => navigate("/cart") },
+    });
+  };
+
+  return (
+    <>
+      <SEO
+        title={`${name}${seriesName ? ` ${seriesName}` : ""} | Manaku`}
+        description={localized(product.shortDescription, language) || name}
+        url={`https://lux-furniture-demo.netlify.app/product/${product.slug}`}
+      />
+
+      <nav className="pbreadcrumb" aria-label="breadcrumb">
+        <Link to="/">{t("breadcrumb.catalog")}</Link>
+        {category && (
+          <>
+            <span aria-hidden="true">/</span>
+            <Link to={`/?category=${category.id}`}>{t(category.nameKey)}</Link>
+          </>
+        )}
+        {subcategory && (
+          <>
+            <span aria-hidden="true">/</span>
+            <Link to={`/?category=${subcategory.categoryId}&subcategory=${subcategory.id}`}>
+              {t(subcategory.nameKey)}
+            </Link>
+          </>
+        )}
+      </nav>
+
+      <div className="pdetail">
+        <Gallery key={product.slug} product={product} name={name} seriesName={seriesName} />
+
+        <div className="pinfo">
+          {seriesMeta && (
+            <Link to={`/collections/${seriesMeta.slug}`} className="pinfo__series">
+              {t("common.series")} {seriesName}
+            </Link>
+          )}
+          <h1 className="pinfo__title">{name}</h1>
+
+          <div className="pinfo__price">
+            {onRequest ? (
+              <span className="pinfo__price-request">{t("common.priceOnRequest")}</span>
+            ) : (
+              <>
+                <span className={cn("pinfo__price-value", discount && "is-sale")}>
+                  {formatPrice(finalPrice, language)}
+                </span>
+                {discount && (
+                  <>
+                    <s className="pinfo__price-old">{formatPrice(price, language)}</s>
+                    <span className="pinfo__badge">−{discount.percentage}%</span>
+                  </>
+                )}
+                <span className="pinfo__vat">{t("product.vatIncluded")}</span>
+              </>
+            )}
+          </div>
+
+          {variants.length > 0 && (
+            <fieldset className="poptions">
+              <legend className="poptions__label">{t("product.options")}</legend>
+              <div className="poptions__list">
+                {variants.map((v) => {
+                  const vPrice = variantPrice(product, v);
+                  return (
+                    <label key={v.sku} className={cn("poption", v.sku === selected?.sku && "is-selected")}>
+                      <input
+                        type="radio"
+                        name="variant"
+                        value={v.sku}
+                        checked={v.sku === selected?.sku}
+                        onChange={() => setSelectedSku(v.sku)}
+                      />
+                      <span className="poption__text">{variantLabel(v) || name}</span>
+                      {vPrice > 0 && variants.length > 1 && (
+                        <span className="poption__price">{formatPrice(vPrice, language)}</span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          {canOrder ? (
+            <div className="pbuy">
+              <div className="pqty" role="group" aria-label={t("product.quantity")}>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label={t("cart.decrease")}
+                  disabled={quantity <= 1}
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+                <span aria-live="polite">{quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
+                  aria-label={t("cart.increase")}
+                  disabled={quantity >= MAX_QUANTITY}
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+              <button type="button" className="btn-luxury pbuy__add" onClick={handleAdd}>
+                <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                {t("product.addToCart")}
+              </button>
+            </div>
+          ) : (
+            <div className="prequest">
+              <p className="prequest__note">
+                {onRequest ? t("product.requestPriceNote") : t("product.orderOffline")}
+              </p>
+              <div className="prequest__actions">
+                {onRequest && (
+                  <Link to={requestUrl} className="btn-luxury">
+                    {t("product.requestPrice")}
+                  </Link>
+                )}
+                <a href={`tel:${SHOP_PHONE}`} className="btn-ghost-luxury">
+                  <Phone className="w-4 h-4" aria-hidden="true" />
+                  {SHOP_PHONE_LABEL}
+                </a>
+              </div>
+            </div>
+          )}
+
+          {product.availability === "made_to_order" && (
+            <p className="pinfo__availability">{t("product.madeToOrder")}</p>
+          )}
+
+          {description && (
+            <section className="pinfo__description">
+              <h2>{t("product.description")}</h2>
+              <p>{description}</p>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {related.length > 0 && (
+        <section className="prelated">
+          <h2 className="prelated__title">
+            {t("common.series")} {seriesName}
+          </h2>
+          <div className="pgrid pgrid--wide">
+            {related.map((p) => (
+              <ProductCard key={p._id || p.slug} product={p} discounts={discounts} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
 }
 
 const Product = () => {
   const { slug } = useParams();
-  const { t, language } = useLanguage();
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [quantity, setQuantity] = useState(1);
-  const [selectedVariantSku, setSelectedVariantSku] = useState<string | null>(null);
-
-  const [product, setProduct] = useState<ProductData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [discountPercentage, setDiscountPercentage] = useState<number | undefined>();
+  const { t } = useLanguage();
+  const { data, isLoading, isError, refetch } = useProduct(slug);
 
   useEffect(() => {
-    if (!slug) return;
-    let cancelled = false;
-    setLoading(true);
-    getApiProductBySlug(slug)
-      .then((p) => {
-        if (!cancelled) {
-          setProduct(p);
-          const initialVariant = p.variants?.find((variant) => variant.isActive !== false) || p.variants?.[0] || null;
-          setSelectedVariantSku(initialVariant?.sku || null);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setProduct(null);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => { cancelled = true; };
-  }, [slug]);
-
-  const productId = product?._id;
-  const selectedVariant = useMemo(
-    () => product?.variants?.find((variant) => variant.sku === selectedVariantSku) || null,
-    [product?.variants, selectedVariantSku]
-  );
-
-  useEffect(() => {
-    if (!productId) return;
-    getDiscountForProduct(productId)
-      .then((d) => {
-        if (d && d.percentage > 0) setDiscountPercentage(d.percentage);
-      })
-      .catch(() => {});
-  }, [productId]);
-
-  const images = useMemo(() => product?.images?.map(img => img.url) || [], [product?.images]);
-  const productName = product?.name?.[language] || product?.name?.en || product?.slug || "";
-  const displayPrice = selectedVariant?.price ?? product?.basePrice;
-  const finalPrice = displayPrice ? getDiscountedPrice(displayPrice, discountPercentage) : undefined;
-  const displayStock = selectedVariant?.stock ?? 0;
-
-  if (loading) {
-    return (
-      <Layout>
-        <div className="min-h-screen flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-        </div>
-      </Layout>
-    );
-  }
-
-  if (!product) {
-    return (
-      <Layout>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="heading-section mb-4">Product Not Found</h1>
-            <Link to="/" className="btn-outline-luxury">
-              Back to Catalog
-            </Link>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
-
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % images.length);
-  };
-
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
-
-  const displayImageUrl = images[currentImageIndex] || images[0] || "";
+    if (data?.source === "static") console.warn("Showing product from the bundled catalog (API unavailable)");
+  }, [data?.source]);
 
   return (
     <Layout>
-      <section className="pt-28 pb-20">
-        <div className="container-luxury">
-          {/* Breadcrumb */}
-          <nav className="mb-8">
-            <ol className="flex items-center gap-2 text-sm text-muted-foreground">
-              <li>
-                <Link
-                  to="/"
-                  className="hover:text-foreground transition-colors"
-                >
-                  {t("breadcrumb.home")}
-                </Link>
-              </li>
-              <li>/</li>
-              <li>
-                <Link
-                  to="/"
-                  className="hover:text-foreground transition-colors"
-                >
-                  {t("breadcrumb.catalog")}
-                </Link>
-              </li>
-              <li>/</li>
-              <li className="text-foreground">{productName}</li>
-            </ol>
-          </nav>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
-            {/* Image Gallery */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="gallery-wrapper">
-                <img
-                  src={displayImageUrl}
-                  alt={productName}
-                  className="gallery-image"
-                />
-
-                {images.length > 1 && (
-                  <>
-                    <button
-                      onClick={prevImage}
-                      className="gallery-nav gallery-nav-left"
-                    >
-                      <ChevronLeft className="gallery-icon" />
-                    </button>
-                    <button
-                      onClick={nextImage}
-                      className="gallery-nav gallery-nav-right"
-                    >
-                      <ChevronRight className="gallery-icon" />
-                    </button>
-                  </>
-                )}
-              </div>
-
-              {images.length > 1 && (
-                <div className="thumbnail-container">
-                  {images.map((imageUrl, index) => (
-                    <button
-                      key={`${imageUrl}-${index}`}
-                      onClick={() => {
-                        setCurrentImageIndex(index);
-                      }}
-                      className={cn("thumbnail", currentImageIndex === index && "active")}
-                    >
-                      <img
-                        src={imageUrl}
-                        alt={`${productName} view ${index + 1}`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-
-            {/* Product Details */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <p className="text-caption mb-4">{product.category}</p>
-              <h1 className="heading-section mb-4">{productName}</h1>
-              <div className="mb-8">
-                {discountPercentage && displayPrice ? (
-                  <div className="flex items-center gap-3">
-                    <span className="font-serif text-3xl">{finalPrice?.toLocaleString()} UZS</span>
-                    <span className="font-serif text-xl text-muted-foreground line-through">{displayPrice.toLocaleString()} UZS</span>
-                    <span className="text-sm font-bold text-green-600 bg-green-500/20 px-2 py-1 rounded">-{discountPercentage}%</span>
-                  </div>
-                ) : (
-                  <p className="font-serif text-3xl">{displayPrice?.toLocaleString()} UZS</p>
-                )}
-              </div>
-
-              {product.description && (product.description[language] || product.description.en) && (
-                <div className="prose prose-stone max-w-none mb-8">
-                  <p className="text-body">{product.description[language] || product.description.en}</p>
-                </div>
-              )}
-
-              <ProductVariantSelector
-                variants={product.variants}
-                selectedVariantSku={selectedVariantSku}
-                onVariantSelect={(variant) => setSelectedVariantSku(variant?.sku || null)}
-                className="mb-8"
-              />
-
-              {/* Quantity */}
-              <div className="flex flex-col sm:flex-row gap-4 mb-8">
-                <div className="qty-wrapper">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="qty-btn"
-                    aria-label="Decrease quantity"
-                  >
-                    <Minus className="qty-icon" />
-                  </button>
-
-                  <span className="qty-value">{quantity}</span>
-
-                  <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="qty-btn"
-                    aria-label="Increase quantity"
-                  >
-                    <Plus className="qty-icon" />
-                  </button>
-                </div>
-                <button
-                  onClick={() => {
-                    try {
-                      if (!selectedVariant) {
-                        toast.error("Please choose a variant first");
-                        return;
-                      }
-
-                      const cart = JSON.parse(
-                        localStorage.getItem("cart") || "[]",
-                      ) as Array<{
-                        id: string;
-                        productId?: string;
-                        slug: string;
-                        name: string;
-                        price: number;
-                        image: string;
-                        quantity: number;
-                        variantSku?: string;
-                        color?: string;
-                        size?: string;
-                        material?: string;
-                      }>;
-                      
-                      const productKey = product._id || product.slug;
-                      const cartKey = `${productKey}:${selectedVariant.sku}`;
-                      const existingItem = cart.find((item) => item.id === cartKey);
-                      const itemPrice = selectedVariant.price ?? product.basePrice; // Store variant price, discount will be applied in cart
-                      // Capture image from product - try multiple sources
-                      const itemImage = images && images.length > 0 ? images[0] : (product.images?.[0]?.url || "");
-                      
-                      if (existingItem) {
-                        existingItem.quantity += quantity;
-                      } else {
-                        cart.push({
-                          id: cartKey,
-                          productId: String(productKey),
-                          slug: product.slug,
-                          name: productName,
-                          price: itemPrice,
-                          image: itemImage,
-                          quantity,
-                          variantSku: selectedVariant.sku,
-                          color: selectedVariant.color,
-                          size: selectedVariant.size,
-                          material: selectedVariant.material,
-                        });
-                      }
-                      localStorage.setItem("cart", JSON.stringify(cart));
-                      window.dispatchEvent(new Event("cartUpdated"));
-                      toast.success(
-                        `Added ${quantity}x ${productName} (${selectedVariant.sku}) to basket`,
-                      );
-                      setQuantity(1);
-                    } catch (error) {
-                      toast.error("Failed to add item to basket");
-                    }
-                  }}
-                  className="btn-luxury flex-1 flex items-center justify-center gap-2"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  Add to Basket
-                </button>
-              </div>
-
-              {/* Benefits */}
-              {/* <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-border">
-                <div className="flex items-start gap-3">
-                  <Truck className="w-5 h-5 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium">White Glove Delivery</p>
-                    <p className="text-xs text-muted-foreground">
-                      Complimentary installation
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Shield className="w-5 h-5 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium">5-Year Warranty</p>
-                    <p className="text-xs text-muted-foreground">
-                      Comprehensive coverage
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <RefreshCw className="w-5 h-5 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium">30-Day Returns</p>
-                    <p className="text-xs text-muted-foreground">
-                      Hassle-free process
-                    </p>
-                  </div>
-                </div>
-              </div> */}
-            </motion.div>
+      <section className="product-page container-luxury">
+        {isLoading ? (
+          <div className="pdetail" aria-busy="true">
+            <div className="pgallery__main skeleton" />
+            <div className="pinfo">
+              <div className="skeleton skeleton--line" style={{ width: "30%" }} />
+              <div className="skeleton skeleton--line" style={{ width: "80%", height: "2rem" }} />
+              <div className="skeleton skeleton--line" style={{ width: "50%" }} />
+            </div>
           </div>
-        </div>
+        ) : isError ? (
+          <CatalogError onRetry={() => refetch()} />
+        ) : !data?.product ? (
+          <div className="cstate">
+            <h1 className="pinfo__title">{t("product.notFound")}</h1>
+            <p className="cstate__text">{t("product.notFoundText")}</p>
+            <Link to="/" className="btn-ghost-luxury">
+              {t("product.backToCatalog")}
+            </Link>
+          </div>
+        ) : (
+          <ProductDetails key={data.product.slug} product={data.product} offline={data.source === "static"} />
+        )}
       </section>
     </Layout>
   );

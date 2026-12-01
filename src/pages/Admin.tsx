@@ -5,6 +5,7 @@ import { Eye, EyeOff, LogIn, X, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import {
+  API_URL,
   News as NewsType,
   Discount as DiscountType,
   ProductData,
@@ -54,9 +55,7 @@ const Admin = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t, language } = useLanguage();
-  const API_BASE = import.meta.env.DEV
-    ? ""
-    : import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const API_BASE = API_URL;
 
   // Auth state
   const [user, setUser] = useState<User | null>(null);
@@ -140,13 +139,6 @@ const Admin = () => {
     setDbProductsLoading(true);
     try {
       const data = await getApiProducts();
-      console.log("📦 PRODUCTS LOADED IN ADMIN:");
-      console.log("  - Total:", data.length);
-      if (data.length > 0) {
-        console.log("  - First product:", data[0]);
-        console.log("    - _id:", data[0]._id);
-        console.log("    - Type of _id:", typeof data[0]._id);
-      }
       setDbProducts(data);
       const categories = Array.from(
         new Set(data.map((p) => p.category).filter(Boolean)),

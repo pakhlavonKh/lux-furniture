@@ -1,0 +1,144 @@
+/* src/pages/collections-page.css — collections list and collection detail */
+
+.collections-page {
+  padding-top: 6.5rem;
+  padding-bottom: 4rem;
+}
+
+@media (min-width: 768px) {
+  .collections-page {
+    padding-top: 8rem;
+  }
+}
+
+.collections-page__head {
+  max-width: 40rem;
+  margin-bottom: 1.5rem;
+}
+
+.collections-page__title {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .collections-page__title {
+    font-size: 2.25rem;
+  }
+}
+
+.collections-page__text {
+  margin-top: 0.5rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+
+.collections-page .catalog-page__count {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---------- series grid ---------- */
+.cgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 900px) {
+  .cgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .cgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ccard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #fff;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.ccard:hover {
+  border-color: hsl(var(--primary) / 0.6);
+}
+
+.ccard__media {
+  aspect-ratio: 16 / 10;
+  background: hsl(195 30% 97%);
+  overflow: hidden;
+}
+
+.ccard__media .pimage {
+  width: 100%;
+  height: 100%;
+}
+
+.ccard__media img.pimage {
+  object-fit: cover;
+}
+
+.ccard__media .pimage__label {
+  font-size: 0.95rem;
+}
+
+.ccard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem;
+}
+
+.ccard__title {
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.ccard__count {
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---------- collection detail hero ---------- */
+.cdetail-hero {
+  margin-bottom: 1.5rem;
+}
+
+.cdetail-hero--image {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .cdetail-hero--image {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2.5rem;
+  }
+}
+
+.cdetail-hero__image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 1.25rem;
+}

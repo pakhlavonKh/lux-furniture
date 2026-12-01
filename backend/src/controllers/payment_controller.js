@@ -2,10 +2,27 @@
 import payment_service from '../services/payment_service.js';
 import telegramService from '../services/telegram_service.js';
 import uzum_service from '../payments/templates/uzum_service.js';
-import payme_service from '../payments/templates/payme_service.js';
 import { PAYMENT_METHOD } from '../models/payment_model.js';
 import { Payment } from '../models/payment_model.js';
 import { v4 as uuidv4 } from 'uuid';
+
+const sendError = (res, error, fallbackMessage) => {
+  const status = error?.status_code || 400;
+  const message =
+    status >= 500 ? fallbackMessage : error instanceof Error ? error.message : fallbackMessage;
+  res.status(status).json({ success: false, message, ...(error?.code && { code: error.code }) });
+};
+
+/* ===========================
+   AVAILABLE METHODS
+=========================== */
+
+export const get_available_methods = (req, res) => {
+  res.json({
+    success: true,
+    data: payment_service.get_available_methods(),
+  });
+};
 
 /* ===========================
    CREATE PAYMENT
@@ -14,72 +31,29 @@ import { v4 as uuidv4 } from 'uuid';
 export const create_payment = async (req, res) => {
   try {
     const user_id = req.user_id;
-
-    const {
-      amount,
-      order_id,
-      description,
-      method,
-      return_url,
-      phone,
-      customer_name,
-      customer_email
-    } = req.body;
-
-    /* ===========================
-       AUTH CHECK
-    ============================ */
+    const { order_id, method, return_url, phone } = req.body;
 
     if (!user_id) {
-      res.status(401).json({
-        success: false,
-        message: 'Unauthorized',
-      });
-      return;
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
-    /* ===========================
-       REQUIRED FIELDS
-    ============================ */
-
-    if (!amount || !order_id || !method || !return_url) {
-      res.status(400).json({
+    if (!order_id || !method || !return_url) {
+      return res.status(400).json({
         success: false,
-        message: 'Missing required fields: amount, order_id, method, return_url',
+        message: 'Missing required fields: order_id, method, return_url',
       });
-      return;
     }
-
-    /* ===========================
-       PAYMENT METHOD VALIDATION
-    ============================ */
 
     if (!Object.values(PAYMENT_METHOD).includes(method)) {
-      res.status(400).json({
+      return res.status(400).json({
         success: false,
         message: `Invalid payment method. Allowed: ${Object.values(PAYMENT_METHOD).join(', ')}`,
       });
-      return;
     }
 
-    /* ===========================
-       IDEMPOTENCY KEY
-    ============================ */
+    const idempotency_key = req.headers['idempotency-key'] || uuidv4();
 
-    let idempotency_key = req.headers["idempotency-key"];
-
-    if (!idempotency_key) {
-      idempotency_key = uuidv4();
-    }
-
-    /* ===========================
-       CHECK EXISTING PAYMENT
-    ============================ */
-
-    const existing_payment = await Payment.findOne({
-      idempotency_key,
-    });
-
+    const existing_payment = await Payment.findOne({ idempotency_key, user: user_id });
     if (existing_payment) {
       return res.json({
         success: true,
@@ -88,53 +62,37 @@ export const create_payment = async (req, res) => {
       });
     }
 
-    /* ===========================
-       CREATE PAYMENT
-    ============================ */
-
+    // The amount is taken from the order on the server; a client-sent amount is ignored.
     const payment_data = await payment_service.create_payment(
       user_id,
-      amount,
-      order_id,
-      description || 'Lux Furniture Purchase',
+      String(order_id),
       method,
       return_url,
       phone,
       idempotency_key
     );
 
-    /* ===========================
-       TELEGRAM NOTIFICATION
-    ============================ */
-
-    await telegramService.notifyPayment({
-      transactionId: payment_data.transaction_id,
-      amount,
-      currency: 'UZS',
-      status: 'initiated',
-      method,
-      userId: user_id,
-    });
+    try {
+      await telegramService.notifyPayment({
+        transactionId: payment_data.transaction_id,
+        amount: payment_data.amount,
+        currency: 'UZS',
+        status: 'initiated',
+        method,
+        userId: user_id,
+      });
+    } catch (tgError) {
+      console.warn('Telegram payment notify failed:', tgError.message);
+    }
 
     res.json({
       success: true,
       message: 'Payment created successfully',
       data: payment_data,
     });
-
   } catch (error) {
-
-    const message =
-      error instanceof Error
-        ? error.message
-        : 'Failed to create payment';
-
-    console.error('Create payment error:', message);
-
-    res.status(400).json({
-      success: false,
-      message,
-    });
+    console.error('Create payment error:', error instanceof Error ? error.message : error);
+    sendError(res, error, 'Failed to create payment');
   }
 };
 
@@ -144,29 +102,29 @@ export const create_payment = async (req, res) => {
 
 export const get_payment_status = async (req, res) => {
   try {
-
     const { transaction_id, method } = req.query;
 
     if (!transaction_id || !method) {
-      res.status(400).json({
+      return res.status(400).json({
         success: false,
         message: 'Transaction ID and method are required',
       });
-      return;
     }
 
     if (!Object.values(PAYMENT_METHOD).includes(method)) {
-      res.status(400).json({
+      return res.status(400).json({
         success: false,
         message: `Invalid payment method. Allowed: ${Object.values(PAYMENT_METHOD).join(', ')}`,
       });
-      return;
     }
 
-    const status = await payment_service.check_payment_status(
-      method,
-      transaction_id
-    );
+    // Users may only poll their own payments.
+    const payment = await Payment.findOne({ transaction_id: String(transaction_id), method });
+    if (!payment || (!req.user?.is_admin && String(payment.user) !== String(req.user_id))) {
+      return res.status(404).json({ success: false, message: 'Payment not found' });
+    }
+
+    const status = await payment_service.check_payment_status(method, String(transaction_id));
 
     res.json({
       success: true,
@@ -175,18 +133,8 @@ export const get_payment_status = async (req, res) => {
         status,
       },
     });
-
   } catch (error) {
-
-    const message =
-      error instanceof Error
-        ? error.message
-        : 'Failed to check payment status';
-
-    res.status(400).json({
-      success: false,
-      message,
-    });
+    sendError(res, error, 'Failed to check payment status');
   }
 };
 
@@ -260,10 +208,10 @@ export const refund_payment = async (req, res) => {
       payment_id
     );
 
-    if (!payment || payment.user_id !== user_id) {
-      res.status(403).json({
+    if (!payment) {
+      res.status(404).json({
         success: false,
-        message: 'Payment not found or unauthorized',
+        message: 'Payment not found',
       });
       return;
     }
@@ -562,37 +510,6 @@ export const uzum_status_webhook = async (req, res) => {
       service_id: req.body.service_id,
       trans_id: req.body.trans_id,
       status: 'ERROR',
-    });
-  }
-};
-
-export const uzum_callback = async (req, res) => {
-  try {
-
-    const callback_data = req.body;
-
-    await payment_service.handle_callback(
-      'uzum',
-      callback_data
-    );
-
-    res.json({
-      success: true,
-      message: 'Callback processed',
-    });
-
-  } catch (error) {
-
-    const message =
-      error instanceof Error
-        ? error.message
-        : 'Callback processing failed';
-
-    console.error('UZUM callback error:', message);
-
-    res.status(400).json({
-      success: false,
-      message,
     });
   }
 };

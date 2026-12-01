@@ -1,22 +1,32 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { SEO } from "@/components/SEO";
+import { apiFetch } from "@/lib/api";
 
 const Contact = () => {
   const { toast } = useToast();
   const { t } = useLanguage();
-  const API_BASE = import.meta.env.DEV ? "" : import.meta.env.VITE_API_URL || "http://localhost:5000";
-  const [formData, setFormData] = useState({
+  const [searchParams] = useSearchParams();
+  // "Request a price" on a product page links here with ?product=<slug>&name=<title>.
+  const requestedName = searchParams.get("name");
+  const requestedSlug = searchParams.get("product");
+  const [formData, setFormData] = useState(() => ({
     name: "",
     email: "",
     phone: "",
-    subject: "",
-    message: "",
-  });
+    subject: requestedName ? "product-inquiry" : "",
+    message: requestedName
+      ? t("contact.requestMessage", {
+          name: requestedName,
+          url: `${window.location.origin}/product/${requestedSlug || ""}`,
+        })
+      : "",
+  }));
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (
@@ -32,9 +42,8 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${API_BASE}/api/telegram/contact`, {
+      await apiFetch("/api/telegram/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
@@ -43,11 +52,6 @@ const Contact = () => {
           message: formData.message,
         }),
       });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to submit form");
-      }
 
       toast({
         title: t("contact.messageSent"),
@@ -61,11 +65,9 @@ const Contact = () => {
         subject: "",
         message: "",
       });
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "An error occurred";
+    } catch {
       toast({
-        title: "Error",
-        description: errorMessage,
+        title: t("contact.sendFailed"),
         variant: "destructive",
       });
     } finally {
@@ -92,7 +94,7 @@ const Contact = () => {
     }, 7000);
 
     return () => clearInterval(id);
-  });
+  }, [maps.length]);
 
   return (
     <>

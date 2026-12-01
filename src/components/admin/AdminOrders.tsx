@@ -99,8 +99,16 @@ export function AdminOrders({
               <strong>Items:</strong>
               {selectedOrder.items?.map((item, index) => (
                 <div key={index} style={{ marginTop: 8 }}>
-                  <p>{item.nameSnapshot || item.product?.name || "Item"}</p>
-                  <p>{item.quantity} × {item.priceSnapshot?.toLocaleString()} UZS</p>
+                  <p>
+                    {item.nameSnapshot ||
+                      (typeof item.product?.name === "string"
+                        ? item.product.name
+                        : item.product?.name?.ru || item.product?.name?.en) ||
+                      "Item"}
+                    {item.variantSnapshot?.size ? ` · ${item.variantSnapshot.size}` : ""}
+                    {item.variantSnapshot?.sku ? ` · ${item.variantSnapshot.sku}` : ""}
+                  </p>
+                  <p>{item.quantity} × {item.priceSnapshot?.toLocaleString("ru-RU")} UZS</p>
                 </div>
               ))}
             </div>

@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { CatalogCollection } from "@/data/catalogData";
+import type { CatalogCollection } from "@/data/catalogStructure";
+import { collectionCover } from "@/lib/catalog";
 
 interface CollectionsProps {
   collections: CatalogCollection[];
@@ -45,8 +46,9 @@ export function Collections({ collections }: CollectionsProps) {
                 className="collection-card group block relative overflow-hidden"
               >
                 <img
-                  src={collection.image}
+                  src={collectionCover(collection.slug)}
                   alt={t(collection.nameKey)}
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -59,9 +61,11 @@ export function Collections({ collections }: CollectionsProps) {
                         {t(collection.nameKey)}
                       </h3>
 
-                      <p className="text-white/70 text-sm max-w-xs line-clamp-2">
-                        {t(collection.descriptionKey)}
-                      </p>
+                      {t(collection.descriptionKey) !== collection.descriptionKey && (
+                        <p className="text-white/70 text-sm max-w-xs line-clamp-2">
+                          {t(collection.descriptionKey)}
+                        </p>
+                      )}
                     </div>
                     <div className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center transition-all duration-300 group-hover:bg-white group-hover:text-black">
                       <ArrowUpRight className="w-5 h-5 text-white group-hover:text-black" />

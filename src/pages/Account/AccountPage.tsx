@@ -8,18 +8,12 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Layout } from "@/components/layout/Layout"
 import { useLanguage } from "@/contexts/useLanguageHook"
 import { apiFetch } from "@/lib/api"
+import { useUser } from "@/hooks/profileHooks"
 import AccountHero from "./components/AccountHero"
 import ProfileCard from "./components/ProfileCard"
 import OrdersList from "./components/OrdersList"
 import "./account.css"
 
-interface User {
-  _id: string
-  name: string
-  email: string
-  phone?: string
-  address?: string
-}
 
 interface Order {
   _id: string
@@ -47,13 +41,7 @@ export default function AccountPage() {
     }
   }, [location])
 
-  const { data: userData, isLoading: userLoading } = useQuery({
-    queryKey: ["me"],
-    queryFn: () =>
-      apiFetch<{ success: boolean; user: User }>("/api/users/me"),
-    enabled: !!token,
-    retry: false,
-  })
+  const { data: user, isLoading: userLoading } = useUser()
 
   const { data: ordersData, isLoading: ordersLoading } = useQuery({
     queryKey: ["orders"],
@@ -73,7 +61,6 @@ export default function AccountPage() {
     )
   }
 
-  const user = userData?.user
   const orders = ordersData?.orders ?? []
 
   if (!user) return null

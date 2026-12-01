@@ -1,5 +1,11 @@
 // backend/src/controllers/products.controller.js
+import mongoose from "mongoose";
 import Product from "../models/product.model.js";
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Internal fields that the public storefront does not need.
+const PUBLIC_PROJECTION = "-ikpu -packageNumber -viewsCount -salesCount";
 
 /* ===========================
    GET ALL PRODUCTS
@@ -7,26 +13,31 @@ import Product from "../models/product.model.js";
 export const getAllProducts = async (req, res) => {
   try {
     const { category, collection, active, featured, search } = req.query;
+    const isAdmin = Boolean(req.user?.is_admin);
     const filter = {};
 
-    if (active === "true") filter.isActive = true;
-    if (active === "false") filter.isActive = false;
+    // Shoppers only ever see active products; admins can list everything.
+    if (!isAdmin || active === "true") filter.isActive = true;
+    if (isAdmin && active === "false") filter.isActive = false;
     if (featured === "true") filter.isFeatured = true;
-    if (category) filter.category = category;
-    if (collection) filter.collections = collection;
-    if (search) {
+    if (typeof category === "string" && category) filter.category = category;
+    if (typeof collection === "string" && collection) filter.collections = collection;
+    if (typeof search === "string" && search.trim()) {
+      const pattern = { $regex: escapeRegex(search.trim().slice(0, 100)), $options: "i" };
       filter.$or = [
-        { "name.en": { $regex: search, $options: "i" } },
-        { "name.ru": { $regex: search, $options: "i" } },
-        { "name.uz": { $regex: search, $options: "i" } },
-        { "description.en": { $regex: search, $options: "i" } },
-        { "description.ru": { $regex: search, $options: "i" } },
-        { "description.uz": { $regex: search, $options: "i" } },
+        { "name.en": pattern },
+        { "name.ru": pattern },
+        { "name.uz": pattern },
+        { "description.en": pattern },
+        { "description.ru": pattern },
+        { "description.uz": pattern },
       ];
     }
 
     const products = await Product.find(filter)
-      .sort({ createdAt: -1 })
+      .select(isAdmin ? "" : PUBLIC_PROJECTION)
+      // Stable catalog order: as listed in the catalog source, newest admin additions last.
+      .sort({ catalogOrder: 1, createdAt: 1 })
       .lean();
 
     res.status(200).json({
@@ -47,7 +58,15 @@ export const getAllProducts = async (req, res) => {
 =========================== */
 export const getProductById = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
+    const isAdmin = Boolean(req.user?.is_admin);
+    const product = await Product.findOne({
+      _id: req.params.id,
+      ...(isAdmin ? {} : { isActive: true }),
+    }).select(isAdmin ? "" : PUBLIC_PROJECTION);
 
     if (!product) {
       return res.status(404).json({
@@ -74,7 +93,11 @@ export const getProductById = async (req, res) => {
 =========================== */
 export const getProductBySlug = async (req, res) => {
   try {
-    const product = await Product.findOne({ slug: req.params.slug });
+    const isAdmin = Boolean(req.user?.is_admin);
+    const product = await Product.findOne({
+      slug: String(req.params.slug).toLowerCase(),
+      ...(isAdmin ? {} : { isActive: true }),
+    }).select(isAdmin ? "" : PUBLIC_PROJECTION);
 
     if (!product) {
       return res.status(404).json({
@@ -123,24 +146,10 @@ export const createProduct = async (req, res) => {
       });
     }
 
-    if (!slug || !category || basePrice === undefined || !images || !variants) {
+    if (!slug || !category || basePrice === undefined || !Array.isArray(variants) || variants.length === 0) {
       return res.status(400).json({
         success: false,
-        message: "Slug, category, basePrice, images, and variants are required",
-      });
-    }
-
-    if (!ikpu || !ikpu.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "IKPU (Product Classification) is required",
-      });
-    }
-
-    if (!packageNumber || !packageNumber.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "Package Number is required",
+        message: "Slug, category, basePrice and at least one variant are required",
       });
     }
 
@@ -155,10 +164,11 @@ export const createProduct = async (req, res) => {
     const product = await Product.create({
       name, slug, description, shortDescription,
       category, subcategory, collections: collections || [],
-      ikpu: ikpu.trim(), packageNumber: packageNumber.trim(),
+      ikpu: String(ikpu || "").trim(), packageNumber: String(packageNumber || "").trim(),
+      images: Array.isArray(images) ? images : [],
       basePrice, vatPercent,
       availability,
-      images, variants,
+      variants,
       materials, dimensions, weight, shippingClass,
       productionTimeDays, warrantyMonths,
       assemblyAvailable, assemblyPrice, assemblyTimeDays,
@@ -191,10 +201,34 @@ export const createProduct = async (req, res) => {
 /* ===========================
    UPDATE PRODUCT
 =========================== */
+const EDITABLE_FIELDS = [
+  "name", "slug", "description", "shortDescription",
+  "category", "subcategory", "collections",
+  "ikpu", "packageNumber",
+  "basePrice", "vatPercent", "availability",
+  "images", "variants",
+  "materials", "dimensions", "weight", "shippingClass",
+  "productionTimeDays", "warrantyMonths",
+  "assemblyAvailable", "assemblyPrice", "assemblyTimeDays",
+  "customizable", "seo", "isFeatured", "isActive",
+];
+
+const pickProductFields = (body) =>
+  Object.fromEntries(
+    Object.entries(body || {}).filter(([key]) => EDITABLE_FIELDS.includes(key))
+  );
+
 export const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
+    const updates = pickProductFields(req.body);
+    if (Array.isArray(updates.variants)) {
+      updates.totalStock = updates.variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+    }
 
     // If slug is being changed, check uniqueness
     if (updates.slug) {

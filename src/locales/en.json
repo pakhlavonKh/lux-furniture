@@ -9,7 +9,11 @@
   },
   "header": {
     "search": "Search",
-    "pressEnter": "Press Enter to search or Esc to close"
+    "pressEnter": "Press Enter to search or Esc to close",
+    "account": "Account",
+    "cart": "Cart",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "breadcrumb": {
     "home": "Home",
@@ -23,7 +27,7 @@
     "children": "Children's furniture",
     "industrial": "Industrial furniture",
     "accessories": "Interior accessories",
-    "home": "Домашняя мебель"
+    "home": "Home furniture"
   },
   "subcategories": {
     "Wardrobes": "Wardrobes",
@@ -57,25 +61,25 @@
     "Mirrors": "Mirrors",
     "Wall Decor": "Wall Decor",
     "Vases": "Vases",
-    "office-desks": "Столы",
-    "office-side-cabinets": "Приставные тумбы",
-    "office-conference-tables": "Столы для переговоров",
-    "office-coffee-tables": "Кофейные и журнальные столики",
-    "office-mobile-cabinets": "Мобильные тумбы",
-    "office-credenzas": "Греденции",
-    "office-document-cabinets": "Шкафы для документов",
-    "office-wardrobes": "Шкафы для одежды",
-    "office-accessories": "Аксессуары",
-    "office-screens": "Настольные экраны и перегородки",
-    "office-reception": "Стойки ресепшен",
-    "office-sets": "Готовые комплекты мебели",
-    "home-beds": "Кровати",
-    "home-desks": "Столы",
-    "home-side-cabinets": "Приставные тумбы",
-    "home-chests": "Комоды",
-    "home-wardrobes": "Шкафы для одежды",
-    "home-accessories": "Аксессуары",
-    "kitchen-document-cabinets": "Шкафы для документов"
+    "office-desks": "Desks",
+    "office-side-cabinets": "Side units",
+    "office-conference-tables": "Conference tables",
+    "office-coffee-tables": "Coffee tables",
+    "office-mobile-cabinets": "Mobile pedestals",
+    "office-credenzas": "Credenzas",
+    "office-document-cabinets": "Document cabinets",
+    "office-wardrobes": "Wardrobes",
+    "office-accessories": "Accessories",
+    "office-screens": "Desk screens and partitions",
+    "office-reception": "Reception desks",
+    "office-sets": "Office furniture sets",
+    "home-beds": "Beds",
+    "home-desks": "Desks",
+    "home-side-cabinets": "Side cabinets",
+    "home-chests": "Chests of drawers",
+    "home-wardrobes": "Wardrobes",
+    "home-accessories": "Accessories",
+    "kitchen-document-cabinets": "Kitchen cabinets"
   },
   "index": {
     "seo": {
@@ -1793,7 +1797,13 @@
       "title": "Catalog | Manaku Furniture",
       "description": "Browse furniture categories"
     },
-    "allProducts": "All Products"
+    "allProducts": "All Products",
+    "loadError": "We couldn't load the catalog. Check your internet connection and try again.",
+    "productsCount": "{count} products",
+    "showProducts": "Show products",
+    "sortDefault": "Recommended",
+    "allInCategory": "All products in category",
+    "subcategory": "Type"
   },
   "collections": {
     "seo": {
@@ -2017,7 +2027,10 @@
     "cta": "Discover Your Perfect Piece",
     "ctaDesc": "Each collection tells a unique story. Browse through our selections to find the pieces that resonate with your personal style.",
     "viewFullCatalog": "View Full Catalog",
-    "products": "products"
+    "products": "products",
+    "notFound": "Collection not found",
+    "backToCollections": "All collections",
+    "productsCount": "{count} products"
   },
   "contact": {
     "seo": {
@@ -2059,7 +2072,10 @@
     "hoursWeekdays": "Monday – Friday: 10:00 – 20:00",
     "hoursSaturday": "Saturday: 10:00 – 19:00",
     "hoursSunday": "Sunday: By Appointment",
-    "map": "Interactive Map"
+    "map": "Interactive Map",
+    "requestSubject": "Price request: {name}",
+    "requestMessage": "Hello! Please tell me the price and production time for “{name}” ({url}).",
+    "sendFailed": "Couldn't send the message. Please call us or try again later."
   },
   "login": {
     "seo": {
@@ -2185,7 +2201,14 @@
     "orderSummary": "Order Summary",
     "subtotal": "Subtotal",
     "total": "Total",
-    "checkout": "Proceed to Checkout"
+    "checkout": "Proceed to Checkout",
+    "title": "Cart",
+    "remove": "Remove",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "unavailable": "This item can't be ordered online right now",
+    "vatIncluded": "Including VAT 12%",
+    "removeUnavailable": "Remove unavailable items to continue"
   },
   "checkout": {
     "title": "Checkout",
@@ -2204,7 +2227,17 @@
     "profileNotLoaded": "Could not load your profile",
     "myProfile": "My profile",
     "phoneRequired": "Phone number required",
-    "addressRequired": "Delivery address required"
+    "addressRequired": "Delivery address required",
+    "placeOrder": "Place order",
+    "placing": "Placing your order…",
+    "manualNote": "After you place the order, our manager will call you to confirm it and agree on payment and delivery.",
+    "orderPlacedTitle": "Thank you! Order {number} has been placed",
+    "orderPlacedText": "Our manager will contact you shortly at {phone}.",
+    "viewOrder": "View order",
+    "payOnline": "Pay online",
+    "failed": "Couldn't place the order",
+    "summary": "Your order",
+    "recipient": "Recipient"
   },
   "discounts": {
     "specialOffers": "Special Offers",
@@ -2373,6 +2406,106 @@
   "errors": {
     "notFound": "Page Not Found",
     "notFoundDesc": "The page you're looking for doesn't exist",
-    "goHome": "Go Home"
+    "goHome": "Go to homepage",
+    "codes": {
+      "PRICE_ON_REQUEST": "One of the items has no price yet. Remove it from the cart or request a price.",
+      "OUT_OF_STOCK": "Some items are not available in the requested quantity.",
+      "PRODUCT_UNAVAILABLE": "Some items are no longer available. Please update your cart.",
+      "VARIANT_UNAVAILABLE": "Some items are no longer available. Please update your cart.",
+      "MISSING_PHONE": "Add your phone number in your profile.",
+      "MISSING_ADDRESS": "Add a delivery address in your profile.",
+      "METHOD_UNAVAILABLE": "This payment method is not available.",
+      "EMPTY_CART": "Your cart is empty."
+    },
+    "network": "No connection to the server. Please try again later.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "common": {
+    "priceOnRequest": "Price on request",
+    "priceFrom": "from {price}",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "series": "Series",
+    "close": "Close"
+  },
+  "product": {
+    "notFound": "Product not found",
+    "notFoundText": "It may have been removed from the catalog.",
+    "backToCatalog": "Back to catalog",
+    "options": "Options",
+    "quantity": "Quantity",
+    "addToCart": "Add to cart",
+    "addedToCart": "Added to cart",
+    "goToCart": "Go to cart",
+    "requestPrice": "Request a price",
+    "requestPriceNote": "Leave a request and our manager will tell you the price and production time.",
+    "orderOffline": "Online ordering is temporarily unavailable. Contact us and we will help you place an order.",
+    "call": "Call us",
+    "description": "Description",
+    "vatIncluded": "VAT included",
+    "madeToOrder": "Made to order",
+    "inStock": "In stock",
+    "photoAlt": "{name}, photo {index}",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
+  },
+  "profile": {
+    "welcome": "Welcome, {name}",
+    "subtitle": "Your orders and delivery details",
+    "myOrders": "My orders",
+    "myProfile": "My profile",
+    "editDetails": "Edit details",
+    "noOrders": "You don't have any orders yet",
+    "goToCatalog": "Go to catalog",
+    "viewOrder": "View order",
+    "orderAgain": "Order again",
+    "orderAgainDone": "Items added to cart",
+    "orderAgainFailed": "These items can't be ordered again online",
+    "deliveryDetails": "Delivery details",
+    "phone": "Phone",
+    "phonePlaceholder": "+998 90 123 45 67",
+    "phoneInvalid": "Enter a phone number, e.g. +998 90 123 45 67",
+    "city": "City",
+    "district": "District",
+    "street": "Street, house, apartment",
+    "addressComment": "Landmark or note (optional)",
+    "noAddress": "No delivery address yet",
+    "noPhone": "No phone number yet",
+    "edit": "Edit",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "saved": "Details saved",
+    "saveFailed": "Couldn't save",
+    "support": "Questions about an order?",
+    "callSupport": "Call us",
+    "loadFailed": "Couldn't load your profile"
+  },
+  "orders": {
+    "order": "Order {number}",
+    "loadFailed": "Couldn't load this order",
+    "placedOn": "Placed on {date}",
+    "statusTitle": "Status",
+    "items": "Items",
+    "qty": "Qty: {count}",
+    "summary": "Summary",
+    "total": "Total",
+    "payment": "Payment",
+    "paymentManual": "On confirmation with the manager",
+    "statuses": {
+      "created": "Order received",
+      "confirmed": "Confirmed",
+      "in_production": "In production",
+      "ready": "Ready",
+      "shipped": "On the way",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "paymentStatuses": {
+      "pending": "Awaiting payment",
+      "paid": "Paid",
+      "failed": "Payment failed",
+      "refunded": "Refunded"
+    }
   }
 }
