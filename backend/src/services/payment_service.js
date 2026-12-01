@@ -2,7 +2,7 @@
 import mongoose from "mongoose";
 import { Payment } from "../models/payment_model.js";
 import Order from "../models/order.model.js";
-import { UzumTransaction } from "../models/uzum_transaction_model.js";
+import { HttpError } from "../middleware/error_handler.js";
 
 import payme_service from "../payments/templates/payme_service.js";
 import click_service from "../payments/templates/click_service.js";
@@ -21,24 +21,73 @@ const PAYMENT_METHOD = {
   UZUM: "uzum",
 };
 
+const PROVIDERS = {
+  [PAYMENT_METHOD.PAYME]: payme_service,
+  [PAYMENT_METHOD.CLICK]: click_service,
+  [PAYMENT_METHOD.UZUM]: uzum_service,
+};
+
+/**
+ * Online methods must be switched on explicitly (PAYMENTS_ENABLED=payme,click)
+ * AND have credentials. The provider templates in payments/templates have not
+ * been verified against the real Payme/Click/Uzum protocols, so nothing is
+ * enabled by default and checkout falls back to "manager confirms the order".
+ */
+const enabledMethods = () =>
+  new Set(
+    String(process.env.PAYMENTS_ENABLED || "")
+      .split(",")
+      .map((m) => m.trim().toLowerCase())
+      .filter(Boolean)
+  );
+
 class PaymentService {
+  is_method_available(method) {
+    const provider = PROVIDERS[method];
+    return Boolean(provider && enabledMethods().has(method) && provider.isConfigured());
+  }
+
+  get_available_methods() {
+    return Object.keys(PROVIDERS).filter((method) => this.is_method_available(method));
+  }
+
   /* ===========================
      CREATE PAYMENT
   ============================ */
 
-  async create_payment(
-    user_id,
-    amount,
-    order_id,
-    description,
-    method,
-    return_url,
-    phone,
-    idempotency_key
-  ) {
+  /**
+   * Starts an online payment for an existing order of this user.
+   * The amount always comes from the order in the database, never from the client.
+   */
+  async create_payment(user_id, order_ref, method, return_url, phone, idempotency_key) {
+    if (!this.is_method_available(method)) {
+      throw new HttpError(400, "This payment method is not available", "METHOD_UNAVAILABLE");
+    }
+
+    const order = await Order.findOne(
+      mongoose.isValidObjectId(order_ref) ? { _id: order_ref } : { orderNumber: order_ref }
+    );
+
+    if (!order || String(order.user) !== String(user_id)) {
+      throw new HttpError(404, "Order not found");
+    }
+
+    if (order.paymentStatus === "paid") {
+      throw new HttpError(409, "Order is already paid");
+    }
+
+    if (order.orderStatus === "cancelled") {
+      throw new HttpError(409, "Order is cancelled");
+    }
+
+    const amount = order.grandTotal;
+    if (!(amount > 0)) {
+      throw new HttpError(400, "Order total must be greater than zero");
+    }
+
     const payment = await Payment.create({
       user: user_id,
-      order: order_id,
+      order: order._id,
       amount,
       currency: "UZS",
       method,
@@ -46,17 +95,14 @@ class PaymentService {
       idempotency_key,
     });
 
-    if (!payment) {
-      throw new Error("Failed to create payment record");
-    }
-
+    const description = `Order ${order.orderNumber}`;
     let payment_data;
 
     switch (method) {
       case PAYMENT_METHOD.PAYME:
         payment_data = await payme_service.create_payment(
           amount,
-          order_id,
+          order.orderNumber,
           description,
           return_url,
           phone || ""
@@ -66,7 +112,7 @@ class PaymentService {
       case PAYMENT_METHOD.CLICK:
         payment_data = await click_service.create_payment(
           amount,
-          order_id,
+          order.orderNumber,
           description,
           return_url
         );
@@ -75,21 +121,26 @@ class PaymentService {
       case PAYMENT_METHOD.UZUM:
         payment_data = await uzum_service.create_payment(
           amount,
-          order_id,
+          order.orderNumber,
           description,
           return_url
         );
         break;
 
       default:
-        throw new Error(`Unknown payment method: ${method}`);
+        throw new HttpError(400, `Unknown payment method: ${method}`);
     }
 
     await Payment.findByIdAndUpdate(payment._id, {
       transaction_id: payment_data.transaction_id,
     });
 
-    return payment_data;
+    await Order.findByIdAndUpdate(order._id, {
+      payment: payment._id,
+      paymentMethod: method,
+    });
+
+    return { ...payment_data, amount };
   }
 
   /* ===========================
@@ -97,6 +148,10 @@ class PaymentService {
   ============================ */
 
   async handle_callback(method, callback_data) {
+    if (!this.is_method_available(method)) {
+      throw new HttpError(503, "Payment method is not enabled");
+    }
+
     let callback_result;
 
     switch (method) {
@@ -108,16 +163,17 @@ class PaymentService {
         callback_result = await click_service.process_callback(callback_data);
         break;
 
-      case PAYMENT_METHOD.UZUM:
-        callback_result = await uzum_service.process_callback(callback_data);
-        break;
-
       default:
         throw new Error(`Unknown payment method: ${method}`);
     }
 
+    if (!callback_result?.transaction_id) {
+      // An empty filter would match an arbitrary payment.
+      throw new HttpError(400, "Transaction id is missing");
+    }
+
     const payment = await Payment.findOneAndUpdate(
-      { transaction_id: callback_result.transaction_id },
+      { transaction_id: callback_result.transaction_id, method },
       {
         status: callback_result.status,
         completed_at:
@@ -157,6 +213,10 @@ class PaymentService {
   ============================ */
 
   async check_payment_status(method, transaction_id) {
+    if (!this.is_method_available(method)) {
+      throw new HttpError(400, "This payment method is not available");
+    }
+
     let status;
 
     switch (method) {

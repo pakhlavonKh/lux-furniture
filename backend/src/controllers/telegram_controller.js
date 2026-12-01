@@ -1,4 +1,5 @@
 // backend/src/controllers/telegram_controller.js
+import crypto from 'crypto';
 import User from '../models/user_model.js';
 import Order from '../models/order.model.js';
 import telegramService from '../services/telegram_service.js';
@@ -279,7 +280,7 @@ export const setupTelegramWebhook = async (req, res) => {
     }
 
     const result = await telegramService.setWebhook(webhookUrl, {
-      secret_token: req.body.secretToken || process.env.TELEGRAM_WEBHOOK_SECRET,
+      secret_token: process.env.TELEGRAM_WEBHOOK_SECRET || undefined,
       drop_pending_updates: req.body.dropPendingUpdates === true,
     });
 
@@ -323,11 +324,47 @@ export const removeTelegramWebhook = async (req, res) => {
 };
 
 /**
+ * Chats allowed to use bot commands: the admin group plus optional extra chat ids
+ * (TELEGRAM_ADMIN_CHAT_IDS, comma-separated). Everyone else is ignored, otherwise
+ * anyone who finds the bot could read the customer list with /users.
+ */
+const getAdminChatIds = () =>
+  new Set(
+    [process.env.TELEGRAM_GROUP_CHAT_ID, ...(process.env.TELEGRAM_ADMIN_CHAT_IDS || '').split(',')]
+      .map((id) => String(id || '').trim())
+      .filter(Boolean)
+  );
+
+const isValidWebhookSecret = (req) => {
+  const expected = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (!expected) {
+    // Without a secret we cannot authenticate Telegram; the chat allowlist below
+    // still keeps data inside the admin chats. Production must set the secret.
+    return process.env.NODE_ENV !== 'production';
+  }
+  const received = Buffer.from(String(req.headers['x-telegram-bot-api-secret-token'] || ''));
+  const wanted = Buffer.from(expected);
+  return received.length === wanted.length && crypto.timingSafeEqual(received, wanted);
+};
+
+/**
  * Telegram webhook receiver for commands and inline buttons
  */
 export const handleTelegramWebhook = async (req, res) => {
   try {
+    if (!isValidWebhookSecret(req)) {
+      return res.status(401).json({ success: false });
+    }
+
     const update = req.body || {};
+    const chatId = String(
+      update.message?.chat?.id ?? update.callback_query?.message?.chat?.id ?? ''
+    );
+
+    if (!chatId || !getAdminChatIds().has(chatId)) {
+      // Acknowledge so Telegram does not retry, but do nothing.
+      return res.status(200).json({ success: true });
+    }
 
     if (update.message?.text) {
       await handleCommand(update.message);
