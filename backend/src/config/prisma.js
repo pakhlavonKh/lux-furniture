@@ -16,12 +16,20 @@ if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
 }
 
+const UUID_OR_OBJECTID_RE =
+  /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{24})$/i;
+
+/** Accepts PostgreSQL UUIDs and legacy 24-hex ObjectIds. */
+export function isValidId(value) {
+  return typeof value === "string" && UUID_OR_OBJECTID_RE.test(value.trim());
+}
+
 /**
  * Transforms a single doc or array of docs to include `_id` mapped from `id`.
  * Also ensures JSON fields are cleanly formatted for frontend compatibility.
  */
 export function withMongoId(data) {
-  if (!data) return data;
+  if (!data || data instanceof Date) return data;
   if (Array.isArray(data)) {
     return data.map((item) => withMongoId(item));
   }

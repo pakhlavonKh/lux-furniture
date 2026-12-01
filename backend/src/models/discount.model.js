@@ -1,11 +1,9 @@
 // backend/src/models/discount.model.js
 import prisma, { withMongoId } from "../config/prisma.js";
+import { activeDiscountFilter } from "../services/discount.service.js";
 
 const Discount = {
-  find: async (filter = {}) => {
-    const where = {};
-    if (filter.isActive !== undefined) where.isActive = filter.isActive;
-
+  find: async (where = {}) => {
     const discounts = await prisma.discount.findMany({
       where,
       orderBy: [{ order: "asc" }, { createdAt: "desc" }],
@@ -31,15 +29,10 @@ const Discount = {
   findForProduct: async (productId, now = new Date()) => {
     const discounts = await prisma.discount.findMany({
       where: {
-        isActive: true,
+        ...activeDiscountFilter(now),
         productIds: {
-          array_contains: productId,
+          array_contains: String(productId),
         },
-        startDate: { lte: now },
-        OR: [
-          { endDate: null },
-          { endDate: { gte: now } },
-        ],
       },
       orderBy: { percentage: "desc" },
       take: 1,
@@ -66,6 +59,9 @@ const Discount = {
   },
 
   findByIdAndUpdate: async (id, data) => {
+    const existing = await prisma.discount.findUnique({ where: { id } });
+    if (!existing) return null;
+
     const updateData = { ...data };
     if (updateData.code) {
       updateData.code = updateData.code.toUpperCase().trim();
@@ -73,11 +69,11 @@ const Discount = {
     if (updateData.percentage !== undefined) {
       updateData.percentage = Number(updateData.percentage);
     }
-    if (updateData.startDate) {
-      updateData.startDate = new Date(updateData.startDate);
+    if (updateData.startDate !== undefined) {
+      updateData.startDate = updateData.startDate ? new Date(updateData.startDate) : null;
     }
-    if (updateData.endDate) {
-      updateData.endDate = new Date(updateData.endDate);
+    if (updateData.endDate !== undefined) {
+      updateData.endDate = updateData.endDate ? new Date(updateData.endDate) : null;
     }
     const discount = await prisma.discount.update({
       where: { id },
@@ -87,6 +83,9 @@ const Discount = {
   },
 
   findByIdAndDelete: async (id) => {
+    const existing = await prisma.discount.findUnique({ where: { id } });
+    if (!existing) return null;
+
     const discount = await prisma.discount.delete({
       where: { id },
     });

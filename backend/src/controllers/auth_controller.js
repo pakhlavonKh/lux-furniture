@@ -1,5 +1,6 @@
 // src/controllers/auth_controller.js
 
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { config } from "../config/config.js";
 import User from "../models/user_model.js";
@@ -20,6 +21,15 @@ const generateToken = (userId) => {
   );
 };
 
+const isNonEmptyString = (value) => typeof value === "string" && value.trim() !== "";
+
+// Constant-time comparison so the key cannot be guessed byte by byte from timings.
+const safeEqual = (a, b) => {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+};
+
 /* ===========================
    LOGIN
 =========================== */
@@ -28,7 +38,7 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!isNonEmptyString(email) || !isNonEmptyString(password)) {
       return res.status(400).json({
         success: false,
         message: "Email and password are required",
@@ -37,8 +47,7 @@ export const login = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    const user = await User.findOne({ email: normalizedEmail })
-      .select("+password");
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
       return res.status(401).json({
@@ -80,8 +89,6 @@ export const login = async (req, res) => {
       },
     };
 
-    console.log("DEBUG - Login response:", JSON.stringify(responseData, null, 2));
-
     return res.status(200).json(responseData);
   } catch (error) {
     console.error("Login error:", error);
@@ -105,10 +112,17 @@ export const register = async (req, res) => {
   try {
     const { email, password, name, admin_key } = req.body;
 
-    if (!email || !password || !name) {
+    if (!isNonEmptyString(email) || !isNonEmptyString(password) || !isNonEmptyString(name)) {
       return res.status(400).json({
         success: false,
         message: "Email, password and name are required",
+      });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email format",
       });
     }
 
@@ -135,7 +149,8 @@ export const register = async (req, res) => {
     // Check if trying to register as admin
     let isAdmin = false;
     if (admin_key) {
-      if (admin_key === config.ADMIN_REGISTRATION_KEY) {
+      // Admin self-registration works only when the server has a key configured.
+      if (config.ADMIN_REGISTRATION_KEY && safeEqual(admin_key, config.ADMIN_REGISTRATION_KEY)) {
         isAdmin = true;
       } else {
         return res.status(403).json({
@@ -145,14 +160,13 @@ export const register = async (req, res) => {
       }
     }
 
-    const user = new User({
+    const user = await User.create({
       email: normalizedEmail,
       password,
       name: name.trim(),
       is_admin: isAdmin,
+      role: isAdmin ? "admin" : "user",
     });
-
-    await user.save();
 
     /* ===== Telegram Notification ===== */
 

@@ -1,20 +1,12 @@
 // src/components/layout/Header.tsx
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, User, ShoppingBag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { useCart } from "@/lib/cart";
 import manakuLogo from "@/assets/manaku_logo.png";
-
-interface CartItem {
-  id: string;
-  slug: string;
-  name: string;
-  price: number;
-  image: string;
-  quantity: number;
-}
 
 const navigation = [
   { name: "Showcase", key: "navigation.showcase", href: "/showcase" },
@@ -24,57 +16,13 @@ const navigation = [
   { name: "Contact", key: "navigation.contact", href: "/contact" },
 ];
 
-// Cart hook with fallback
-const useCart = () => {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-
-  useEffect(() => {
-    const loadCart = () => {
-      try {
-        const cartJson = localStorage.getItem("cart") || "[]";
-        const cart = JSON.parse(cartJson);
-        setCartItems(Array.isArray(cart) ? cart : []);
-      } catch {
-        setCartItems([]);
-      }
-    };
-
-    loadCart();
-
-    // Listen for storage changes from other tabs/windows
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "cart") {
-        loadCart();
-      }
-    };
-
-    // Listen for custom events from same tab
-    const handleCartUpdate = () => {
-      loadCart();
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    window.addEventListener("cartUpdated", handleCartUpdate);
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener("cartUpdated", handleCartUpdate);
-    };
-  }, []);
-
-  return { items: cartItems };
-};
-
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const location = useLocation();
   const { language, setLanguage, t } = useLanguage();
-  const { items: cartItems } = useCart();
-
-  // Calculate unique item count
-  const cartCount = cartItems?.length || 0;
+  const { count: cartCount } = useCart();
   const isWhiteHeaderAtTop =
     !isScrolled &&
     (location.pathname === "/showcase" || location.pathname === "/about");
@@ -240,21 +188,36 @@ export function Header() {
                   </Link>
                 </motion.div>
 
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 10 }}
-                  className="cart-badge"
-                >
-                  {cartCount}
-                </motion.span>
+                {cartCount > 0 && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 10 }}
+                    className="cart-badge"
+                  >
+                    {cartCount}
+                  </motion.span>
+                )}
               </div>
             </div>
           </div>
 
+          {/* Mobile: cart is always one tap away */}
+          <Link
+            to="/cart"
+            className={cn("header-mobile-cart lg:hidden", isWhiteHeaderAtTop && "is-inverse")}
+            aria-label={t("header.cart")}
+          >
+            <ShoppingBag className="w-6 h-6" />
+            {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+          </Link>
+
           {/* Mobile Menu Button */}
           <button
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? t("header.closeMenu") : t("header.openMenu")}
+            aria-expanded={isOpen}
             className={cn(
               "hamburger",
               isWhiteHeaderAtTop && "hamburger-inverse",
@@ -338,7 +301,7 @@ export function Header() {
                     >
                       <ShoppingBag className="w-6 h-6" />
                     </Link>
-                    <span className="cart-badge">{cartCount}</span>
+                    {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
                   </div>
                 </div>
               </motion.div>

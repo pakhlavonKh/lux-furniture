@@ -1,97 +1,105 @@
-// App.tsx
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
-const App = () => (
-  <LanguageProvider>
-    <AppWithLanguage />
-  </LanguageProvider>
-);
-
-export default App;
-import { Helmet, HelmetProvider } from "react-helmet-async";
-// import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+// src/App.tsx
+import type { ComponentType } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-
-// ScrollToTop component to handle scroll on route change
-function ScrollToTop() {
-  const location = useLocation();
-  const { pathname, search } = location;
-
-  // Scroll to top whenever pathname or search params change
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname, search]);
-
-  return null;
-}
-
+import {
+  createBrowserRouter,
+  Outlet,
+  RouterProvider,
+  ScrollRestoration,
+  isRouteErrorResponse,
+  useRouteError,
+  type RouteObject,
+} from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import Index from "./pages/Index";
 import Catalog from "./pages/Catalog";
-import Collections from "./pages/Collections";
-import CollectionDetail from "./pages/CollectionDetail";
-import Product from "./pages/Product";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import Admin from "./pages/Admin";
-import Cart from "./pages/Cart";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Account from "./pages/Account/AccountPage";
-import Profile from "./pages/Profile/ProfilePage";
-import OrderDetailsPage from "./pages/Profile/OrderDetailsPage";
-import CheckoutPage from "./pages/Checkout/CheckoutPage";
-import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { refetchOnWindowFocus: false },
+  },
+});
 
-function AppWithLanguage() {
-  const { language, t } = useLanguage();
+/** Route modules are loaded on demand; the current page stays visible while they load. */
+const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
+  Component: (await load()).default,
+});
 
-  // Dynamic, multilingual title
-  const titles = {
-    uz: "Manaku | Premium mebel kolleksiyasi",
-    en: "Manaku | Premium Furniture Collection",
-    ru: "Manaku | Премиальная коллекция мебели"
-  };
-  const title = titles[language] || titles.en;
+function RootLayout() {
+  // Page titles/meta are set per page by <SEO />; the default title lives in index.html.
+  return (
+    <>
+      {/* Scrolls to top on navigation, restores the position on Back/Forward. */}
+      <ScrollRestoration />
+      <Outlet />
+    </>
+  );
+}
+
+function RouteError() {
+  const error = useRouteError();
+  const { t } = useLanguage();
+  // After a new deploy, an old tab may request chunks that no longer exist.
+  const isChunkError =
+    error instanceof Error && /dynamically imported module|Importing a module script failed|Loading chunk/i.test(error.message);
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   return (
-    <HelmetProvider>
-      <Helmet>
-        <title>{title}</title>
-      </Helmet>
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem" }}>
+      <div style={{ textAlign: "center", maxWidth: "28rem" }}>
+        <p style={{ fontSize: "1.25rem", marginBottom: "1.5rem" }}>
+          {notFound ? t("errors.notFound") : t("errors.generic")}
+        </p>
+        <button
+          type="button"
+          className="btn-luxury"
+          onClick={() => (isChunkError ? window.location.reload() : window.location.assign("/"))}
+        >
+          {isChunkError ? t("common.retry") : t("errors.goHome")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const routes: RouteObject[] = [
+  {
+    element: <RootLayout />,
+    errorElement: <RouteError />,
+    children: [
+      { path: "/", element: <Catalog /> },
+      { path: "/showcase", lazy: page(() => import("./pages/Index")) },
+      { path: "/collections", lazy: page(() => import("./pages/Collections")) },
+      { path: "/collections/:slug", lazy: page(() => import("./pages/CollectionDetail")) },
+      { path: "/product/:slug", lazy: page(() => import("./pages/Product")) },
+      { path: "/about", lazy: page(() => import("./pages/About")) },
+      { path: "/contact", lazy: page(() => import("./pages/Contact")) },
+      { path: "/cart", lazy: page(() => import("./pages/Cart")) },
+      { path: "/login", lazy: page(() => import("./pages/Login")) },
+      { path: "/signup", lazy: page(() => import("./pages/Signup")) },
+      { path: "/account", lazy: page(() => import("./pages/Account/AccountPage")) },
+      { path: "/profile", lazy: page(() => import("./pages/Profile/ProfilePage")) },
+      { path: "/profile/orders/:id", lazy: page(() => import("./pages/Profile/OrderDetailsPage")) },
+      { path: "/checkout", lazy: page(() => import("./pages/Checkout/CheckoutPage")) },
+      { path: "/admin", lazy: page(() => import("./pages/Admin")) },
+      { path: "*", lazy: page(() => import("./pages/NotFound")) },
+    ],
+  },
+];
+
+const router = createBrowserRouter(routes);
+
+export default function App() {
+  return (
+    <LanguageProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          {/* <Toaster /> */}
-          <Sonner />
-          <BrowserRouter>
-            <ScrollToTop />
-            <Routes>
-              <Route path="/" element={<Catalog />} />
-              <Route path="/showcase" element={<Index />} />
-              <Route path="/collections" element={<Collections />} />
-              <Route path="/collections/:slug" element={<CollectionDetail />} />
-              <Route path="/product/:slug" element={<Product />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/account" element={<Account />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/profile/orders/:id" element={<OrderDetailsPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
+          <Toaster richColors closeButton />
+          <RouterProvider router={router} />
         </TooltipProvider>
       </QueryClientProvider>
-    </HelmetProvider>
+    </LanguageProvider>
   );
 }

@@ -1,4 +1,15 @@
+import crypto from 'crypto';
 import CryptoJS from 'crypto-js';
+
+/**
+ * Constant-time string comparison. Returns false for missing values.
+ */
+export const safe_equal = (a, b) => {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+};
 
 /**
  * Generate HMAC SHA256 signature
@@ -12,7 +23,7 @@ export const generate_signature = (data, secret_key) => {
  */
 export const verify_signature = (data, signature, secret_key) => {
   const expected_signature = generate_signature(data, secret_key);
-  return expected_signature === signature;
+  return safe_equal(expected_signature, signature);
 };
 
 /**

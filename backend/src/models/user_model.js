@@ -11,31 +11,74 @@ export const comparePassword = async (plainPassword, hashedPassword) => {
   return bcrypt.compare(plainPassword, hashedPassword);
 };
 
+export function stripPassword(user) {
+  if (!user) return user;
+  const safe = { ...user };
+  delete safe.password;
+  return safe;
+}
+
+class UserDocument {
+  constructor(data) {
+    Object.assign(this, withMongoId(data));
+  }
+
+  comparePassword(pwd) {
+    return comparePassword(pwd, this.password);
+  }
+
+  async save() {
+    const updated = await prisma.user.update({
+      where: { id: this.id },
+      data: {
+        name: this.name,
+        phone: this.phone ?? null,
+        address: this.address ?? null,
+        role: this.role,
+        is_admin: Boolean(this.is_admin),
+        is_email_verified: Boolean(this.is_email_verified),
+        is_phone_verified: Boolean(this.is_phone_verified),
+        last_login_at: this.last_login_at ?? null,
+      },
+    });
+    Object.assign(this, withMongoId(updated));
+    return this;
+  }
+}
+
+function normalizeWhere(where = {}) {
+  const normalized = { ...where };
+  if (normalized._id !== undefined) {
+    normalized.id = normalized._id;
+    delete normalized._id;
+  }
+  return normalized;
+}
+
 const User = {
   findUnique: async (args) => {
     const user = await prisma.user.findUnique(args);
     return withMongoId(user);
   },
+
   findFirst: async (args) => {
     const user = await prisma.user.findFirst(args);
     return withMongoId(user);
   },
+
   findOne: async (where) => {
-    const user = await prisma.user.findFirst({ where });
+    const user = await prisma.user.findFirst({ where: normalizeWhere(where) });
     if (!user) return null;
-    return {
-      ...withMongoId(user),
-      comparePassword: (pwd) => comparePassword(pwd, user.password),
-    };
+    return new UserDocument(user);
   },
+
   findById: async (id) => {
+    if (!id) return null;
     const user = await prisma.user.findUnique({ where: { id } });
     if (!user) return null;
-    return {
-      ...withMongoId(user),
-      comparePassword: (pwd) => comparePassword(pwd, user.password),
-    };
+    return new UserDocument(user);
   },
+
   create: async (data) => {
     const hashedPassword = await hashPassword(data.password);
     const user = await prisma.user.create({
@@ -44,31 +87,44 @@ const User = {
         password: hashedPassword,
       },
     });
-    return withMongoId(user);
+    return new UserDocument(user);
   },
+
   update: async (args) => {
     const user = await prisma.user.update(args);
     return withMongoId(user);
   },
+
   findByIdAndUpdate: async (id, data) => {
-    if (data.password) {
-      data.password = await hashPassword(data.password);
+    const existing = await prisma.user.findUnique({ where: { id } });
+    if (!existing) return null;
+
+    const updateData = { ...data };
+    if (updateData.password) {
+      updateData.password = await hashPassword(updateData.password);
     }
     const user = await prisma.user.update({
       where: { id },
-      data,
+      data: updateData,
     });
-    return withMongoId(user);
+    return new UserDocument(user);
   },
+
   find: async (where = {}) => {
-    const users = await prisma.user.findMany({ where });
+    const users = await prisma.user.findMany({ where: normalizeWhere(where) });
     return withMongoId(users);
   },
+
   count: async (where = {}) => {
-    return prisma.user.count({ where });
+    return prisma.user.count({ where: normalizeWhere(where) });
   },
+
+  countDocuments: async (where = {}) => {
+    return prisma.user.count({ where: normalizeWhere(where) });
+  },
+
   deleteMany: async (where = {}) => {
-    return prisma.user.deleteMany({ where });
+    return prisma.user.deleteMany({ where: normalizeWhere(where) });
   },
 };
 

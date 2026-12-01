@@ -2,21 +2,22 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import * as payment_controller from '../controllers/payment_controller.js';
-import { authenticate_token } from '../middleware/auth.js';
+import { authenticate_token, authorize_admin } from '../middleware/auth.js';
 import { handle_validation_errors } from '../middleware/validation.js';
 
 const router = Router();
 
-// Create payment (authenticated)
+// Online payment methods that are switched on and configured (public)
+router.get('/methods', payment_controller.get_available_methods);
+
+// Create payment (authenticated). The amount is read from the order on the server.
 router.post(
   '/create',
   authenticate_token,
   [
-    body('amount').isFloat({ min: 0.01 }),
     body('order_id').trim().notEmpty(),
     body('method').isIn(['payme', 'click', 'uzum']),
-    body('return_url').isURL(),
-    body('description').optional().trim(),
+    body('return_url').isURL({ require_tld: false }),
     body('phone').optional().trim(),
   ],
   handle_validation_errors,
@@ -29,10 +30,11 @@ router.get('/status', authenticate_token, payment_controller.get_payment_status)
 // Get user payments (authenticated)
 router.get('/list', authenticate_token, payment_controller.get_user_payments);
 
-// Refund payment (authenticated)
+// Refund payment (admins only: a customer must not be able to refund themselves)
 router.post(
   '/refund',
   authenticate_token,
+  authorize_admin,
   [body('payment_id').trim().notEmpty()],
   handle_validation_errors,
   payment_controller.refund_payment
@@ -49,8 +51,5 @@ router.post('/uzum/create', payment_controller.uzum_create_webhook);
 router.post('/uzum/confirm', payment_controller.uzum_confirm_webhook);
 router.post('/uzum/reverse', payment_controller.uzum_reverse_webhook);
 router.post('/uzum/status', payment_controller.uzum_status_webhook);
-
-// Legacy UZUM callback endpoint
-router.post('/uzum/callback', payment_controller.uzum_callback);
 
 export default router;

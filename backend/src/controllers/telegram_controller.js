@@ -1,6 +1,6 @@
 // backend/src/controllers/telegram_controller.js
-import User from '../models/user_model.js';
-import Order from '../models/order.model.js';
+import crypto from 'crypto';
+import prisma, { withMongoId } from '../config/prisma.js';
 import telegramService from '../services/telegram_service.js';
 
 const PAGE_SIZE = 10;
@@ -28,21 +28,16 @@ const buildStatistics = async () => {
     pendingOrders,
     revenueResult,
   ] = await Promise.all([
-    User.countDocuments(),
-    User.countDocuments({ createdAt: { $gte: since24h } }),
-    Order.countDocuments(),
-    Order.countDocuments({ createdAt: { $gte: since24h } }),
-    Order.countDocuments({ paymentStatus: 'paid' }),
-    Order.countDocuments({ paymentStatus: 'pending' }),
-    Order.aggregate([
-      { $match: { paymentStatus: 'paid' } },
-      {
-        $group: {
-          _id: null,
-          totalRevenue: { $sum: '$grandTotal' },
-        },
-      },
-    ]),
+    prisma.user.count(),
+    prisma.user.count({ where: { createdAt: { gte: since24h } } }),
+    prisma.order.count(),
+    prisma.order.count({ where: { createdAt: { gte: since24h } } }),
+    prisma.order.count({ where: { paymentStatus: 'paid' } }),
+    prisma.order.count({ where: { paymentStatus: 'pending' } }),
+    prisma.order.aggregate({
+      where: { paymentStatus: 'paid' },
+      _sum: { grandTotal: true },
+    }),
   ]);
 
   return {
@@ -52,27 +47,35 @@ const buildStatistics = async () => {
     newOrders24h,
     paidOrders,
     pendingOrders,
-    totalRevenue: revenueResult[0]?.totalRevenue || 0,
+    totalRevenue: revenueResult._sum?.grandTotal || 0,
     currency: 'UZS',
   };
 };
 
 const buildUsersPage = async (page) => {
   const safePage = getPageNumber(page);
-  const totalUsers = await User.countDocuments();
+  const totalUsers = await prisma.user.count();
   const totalPages = Math.max(1, Math.ceil(totalUsers / PAGE_SIZE));
   const currentPage = Math.min(safePage, totalPages);
   const skip = (currentPage - 1) * PAGE_SIZE;
 
-  const users = await User.find()
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(PAGE_SIZE)
-    .select('name email phone role is_admin createdAt')
-    .lean();
+  const users = await prisma.user.findMany({
+    orderBy: { createdAt: 'desc' },
+    skip,
+    take: PAGE_SIZE,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      role: true,
+      is_admin: true,
+      createdAt: true,
+    },
+  });
 
   return {
-    users,
+    users: withMongoId(users),
     page: currentPage,
     totalPages,
     totalUsers,
@@ -81,21 +84,38 @@ const buildUsersPage = async (page) => {
 
 const buildOrdersPage = async (page) => {
   const safePage = getPageNumber(page);
-  const totalOrders = await Order.countDocuments();
+  const totalOrders = await prisma.order.count();
   const totalPages = Math.max(1, Math.ceil(totalOrders / PAGE_SIZE));
   const currentPage = Math.min(safePage, totalPages);
   const skip = (currentPage - 1) * PAGE_SIZE;
 
-  const orders = await Order.find()
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(PAGE_SIZE)
-    .populate('user', 'name email')
-    .select('orderNumber grandTotal currency paymentStatus orderStatus createdAt user')
-    .lean();
+  const orders = await prisma.order.findMany({
+    orderBy: { createdAt: 'desc' },
+    skip,
+    take: PAGE_SIZE,
+    select: {
+      id: true,
+      orderNumber: true,
+      grandTotal: true,
+      currency: true,
+      paymentStatus: true,
+      orderStatus: true,
+      createdAt: true,
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+  });
 
   return {
-    orders,
+    orders: orders.map((o) => ({
+      ...withMongoId(o),
+      user: o.user ? withMongoId(o.user) : null,
+    })),
     page: currentPage,
     totalPages,
     totalOrders,
@@ -279,7 +299,7 @@ export const setupTelegramWebhook = async (req, res) => {
     }
 
     const result = await telegramService.setWebhook(webhookUrl, {
-      secret_token: req.body.secretToken || process.env.TELEGRAM_WEBHOOK_SECRET,
+      secret_token: process.env.TELEGRAM_WEBHOOK_SECRET || undefined,
       drop_pending_updates: req.body.dropPendingUpdates === true,
     });
 
@@ -323,11 +343,47 @@ export const removeTelegramWebhook = async (req, res) => {
 };
 
 /**
+ * Chats allowed to use bot commands: the admin group plus optional extra chat ids
+ * (TELEGRAM_ADMIN_CHAT_IDS, comma-separated). Everyone else is ignored, otherwise
+ * anyone who finds the bot could read the customer list with /users.
+ */
+const getAdminChatIds = () =>
+  new Set(
+    [process.env.TELEGRAM_GROUP_CHAT_ID, ...(process.env.TELEGRAM_ADMIN_CHAT_IDS || '').split(',')]
+      .map((id) => String(id || '').trim())
+      .filter(Boolean)
+  );
+
+const isValidWebhookSecret = (req) => {
+  const expected = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (!expected) {
+    // Without a secret we cannot authenticate Telegram; the chat allowlist below
+    // still keeps data inside the admin chats. Production must set the secret.
+    return process.env.NODE_ENV !== 'production';
+  }
+  const received = Buffer.from(String(req.headers['x-telegram-bot-api-secret-token'] || ''));
+  const wanted = Buffer.from(expected);
+  return received.length === wanted.length && crypto.timingSafeEqual(received, wanted);
+};
+
+/**
  * Telegram webhook receiver for commands and inline buttons
  */
 export const handleTelegramWebhook = async (req, res) => {
   try {
+    if (!isValidWebhookSecret(req)) {
+      return res.status(401).json({ success: false });
+    }
+
     const update = req.body || {};
+    const chatId = String(
+      update.message?.chat?.id ?? update.callback_query?.message?.chat?.id ?? ''
+    );
+
+    if (!chatId || !getAdminChatIds().has(chatId)) {
+      // Acknowledge so Telegram does not retry, but do nothing.
+      return res.status(200).json({ success: true });
+    }
 
     if (update.message?.text) {
       await handleCommand(update.message);

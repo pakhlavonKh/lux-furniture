@@ -1,22 +1,17 @@
 // backend/src/controllers/discount_controller.js
 import Discount from "../models/discount.model.js";
+import { activeDiscountFilter } from "../services/discount.service.js";
 
 /* ===========================
    GET ALL DISCOUNTS
 =========================== */
 export const getAllDiscounts = async (req, res) => {
   try {
+    // "active" means "applies right now" (flag + date window), the same rule checkout uses,
+    // so the storefront never shows a discount that the order will not get.
     const activeOnly = req.query.active === "true";
-
-    const filter = activeOnly ? { isActive: true } : {};
+    const filter = activeOnly ? activeDiscountFilter() : {};
     const discounts = await Discount.find(filter);
-
-    console.log("📦 GET ALL DISCOUNTS DEBUG:");
-    console.log("  - Active only:", activeOnly);
-    console.log("  - Total discounts:", discounts.length);
-    discounts.forEach((d, i) => {
-      console.log(`  - Discount ${i}: "${d.title?.en}" - productIds:`, d.productIds);
-    });
 
     res.status(200).json({
       success: true,
@@ -67,12 +62,6 @@ export const createDiscount = async (req, res) => {
   try {
     const { title, description, percentage, productIds, image, isActive, startDate, endDate, order } = req.body;
 
-    console.log("🔍 CREATE DISCOUNT - RECEIVED DATA:");
-    console.log("  - Percentage:", percentage, "Type:", typeof percentage);
-    console.log("  - ProductIds:", productIds, "Is Array:", Array.isArray(productIds));
-    console.log("  - IsActive:", isActive, "Type:", typeof isActive);
-
-    // Validation
     if (percentage === undefined || percentage === null) {
       return res.status(400).json({
         success: false,
@@ -106,8 +95,6 @@ export const createDiscount = async (req, res) => {
       endDate,
       order,
     });
-
-    console.log("✅ DISCOUNT SAVED:", discount._id || discount.id);
 
     res.status(201).json({
       success: true,
@@ -162,8 +149,6 @@ export const getDiscountForProduct = async (req, res) => {
   try {
     const { productId } = req.params;
     const now = new Date();
-
-    // Use Prisma-compatible findForProduct method
     const discount = await Discount.findForProduct(productId, now);
 
     res.status(200).json({

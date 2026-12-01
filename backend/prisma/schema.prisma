@@ -44,9 +44,10 @@ model Product {
   category           String
   subcategory        String?
   collections        Json     @default("[]") // Array of strings e.g. ["premium", "living-room"]
-  ikpu               String
-  packageNumber      String
-  basePrice          Float
+  ikpu               String   @default("")
+  packageNumber      String   @default("")
+  catalogOrder       Int      @default(100000)
+  basePrice          Float    @default(0)
   vatPercent         Float    @default(12)
   totalStock         Int      @default(0)
   availability       String   @default("in_stock") // in_stock, preorder, made_to_order
@@ -73,6 +74,7 @@ model Product {
   @@index([category, isActive])
   @@index([availability, isActive])
   @@index([isFeatured, isActive])
+  @@index([catalogOrder])
   @@index([createdAt])
   @@map("products")
 }
@@ -105,7 +107,7 @@ model Order {
   discountAmount  Float    @default(0)
   grandTotal      Float
   currency        String   @default("UZS")
-  paymentMethod   String   // payme, click, uzum
+  paymentMethod   String   // manual, payme, click, uzum
   paymentStatus   String   @default("pending") // pending, paid, failed, refunded
   orderStatus     String   @default("created") // created, confirmed, in_production, ready, shipped, delivered, cancelled
   deliveryAddress Json     // { fullName, phone, city, address }
@@ -157,7 +159,7 @@ model Discount {
   productIds  Json      @default("[]") // Array of string IDs
   image       Json?     // { url, public_id, alt }
   isActive    Boolean   @default(true)
-  startDate   DateTime  @default(now())
+  startDate   DateTime? @default(now())
   endDate     DateTime?
   order       Int       @default(0)
   createdAt   DateTime  @default(now())

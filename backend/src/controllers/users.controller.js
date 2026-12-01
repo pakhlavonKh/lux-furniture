@@ -1,18 +1,17 @@
 // backend/src/controllers/users.controller.js
-import User from "../models/user_model.js";
+import User, { stripPassword } from "../models/user_model.js";
 
 export const getMe = async (req, res, next) => {
   try {
-    if (!req.user?._id) {
+    const userId = req.user?._id || req.user?.id;
+    if (!userId) {
       return res.status(401).json({
         success: false,
         message: "Unauthorized",
       });
     }
 
-    const user = await User.findById(req.user._id)
-      .select("-password")
-      .lean();
+    const user = stripPassword(await User.findById(userId));
 
     if (!user) {
       return res.status(404).json({
@@ -32,7 +31,8 @@ export const getMe = async (req, res, next) => {
 
 export const updateMe = async (req, res, next) => {
   try {
-    if (!req.user?._id) {
+    const userId = req.user?._id || req.user?.id;
+    if (!userId) {
       return res.status(401).json({
         success: false,
         message: "Unauthorized",
@@ -55,11 +55,7 @@ export const updateMe = async (req, res, next) => {
       updates.address = address.trim();
     }
 
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      updates,
-      { new: true, runValidators: true }
-    ).select("-password");
+    const updatedUser = stripPassword(await User.findByIdAndUpdate(userId, updates));
 
     return res.status(200).json({
       success: true,

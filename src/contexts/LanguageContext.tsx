@@ -1,17 +1,20 @@
-import { useState, useEffect } from "react";
-import { LanguageContext } from "./LanguageContextType";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { LanguageContext, type TranslateVars } from "./LanguageContextType";
+import { interpolate } from "@/lib/format";
 import enTranslations from "@/locales/en.json";
 import ruTranslations from "@/locales/ru.json";
 import uzTranslations from "@/locales/uz.json";
 
 export type Language = "en" | "ru" | "uz";
 
-type TranslationsType = typeof enTranslations;
+// Locales are plain nested dictionaries; their shapes differ slightly (keys still
+// missing in some languages fall back to the key itself).
+type TranslationsType = Record<string, unknown>;
 
 const translations: Record<Language, TranslationsType> = {
-  en: enTranslations,
-  ru: ruTranslations,
-  uz: uzTranslations,
+  en: enTranslations as TranslationsType,
+  ru: ruTranslations as TranslationsType,
+  uz: uzTranslations as TranslationsType,
 };
 
 export function getTranslations(language: Language): TranslationsType {
@@ -24,11 +27,11 @@ export function getNestedTranslation(
   defaultValue: string = key
 ): string {
   const keys = key.split(".");
-  let value: any = translations;
+  let value: unknown = translations;
 
   for (const k of keys) {
     if (value && typeof value === "object" && k in value) {
-      value = value[k];
+      value = (value as Record<string, unknown>)[k];
     } else {
       return defaultValue;
     }
@@ -41,8 +44,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => {
     // Get language from localStorage, browser language, or default to "en"
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("language") as Language | null;
-      if (saved) return saved;
+      const saved = localStorage.getItem("language");
+      if (saved === "en" || saved === "ru" || saved === "uz") return saved;
 
       // Auto-detect from browser language with Uzbek priority
       const browserLang = navigator.language.toLowerCase();
@@ -66,13 +69,18 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, [language]);
 
-  const t = (key: string): string => {
-    const translations = getTranslations(language);
-    return getNestedTranslation(translations, key, key);
-  };
+  const t = useCallback(
+    (key: string, vars?: TranslateVars): string => {
+      const text = getNestedTranslation(getTranslations(language), key, key);
+      return vars ? interpolate(text, vars) : text;
+    },
+    [language]
+  );
+
+  const value = useMemo(() => ({ language, setLanguage, t }), [language, t]);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

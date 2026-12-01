@@ -3,7 +3,7 @@ import { config } from '../../config/config.js';
 import { PAYMENT_STATUS } from '../../models/payment_model.js';
 import { generate_signature } from '../../utils/encryption.js';
 import { generate_transaction_id } from '../../utils/crypto.js';
-import { Payment } from '../../models/payment_model.js';
+import { safe_equal } from '../../utils/encryption.js';
 
 class PaymePaymentService {
   constructor() {
@@ -21,40 +21,43 @@ class PaymePaymentService {
   }
 
   /**
+   * True only when every credential this template needs is present.
+   */
+  isConfigured() {
+    return Boolean(this.rpc_url && this.merchant_id && this.username && this.password);
+  }
+
+  /**
    * Make JSON-RPC 2.0 request
    */
   async rpc_call(method, params) {
-    try {
-      // Create Basic Auth header
-      const credentials = Buffer.from(`${this.username}:${this.password}`).toString('base64');
+    // Create Basic Auth header
+    const credentials = Buffer.from(`${this.username}:${this.password}`).toString('base64');
 
-      const payload = {
-        jsonrpc: '2.0',
-        method,
-        params: {
-          ...params,
-          time: Date.now(),
-        },
-        id: this.request_id++,
-      };
+    const payload = {
+      jsonrpc: '2.0',
+      method,
+      params: {
+        ...params,
+        time: Date.now(),
+      },
+      id: this.request_id++,
+    };
 
-      const response = await axios.post(this.rpc_url, payload, {
-        headers: {
-          Authorization: `Basic ${credentials}`,
-          'Content-Type': 'application/json',
-        },
-      });
+    const response = await axios.post(this.rpc_url, payload, {
+      headers: {
+        Authorization: `Basic ${credentials}`,
+        'Content-Type': 'application/json',
+      },
+    });
 
-      if (response.data.error) {
-        throw new Error(
-          `RPC Error: ${response.data.error.message} (Code: ${response.data.error.code})`
-        );
-      }
-
-      return response.data.result;
-    } catch (error) {
-      throw error;
+    if (response.data.error) {
+      throw new Error(
+        `RPC Error: ${response.data.error.message} (Code: ${response.data.error.code})`
+      );
     }
+
+    return response.data.result;
   }
 
   /**
@@ -62,8 +65,6 @@ class PaymePaymentService {
    */
   async create_payment(amount, order_id, description, return_url, phone) {
     try {
-      const transaction_id = generate_transaction_id();
-
       // Call CheckTransaction RPC method to verify
       const check_result = await this.rpc_call('CheckTransaction', {
         account: {
@@ -137,6 +138,10 @@ class PaymePaymentService {
    */
   async process_callback(callback_data) {
     try {
+      if (!this.isConfigured()) {
+        throw new Error('Payme is not configured');
+      }
+
       const { transaction_id, amount, account } = callback_data;
 
       // Verify credentials in callback body
@@ -149,7 +154,7 @@ class PaymePaymentService {
         this.password
       );
 
-      if (expected_hash !== callback_data.signature) {
+      if (!safe_equal(expected_hash, callback_data.signature)) {
         throw new Error('Invalid callback signature');
       }
 

@@ -1,86 +1,112 @@
 // src/lib/api.ts
 
-// In dev, use empty string so requests go through the Vite proxy.
-// In production, use the full API URL.
-const API_URL = import.meta.env.DEV
+/**
+ * Base URL of the backend.
+ * - dev: "" so requests go through the Vite proxy (vite.config.ts).
+ * - prod: VITE_API_URL (e.g. https://api.example.uz). When it is not set the site
+ *   calls its own origin, which works with a reverse proxy such as the Netlify
+ *   `/api/*` redirect described in README. It must never fall back to localhost:
+ *   a phone cannot reach the developer's machine.
+ */
+export const API_URL = import.meta.env.DEV
   ? ""
-  : (import.meta.env.VITE_API_URL || "http://localhost:5001");
+  : String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
-/* ===========================
-   GENERATE IDEMPOTENCY KEY
-=========================== */
+/** Error thrown by apiFetch. status 0 means the server could not be reached. */
+export class ApiError extends Error {
+  status: number;
+  code?: string;
 
-function generateIdempotencyKey(): string {
-  return crypto.randomUUID();
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+
+  /** True when the backend is down/unreachable rather than rejecting the request. */
+  get isUnavailable(): boolean {
+    return this.status === 0 || this.status >= 500;
+  }
+}
+
+/**
+ * Turns an image URL stored in the database into something the browser can load.
+ * Uploaded files are stored as "/uploads/<file>" and are served by the backend,
+ * not by the site's host.
+ */
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url) return "";
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  if (url.startsWith("/uploads/")) return `${API_URL}${url}`;
+  return url;
+}
+
+/** crypto.randomUUID exists only in secure contexts (not on http://192.168.x.x). */
+function randomId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
 /* ===========================
-   API FETCH (PRODUCTION SAFE)
+   API FETCH
 =========================== */
 
 export async function apiFetch<T = unknown>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-
   const token = localStorage.getItem("authToken");
-
-  const isFormData =
-    options.body instanceof FormData;
+  const isFormData = options.body instanceof FormData;
 
   const headers: Record<string, string> = {
-    ...(isFormData
-      ? {}
-      : { "Content-Type": "application/json" }),
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options.headers as Record<string, string> || {}),
+    ...((options.headers as Record<string, string>) || {}),
   };
 
-  /* ===========================
-     ADD IDEMPOTENCY FOR CHECKOUT
-  ============================ */
-
-  if (endpoint.includes("/checkout") || endpoint.includes("/payments/create")) {
-    headers["Idempotency-Key"] = generateIdempotencyKey();
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      credentials: "include",
+      headers,
+    });
+  } catch {
+    // Offline, DNS failure, CORS rejection or the backend is not running.
+    throw new ApiError("Server is unreachable", 0);
   }
-
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    credentials: "include",
-    headers,
-  });
 
   if (response.status === 204) {
     return {} as T;
   }
 
-  const contentType =
-    response.headers.get("content-type");
-
-  const data =
-    contentType?.includes("application/json")
-      ? await response.json()
-      : null;
+  const contentType = response.headers.get("content-type") || "";
+  const data = contentType.includes("application/json")
+    ? await response.json().catch(() => null)
+    : null;
 
   if (!response.ok) {
-    // Handle unauthorized - clear auth and redirect
     if (response.status === 401) {
       localStorage.removeItem("authToken");
       localStorage.removeItem("adminUser");
       localStorage.removeItem("user");
-      // Dispatch custom event so admin panel can listen and redirect
+      // The admin panel listens for this to redirect to login.
       window.dispatchEvent(new CustomEvent("unauthorized"));
     }
-
-    console.error("❌ API Error:", {
-      endpoint,
-      status: response.status,
-      statusText: response.statusText,
-      data,
-    });
-    throw new Error(
-      data?.message || `API request failed: ${response.statusText}`
+    throw new ApiError(
+      data?.message || `Request failed (${response.status})`,
+      response.status,
+      data?.code
     );
+  }
+
+  if (data === null) {
+    // A 200 with HTML usually means the request hit the static host (SPA fallback)
+    // instead of the API, i.e. VITE_API_URL / the /api proxy is not configured.
+    throw new ApiError("Unexpected response from server", 0);
   }
 
   return data as T;
@@ -482,4 +508,58 @@ export async function getOrderById(id: string): Promise<Order> {
     `/api/orders/${encodeURIComponent(id)}`
   );
   return response.data;
+}
+
+/* ===========================
+   CHECKOUT
+=========================== */
+
+export interface CheckoutItemInput {
+  productId: string;
+  variantSku: string;
+  quantity: number;
+}
+
+/** "manual" = the order is confirmed by a manager, no online payment. */
+export type PaymentMethod = "manual" | "payme" | "click" | "uzum";
+
+export async function createOrder(input: {
+  items: CheckoutItemInput[];
+  paymentMethod: PaymentMethod;
+  comment?: string;
+}): Promise<Order> {
+  const response = await apiFetch<{ success: boolean; order: Order }>("/api/checkout", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return response.order;
+}
+
+export async function getOnlinePaymentMethods(): Promise<PaymentMethod[]> {
+  const response = await apiFetch<{ success: boolean; data: PaymentMethod[] }>(
+    "/api/payments/methods"
+  );
+  return response.data || [];
+}
+
+export async function startOnlinePayment(input: {
+  orderId: string;
+  method: PaymentMethod;
+  returnUrl: string;
+  phone?: string;
+}): Promise<string | undefined> {
+  const response = await apiFetch<{
+    success: boolean;
+    data: { payment_url?: string; paymentUrl?: string };
+  }>("/api/payments/create", {
+    method: "POST",
+    headers: { "Idempotency-Key": randomId() },
+    body: JSON.stringify({
+      order_id: input.orderId,
+      method: input.method,
+      return_url: input.returnUrl,
+      phone: input.phone || "",
+    }),
+  });
+  return response.data?.payment_url || response.data?.paymentUrl;
 }

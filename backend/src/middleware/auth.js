@@ -2,7 +2,7 @@
 
 import jwt from "jsonwebtoken";
 import { config } from "../config/config.js";
-import User from "../models/user_model.js";
+import User, { stripPassword } from "../models/user_model.js";
 
 /* ===========================
    STRICT AUTH (REQUIRED)
@@ -37,7 +37,7 @@ export const authenticate_token = async (req, res, next) => {
       });
     }
 
-    const user = await User.findById(userId).select("-password");
+    const user = stripPassword(await User.findById(userId));
 
     if (!user) {
       return res.status(401).json({
@@ -47,7 +47,7 @@ export const authenticate_token = async (req, res, next) => {
     }
 
     req.user = user;
-    req.user_id = user._id;
+    req.user_id = user._id || user.id;
 
     next();
   } catch (error) {
@@ -92,11 +92,11 @@ export const optional_auth = async (req, res, next) => {
       return next();
     }
 
-    const user = await User.findById(userId).select("-password");
+    const user = stripPassword(await User.findById(userId));
 
     if (user) {
       req.user = user;
-      req.user_id = user._id;
+      req.user_id = user._id || user.id;
     }
 
     next();

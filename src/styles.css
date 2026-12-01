@@ -301,8 +301,14 @@ a img:hover {
 .container-collections {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 5rem;
+  /* 5rem on every side left ~230px for content on a phone */
+  padding: 3rem 1rem;
+}
 
+@media (min-width: 768px) {
+  .container-collections {
+    padding: 5rem;
+  }
 }
 
 @media (min-width: 768px) {
@@ -3944,69 +3950,59 @@ header.header-white-top .hamburger.hamburger-inverse .hamburger-x {
   color: hsl(var(--foreground));
 }
 
-.variant-options--colors {
+.variant-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.625rem;
-  align-items: center;
+  gap: 0.75rem;
 }
 
-/* ── Color circle button ── */
-.variant-color-circle {
-  position: relative;
+.variant-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  background: transparent;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid hsl(var(--border));
+  border-radius: 0.375rem;
+  background-color: transparent;
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.2s ease;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  min-width: fit-content;
 }
 
-.variant-color-circle:hover {
-  border-color: hsl(var(--primary) / 0.4);
-}
-
-.variant-color-circle.selected {
+.variant-button:hover {
   border-color: hsl(var(--primary));
-  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.2);
+  background-color: hsl(var(--primary) / 0.05);
 }
 
-.variant-color-circle--disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+.variant-button.selected {
+  border-color: hsl(var(--primary));
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 600;
 }
 
-.variant-color-circle__swatch {
-  display: block;
-  width: 1.375rem;
-  height: 1.375rem;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  transition: transform 0.15s ease;
+.variant-color .color-swatch {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  border: 1px solid rgba(0, 0, 0, 0.2);
 }
 
-.variant-color-circle:hover .variant-color-circle__swatch {
-  transform: scale(1.08);
+.variant-color .color-name {
+  font-size: 0.75rem;
 }
 
-.variant-color-circle__check {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  color: #fff;
-  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.5));
-  pointer-events: none;
+.variant-button.variant-color {
+  padding: 0.5rem 0.75rem;
+}
+
+.variant-button.variant-size {
+  min-width: 2.5rem;
 }
 
 .product-thumbnails-container {
@@ -4546,6 +4542,107 @@ header.header-white-top .hamburger.hamburger-inverse .hamburger-x {
   border-radius: 20px;
   pointer-events: none;
 }
+/* ===== MOBILE FIXES (2026-12 audit) ===== */
+
+/* Entrance animations translate elements sideways (x: ±20–30px) before they come
+   into view; without clipping that made the whole page scroll horizontally on phones.
+   `clip` (unlike `hidden`) does not create a scroll container, so sticky still works. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Cart icon next to the burger on phones/tablets. */
+.header-mobile-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: auto;
+  margin-right: 0.25rem;
+  color: hsl(var(--foreground));
+}
+
+.header-mobile-cart.is-inverse {
+  color: #fff;
+}
+
+.header-mobile-cart .cart-badge {
+  top: 0;
+  right: -2px;
+  min-width: 20px;
+  height: 20px;
+  font-size: 11px;
+  background-color: hsl(var(--primary));
+  color: #fff;
+}
+
+@media (min-width: 1024px) {
+  .header-mobile-cart {
+    display: none;
+  }
+}
+
+/* The Google Maps iframe has width="600": keep it inside the screen. */
+.map-wrapper {
+  width: 100%;
+  max-width: 100%;
+}
+
+.map-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Utilities used in JSX that had no definition (Tailwind is not installed). */
+.col-span-full {
+  grid-column: 1 / -1;
+}
+
+.max-w-md {
+  max-width: 28rem;
+}
+
+.max-w-3xl {
+  max-width: 48rem;
+}
+
+.mr-2 {
+  margin-right: 0.5rem;
+}
+
+.ml-3 {
+  margin-left: 0.75rem;
+}
+
+.w-16 {
+  width: 4rem;
+}
+
+.h-16 {
+  height: 4rem;
+}
+
+.border-none {
+  border: none;
+}
+
+.whitespace-pre-wrap {
+  white-space: pre-wrap;
+}
+
+.resize-none {
+  resize: none;
+}
+
+@media (min-width: 1024px) {
+  .lg\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 
 /* ============= BASKET ADDED TOAST (PRIMARY BACKGROUND) ============= */
 .toast-basket-primary,
@@ -4570,6 +4667,11 @@ header.header-white-top .hamburger.hamburger-inverse .hamburger-x {
 .toast-basket-primary [data-icon] svg {
   color: hsl(var(--primary-foreground)) !important;
   stroke: hsl(var(--primary-foreground)) !important;
+}
+
+.toast-basket-primary [data-button] {
+  background-color: hsl(var(--primary-foreground)) !important;
+  color: hsl(var(--primary)) !important;
 }
 
 .toast-basket-primary [data-close-button] {
@@ -4746,4 +4848,3 @@ header.header-white-top .hamburger.hamburger-inverse .hamburger-x {
 .auth-modal-back-btn:hover {
   color: #3f3f46;
 }
-

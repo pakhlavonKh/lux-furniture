@@ -9,7 +9,11 @@
   },
   "header": {
     "search": "Qidirish",
-    "pressEnter": "Qidirish uchun Enter bosing yoki yopish uchun Esc"
+    "pressEnter": "Qidirish uchun Enter bosing yoki yopish uchun Esc",
+    "account": "Shaxsiy kabinet",
+    "cart": "Savat",
+    "openMenu": "Menyuni ochish",
+    "closeMenu": "Menyuni yopish"
   },
   "breadcrumb": {
     "home": "Bosh sahifa",
@@ -23,7 +27,7 @@
     "children": "Bolalar mebellari",
     "industrial": "Sanoat mebellari",
     "accessories": "Ichki aksessuarlar",
-    "home": "Домашняя мебель"
+    "home": "Uy mebellari"
   },
   "subcategories": {
     "Wardrobes": "Savatlar",
@@ -57,25 +61,25 @@
     "Mirrors": "Aynalar",
     "Wall Decor": "Devor bezagi",
     "Vases": "Kulgunlar",
-    "office-desks": "Столы",
-    "office-side-cabinets": "Приставные тумбы",
-    "office-conference-tables": "Столы для переговоров",
-    "office-coffee-tables": "Кофейные и журнальные столики",
-    "office-mobile-cabinets": "Мобильные тумбы",
-    "office-credenzas": "Греденции",
-    "office-document-cabinets": "Шкафы для документов",
-    "office-wardrobes": "Шкафы для одежды",
-    "office-accessories": "Аксессуары",
-    "office-screens": "Настольные экраны и перегородки",
-    "office-reception": "Стойки ресепшен",
-    "office-sets": "Готовые комплекты мебели",
-    "home-beds": "Кровати",
-    "home-desks": "Столы",
-    "home-side-cabinets": "Приставные тумбы",
-    "home-chests": "Комоды",
-    "home-wardrobes": "Шкафы для одежды",
-    "home-accessories": "Аксессуары",
-    "kitchen-document-cabinets": "Шкафы для документов"
+    "office-desks": "Stollar",
+    "office-side-cabinets": "Yon tumbalar",
+    "office-conference-tables": "Muzokara stollari",
+    "office-coffee-tables": "Kofe va jurnal stolchalari",
+    "office-mobile-cabinets": "Mobil tumbalar",
+    "office-credenzas": "Kredensalar",
+    "office-document-cabinets": "Hujjatlar uchun shkaflar",
+    "office-wardrobes": "Kiyim shkaflari",
+    "office-accessories": "Aksessuarlar",
+    "office-screens": "Stol ekranlari va to'siqlar",
+    "office-reception": "Resepshn stoykalari",
+    "office-sets": "Tayyor mebel to'plamlari",
+    "home-beds": "Karavotlar",
+    "home-desks": "Stollar",
+    "home-side-cabinets": "Yon tumbalar",
+    "home-chests": "Komodlar",
+    "home-wardrobes": "Kiyim shkaflari",
+    "home-accessories": "Aksessuarlar",
+    "kitchen-document-cabinets": "Oshxona shkaflari"
   },
   "index": {
     "searchPlaceholder": "Mebel, kolleksiya yoki uslublarni qidiring...",
@@ -252,7 +256,14 @@
           "care": "Yumshoq matkali bilan muntazam tozalang. Zarur bo'lganda lampochkilarni almashtiring. Suv bilan urinishidan saqlanib qoling."
         }
       }
-    }
+    },
+    "title": "Savat",
+    "remove": "O'chirish",
+    "decrease": "Miqdorni kamaytirish",
+    "increase": "Miqdorni oshirish",
+    "unavailable": "Bu mahsulotni hozir onlayn buyurtma qilib bo'lmaydi",
+    "vatIncluded": "Shu jumladan QQS 12%",
+    "removeUnavailable": "Davom etish uchun mavjud bo'lmagan mahsulotlarni o'chiring"
   },
   "hero": {
     "discover": "Kashf etish",
@@ -2047,7 +2058,10 @@
     "cta": "O'zingizning mukammal narsasini ochib ko'ring",
     "ctaDesc": "Har bir kolleksiya o'ziga xos hikoya gapiraydi. O'zingizning stilingizni aks ettiruvchi narsalarni topish uchun bizning tanlanmalarni ko'rish.",
     "viewFullCatalog": "To'liq katalogni ko'rish",
-    "products": "mahsulotlar"
+    "products": "mahsulotlar",
+    "notFound": "Kolleksiya topilmadi",
+    "backToCollections": "Barcha kolleksiyalar",
+    "productsCount": "Mahsulotlar: {count}"
   },
   "about": {
     "seo": {
@@ -2117,7 +2131,13 @@
       "title": "Katalog | Manaku Mebel",
       "description": "Mebel kategoriyalarini ko'rib chiqing"
     },
-    "allProducts": "Barcha mahsulotlar"
+    "allProducts": "Barcha mahsulotlar",
+    "loadError": "Katalogni yuklab bo'lmadi. Internet aloqasini tekshiring va qayta urinib ko'ring.",
+    "productsCount": "Mahsulotlar: {count}",
+    "showProducts": "Mahsulotlarni ko'rsatish",
+    "sortDefault": "Standart",
+    "allInCategory": "Kategoriyadagi barcha mahsulotlar",
+    "subcategory": "Turi"
   },
   "contact": {
     "seo": {
@@ -2159,7 +2179,10 @@
     "hoursWeekdays": "Dushanba – Juma: 10:00 – 20:00",
     "hoursSaturday": "Shanba: 10:00 – 19:00",
     "hoursSunday": "Yakshanba: oldindan yozilish orqali",
-    "map": "Interaktiv xarita"
+    "map": "Interaktiv xarita",
+    "requestSubject": "Narx so'rovi: {name}",
+    "requestMessage": "Assalomu alaykum! «{name}» ({url}) narxi va tayyorlash muddatini aytib bera olasizmi?",
+    "sendFailed": "Xabarni yuborib bo'lmadi. Bizga qo'ng'iroq qiling yoki keyinroq urinib ko'ring."
   },
   "login": {
     "seo": {
@@ -2243,7 +2266,24 @@
     "orderHistory": "Buyurtmalar tarixi",
     "trackOrders": "Buyurtmalarni kuzatib boring va boshqaring",
     "order": "Buyurtma",
-    "noOrders": "Sizda hali buyurtmalar yo'q"
+    "noOrders": "Sizda hali buyurtmalar yo'q",
+    "noOrdersDescription": "Sizning buyurtmalaringiz birinchi xariddan keyin shu yerda ko'rinadi",
+    "completed": "Yakunlangan",
+    "pending": "Kutilmoqda",
+    "processing": "Qayta ishlash",
+    "cancelled": "Bekor qilindi",
+    "viewBasket": "Savatni ko'rish",
+    "profileUpdated": "Profil yangilandi",
+    "profileUpdateMessage": "Sizning profilingiz muvaffaqiyatli yangilandi.",
+    "updateFailed": "Yangilash muvaffaq bo'lmadi",
+    "somethingWentWrong": "Biror xatolik yuz berdi.",
+    "logoutTitle": "Siz chiqib ketdingiz",
+    "logoutDesc": "Siz muvaffaqiyatli chiqib kettingiz.",
+    "profileDetails": "Profil tafsilotlari",
+    "keepUpdated": "Sizning ma'lumotlaringizni yangilashtirib turing",
+    "saving": "Saqlanmoqda...",
+    "saveChanges": "O'zgarishlarni saqlash",
+    "logout": "Chiqish"
   },
   "checkout": {
     "title": "Pul to'lash",
@@ -2290,7 +2330,17 @@
     "pending": "Kutilmoqda",
     "processing": "Qayta ishlash",
     "cancelled": "Bekor qilindi",
-    "viewBasket": "Savatni ko'rish"
+    "viewBasket": "Savatni ko'rish",
+    "placeOrder": "Buyurtma berish",
+    "placing": "Buyurtma rasmiylashtirilmoqda…",
+    "manualNote": "Buyurtmadan so'ng menejer buyurtma, to'lov va yetkazib berishni tasdiqlash uchun sizga qo'ng'iroq qiladi.",
+    "orderPlacedTitle": "Rahmat! {number} raqamli buyurtma qabul qilindi",
+    "orderPlacedText": "Menejer tez orada {phone} raqami orqali siz bilan bog'lanadi.",
+    "viewOrder": "Buyurtmani ko'rish",
+    "payOnline": "Onlayn to'lash",
+    "failed": "Buyurtma berib bo'lmadi",
+    "summary": "Buyurtmangiz",
+    "recipient": "Qabul qiluvchi"
   },
   "discounts": {
     "specialOffers": "Maxsus takliflar",
@@ -2459,6 +2509,106 @@
   "errors": {
     "notFound": "Sahifa topilmadi",
     "notFoundDesc": "Siz izlayotgan sahifa mavjud emas",
-    "goHome": "Uyga boring"
+    "goHome": "Bosh sahifaga",
+    "codes": {
+      "PRICE_ON_REQUEST": "Mahsulotlardan birining narxi hali yo'q. Uni savatdan o'chiring yoki narxini so'rang.",
+      "OUT_OF_STOCK": "Ba'zi mahsulotlar kerakli miqdorda mavjud emas.",
+      "PRODUCT_UNAVAILABLE": "Ba'zi mahsulotlar endi mavjud emas. Savatni yangilang.",
+      "VARIANT_UNAVAILABLE": "Ba'zi mahsulotlar endi mavjud emas. Savatni yangilang.",
+      "MISSING_PHONE": "Profilda telefon raqamingizni kiriting.",
+      "MISSING_ADDRESS": "Profilda yetkazib berish manzilini kiriting.",
+      "METHOD_UNAVAILABLE": "Bu to'lov usuli mavjud emas.",
+      "EMPTY_CART": "Savat bo'sh."
+    },
+    "network": "Server bilan aloqa yo'q. Keyinroq urinib ko'ring.",
+    "generic": "Nimadir xato ketdi. Qayta urinib ko'ring."
+  },
+  "common": {
+    "priceOnRequest": "Narxi so'rov bo'yicha",
+    "priceFrom": "{price}dan",
+    "retry": "Qayta urinish",
+    "loading": "Yuklanmoqda…",
+    "series": "Seriya",
+    "close": "Yopish"
+  },
+  "product": {
+    "notFound": "Mahsulot topilmadi",
+    "notFoundText": "Ehtimol, u katalogdan olib tashlangan.",
+    "backToCatalog": "Katalogga qaytish",
+    "options": "Variantlar",
+    "quantity": "Miqdori",
+    "addToCart": "Savatga qo'shish",
+    "addedToCart": "Mahsulot savatga qo'shildi",
+    "goToCart": "Savatga o'tish",
+    "requestPrice": "Narxini bilish",
+    "requestPriceNote": "So'rov qoldiring — menejer narx va tayyorlash muddatini aytadi.",
+    "orderOffline": "Onlayn buyurtma vaqtincha mavjud emas. Biz bilan bog'laning — buyurtma berishga yordam beramiz.",
+    "call": "Qo'ng'iroq qilish",
+    "description": "Tavsif",
+    "vatIncluded": "QQS bilan",
+    "madeToOrder": "Buyurtma asosida tayyorlanadi",
+    "inStock": "Mavjud",
+    "photoAlt": "{name}, rasm {index}",
+    "prevPhoto": "Oldingi rasm",
+    "nextPhoto": "Keyingi rasm"
+  },
+  "profile": {
+    "welcome": "Xush kelibsiz, {name}",
+    "subtitle": "Buyurtmalaringiz va yetkazib berish ma'lumotlari",
+    "myOrders": "Buyurtmalarim",
+    "myProfile": "Mening profilim",
+    "editDetails": "Ma'lumotlarni o'zgartirish",
+    "noOrders": "Sizda hali buyurtmalar yo'q",
+    "goToCatalog": "Katalogga o'tish",
+    "viewOrder": "Buyurtmani ko'rish",
+    "orderAgain": "Qayta buyurtma",
+    "orderAgainDone": "Mahsulotlar savatga qo'shildi",
+    "orderAgainFailed": "Bu mahsulotlarni onlayn qayta buyurtma qilib bo'lmaydi",
+    "deliveryDetails": "Yetkazib berish ma'lumotlari",
+    "phone": "Telefon",
+    "phonePlaceholder": "+998 90 123 45 67",
+    "phoneInvalid": "Telefon raqamini kiriting, masalan +998 90 123 45 67",
+    "city": "Shahar",
+    "district": "Tuman",
+    "street": "Ko'cha, uy, xonadon",
+    "addressComment": "Mo'ljal yoki izoh (ixtiyoriy)",
+    "noAddress": "Yetkazib berish manzili ko'rsatilmagan",
+    "noPhone": "Telefon raqami ko'rsatilmagan",
+    "edit": "O'zgartirish",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda…",
+    "cancel": "Bekor qilish",
+    "saved": "Ma'lumotlar saqlandi",
+    "saveFailed": "Saqlab bo'lmadi",
+    "support": "Buyurtma bo'yicha savollar?",
+    "callSupport": "Bizga qo'ng'iroq qiling",
+    "loadFailed": "Profilni yuklab bo'lmadi"
+  },
+  "orders": {
+    "order": "Buyurtma {number}",
+    "loadFailed": "Buyurtmani yuklab bo'lmadi",
+    "placedOn": "Rasmiylashtirilgan sana: {date}",
+    "statusTitle": "Holati",
+    "items": "Buyurtma tarkibi",
+    "qty": "Soni: {count}",
+    "summary": "Jami",
+    "total": "Jami summa",
+    "payment": "To'lov",
+    "paymentManual": "Menejer tasdiqlaganda",
+    "statuses": {
+      "created": "Buyurtma qabul qilindi",
+      "confirmed": "Tasdiqlandi",
+      "in_production": "Ishlab chiqarilmoqda",
+      "ready": "Tayyor",
+      "shipped": "Yo'lda",
+      "delivered": "Yetkazildi",
+      "cancelled": "Bekor qilindi"
+    },
+    "paymentStatuses": {
+      "pending": "To'lov kutilmoqda",
+      "paid": "To'langan",
+      "failed": "To'lov amalga oshmadi",
+      "refunded": "Qaytarildi"
+    }
   }
 }

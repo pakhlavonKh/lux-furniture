@@ -16,9 +16,30 @@ export const PAYMENT_METHOD = {
   UZUM: "uzum",
 };
 
+function normalizeWhere(filter = {}) {
+  const where = {};
+  if (filter._id !== undefined) where.id = filter._id;
+  if (filter.id !== undefined) where.id = filter.id;
+  if (filter.user || filter.userId) where.userId = filter.user || filter.userId;
+  if (filter.order || filter.orderId) where.orderId = filter.order || filter.orderId;
+  if (filter.status !== undefined) where.status = filter.status;
+  if (filter.method !== undefined) where.method = filter.method;
+  if (filter.idempotency_key !== undefined) where.idempotency_key = filter.idempotency_key;
+  if (filter.transaction_id !== undefined) where.transaction_id = filter.transaction_id;
+  return where;
+}
+
+function attachAliases(row) {
+  const mapped = withMongoId(row);
+  if (!mapped) return mapped;
+  if (mapped.userId && mapped.user === undefined) mapped.user = mapped.userId;
+  if (mapped.orderId && mapped.order === undefined) mapped.order = mapped.orderId;
+  return mapped;
+}
+
 class PaymentDocument {
   constructor(data) {
-    Object.assign(this, withMongoId(data));
+    Object.assign(this, attachAliases(data));
   }
 
   isCompleted() {
@@ -42,7 +63,7 @@ class PaymentDocument {
         provider_payload: this.provider_payload,
       },
     });
-    Object.assign(this, withMongoId(updated));
+    Object.assign(this, attachAliases(updated));
     return this;
   }
 }
@@ -81,35 +102,33 @@ export const Payment = {
   },
 
   findOne: async (where) => {
-    const payment = await prisma.payment.findFirst({ where });
+    const payment = await prisma.payment.findFirst({ where: normalizeWhere(where) });
     if (!payment) return null;
     return new PaymentDocument(payment);
   },
 
   find: async (filter = {}) => {
-    const where = {};
-    if (filter.user || filter.userId) {
-      where.userId = filter.user || filter.userId;
-    }
-    if (filter.order || filter.orderId) {
-      where.orderId = filter.order || filter.orderId;
-    }
-    if (filter.status) where.status = filter.status;
-    if (filter.method) where.method = filter.method;
-
     const payments = await prisma.payment.findMany({
-      where,
+      where: normalizeWhere(filter),
       orderBy: { createdAt: "desc" },
     });
-    return withMongoId(payments.map((p) => new PaymentDocument(p)));
+    return payments.map((p) => new PaymentDocument(p));
   },
 
   findByIdAndUpdate: async (id, updates) => {
+    const existing = await prisma.payment.findUnique({ where: { id } });
+    if (!existing) return null;
+
     const data = { ...updates };
-    if (
-      data.status === PAYMENT_STATUS.COMPLETED &&
-      !data.completed_at
-    ) {
+    if (data.user) {
+      data.userId = data.user;
+      delete data.user;
+    }
+    if (data.order) {
+      data.orderId = data.order;
+      delete data.order;
+    }
+    if (data.status === PAYMENT_STATUS.COMPLETED && !data.completed_at) {
       data.completed_at = new Date();
     }
     const payment = await prisma.payment.update({
@@ -120,14 +139,19 @@ export const Payment = {
   },
 
   findOneAndUpdate: async (where, updates) => {
-    const existing = await prisma.payment.findFirst({ where });
+    const existing = await prisma.payment.findFirst({ where: normalizeWhere(where) });
     if (!existing) return null;
 
     const data = { ...updates };
-    if (
-      data.status === PAYMENT_STATUS.COMPLETED &&
-      !data.completed_at
-    ) {
+    if (data.user) {
+      data.userId = data.user;
+      delete data.user;
+    }
+    if (data.order) {
+      data.orderId = data.order;
+      delete data.order;
+    }
+    if (data.status === PAYMENT_STATUS.COMPLETED && !data.completed_at) {
       data.completed_at = new Date();
     }
 
@@ -139,11 +163,11 @@ export const Payment = {
   },
 
   count: async (where = {}) => {
-    return prisma.payment.count({ where });
+    return prisma.payment.count({ where: normalizeWhere(where) });
   },
 
   deleteMany: async (where = {}) => {
-    return prisma.payment.deleteMany({ where });
+    return prisma.payment.deleteMany({ where: normalizeWhere(where) });
   },
 };
 

@@ -1,6 +1,6 @@
 // backend/src/controllers/products.controller.js
-import prisma, { withMongoId } from "../config/prisma.js";
-import Product from "../models/product.model.js";
+import prisma, { isValidId, withMongoId } from "../config/prisma.js";
+import Product, { stripInternalProductFields } from "../models/product.model.js";
 
 /* ===========================
    GET ALL PRODUCTS
@@ -8,29 +8,30 @@ import Product from "../models/product.model.js";
 export const getAllProducts = async (req, res) => {
   try {
     const { category, collection, active, featured, search } = req.query;
+    const isAdmin = Boolean(req.user?.is_admin);
     const where = {};
 
-    if (active === "true") where.isActive = true;
-    if (active === "false") where.isActive = false;
+    // Shoppers only ever see active products; admins can list everything.
+    if (!isAdmin || active === "true") where.isActive = true;
+    if (isAdmin && active === "false") where.isActive = false;
     if (featured === "true") where.isFeatured = true;
-    if (category) where.category = category;
+    if (typeof category === "string" && category) where.category = category;
 
     let products = await prisma.product.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      // Stable catalog order: as listed in the catalog source, newest admin additions last.
+      orderBy: [{ catalogOrder: "asc" }, { createdAt: "asc" }],
     });
 
-    // Filter by collection if requested
-    if (collection) {
+    if (typeof collection === "string" && collection) {
       products = products.filter((p) => {
         const colList = Array.isArray(p.collections) ? p.collections : [];
         return colList.includes(collection);
       });
     }
 
-    // Filter by search query if requested
-    if (search) {
-      const q = search.toLowerCase();
+    if (typeof search === "string" && search.trim()) {
+      const q = search.trim().slice(0, 100).toLowerCase();
       products = products.filter((p) => {
         const n = p.name || {};
         const d = p.description || {};
@@ -46,9 +47,10 @@ export const getAllProducts = async (req, res) => {
       });
     }
 
+    const mapped = withMongoId(products);
     res.status(200).json({
       success: true,
-      data: withMongoId(products),
+      data: isAdmin ? mapped : mapped.map(stripInternalProductFields),
     });
   } catch (error) {
     res.status(500).json({
@@ -64,7 +66,15 @@ export const getAllProducts = async (req, res) => {
 =========================== */
 export const getProductById = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    if (!isValidId(req.params.id)) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
+    const isAdmin = Boolean(req.user?.is_admin);
+    const product = await Product.findOne({
+      id: req.params.id,
+      ...(isAdmin ? {} : { isActive: true }),
+    });
 
     if (!product) {
       return res.status(404).json({
@@ -75,7 +85,7 @@ export const getProductById = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      data: product,
+      data: isAdmin ? product : stripInternalProductFields(product),
     });
   } catch (error) {
     res.status(500).json({
@@ -91,7 +101,11 @@ export const getProductById = async (req, res) => {
 =========================== */
 export const getProductBySlug = async (req, res) => {
   try {
-    const product = await Product.findOne({ slug: req.params.slug });
+    const isAdmin = Boolean(req.user?.is_admin);
+    const product = await Product.findOne({
+      slug: String(req.params.slug).toLowerCase(),
+      ...(isAdmin ? {} : { isActive: true }),
+    });
 
     if (!product) {
       return res.status(404).json({
@@ -102,7 +116,7 @@ export const getProductBySlug = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      data: product,
+      data: isAdmin ? product : stripInternalProductFields(product),
     });
   } catch (error) {
     res.status(500).json({
@@ -140,28 +154,15 @@ export const createProduct = async (req, res) => {
       });
     }
 
-    if (!slug || !category || basePrice === undefined || !images || !variants) {
+    if (!slug || !category || basePrice === undefined || !Array.isArray(variants) || variants.length === 0) {
       return res.status(400).json({
         success: false,
-        message: "Slug, category, basePrice, images, and variants are required",
+        message: "Slug, category, basePrice and at least one variant are required",
       });
     }
 
-    if (!ikpu || !ikpu.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "IKPU (Product Classification) is required",
-      });
-    }
-
-    if (!packageNumber || !packageNumber.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "Package Number is required",
-      });
-    }
-
-    const existing = await Product.findOne({ slug });
+    const normalizedSlug = String(slug).toLowerCase().trim();
+    const existing = await Product.findOne({ slug: normalizedSlug });
     if (existing) {
       return res.status(409).json({
         success: false,
@@ -170,25 +171,31 @@ export const createProduct = async (req, res) => {
     }
 
     const product = await Product.create({
-      name, slug: slug.toLowerCase().trim(), description, shortDescription,
-      category, subcategory, collections: collections || [],
-      ikpu: ikpu.trim(), packageNumber: packageNumber.trim(),
+      name,
+      slug: normalizedSlug,
+      description,
+      shortDescription,
+      category,
+      subcategory,
+      collections: collections || [],
+      ikpu: String(ikpu || "").trim(),
+      packageNumber: String(packageNumber || "").trim(),
+      images: Array.isArray(images) ? images : [],
       basePrice: Number(basePrice),
       vatPercent: vatPercent !== undefined ? Number(vatPercent) : 12,
       availability: availability || "in_stock",
-      images: images || [],
-      variants: variants || [],
-      materials: materials || null,
-      dimensions: dimensions || null,
+      variants,
+      materials,
+      dimensions,
       weight: weight ? Number(weight) : null,
-      shippingClass: shippingClass || null,
+      shippingClass,
       productionTimeDays: productionTimeDays ? Number(productionTimeDays) : null,
       warrantyMonths: warrantyMonths ? Number(warrantyMonths) : null,
       assemblyAvailable: Boolean(assemblyAvailable),
       assemblyPrice: assemblyPrice ? Number(assemblyPrice) : 0,
       assemblyTimeDays: assemblyTimeDays ? Number(assemblyTimeDays) : null,
       customizable: Boolean(customizable),
-      seo: seo || null,
+      seo,
       isFeatured: Boolean(isFeatured),
       isActive: isActive !== undefined ? Boolean(isActive) : true,
     });
@@ -210,14 +217,37 @@ export const createProduct = async (req, res) => {
 /* ===========================
    UPDATE PRODUCT
 =========================== */
+const EDITABLE_FIELDS = [
+  "name", "slug", "description", "shortDescription",
+  "category", "subcategory", "collections",
+  "ikpu", "packageNumber",
+  "basePrice", "vatPercent", "availability",
+  "images", "variants",
+  "materials", "dimensions", "weight", "shippingClass",
+  "productionTimeDays", "warrantyMonths",
+  "assemblyAvailable", "assemblyPrice", "assemblyTimeDays",
+  "customizable", "seo", "isFeatured", "isActive",
+];
+
+const pickProductFields = (body) =>
+  Object.fromEntries(
+    Object.entries(body || {}).filter(([key]) => EDITABLE_FIELDS.includes(key))
+  );
+
 export const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const updates = { ...req.body };
+    if (!isValidId(id)) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
 
-    // If slug is being changed, check uniqueness
+    const updates = pickProductFields(req.body);
+    if (Array.isArray(updates.variants)) {
+      updates.totalStock = updates.variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+    }
+
     if (updates.slug) {
-      updates.slug = updates.slug.toLowerCase().trim();
+      updates.slug = String(updates.slug).toLowerCase().trim();
       const existing = await Product.findOne({ slug: updates.slug });
       if (existing && existing.id !== id && existing._id !== id) {
         return res.status(409).json({
@@ -229,11 +259,11 @@ export const updateProduct = async (req, res) => {
 
     if (updates.basePrice !== undefined) updates.basePrice = Number(updates.basePrice);
     if (updates.vatPercent !== undefined) updates.vatPercent = Number(updates.vatPercent);
-    if (updates.weight !== undefined) updates.weight = Number(updates.weight);
-    if (updates.productionTimeDays !== undefined) updates.productionTimeDays = Number(updates.productionTimeDays);
-    if (updates.warrantyMonths !== undefined) updates.warrantyMonths = Number(updates.warrantyMonths);
+    if (updates.weight !== undefined) updates.weight = updates.weight === null || updates.weight === "" ? null : Number(updates.weight);
+    if (updates.productionTimeDays !== undefined) updates.productionTimeDays = updates.productionTimeDays === null || updates.productionTimeDays === "" ? null : Number(updates.productionTimeDays);
+    if (updates.warrantyMonths !== undefined) updates.warrantyMonths = updates.warrantyMonths === null || updates.warrantyMonths === "" ? null : Number(updates.warrantyMonths);
     if (updates.assemblyPrice !== undefined) updates.assemblyPrice = Number(updates.assemblyPrice);
-    if (updates.assemblyTimeDays !== undefined) updates.assemblyTimeDays = Number(updates.assemblyTimeDays);
+    if (updates.assemblyTimeDays !== undefined) updates.assemblyTimeDays = updates.assemblyTimeDays === null || updates.assemblyTimeDays === "" ? null : Number(updates.assemblyTimeDays);
 
     const product = await Product.findByIdAndUpdate(id, updates);
 
@@ -263,6 +293,10 @@ export const updateProduct = async (req, res) => {
 =========================== */
 export const deleteProduct = async (req, res) => {
   try {
+    if (!isValidId(req.params.id)) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
     const product = await Product.findByIdAndDelete(req.params.id);
 
     if (!product) {
@@ -292,9 +326,13 @@ export const deleteProduct = async (req, res) => {
 export const updateVariantStock = async (req, res) => {
   try {
     const { id, sku } = req.params;
+    if (!isValidId(id)) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
     const { stock } = req.body;
 
-    if (stock === undefined || stock < 0) {
+    if (stock === undefined || Number(stock) < 0 || Number.isNaN(Number(stock))) {
       return res.status(400).json({
         success: false,
         message: "Valid stock value is required",

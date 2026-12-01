@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { config } from '../../config/config.js';
 import { PAYMENT_STATUS } from '../../models/payment_model.js';
-import { generate_md5_hash } from '../../utils/encryption.js';
+import { generate_md5_hash, safe_equal } from '../../utils/encryption.js';
 import { generate_transaction_id } from '../../utils/crypto.js';
 
 class ClickPaymentService {
@@ -15,6 +15,13 @@ class ClickPaymentService {
     if (!this.service_id || !this.secret_key) {
       console.warn('CLICK payment system not configured');
     }
+  }
+
+  /**
+   * True only when every credential this template needs is present.
+   */
+  isConfigured() {
+    return Boolean(this.api_url && this.service_id && this.secret_key);
   }
 
   /**
@@ -46,11 +53,16 @@ class ClickPaymentService {
    * Process callback from CLICK
    */
   async process_callback(callback_data) {
+    // Without a secret the signature below is computable by anyone ("undefined" key).
+    if (!this.isConfigured()) {
+      throw new Error('CLICK is not configured');
+    }
+
     // Verify signature
     const sign_string = `${callback_data.click_trans_id}${this.secret_key}${callback_data.merchant_trans_id}${callback_data.amount}`;
     const expected_sign = generate_md5_hash(sign_string);
 
-    if (expected_sign !== callback_data.sign_string) {
+    if (!safe_equal(expected_sign, callback_data.sign_string)) {
       throw new Error('Invalid callback signature');
     }
 

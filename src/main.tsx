@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
+// Global styles first so that page/component stylesheets imported by App can override them.
 import "./styles.css";
+import App from "./App.tsx";
 
 createRoot(document.getElementById("root")!).render(<App />);

@@ -42,15 +42,15 @@ import collectionRoutes from "./routes/collection.routes.js";
 import productsRoutes from "./routes/products.routes.js";
 
 import { error_handler } from "./middleware/error_handler.js";
-import { request_logger } from "./middleware/request_logger.js";
+import { config } from "./config/config.js";
 
 /* ==============================
    SERVER CONFIG
 ============================== */
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const NODE_ENV = process.env.NODE_ENV || "development";
+const PORT = config.PORT;
+const NODE_ENV = config.NODE_ENV;
 
 /* ==============================
    TRUST PROXY (production)
@@ -88,56 +88,90 @@ if (NODE_ENV === "production") {
 app.use(compression());
 
 /* ==============================
-   RATE LIMIT (ANTI BOT / DDOS)
-============================== */
-
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: NODE_ENV === "production" ? 200 : 1000,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: (req) => req.originalUrl.startsWith("/api/telegram/webhook"),
-});
-
-app.use("/api", apiLimiter);
-
-/* ==============================
    CORS
 ============================== */
 
+// Production origins come from CORS_ORIGINS (comma-separated), e.g.
+// "https://lux-furniture-demo.netlify.app,https://manaku.uz".
 const allowedOrigins = [
-  process.env.FRONTEND_URL || "http://localhost:5173",
+  ...config.CORS_ORIGINS,
   "http://localhost:8080",
-  process.env.FRONTEND_URL_PROD || "https://lux-furniture.com",
-  /https:\/\/.*\.lux-furniture\.com/i,
+  "http://localhost:5173",
 ];
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow all localhost ports in development
+      // Requests without Origin: same-origin, curl, server-to-server (payment providers).
+      if (!origin) return callback(null, true);
+      // Allow any localhost port in development.
       if (
         NODE_ENV !== "production" &&
-        typeof origin === "string" &&
         /^http:\/\/(localhost|127\.0\.0\.1):\d+$/i.test(origin)
       ) {
         return callback(null, true);
       }
-      if (
-        !origin ||
-        allowedOrigins.some((allowed) =>
-          allowed instanceof RegExp
-            ? allowed.test(origin)
-            : allowed === origin
-        )
-      ) {
+      if (allowedOrigins.includes(origin) || /^https:\/\/[a-z0-9-]+\.lux-furniture\.com$/i.test(origin)) {
         return callback(null, true);
       }
-      return callback(new Error("Not allowed by CORS"));
+      // Respond without CORS headers instead of throwing: the browser blocks the
+      // request, and the server does not log a 500 for every foreign origin.
+      return callback(null, false);
     },
     credentials: true,
   })
 );
+
+/* ==============================
+   RATE LIMIT (ANTI BOT / DDOS)
+============================== */
+
+// Mobile carriers in Uzbekistan put many subscribers behind one public IP (CGNAT),
+// so read limits must be generous; writes and auth are limited much harder.
+const isProd = NODE_ENV === "production";
+
+const readLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProd ? 3000 : 100000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => req.method !== "GET",
+});
+
+const writeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProd ? 300 : 100000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  // Payment providers and Telegram must never be throttled.
+  skip: (req) =>
+    req.method === "GET" ||
+    req.method === "OPTIONS" ||
+    req.originalUrl.startsWith("/api/telegram/webhook") ||
+    /^\/api\/payments\/(payme|click|uzum)\//.test(req.originalUrl),
+});
+
+// Only failed attempts count, so a shared IP does not lock out honest users.
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProd ? 30 : 100000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: { success: false, message: "Too many attempts, try again later" },
+});
+
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProd ? 10 : 100000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many messages, try again later" },
+});
+
+app.use("/api", readLimiter, writeLimiter);
+app.use(["/api/auth/login", "/api/auth/register"], authLimiter);
+app.use("/api/telegram/contact", contactLimiter);
 
 /* ==============================
    CORE MIDDLEWARE
@@ -147,7 +181,6 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 app.use(morgan(NODE_ENV === "production" ? "combined" : "dev"));
-app.use(request_logger);
 
 /* ==============================
    STATIC FILES (UPLOADS) - CORS FOR IMAGES
@@ -194,7 +227,7 @@ app.use(
         jpeg: "image/jpeg",
         png: "image/png",
         gif: "image/gif",
-        svg: "image/svg+xml",
+        avif: "image/avif",
       };
       const mimeType = contentTypes[ext?.toLowerCase()] || "application/octet-stream";
       res.set("Content-Type", mimeType);
@@ -257,13 +290,10 @@ const start_server = async () => {
     await connectDB();
 
     const server = app.listen(PORT, () => {
-      console.log(`
-  Server Started            
-  Environment: ${NODE_ENV.padEnd(43)}
-  Port: ${String(PORT).padEnd(51)}
-  URL: http://localhost:${String(PORT).padEnd(38)}
-  Database: PostgreSQL (Prisma)                                   
-      `);
+      console.log(`Server started: env=${NODE_ENV} port=${PORT}`);
+      if (NODE_ENV === "production" && !process.env.CORS_ORIGINS) {
+        console.warn(`CORS_ORIGINS is not set; allowing defaults: ${config.CORS_ORIGINS.join(", ")}`);
+      }
     });
 
     /* ==============================

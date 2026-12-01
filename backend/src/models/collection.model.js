@@ -36,6 +36,9 @@ const Collection = {
   },
 
   findByIdAndUpdate: async (id, data) => {
+    const existing = await prisma.collection.findUnique({ where: { id } });
+    if (!existing) return null;
+
     const updateData = { ...data };
     if (updateData.name) {
       updateData.name = updateData.name.toLowerCase().trim();
@@ -48,6 +51,9 @@ const Collection = {
   },
 
   findByIdAndDelete: async (id) => {
+    const existing = await prisma.collection.findUnique({ where: { id } });
+    if (!existing) return null;
+
     const collection = await prisma.collection.delete({
       where: { id },
     });

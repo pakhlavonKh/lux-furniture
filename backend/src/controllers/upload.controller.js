@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { v4 as uuidv4 } from "uuid";
+import { ALLOWED_IMAGE_TYPES } from "../middleware/upload.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,8 +26,8 @@ export const uploadImages = async (req, res) => {
     }
 
     const results = files.map((file) => {
-      // Generate unique filename
-      const uniqueName = `${uuidv4()}-${Date.now()}${path.extname(file.originalname)}`;
+      // The extension comes from the validated MIME type, never from the client's file name.
+      const uniqueName = `${uuidv4()}-${Date.now()}${ALLOWED_IMAGE_TYPES[file.mimetype]}`;
       const filePath = path.join(uploadsDir, uniqueName);
 
       // Save file to disk

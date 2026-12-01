@@ -12,7 +12,7 @@ dotenv.config({
   path: path.resolve(__dirname, "../../.env"),
 });
 
-import { connectDB, disconnectDB } from "../config/mongodb_connection.js";
+import { connectDB, disconnectDB } from "../config/prisma.js";
 import Product from "../models/product.model.js";
 
 // Check if force/yes flag is present
@@ -24,9 +24,8 @@ const deleteProducts = async () => {
     console.log("\n⚠️  WARNING: This will delete ALL products from the database!\n");
 
     await connectDB();
-    console.log("✅ Connected to MongoDB\n");
+    console.log("✅ Connected to PostgreSQL\n");
 
-    // Find all products
     const productCount = await Product.countDocuments({});
 
     if (productCount === 0) {
@@ -38,7 +37,6 @@ const deleteProducts = async () => {
     console.log(`Found ${productCount} product(s) in the database.\n`);
 
     if (!force) {
-      // Create readline interface for user input
       rl = readline.createInterface({
         input: process.stdin,
         output: process.stdout,
@@ -61,10 +59,10 @@ const deleteProducts = async () => {
       console.log("Skipping confirmation due to force flag.\n");
     }
 
-    // Delete all products
     const result = await Product.deleteMany({});
+    const deletedCount = result.count ?? result.deletedCount ?? 0;
 
-    console.log(`\n✅ Deleted ${result.deletedCount} product(s)!\n`);
+    console.log(`\n✅ Deleted ${deletedCount} product(s)!\n`);
 
     await disconnectDB();
     console.log("✅ Database disconnected\n");
@@ -73,7 +71,9 @@ const deleteProducts = async () => {
     if (rl) rl.close();
     try {
       await disconnectDB();
-    } catch (_) {}
+    } catch {
+      // already disconnected
+    }
     process.exit(1);
   }
 };

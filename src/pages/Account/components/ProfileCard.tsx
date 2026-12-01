@@ -12,7 +12,7 @@ import "../account.css";
 interface User {
   _id: string;
   name: string;
-  email: string;
+  email?: string;
   phone?: string;
   address?: string;
 }
@@ -45,7 +45,7 @@ export default function ProfileCard({ user }: Props) {
     mutationFn: async () => {
       return apiFetch("/api/users/me", {
         method: "PUT",
-        body: JSON.stringify({ email, name, phone, address }),
+        body: JSON.stringify({ name, phone, address }),
       });
     },
     onSuccess: () => {
@@ -56,10 +56,10 @@ export default function ProfileCard({ user }: Props) {
         description: t("account.profileUpdateMessage"),
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: t("account.updateFailed"),
-        description: error?.message || t("account.somethingWentWrong"),
+        description: (error instanceof Error && error.message) || t("account.somethingWentWrong"),
         variant: "destructive",
       });
     },
@@ -90,11 +90,13 @@ export default function ProfileCard({ user }: Props) {
           {/* Email Field */}
           <div className="profile-form-field">
             <label className="profile-form-label">{t("account.email")}</label>
+            {/* The API does not change e-mail (it is the login), so it is shown read-only. */}
             <input
               className="profile-form-input"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              readOnly
+              aria-readonly="true"
             />
           </div>
 

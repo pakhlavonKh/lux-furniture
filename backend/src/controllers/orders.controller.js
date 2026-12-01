@@ -1,6 +1,6 @@
 // backend/src/controllers/orders.controller.js
 import Order from "../models/order.model.js";
-import prisma, { withMongoId } from "../config/prisma.js";
+import prisma, { isValidId, withMongoId } from "../config/prisma.js";
 
 async function populateOrderProducts(order) {
   if (!order || !Array.isArray(order.items)) return order;
@@ -71,6 +71,10 @@ export const getAllOrders = async (req, res, next) => {
 export const getOrderById = async (req, res, next) => {
   try {
     const { id } = req.params;
+    if (!isValidId(id)) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
     let order = await Order.findById(id);
 
     if (!order) {
@@ -80,11 +84,8 @@ export const getOrderById = async (req, res, next) => {
       });
     }
 
-    const orderUserId =
-      typeof order.user === "object" && order.user !== null
-        ? order.user.id || order.user._id
-        : order.userId || order.user;
-
+    // `user` can be a populated object or an ID string; compare its id consistently.
+    const orderUserId = order.user?._id ?? order.user?.id ?? order.userId ?? order.user;
     const currentUserId = req.user.id || req.user._id;
 
     if (!req.user.is_admin && String(orderUserId) !== String(currentUserId)) {

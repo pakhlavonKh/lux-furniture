@@ -40,6 +40,9 @@ const News = {
   },
 
   findByIdAndUpdate: async (id, data) => {
+    const existing = await prisma.news.findUnique({ where: { id } });
+    if (!existing) return null;
+
     const updateData = { ...data };
     if (updateData.publishedAt) {
       updateData.publishedAt = new Date(updateData.publishedAt);
@@ -52,6 +55,9 @@ const News = {
   },
 
   findByIdAndDelete: async (id) => {
+    const existing = await prisma.news.findUnique({ where: { id } });
+    if (!existing) return null;
+
     const news = await prisma.news.delete({
       where: { id },
     });
