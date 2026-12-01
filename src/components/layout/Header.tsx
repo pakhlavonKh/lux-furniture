@@ -1,11 +1,12 @@
 // src/components/layout/Header.tsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, User, ShoppingBag } from "lucide-react";
+import { ChevronDown, X, User, ShoppingBag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useCart } from "@/lib/cart";
+import { CatalogMegaMenu } from "./CatalogMegaMenu";
 import manakuLogo from "@/assets/manaku_logo.png";
 
 const navigation = [
@@ -23,8 +24,36 @@ export function Header() {
   const location = useLocation();
   const { language, setLanguage, t } = useLanguage();
   const { count: cartCount } = useCart();
+
+  // Catalog menu (desktop): opens on hover/focus of "Catalog", closes with a short
+  // delay so the pointer can travel from the link into the panel.
+  const [megaOpen, setMegaOpen] = useState(false);
+  const closeTimer = useRef<number>();
+  const openMega = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    setMegaOpen(true);
+  }, []);
+  const closeMegaSoon = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setMegaOpen(false), 160);
+  }, []);
+  const closeMega = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    setMegaOpen(false);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeMega();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [megaOpen, closeMega]);
+
   const isWhiteHeaderAtTop =
     !isScrolled &&
+    !megaOpen &&
     (location.pathname === "/showcase" || location.pathname === "/about");
 
   useEffect(() => {
@@ -44,6 +73,7 @@ export function Header() {
 
   useEffect(() => {
     setIsOpen(false);
+    setMegaOpen(false);
   }, [location]);
 
   useEffect(() => {
@@ -62,10 +92,11 @@ export function Header() {
 
   return (
     <header
+      onMouseLeave={closeMegaSoon}
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-500 header",
         isWhiteHeaderAtTop && "header-white-top",
-        isOpen
+        isOpen || megaOpen
           ? "bg-background"
           : isScrolled
             ? "bg-background/95 backdrop-blur-md shadow-sm"
@@ -91,23 +122,35 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-12">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={cn(
-                  "link-underline header-link text-xs uppercase tracking-[0.2em] font-medium transition-colors duration-300",
-                  isWhiteHeaderAtTop
-                    ? "header-link-inverse"
-                    : location.pathname === item.href
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  location.pathname === item.href && "is-active",
-                )}
-              >
-                {t(item.key)}
-              </Link>
-            ))}
+            {navigation.map((item) => {
+              const isCatalog = item.href === "/";
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  onMouseEnter={isCatalog ? openMega : closeMega}
+                  onFocus={isCatalog ? openMega : undefined}
+                  {...(isCatalog && {
+                    "aria-haspopup": "true" as const,
+                    "aria-expanded": megaOpen,
+                    "aria-controls": "catalog-mega-menu",
+                  })}
+                  className={cn(
+                    "link-underline header-link text-xs uppercase tracking-[0.2em] font-medium transition-colors duration-300",
+                    isCatalog && "header-catalog-trigger",
+                    isWhiteHeaderAtTop
+                      ? "header-link-inverse"
+                      : location.pathname === item.href || (isCatalog && megaOpen)
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    location.pathname === item.href && "is-active",
+                  )}
+                >
+                  {t(item.key)}
+                  {isCatalog && <ChevronDown aria-hidden="true" />}
+                </Link>
+              );
+            })}
           </div>
 
           {/* Desktop Actions */}
@@ -235,6 +278,13 @@ export function Header() {
           </button>
         </div>
       </nav>
+
+      <CatalogMegaMenu
+        open={megaOpen}
+        onClose={closeMega}
+        onPointerEnter={openMega}
+        onPointerLeave={closeMegaSoon}
+      />
 
       {/* Mobile Menu */}
       <AnimatePresence>

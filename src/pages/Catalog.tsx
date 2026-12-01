@@ -1,24 +1,21 @@
 // src/pages/Catalog.tsx — the storefront home page: catalog with filters.
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useDiscounts, useProducts } from "@/hooks/useCatalog";
+import { useCountLabel, useFurnitureTypes } from "@/hooks/useFurnitureTypes";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { TypeCard } from "@/components/catalog/TypeCard";
 import {
   CatalogEmpty,
   CatalogError,
   ProductGridSkeleton,
 } from "@/components/catalog/CatalogStates";
-import {
-  categoriesWithProducts,
-  collections,
-  priceRange,
-  productName,
-  subcategoriesWithProducts,
-} from "@/lib/catalog";
+import { typeById, typeOfSubcategory } from "@/data/furnitureTypes";
+import { categories, collections, priceRange, productName, subcategories } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import "@/components/catalog/catalog.css";
 import "./catalog-page.css";
@@ -33,8 +30,12 @@ export default function Catalog() {
   const { discounts } = useDiscounts();
   const [params, setParams] = useSearchParams();
 
+  const typeParam = params.get("type") || "";
+  // category/subcategory come from older links and product breadcrumbs.
   const category = params.get("category") || "";
   const subcategory = params.get("subcategory") || "";
+  const selectedType = typeById(typeParam);
+  const activeTypeId = selectedType?.id || typeOfSubcategory(subcategory)?.id;
   const series = params.get("series") || "";
   const sort = (params.get("sort") || "default") as SortKey;
   const query = params.get("q") || "";
@@ -64,11 +65,29 @@ export default function Catalog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
-  const categoryOptions = useMemo(() => categoriesWithProducts(products), [products]);
-  const subcategoryOptions = useMemo(
-    () => (category ? subcategoriesWithProducts(products, category) : []),
-    [products, category]
-  );
+  const { types, total } = useFurnitureTypes();
+  const countLabel = useCountLabel();
+
+  // On phones the type tiles are a horizontal row: bring the selected one into view
+  // (scrolling only the row, never the page).
+  const typesRow = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = typesRow.current;
+    const active = row?.querySelector<HTMLElement>(".tcard.is-active");
+    if (!row || !active || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2, behavior: "smooth" });
+  }, [activeTypeId, types.length]);
+
+  /** Link for a type tile: keeps series/search/sort, replaces the other filters. */
+  const typeHref = (typeId?: string) => {
+    const next = new URLSearchParams(params);
+    ["type", "category", "subcategory", "page"].forEach((key) => next.delete(key));
+    if (typeId) next.set("type", typeId);
+    const qs = next.toString();
+    return qs ? `/?${qs}` : "/";
+  };
+  const categoryMeta = categories.find((c) => c.id === category);
+  const subcategoryMeta = subcategories.find((s) => s.id === subcategory);
   const seriesOptions = useMemo(() => {
     const used = new Set(products.flatMap((p) => p.collections || []));
     return collections.filter((c) => used.has(c.id));
@@ -79,6 +98,7 @@ export default function Catalog() {
     const needle = query.toLowerCase();
     let list = products.filter(
       (p) =>
+        (!selectedType || (p.subcategory && selectedType.subcategories.includes(p.subcategory))) &&
         (!category || p.category === category) &&
         (!subcategory || p.subcategory === subcategory) &&
         (!series || (p.collections || []).includes(series)) &&
@@ -100,10 +120,10 @@ export default function Catalog() {
       });
     }
     return list;
-  }, [products, category, subcategory, series, query, sort, language]);
+  }, [products, selectedType, category, subcategory, series, query, sort, language]);
 
   const visible = filtered.slice(0, pages * PAGE_SIZE);
-  const hasFilters = Boolean(category || subcategory || series || query);
+  const hasFilters = Boolean(selectedType || category || subcategory || series || query);
 
   return (
     <Layout>
@@ -123,47 +143,44 @@ export default function Catalog() {
           )}
         </header>
 
-        {/* Category chips */}
-        <nav className="chips" aria-label={t("catalog.category")}>
-          <button
-            type="button"
-            className={cn("chip", !category && "chip--active")}
-            onClick={() => update({ category: null, subcategory: null })}
-          >
-            {t("catalog.all")}
-          </button>
-          {categoryOptions.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={cn("chip", category === c.id && "chip--active")}
-              onClick={() => update({ category: c.id, subcategory: null })}
-            >
-              {t(c.nameKey)}
-            </button>
+        {/* Furniture types: one scrollable row on phones, a grid on desktop */}
+        <nav className="tgrid" ref={typesRow} aria-label={t("catalog.typesLabel")}>
+          <TypeCard
+            to={typeHref()}
+            icon="all"
+            name={t("catalog.allProducts")}
+            countLabel={isLoading ? undefined : countLabel(total)}
+            active={!activeTypeId && !category}
+            preventScrollReset
+          />
+          {types.map((type) => (
+            <TypeCard
+              key={type.id}
+              to={typeHref(type.id)}
+              icon={type.id}
+              image={type.image}
+              name={t(`furnitureTypes.${type.id}`)}
+              countLabel={isLoading ? undefined : countLabel(type.count)}
+              active={activeTypeId === type.id}
+              preventScrollReset
+            />
           ))}
         </nav>
 
-        {subcategoryOptions.length > 1 && (
-          <nav className="chips chips--secondary" aria-label={t("catalog.subcategory")}>
-            <button
-              type="button"
-              className={cn("chip chip--small", !subcategory && "chip--active")}
-              onClick={() => update({ subcategory: null })}
-            >
-              {t("catalog.allInCategory")}
-            </button>
-            {subcategoryOptions.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className={cn("chip chip--small", subcategory === s.id && "chip--active")}
-                onClick={() => update({ subcategory: s.id })}
-              >
-                {t(s.nameKey)}
+        {/* Filters that only come from links (breadcrumbs, older URLs): visible and removable */}
+        {(categoryMeta || subcategoryMeta) && (
+          <div className="chips chips--secondary">
+            {categoryMeta && (
+              <button type="button" className="chip chip--small chip--active" onClick={() => update({ category: null })}>
+                {t(categoryMeta.nameKey)} <X className="w-3 h-3" aria-hidden="true" />
               </button>
-            ))}
-          </nav>
+            )}
+            {subcategoryMeta && (
+              <button type="button" className="chip chip--small chip--active" onClick={() => update({ subcategory: null })}>
+                {t(subcategoryMeta.nameKey)} <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         )}
 
         {/* Search, series and sort */}

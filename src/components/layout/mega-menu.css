@@ -1,0 +1,119 @@
+/* src/components/layout/mega-menu.css — catalog menu under the header (desktop only) */
+
+.mega {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .mega {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding: 1.5rem 0 1.25rem;
+    background: hsl(var(--background));
+    border-top: 1px solid hsl(var(--border));
+    box-shadow: 0 24px 48px -24px rgba(15, 40, 50, 0.35);
+    animation: mega-in 0.18s ease-out;
+  }
+}
+
+@keyframes mega-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mega {
+    animation: none;
+  }
+}
+
+.mega__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 1280px) {
+  .mega__grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+.mega__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.mega__summary {
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.mega__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.mega__link {
+  font-size: 0.875rem;
+  color: hsl(var(--primary));
+  text-decoration: none;
+}
+
+.mega__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mega__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.mega__cta:hover {
+  background: hsl(var(--accent));
+}
+
+/* "Catalog" trigger in the header */
+.header-catalog-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.header-catalog-trigger svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  transition: transform 0.2s ease;
+}
+
+.header-catalog-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}

@@ -1803,7 +1803,14 @@
     "showProducts": "Show products",
     "sortDefault": "Recommended",
     "allInCategory": "All products in category",
-    "subcategory": "Type"
+    "subcategory": "Type",
+    "countProducts": {
+      "one": "{count} product",
+      "few": "{count} products",
+      "many": "{count} products",
+      "other": "{count} products"
+    },
+    "typesLabel": "Product types"
   },
   "collections": {
     "seo": {
@@ -2507,5 +2514,27 @@
       "failed": "Payment failed",
       "refunded": "Refunded"
     }
+  },
+  "furnitureTypes": {
+    "desks": "Desks",
+    "conference-tables": "Conference tables",
+    "side-cabinets": "Side units",
+    "mobile-pedestals": "Mobile pedestals",
+    "document-cabinets": "Document cabinets",
+    "wardrobes": "Wardrobes",
+    "credenzas": "Credenzas",
+    "coffee-tables": "Coffee tables",
+    "sets": "Furniture sets",
+    "partitions": "Screens and partitions",
+    "accessories": "Accessories",
+    "reception": "Reception desks",
+    "beds": "Beds",
+    "chests": "Chests of drawers",
+    "kitchen": "Kitchen cabinets"
+  },
+  "megaMenu": {
+    "summary": "Full range: {products} in {series} series",
+    "goToCatalog": "Go to catalog",
+    "allCollections": "All collections"
   }
 }
