@@ -34,6 +34,15 @@
   background: hsl(195 30% 97%);
 }
 
+/* Two-column layout: the square photo grows with the full-width page, so keep it
+   within the screen height on wide monitors (the width still fills the column). */
+@media (min-width: 1024px) {
+  .pgallery__main {
+    width: 100%;
+    max-height: calc(100vh - 11rem);
+  }
+}
+
 .pgallery__main .pimage {
   width: 100%;
   height: 100%;

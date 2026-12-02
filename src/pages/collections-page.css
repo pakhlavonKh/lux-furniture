@@ -63,6 +63,13 @@
   }
 }
 
+/* Wide monitors: more columns rather than oversized cards (the page is full width). */
+@media (min-width: 1600px) {
+  .cgrid {
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  }
+}
+
 .ccard {
   display: flex;
   flex-direction: column;

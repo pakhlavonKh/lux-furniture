@@ -58,7 +58,7 @@ const About = () => {
               <p className="text-caption text-primary-foreground mb-4">
                 {t("about.story")}
               </p>
-              <h1 className="heading-display text-primary-foreground mb-6">
+              <h1 className="heading-display text-primary-foreground mb-6 about-hero-title">
                 {t("about.title")}
               </h1>
             </motion.div>
@@ -89,7 +89,7 @@ const About = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
                 viewport={{ once: true }}
-                className="aspect-[4/5] image-zoom"
+                className="aspect-[4/5] image-zoom about-media"
               >
                 <img
                   src={craftsmanshipImage}
@@ -143,7 +143,7 @@ const About = () => {
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className="aspect-[4/5] image-zoom"
+            className="aspect-[4/5] image-zoom about-media"
           >
             <img
               src={factoryImgage}

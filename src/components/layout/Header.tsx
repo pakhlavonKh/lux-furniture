@@ -121,7 +121,7 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-12">
+          <div className="hidden lg:flex items-center header-nav">
             {navigation.map((item) => {
               const isCatalog = item.href === "/";
               return (
@@ -154,9 +154,9 @@ export function Header() {
           </div>
 
           {/* Desktop Actions */}
-          <div className="hidden lg:flex items-center gap-8">
+          <div className="hidden lg:flex items-center header-actions">
             {/* Language Switcher */}
-            <div className="flex items-center gap-6">
+            <div className="flex items-center header-langs">
               {["en", "ru", "uz"].map((lang) => (
                 <motion.button
                   key={lang}

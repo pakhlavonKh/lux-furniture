@@ -292,36 +292,29 @@ a img:hover {
 
 /* ===== CONTAINER ===== */
 
+/* Page containers fill the whole width of any screen: no max-width, only a side
+   gutter that grows with the viewport (16px on phones → 48px on 1920px+ screens).
+   Grids add columns on wide screens instead of the page getting empty margins. */
+:root {
+  --page-gutter: clamp(1rem, 2.5vw, 3rem);
+}
+
 .container-luxury {
-  max-width: 1400px;
+  width: 100%;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1rem var(--page-gutter);
 }
 
 .container-collections {
-  max-width: 1400px;
+  width: 100%;
   margin: 0 auto;
-  /* 5rem on every side left ~230px for content on a phone */
-  padding: 3rem 1rem;
+  padding: 3rem var(--page-gutter);
 }
 
 @media (min-width: 768px) {
   .container-collections {
-    padding: 5rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .container-luxury {
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .container-luxury {
-    padding-left: 5rem;
-    padding-right: 5rem;
+    padding-top: 5rem;
+    padding-bottom: 5rem;
   }
 }
 
@@ -1675,6 +1668,43 @@ header {
   font-size: 1.1rem;
   font-weight: 500;
   letter-spacing: 0.05em;
+}
+
+/* Desktop header: logo | navigation | languages + icons */
+.header-nav {
+  gap: 3rem;
+}
+
+.header-actions {
+  gap: 2rem;
+}
+
+.header-langs {
+  gap: 1.5rem;
+}
+
+/* 1024–1279px: the full-size header is wider than the screen (Uzbek labels are the
+   longest), so tighten the spacing and the logo instead of letting items overlap. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .header-nav {
+    gap: 1.5rem;
+  }
+
+  .header-nav .header-link {
+    letter-spacing: 0.12em;
+  }
+
+  .header-actions {
+    gap: 1.25rem;
+  }
+
+  .header-langs {
+    gap: 1rem;
+  }
+
+  header .logo-wrapper {
+    height: 40px;
+  }
 }
 
 /* ===== GRADIENT UTILITIES ===== */
@@ -4541,6 +4571,29 @@ header.header-white-top .hamburger.hamburger-inverse .hamburger-x {
   inset: 0;
   border-radius: 20px;
   pointer-events: none;
+}
+
+/* ===== FULL-WIDTH PAGES ON WIDE SCREENS ===== */
+
+/* Showcase collections: three per row instead of two very wide strips. */
+@media (min-width: 1600px) {
+  .collections-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* About page: the hero title keeps a readable line length on a full-width page. */
+.about-hero-title {
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* About page photos are 4:5 and grow with their column; on wide monitors that made
+   them taller than the screen, so cap the height (the width still fills the column). */
+.about-media {
+  width: 100%;
+  max-height: 85vh;
 }
 /* ===== MOBILE FIXES (2026-12 audit) ===== */
 

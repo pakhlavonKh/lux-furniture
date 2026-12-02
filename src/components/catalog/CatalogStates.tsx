@@ -9,7 +9,7 @@ import "./catalog.css";
 /** Placeholder cards while the catalog loads, so the layout does not jump. */
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="pgrid" aria-busy="true">
+    <div className="pgrid pgrid--wide" aria-busy="true">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="pcard pcard--skeleton" aria-hidden="true">
           <div className="pcard__media skeleton" />
