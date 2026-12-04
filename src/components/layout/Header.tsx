@@ -1,19 +1,27 @@
 // src/components/layout/Header.tsx
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, User, ShoppingBag } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, User, ShoppingBag, Phone, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useCart } from "@/lib/cart";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import manakuLogo from "@/assets/manaku_logo.png";
+import manakuLogoReversed from "@/assets/manaku_logo_white.png";
 
-const navigation = [
-  { name: "Showcase", key: "navigation.showcase", href: "/showcase" },
-  { name: "Catalog", key: "navigation.catalog", href: "/" },
-  { name: "Collections", key: "navigation.collections", href: "/collections" },
-  { name: "About", key: "navigation.about", href: "/about" },
-  { name: "Contact", key: "navigation.contact", href: "/contact" },
+const DESKTOP_NAV = [
+  { key: "navigation.catalog", href: "/", match: ["/catalog", "/category"] },
+  { key: "navigation.series", href: "/series", match: ["/series", "/collections"] },
+  { key: "navigation.showcase", href: "/showcase", match: ["/showcase"] },
+  { key: "navigation.corporate", href: "/corporate", match: ["/corporate", "/b2b"] },
+  { key: "navigation.delivery", href: "/delivery", match: ["/delivery", "/payment", "/warranty"] },
+  { key: "navigation.contact", href: "/contact", match: ["/contact"] },
+];
+
+const MOBILE_NAV = [
+  ...DESKTOP_NAV,
+  { key: "navigation.projects", href: "/projects", match: ["/projects"] },
+  { key: "navigation.about", href: "/about", match: ["/about", "/production"] },
 ];
 
 export function Header() {
@@ -23,292 +31,177 @@ export function Header() {
   const location = useLocation();
   const { language, setLanguage, t } = useLanguage();
   const { count: cartCount } = useCart();
-  const isWhiteHeaderAtTop =
-    !isScrolled &&
-    (location.pathname === "/showcase" || location.pathname === "/about");
 
   useEffect(() => {
-    // Check if user is logged in
-    const authToken = localStorage.getItem("authToken");
-    setIsLoggedIn(!!authToken);
-  }, []);
+    setIsLoggedIn(Boolean(localStorage.getItem("authToken")));
+  }, [location.pathname]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
     setIsOpen(false);
-  }, [location]);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!isOpen) {
       document.body.style.overflow = "";
       return;
     }
-
-    const previousOverflow = document.body.style.overflow;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = prev;
     };
   }, [isOpen]);
 
-  return (
-    <header
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-500 header",
-        isWhiteHeaderAtTop && "header-white-top",
-        isOpen
-          ? "bg-background"
-          : isScrolled
-            ? "bg-background/95 backdrop-blur-md shadow-sm"
-            : "bg-transparent",
-      )}
-    >
-      <nav className="container-luxury">
-        <div className="flex items-center justify-between h-20 md:h-24 sm:py-2">
-          {/* Logo */}
-          <Link
-            to="/"
-            className="relative z-10 my-auto h-10"
-            style={{ pointerEvents: "auto" }}
-          >
-            <img
-              src={manakuLogo}
-              alt="Manaku"
-              className="logo-wrapper relative z-10"
-              style={{ pointerEvents: "auto" }}
-            />
-            <span className="logo-tm">™</span>
-          </Link>
+  const isActive = (href: string, match: string[]) => {
+    if (href === "/" && location.pathname === "/") return true;
+    if (href !== "/" && location.pathname === href) return true;
+    return match.some((prefix) => location.pathname.startsWith(prefix));
+  };
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-12">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={cn(
-                  "link-underline header-link text-xs uppercase tracking-[0.2em] font-medium transition-colors duration-300",
-                  isWhiteHeaderAtTop
-                    ? "header-link-inverse"
-                    : location.pathname === item.href
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  location.pathname === item.href && "is-active",
-                )}
+  const isTransparentTop = location.pathname === "/showcase" && !isScrolled && !isOpen;
+
+  return (
+    <header className={cn("mk-header", isScrolled && "mk-header--scrolled", isTransparentTop && "mk-header--inverse")}>
+      <nav className="mk-container mk-header__bar" aria-label={t("navigation.catalog")}>
+        <Link to="/" className="mk-header__logo" aria-label="Manaku">
+          <img src={isTransparentTop ? manakuLogoReversed : manakuLogo} alt="Manaku" />
+        </Link>
+
+        <div className="mk-header__nav">
+          {DESKTOP_NAV.map((item) => (
+            <Link
+              key={item.href}
+              to={item.href}
+              className={cn("mk-header__link", isActive(item.href, item.match) && "is-active")}
+            >
+              {t(item.key)}
+            </Link>
+          ))}
+        </div>
+
+        <div className="mk-header__actions">
+          <a href={`tel:${SHOP_PHONE}`} className="mk-header__phone" aria-label={SHOP_PHONE_LABEL}>
+            <Phone size={14} aria-hidden="true" />
+            <span>{SHOP_PHONE_LABEL}</span>
+          </a>
+
+          <div className="mk-lang-switch" role="group" aria-label="Language">
+            {(["ru", "uz", "en"] as const).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => setLanguage(lang)}
+                className={cn("mk-lang-btn", language === lang && "is-active")}
               >
-                {t(item.key)}
-              </Link>
+                {lang === "ru" ? "РУ" : lang.toUpperCase()}
+              </button>
             ))}
           </div>
 
-          {/* Desktop Actions */}
-          <div className="hidden lg:flex items-center gap-8">
-            {/* Language Switcher */}
-            <div className="flex items-center gap-6">
-              {["en", "ru", "uz"].map((lang) => (
-                <motion.button
-                  key={lang}
-                  whileHover={{ opacity: 0.7 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setLanguage(lang as "en" | "ru" | "uz")}
-                  className={cn(
-                    "btn-lang",
-                    isWhiteHeaderAtTop && "btn-lang-inverse",
-                    language === lang && "active",
-                  )}
-                >
-                  {lang === "en" && "EN"}
-                  {lang === "ru" && "РУ"}
-                  {lang === "uz" && "UZ"}
-                  {language === lang && (
-                    <motion.div
-                      layoutId="langUnderline"
-                      className={cn(
-                        "absolute -bottom-1 left-0 right-0 h-0.5",
-                        isWhiteHeaderAtTop ? "bg-white" : "bg-foreground",
-                      )}
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 40,
-                      }}
-                    />
-                  )}
-                </motion.button>
-              ))}
-            </div>
-
-            {/* User & Cart Icons */}
-            <div className="flex items-center gap-5">
-              {/* Account Icon */}
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Link
-                  to={isLoggedIn ? "/account" : "/login"}
-                  className={cn(
-                    "header-icon-link bg-transparent border-none transition-all duration-300 cursor-pointer p-0 inline-flex",
-                    isWhiteHeaderAtTop
-                      ? "header-icon-link-inverse"
-                      : "text-foreground hover:text-muted-foreground",
-                  )}
-                  title={t("header.account") || "Account"}
-                >
-                  <User className="w-5 h-5 md:w-6 md:h-6" />
-                </Link>
-              </motion.div>
-
-              {/* Shopping Bag Icon with Badge */}
-              <div className="relative inline-flex">
-                <motion.div
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Link
-                    to="/cart"
-                    className={cn(
-                      "header-icon-link bg-transparent border-none transition-all duration-300 cursor-pointer p-0 inline-flex",
-                      isWhiteHeaderAtTop
-                        ? "header-icon-link-inverse"
-                        : "text-foreground hover:text-muted-foreground",
-                    )}
-                    title={t("header.cart") || "Cart"}
-                  >
-                    <ShoppingBag className="w-5 h-5 md:w-6 md:h-6" />
-                  </Link>
-                </motion.div>
-
-                {cartCount > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 200, damping: 10 }}
-                    className="cart-badge"
-                  >
-                    {cartCount}
-                  </motion.span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Mobile: cart is always one tap away */}
           <Link
-            to="/cart"
-            className={cn("header-mobile-cart lg:hidden", isWhiteHeaderAtTop && "is-inverse")}
-            aria-label={t("header.cart")}
+            to={isLoggedIn ? "/account" : "/login"}
+            className="mk-header__icon-btn"
+            title={t("header.account")}
+            aria-label={t("header.account")}
           >
-            <ShoppingBag className="w-6 h-6" />
-            {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+            <User size={20} />
           </Link>
 
-          {/* Mobile Menu Button */}
+          <Link
+            to="/cart"
+            className="mk-header__icon-btn"
+            title={t("header.cart")}
+            aria-label={t("header.cart")}
+          >
+            <ShoppingBag size={20} />
+            {cartCount > 0 && <span className="mk-header__badge">{cartCount}</span>}
+          </Link>
+        </div>
+
+        <div className="mk-header__mobile-controls">
+          <a
+            href={`tel:${SHOP_PHONE}`}
+            className="mk-header__icon-btn"
+            aria-label={`${t("header.callNow")} ${SHOP_PHONE_LABEL}`}
+          >
+            <Phone size={20} />
+          </a>
+
+          <Link
+            to="/cart"
+            className="mk-header__icon-btn"
+            aria-label={t("header.cart")}
+          >
+            <ShoppingBag size={20} />
+            {cartCount > 0 && <span className="mk-header__badge">{cartCount}</span>}
+          </Link>
+
           <button
             type="button"
-            onClick={() => setIsOpen(!isOpen)}
+            onClick={() => setIsOpen((v) => !v)}
             aria-label={isOpen ? t("header.closeMenu") : t("header.openMenu")}
             aria-expanded={isOpen}
-            className={cn(
-              "hamburger",
-              isWhiteHeaderAtTop && "hamburger-inverse",
-            )}
+            className="mk-burger"
           >
-            {isOpen ? (
-              <X className="hamburger-x" />
-            ) : (
-              <>
-                <span className="hamburger-line" />
-                <span className="hamburger-line" />
-                <span className="hamburger-line" />
-              </>
-            )}
+            {isOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-background z-49 lg:hidden"
-          >
-            <div className="flex flex-col items-center justify-center min-h-screen gap-8">
-              {navigation.map((item, index) => (
-                <motion.div
-                  key={item.name}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <Link
-                    to={item.href}
-                    className="font-serif text-2xl text-foreground hover:text-muted-foreground transition-colors"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {t(item.key)}
-                  </Link>
-                </motion.div>
-              ))}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="mt-8 flex flex-col gap-6 items-center"
+      {isOpen && (
+        <div className="mk-mobile-drawer">
+          <div className="mk-mobile-drawer__links">
+            {MOBILE_NAV.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                className={cn("mk-mobile-drawer__link", isActive(item.href, item.match) && "is-active")}
+                onClick={() => setIsOpen(false)}
               >
-                <div className="flex items-center gap-4">
-                  {["en", "ru", "uz"].map((lang) => (
-                    <button
-                      key={lang}
-                      onClick={() => setLanguage(lang as "en" | "ru" | "uz")}
-                      className={cn("btn-lang", language === lang && "active")}
-                    >
-                      {lang === "en" && "EN"}
-                      {lang === "ru" && "РУ"}
-                      {lang === "uz" && "UZ"}
-                    </button>
-                  ))}
-                </div>
+                <span>{t(item.key)}</span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
 
-                <div className="flex items-center gap-6">
-                  <Link
-                    to={isLoggedIn ? "/account" : "/login"}
-                    className="text-foreground hover:text-muted-foreground transition-colors"
-                    onClick={() => setIsOpen(false)}
-                    title={t("header.account") || "Account"}
+          <div className="mk-mobile-drawer__footer">
+            <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--primary" style={{ width: "100%" }}>
+              <Phone size={16} aria-hidden="true" />
+              {SHOP_PHONE_LABEL}
+            </a>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+              <div className="mk-lang-switch" role="group" aria-label="Language">
+                {(["ru", "uz", "en"] as const).map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setLanguage(lang)}
+                    className={cn("mk-lang-btn", language === lang && "is-active")}
                   >
-                    <User className="w-6 h-6" />
-                  </Link>
+                    {lang === "ru" ? "РУ" : lang.toUpperCase()}
+                  </button>
+                ))}
+              </div>
 
-                  <div className="relative inline-flex">
-                    <Link
-                      to="/cart"
-                      className="text-foreground hover:text-muted-foreground transition-colors"
-                      onClick={() => setIsOpen(false)}
-                      title={t("header.cart") || "Cart"}
-                    >
-                      <ShoppingBag className="w-6 h-6" />
-                    </Link>
-                    {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
-                  </div>
-                </div>
-              </motion.div>
+              <Link
+                to={isLoggedIn ? "/account" : "/login"}
+                className="mk-btn mk-btn--subtle"
+                onClick={() => setIsOpen(false)}
+              >
+                <User size={16} aria-hidden="true" />
+                {t("header.account")}
+              </Link>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

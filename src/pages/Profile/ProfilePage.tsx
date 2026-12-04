@@ -328,7 +328,7 @@ export default function ProfilePage() {
         <div className="profile-content" style={{ maxWidth: "480px" }}>
           <Card className="profile-premium-card" style={{ padding: "1.5rem", display: "grid", gap: "1rem" }}>
             <p style={{ fontWeight: 500 }}>{t("profile.loadFailed")}</p>
-            <Button className="profile-hero-btn-primary" onClick={() => navigate("/")}>
+            <Button className="profile-hero-btn-primary" onClick={() => navigate("/catalog")}>
               {t("profile.goToCatalog")}
             </Button>
           </Card>
@@ -397,7 +397,7 @@ export default function ProfilePage() {
               order={orders[0]}
               onView={(id) => navigate(`/profile/orders/${id}`)}
               onAgain={orderAgain}
-              onCatalog={() => navigate("/")}
+              onCatalog={() => navigate("/catalog")}
             />
           </div>
         </div>

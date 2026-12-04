@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { LanguageUrlSync } from "@/components/common/LanguageUrlSync";
 import Catalog from "./pages/Catalog";
 
 const queryClient = new QueryClient({
@@ -28,10 +29,9 @@ const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
 });
 
 function RootLayout() {
-  // Page titles/meta are set per page by <SEO />; the default title lives in index.html.
   return (
     <>
-      {/* Scrolls to top on navigation, restores the position on Back/Forward. */}
+      <LanguageUrlSync />
       <ScrollRestoration />
       <Outlet />
     </>
@@ -41,7 +41,6 @@ function RootLayout() {
 function RouteError() {
   const error = useRouteError();
   const { t } = useLanguage();
-  // After a new deploy, an old tab may request chunks that no longer exist.
   const isChunkError =
     error instanceof Error && /dynamically imported module|Importing a module script failed|Loading chunk/i.test(error.message);
   const notFound = isRouteErrorResponse(error) && error.status === 404;
@@ -54,7 +53,7 @@ function RouteError() {
         </p>
         <button
           type="button"
-          className="btn-luxury"
+          className="mk-btn mk-btn--primary"
           onClick={() => (isChunkError ? window.location.reload() : window.location.assign("/"))}
         >
           {isChunkError ? t("common.retry") : t("errors.goHome")}
@@ -70,11 +69,22 @@ const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { path: "/", element: <Catalog /> },
+      { path: "/catalog", element: <Catalog /> },
+      { path: "/category/:slug", element: <Catalog /> },
       { path: "/showcase", lazy: page(() => import("./pages/Index")) },
+      { path: "/series", lazy: page(() => import("./pages/Collections")) },
+      { path: "/series/:slug", lazy: page(() => import("./pages/CollectionDetail")) },
       { path: "/collections", lazy: page(() => import("./pages/Collections")) },
       { path: "/collections/:slug", lazy: page(() => import("./pages/CollectionDetail")) },
       { path: "/product/:slug", lazy: page(() => import("./pages/Product")) },
+      { path: "/projects", lazy: page(() => import("./pages/Projects")) },
+      { path: "/corporate", lazy: page(() => import("./pages/Corporate")) },
+      { path: "/b2b", lazy: page(() => import("./pages/Corporate")) },
+      { path: "/delivery", lazy: page(() => import("./pages/Delivery")) },
+      { path: "/payment", lazy: page(() => import("./pages/Delivery")) },
+      { path: "/warranty", lazy: page(() => import("./pages/Delivery")) },
       { path: "/about", lazy: page(() => import("./pages/About")) },
+      { path: "/production", lazy: page(() => import("./pages/About")) },
       { path: "/contact", lazy: page(() => import("./pages/Contact")) },
       { path: "/cart", lazy: page(() => import("./pages/Cart")) },
       { path: "/login", lazy: page(() => import("./pages/Login")) },

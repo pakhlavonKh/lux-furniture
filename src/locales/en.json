@@ -1,23 +1,31 @@
 {
   "navigation": {
     "showcase": "Showcase",
-    "catalog": "Catalog",
-    "collections": "Collections",
-    "about": "About",
+    "catalog": "Catalogue",
+    "collections": "Series",
+    "about": "Production",
     "contact": "Contact",
-    "admin": "Admin Login"
+    "admin": "Admin Login",
+    "home": "Home",
+    "series": "Series",
+    "projects": "Our Projects",
+    "corporate": "Corporate",
+    "delivery": "Delivery & Payment"
   },
   "header": {
-    "search": "Search",
+    "search": "Search by model, series, or SKU",
     "pressEnter": "Press Enter to search or Esc to close",
     "account": "Account",
     "cart": "Cart",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "callNow": "Call Sales",
+    "requestCall": "Request Quote"
   },
   "breadcrumb": {
     "home": "Home",
-    "catalog": "Catalog"
+    "catalog": "Catalogue",
+    "series": "Furniture Series"
   },
   "categories": {
     "storage": "Shelving",
@@ -83,8 +91,8 @@
   },
   "index": {
     "seo": {
-      "title": "Manaku | Premium Furniture Collection",
-      "description": "Exclusive luxury furniture collection. Handcrafted pieces for refined living spaces. Discover exceptional design and uncompromising quality."
+      "title": "Manaku — Case and Office Furniture Manufacturer in Tashkent",
+      "description": "In-house furniture manufacturing since 2016. Office, executive, conference, and home furniture series with delivery across Uzbekistan and up to 3-year warranty."
     },
     "searchPlaceholder": "Search furniture, collections, or styles...",
     "shopByCategory": "Shop by Category",
@@ -98,7 +106,7 @@
     "accessories": "Accessories"
   },
   "footer": {
-    "description": "Curating exceptional furniture pieces that transform spaces into sanctuaries of refined living. Each piece tells a story of craftsmanship and timeless design.",
+    "description": "Case and office furniture manufacturing since 2016. In-house production lines, cohesive furniture series, and project-based supply.",
     "addressLine1": "Tashkent, Kushkuprik Street, 30",
     "addressLine2": "Alfraganus Shopping Center, 2nd Floor",
     "explore": {
@@ -123,28 +131,43 @@
       "faq": "FAQ"
     },
     "catalogSection": {
-      "title": "Catalog",
-      "components": "Components & Accessories"
+      "title": "Catalogue",
+      "components": "Components & Accessories",
+      "management": "Management Office Furniture",
+      "staff": "Staff Office Furniture",
+      "conference": "Conference & Reception",
+      "storage": "Storage & Accessories",
+      "home": "Home & Bedroom Furniture",
+      "allSeries": "All Furniture Series"
     },
     "clients": {
       "title": "For Customers",
-      "delivery": "Delivery & Assembly",
-      "warranty": "Warranty",
-      "payment": "Payment",
+      "delivery": "Delivery Across Uzbekistan",
+      "warranty": "Up to 3 Years Warranty",
+      "payment": "Payment: Payme, Bank Transfer, Cash",
       "returns": "Returns & Exchange",
       "faq": "Questions & Answers",
       "custom": "Custom Order",
-      "b2b": "B2B Partnership"
+      "b2b": "B2B Partnership",
+      "projects": "Our Projects",
+      "corporate": "Corporate Customers",
+      "design": "Design Projects"
     },
     "companyInfo": {
       "title": "Company",
-      "aboutBrand": "About Brand",
+      "aboutBrand": "About & Production",
       "production": "Production",
       "guarantee": "Up to 3 Years Warranty",
-      "b2b": "B2B Partnership"
+      "b2b": "B2B Partnership",
+      "showrooms": "Showrooms: Samarkand & Fergana",
+      "contact": "Contacts & Order Request",
+      "cart": "Cart"
     },
     "contacts": {
-      "title": "Contacts"
+      "title": "Contacts",
+      "phoneLabel": "Sales Department",
+      "showroomsNote": "Showrooms: Samarkand, Fergana",
+      "hqLabel": "Office & Production (Tashkent):"
     },
     "rights": "Manaku. All rights reserved.",
     "privacy": "Privacy Policy",
@@ -170,12 +193,14 @@
     "luxuryRedefined": "Luxury Redefined",
     "tagline": "Handcrafted furniture that elevates living",
     "curatedCollection": "Curated Collection 2026",
-    "artOfLiving": "Manufacturing case and office furniture in Tashkent",
+    "artOfLiving": "Manaku Case & Office Furniture Manufacturing",
     "refinedLiving": "",
-    "subtitle": "We work with private clients and businesses.\nIn-house production. Warranty up to 3 years.",
-    "exploreCollection": "Explore Collection",
-    "ourStory": "Our Story",
-    "scroll": "Scroll"
+    "subtitle": "Furnishing executive offices, staff workspaces, conference rooms, and residential interiors. Industrial machinery, formal contracts, and warranty up to 3 years.",
+    "exploreCollection": "Browse Catalogue",
+    "ourStory": "Furniture Series",
+    "scroll": "Scroll",
+    "eyebrow": "In-house manufacturing since 2016 · Tashkent",
+    "requestQuote": "Request Quote"
   },
   "featured": {
     "title": "Featured Selection",
@@ -1731,28 +1756,28 @@
   },
   "about": {
     "seo": {
-      "title": "About | Manaku",
-      "description": "Learn more about Manaku luxury furniture."
+      "title": "About & Production | Manaku",
+      "description": "Case and office furniture manufacturing since 2016 with CNC equipment, edge-banding, automated painting, and conveyor lines."
     },
-    "story": "Our Story",
-    "title": "We work with private clients and businesses.\nIn-house production. Contract. Up to 3-year warranty.",
-    "heading": "About the Company",
-    "paragraph1": "Manaku was founded on a simple belief: the spaces we inhabit should reflect our highest standards of beauty and quality.",
-    "paragraph2": "We manufacture custom and office furniture in Tashkent, working with both private clients and commercial projects.",
-    "paragraph3": "With in-house production and strict quality control at every stage, we create furniture designed to last for years.",
-    "valuesSection": "Our Values",
-    "valuesTitle": "The Foundations of Our Craft",
-    "artisanalTitle": "Artisanal Precision",
-    "artisanalDesc": "Every piece is crafted by skilled professionals with attention to detail and execution quality.",
-    "materialsTitle": "Material Integrity",
-    "materialsDesc": "We use carefully selected materials from trusted suppliers. Every component is chosen for durability, aesthetics, and provenance.",
-    "designTitle": "Timeless Design",
-    "designDesc": "We design beyond trends. Furniture that remains relevant and refined for decades is both an aesthetic and responsible choice.",
+    "story": "About Manaku",
+    "title": "Manufacturing Case & Office Furniture Since 2016",
+    "heading": "Industrial Production Without Intermediaries",
+    "paragraph1": "Operating since 2016, Manaku manufactures case and office furniture in Tashkent for both private buyers and corporate organizations.",
+    "paragraph2": "We focus on reliable construction, transparent pricing, and durable materials suited for daily commercial and residential use.",
+    "paragraph3": "In-house processing from sheet cutting to packaging keeps dimensions accurate, edge seams sealed, and delivery schedules predictable.",
+    "valuesSection": "Our Approach",
+    "valuesTitle": "Practical Advantages",
+    "artisanalTitle": "Industrial Machinery",
+    "artisanalDesc": "CNC machining, automated cutting, 0.4 / 1 / 2 mm PVC edge-banding, and linear automated painting.",
+    "materialsTitle": "Controlled Drying & Assembly",
+    "materialsDesc": "Temperature-controlled drying chambers and conveyor assembly lines minimize manual variation.",
+    "designTitle": "End-to-End Support",
+    "designDesc": "Practical layout planning, nationwide delivery across Uzbekistan, and installation support.",
     "sustainabilitySection": "Sustainability",
     "sustainabilityTitle": "Crafting for the Future",
     "sustainabilityText1": "Responsible production is part of our philosophy. We minimize waste and prioritize durable materials.",
     "sustainabilityText2": "By creating furniture built to last, we provide an alternative to disposable culture.",
-    "manufacturingTitle": "In-house production in Tashkent",
+    "manufacturingTitle": "Production Capabilities",
     "manufacturingLine1": "Laminated chipboard/MDF cutting on panel saws, PVC edge banding 0.4 / 1 / 2 mm",
     "manufacturingLine2": "Drilling and assembly on industrial equipment",
     "manufacturingLine3": "Automated linear painting",
@@ -1761,14 +1786,14 @@
     "statWaste": "Landfill Waste",
     "statLifespan": "Average Lifespan",
     "statCarbon": "Carbon Neutral",
-    "experienceSection": "Visit Us",
-    "experienceTitle": "Experience Manaku",
-    "experienceDesc": "Visit our Tashkent showroom to experience our materials and craftsmanship firsthand.",
-    "scheduleVisit": "Schedule a Visit"
+    "experienceSection": "Get in Touch",
+    "experienceTitle": "Need a Quote or Project Calculation?",
+    "experienceDesc": "Call our sales team or submit your inquiry — we will advise on series, finishes, and production lead times.",
+    "scheduleVisit": "Contact Us"
   },
   "catalog": {
-    "title": "Catalog",
-    "subtitle": "Our Collection",
+    "title": "Furniture Catalogue",
+    "subtitle": "Manaku's assortment organized by category, space use case, and coordinated furniture series.",
     "description": "Explore our curated selection of furniture pieces, each designed to bring timeless elegance to your space.",
     "filters": "Filters",
     "category": "Category",
@@ -1794,8 +1819,8 @@
     "product": "product",
     "products": "products",
     "seo": {
-      "title": "Catalog | Manaku Furniture",
-      "description": "Browse furniture categories"
+      "title": "Furniture Catalogue | Manaku",
+      "description": "Manufacturer-direct office, executive, conference, and home furniture grouped by series."
     },
     "allProducts": "All Products",
     "loadError": "We couldn't load the catalog. Check your internet connection and try again.",
@@ -1803,12 +1828,26 @@
     "showProducts": "Show products",
     "sortDefault": "Recommended",
     "allInCategory": "All products in category",
-    "subcategory": "Type"
+    "subcategory": "Type",
+    "viewBySeries": "By Series",
+    "viewAllModels": "All Models",
+    "assortmentLabel": "Assortment Categories",
+    "roomLabel": "By Room / Use Case",
+    "allRooms": "All Spaces",
+    "productTypeLabel": "Product Type",
+    "allTypes": "All Types",
+    "seriesCount": "{count} series",
+    "modelsCount": "{count} models",
+    "openSeries": "Open Series",
+    "expandMoreModels": "Show all models in series ({count})",
+    "skuLabel": "SKU",
+    "recentlyViewed": "Recently Viewed",
+    "clearRecent": "Clear"
   },
   "collections": {
     "seo": {
-      "title": "Collections | Manaku",
-      "description": "Discover our luxury furniture collections."
+      "title": "Furniture Series | Manaku",
+      "description": "Browse Manaku office and residential furniture by coordinated series."
     },
     "explore": "Explore",
     "items": {
@@ -2021,26 +2060,26 @@
         "description": ""
       }
     },
-    "title": "Collections",
-    "subtitle": "Curated Selections",
-    "description": "Explore our thoughtfully curated collections, each designed to inspire and elevate your living spaces.",
+    "title": "Furniture Series",
+    "subtitle": "Series Catalogue",
+    "description": "Products are grouped into coordinated series sharing board thickness, edge-banding, frame geometry, and finishes.",
     "cta": "Discover Your Perfect Piece",
     "ctaDesc": "Each collection tells a unique story. Browse through our selections to find the pieces that resonate with your personal style.",
     "viewFullCatalog": "View Full Catalog",
     "products": "products",
-    "notFound": "Collection not found",
-    "backToCollections": "All collections",
-    "productsCount": "{count} products"
+    "notFound": "Series not found",
+    "backToCollections": "All Series",
+    "productsCount": "{count} models in series"
   },
   "contact": {
     "seo": {
-      "title": "Contact | Manaku",
-      "description": "Contact Manaku luxury furniture."
+      "title": "Contact & Showrooms | Manaku",
+      "description": "Phone sales line, Samarkand & Fergana showroom info, and order request form."
     },
-    "title": "Contact Us",
-    "subtitle": "Get in Touch",
-    "description": "We'd love to hear from you. Whether you have a question about our collection, need design advice, or want to schedule a showroom visit, our team is here to help.",
-    "formTitle": "Send Us a Message",
+    "title": "Contact & Order Request",
+    "subtitle": "Phone is our primary contact channel",
+    "description": "Call us directly for fast answers on pricing, lead times, and laminate decors, or send an order inquiry below.",
+    "formTitle": "Order / Inquiry Form",
     "name": "Your Name",
     "email": "Your Email",
     "phone": "Your Phone",
@@ -2075,7 +2114,20 @@
     "map": "Interactive Map",
     "requestSubject": "Price request: {name}",
     "requestMessage": "Hello! Please tell me the price and production time for “{name}” ({url}).",
-    "sendFailed": "Couldn't send the message. Please call us or try again later."
+    "sendFailed": "Couldn't send the message. Please call us or try again later.",
+    "phonePriorityTitle": "Direct Phone Line",
+    "phonePriorityNote": "Call during business hours for immediate help with models, pricing, and custom sizes.",
+    "showroomsTitle": "Confirmed Showrooms",
+    "productionOfficeTitle": "Factory & Main Office (Tashkent)",
+    "phoneRequired": "Please enter a contact phone number",
+    "nameRequired": "Please enter your name",
+    "messageRequired": "Please describe the product or inquiry",
+    "phoneLabel": "Phone *",
+    "emailOptional": "Email (optional)",
+    "nameLabel": "Your Name *",
+    "submitSuccessTitle": "Request Sent",
+    "submitSuccessDesc": "We have received your request and will contact you shortly by phone.",
+    "submitOfflineDesc": "The submission service is currently offline. Please call us directly at {phone}."
   },
   "login": {
     "seo": {
@@ -2106,7 +2158,7 @@
     },
     "title": "Create Account | Manaku",
     "heading": "Create Account",
-    "subtitle": "Join our luxury furniture community",
+    "subtitle": "Register for tracking orders and saved requests",
     "name": "Full Name",
     "email": "Email",
     "password": "Password",
@@ -2438,16 +2490,52 @@
     "addedToCart": "Added to cart",
     "goToCart": "Go to cart",
     "requestPrice": "Request a price",
-    "requestPriceNote": "Leave a request and our manager will tell you the price and production time.",
-    "orderOffline": "Online ordering is temporarily unavailable. Contact us and we will help you place an order.",
+    "requestPriceNote": "Pricing for this model is calculated per specification — call us or submit a request for current price and production time.",
+    "orderOffline": "Online checkout is currently unavailable. Submit an order request or call our sales team directly.",
     "call": "Call us",
-    "description": "Description",
+    "description": "Description & Inclusions",
     "vatIncluded": "VAT included",
     "madeToOrder": "Made to order",
     "inStock": "In stock",
     "photoAlt": "{name}, photo {index}",
     "prevPhoto": "Previous photo",
-    "nextPhoto": "Next photo"
+    "nextPhoto": "Next photo",
+    "skuLabel": "Article / SKU",
+    "categoryLabel": "Category",
+    "seriesLabel": "Series",
+    "characteristics": "Main Specifications",
+    "dimensionsLabel": "Dimensions",
+    "materialLabel": "Materials",
+    "edgeBandingLabel": "Edge Banding",
+    "edgeBandingValue": "0.4 / 1 / 2 mm industrial PVC",
+    "availabilityLabel": "Availability",
+    "preorder": "Pre-order",
+    "warrantyTitle": "Manufacturer Warranty",
+    "warrantyText": "Warranty up to {months} months subject to proper operation. Supplied under formal contract for private and corporate buyers.",
+    "colorSectionTitle": "Colour & Configuration",
+    "colorModeSingle": "Single colour",
+    "colorModeCombined": "Combined (two-tone)",
+    "primarySwatchesLabel": "5 Core Laminate Finishes",
+    "secondarySwatchLabel": "Accent / Contrast Colour",
+    "customColorOption": "Custom colour (~200 decors on request)",
+    "customColorHint": "Approximately 200 laminate decors are available on request. Specify your preferred finish or request the swatch catalog from our manager.",
+    "customColorInputPlaceholder": "e.g., Sonoma Oak, matte graphite, or catalog decor code",
+    "customDimensionsToggle": "Custom dimensions or non-standard configuration",
+    "customWidth": "Width (mm)",
+    "customDepth": "Depth (mm)",
+    "customHeight": "Height (mm)",
+    "customNoteLabel": "Configuration notes",
+    "customNotePlaceholder": "Cable grommets, left/right orientation, pedestal placement",
+    "customImpactNotice": "Custom laminate finishes and non-standard dimensions may affect production lead time and final pricing.",
+    "orderRequestBtn": "Request Quote / Order",
+    "recentlyViewedTitle": "Recently Viewed",
+    "relatedTitle": "More in This Series",
+    "reviewsTitle": "Reviews & Questions",
+    "qaTab": "Questions & Answers",
+    "reviewsTab": "Customer Reviews",
+    "sampleNotice": "Frontend presentation demo: live review submission and server-side moderation are not connected to a backend in this build.",
+    "askQuestionBtn": "Ask a Question",
+    "selectedConfigSummary": "Selected configuration"
   },
   "profile": {
     "welcome": "Welcome, {name}",
@@ -2507,5 +2595,105 @@
       "failed": "Payment failed",
       "refunded": "Refunded"
     }
+  },
+  "seriesPage": {
+    "overview": "Overview",
+    "productTypes": "Product Types",
+    "modelsAndPrices": "Models & Price List",
+    "specifications": "Specifications",
+    "configurations": "Available Configurations",
+    "relatedSeries": "Related Series",
+    "allTypesInSeries": "All items ({count})",
+    "viewCards": "Cards",
+    "viewTable": "Price List",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "tableModel": "Model",
+    "tableType": "Type",
+    "tableSku": "SKU",
+    "tableSize": "Dimensions (mm)",
+    "tableMaterial": "Material",
+    "tableAvailability": "Availability",
+    "tablePrice": "Price",
+    "materialsLabel": "Board & Frame Materials",
+    "edgeLabel": "Edge Banding",
+    "warrantyLabel": "Manufacturer Warranty",
+    "warrantyValue": "Up to {months} months under contract",
+    "customNote": "Approximately 200 laminate decors and custom dimensions available on request.",
+    "requestSeriesQuote": "Request Series Quote",
+    "jumpToProducts": "View Models"
+  },
+  "home": {
+    "sections": {
+      "categoriesEyebrow": "Product Assortment",
+      "categoriesTitle": "Main Product Categories",
+      "categoriesSubtitle": "Explore furniture built for management offices, staff workplaces, meeting rooms, storage, and home interiors.",
+      "seriesEyebrow": "Series System",
+      "seriesTitle": "Featured Furniture Series",
+      "seriesSubtitle": "Each series combines matching desks, extensions, pedestals, and cabinets with uniform hardware and finishes.",
+      "allSeriesLink": "View all 52 series",
+      "productionEyebrow": "Factory Capabilities",
+      "productionTitle": "Industrial Manufacturing in Tashkent Since 2016",
+      "productionSubtitle": "CNC machining centers, automated edge-banding, painting, and conveyor lines reduce manual error and ensure repeatable quality.",
+      "advantagesEyebrow": "Why Choose Us",
+      "advantagesTitle": "Why Choose Manaku",
+      "projectsEyebrow": "Completed Work",
+      "projectsTitle": "Our Projects",
+      "projectsSubtitle": "Reference installations for executive suites, open-plan offices, and boardrooms.",
+      "allProjectsLink": "View all projects",
+      "deliveryEyebrow": "Logistics & Payment",
+      "deliveryTitle": "Delivery Across Uzbekistan & Payment Options",
+      "deliveryRegionsTitle": "Delivery to all 12 regions, Tashkent & Karakalpakstan",
+      "paymentTitle": "Supported Payment Methods",
+      "showroomsTitle": "Confirmed Showrooms",
+      "corporateEyebrow": "B2B & Procurement",
+      "corporateTitle": "Corporate Customers",
+      "corporateText": "Direct corporate purchasing, tender participation, and public procurement cooperation with full contract documentation and VAT invoicing.",
+      "corporateLink": "Corporate cooperation details",
+      "designEyebrow": "Space Planning",
+      "designTitle": "Design Projects & Layout Assistance",
+      "designText": "We help plan furniture layouts and select appropriate series for your room dimensions and staffing requirements. Design terms are agreed prior to project start.",
+      "designLink": "Request design assistance",
+      "contactEyebrow": "Direct Contact",
+      "contactTitle": "Call Sales or Submit an Order Request",
+      "contactSubtitle": "Phone is our fastest channel for confirming pricing, lead times, and laminate availability."
+    },
+    "ctaCatalog": "Open Catalogue",
+    "ctaCall": "Call {phone}",
+    "ctaRequest": "Request Quote"
+  },
+  "corporatePage": {
+    "seoTitle": "Corporate Customers & Design Projects | Manaku",
+    "seoDesc": "Direct corporate purchases, tender participation, public procurement cooperation, and furniture layout design.",
+    "title": "Corporate Customers & Design Projects",
+    "subtitle": "Direct manufacturer supply for corporate offices, institutions, tenders, and public procurement.",
+    "b2bTitle": "Cooperation Formats",
+    "directTitle": "Direct Corporate Purchases",
+    "directDesc": "Supply of standard series or batch production per technical brief with bank transfer payment and VAT invoices.",
+    "tendersTitle": "Tender Participation",
+    "tendersDesc": "Preparation of commercial bids and technical specifications matching your procurement tender requirements.",
+    "procurementTitle": "Public Procurement",
+    "procurementDesc": "Cooperation with public-sector buyers on transparent contract terms and delivery schedules.",
+    "designSectionTitle": "Design Projects & Space Planning",
+    "designStep1": "Floor plan review or on-site measurements",
+    "designStep2": "Workstation, conference, and storage layout planning",
+    "designStep3": "Series specification and laminate finish selection (~200 decors)",
+    "designDisclaimer": "Terms for preparing a design project (including fee structure or inclusion in order total) are confirmed with your manager before work begins.",
+    "formTitle": "Corporate & Design Consultation Request"
+  },
+  "deliveryPage": {
+    "seoTitle": "Delivery, Payment, Showrooms & Warranty | Manaku",
+    "seoDesc": "Delivery across all 12 regions of Uzbekistan and Karakalpakstan. Payme, bank transfer, cash. Samarkand & Fergana showrooms.",
+    "title": "Delivery, Payment & Showrooms",
+    "subtitle": "Manufacturer-direct logistics across Uzbekistan and straightforward payment options for private and corporate buyers.",
+    "warrantyTitle": "Warranty & Service",
+    "warrantyDesc": "Manufacturer warranty up to 3 years under contract terms, with assembly and post-delivery support."
+  },
+  "orderRequest": {
+    "modalTitle": "Order & Quote Request",
+    "selectedProduct": "Selected Item",
+    "companyOptional": "Company / Organization (optional)",
+    "submit": "Submit Request",
+    "callDirectly": "Call Directly"
   }
 }

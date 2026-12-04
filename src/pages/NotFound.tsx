@@ -1,23 +1,31 @@
-import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Layout } from "@/components/layout/Layout";
+import { useLanguage } from "@/contexts/useLanguageHook";
 
 const NotFound = () => {
   const location = useLocation();
+  const { t } = useLanguage();
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
-    </div>
+    <Layout>
+      <section className="mk-page-offset mk-container" style={{ textAlign: "center", paddingTop: "9rem", paddingBottom: "6rem" }}>
+        <h1 className="mk-h1" style={{ marginBottom: "0.75rem" }}>{t("errors.notFound")}</h1>
+        <p className="mk-lead" style={{ margin: "0 auto 1.5rem" }}>{t("errors.notFoundDesc")}</p>
+        <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
+          <Link to="/" className="mk-btn mk-btn--primary">
+            {t("navigation.catalog")}
+          </Link>
+          <Link to="/showcase" className="mk-btn mk-btn--outline">
+            {t("navigation.showcase")}
+          </Link>
+        </div>
+      </section>
+    </Layout>
   );
 };
 

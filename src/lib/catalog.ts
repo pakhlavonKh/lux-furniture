@@ -1,5 +1,5 @@
 // src/lib/catalog.ts
-// Storefront helpers shared by the catalog, collection, product and cart pages.
+// Storefront helpers shared by the catalog, series, product and cart pages.
 import type { Language } from "@/contexts/LanguageContext";
 import type { Discount, LocalizedString, ProductData, ProductVariantData } from "@/lib/api";
 import { resolveMediaUrl } from "@/lib/api";
@@ -9,13 +9,11 @@ import {
   subcategories,
   type CatalogCollection,
 } from "@/data/catalogStructure";
-
-import altoCover from "@/assets/collections/alto.webp";
-import artVisionCover from "@/assets/collections/art-vision.webp";
-import driveCover from "@/assets/collections/drive.webp";
-import genesisCover from "@/assets/collections/genesis.webp";
-import metarCover from "@/assets/collections/metar.webp";
-import negoziatoreCover from "@/assets/collections/negoziatore.webp";
+import {
+  getFallbackProductImages,
+  getSeriesCover,
+  getSeriesGallery,
+} from "@/data/seriesMedia";
 
 /** Where the product list came from: the API, or the bundled catalog when the API is down. */
 export type CatalogSource = "api" | "static";
@@ -25,18 +23,12 @@ export const STATIC_ID_PREFIX = "static:";
 
 export const isOrderableId = (id?: string) => Boolean(id) && !id!.startsWith(STATIC_ID_PREFIX);
 
-/** Cover photos of series that have one (files are named after the series). */
-const COLLECTION_COVERS: Record<string, string> = {
-  alto: altoCover,
-  "art-vision": artVisionCover,
-  drive: driveCover,
-  genesis: genesisCover,
-  metar: metarCover,
-  negoziatore: negoziatoreCover,
-};
-
 export function collectionCover(slug?: string): string | undefined {
-  return slug ? COLLECTION_COVERS[slug] : undefined;
+  return getSeriesCover(slug);
+}
+
+export function collectionGallery(slug?: string): string[] {
+  return getSeriesGallery(slug);
 }
 
 export function getCollectionMeta(slug?: string): CatalogCollection | undefined {
@@ -81,11 +73,37 @@ export const isPriceOnRequest = (product: ProductData) => priceRange(product).mi
 
 export function primaryImage(product: ProductData): string {
   const image = product.images?.find((img) => img.isPrimary) || product.images?.[0];
-  return resolveMediaUrl(image?.url);
+  const resolved = resolveMediaUrl(image?.url);
+  if (resolved) return resolved;
+
+  const fallback = getFallbackProductImages(productSeries(product), product.subcategory)[0];
+  return fallback || "";
+}
+
+export function productGallery(product: ProductData): { urls: string[]; isFallback: boolean } {
+  const uploaded = (product.images || []).map((img) => resolveMediaUrl(img.url)).filter(Boolean);
+  if (uploaded.length > 0) {
+    return { urls: uploaded, isFallback: false };
+  }
+  const fallback = getFallbackProductImages(productSeries(product), product.subcategory);
+  return { urls: fallback, isFallback: fallback.length > 0 };
 }
 
 /** Series (collection) the product belongs to, e.g. "alto". */
 export const productSeries = (product: ProductData) => product.collections?.[0];
+
+/** Primary article number / SKU for display on cards and detail pages. */
+export function productArticleSku(product: ProductData, variant?: ProductVariantData | null): string {
+  const candidate = variant?.sku || product.variants?.[0]?.sku || "";
+  if (candidate && candidate !== `${product.slug}-default`) return candidate;
+  return product.slug.toUpperCase();
+}
+
+export function availabilityLabelKey(availability?: ProductData["availability"]): string {
+  if (availability === "in_stock") return "product.inStock";
+  if (availability === "preorder") return "product.preorder";
+  return "product.madeToOrder";
+}
 
 /** Best active discount for a product, matching how checkout prices the order. */
 export function discountFor(productId: string | undefined, discounts: Discount[]): Discount | undefined {

@@ -1,37 +1,50 @@
-/* src/pages/product-page.css — product details page */
+/* src/pages/product-page.css — redesigned manufacturer product detail page */
 
 .product-page {
-  padding-top: 6.5rem;
-  padding-bottom: 4rem;
+  padding-top: 6rem;
+  padding-bottom: 3rem;
 }
 
 @media (min-width: 768px) {
   .product-page {
-    padding-top: 8rem;
+    padding-top: 7.5rem;
+    padding-bottom: 4rem;
   }
 }
 
 .pdetail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 @media (min-width: 1024px) {
   .pdetail {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 3.5rem;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 3rem;
     align-items: start;
   }
 }
 
 /* ---------- gallery ---------- */
+.pgallery {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .pgallery {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
 .pgallery__main {
   position: relative;
-  aspect-ratio: 1 / 1;
-  border-radius: 1.25rem;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--mk-radius-lg);
+  border: 1px solid var(--mk-border);
   overflow: hidden;
-  background: hsl(195 30% 97%);
+  background: #f5f8fa;
 }
 
 .pgallery__main .pimage {
@@ -41,10 +54,7 @@
 
 .pgallery__main img.pimage {
   object-fit: contain;
-}
-
-.pgallery__main .pimage__label {
-  font-size: 1rem;
+  padding: 0.75rem;
 }
 
 .pgallery__nav {
@@ -54,13 +64,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--mk-border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  color: hsl(var(--foreground));
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--mk-ink);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   cursor: pointer;
 }
 
@@ -82,117 +92,124 @@
 
 .pgallery__thumb {
   flex: 0 0 4.5rem;
-  height: 4.5rem;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 0.75rem;
+  height: 3.75rem;
+  padding: 0.25rem;
+  border: 2px solid var(--mk-border);
+  border-radius: 0.65rem;
   overflow: hidden;
-  background: hsl(195 30% 97%);
+  background: #f5f8fa;
   cursor: pointer;
 }
 
 .pgallery__thumb.is-active {
-  border-color: hsl(var(--primary));
+  border-color: var(--mk-primary);
 }
 
 .pgallery__thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
-/* ---------- info ---------- */
+/* ---------- right column ---------- */
 .pinfo {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.15rem;
   min-width: 0;
 }
 
+.pinfo__top-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .pinfo__series {
-  align-self: flex-start;
   font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: hsl(var(--primary));
-  text-decoration: none;
+  color: var(--mk-primary);
+}
+
+.pinfo__sku {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.35rem;
+  background: var(--mk-surface);
+  border: 1px solid var(--mk-border);
+  color: var(--mk-ink-muted);
 }
 
 .pinfo__title {
-  font-family: "Montserrat", sans-serif;
-  font-size: 1.6rem;
-  font-weight: 400;
-  line-height: 1.25;
-  color: hsl(var(--foreground));
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 600 !important;
+  line-height: 1.2;
+  color: var(--mk-ink);
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 768px) {
-  .pinfo__title {
-    font-size: 2.1rem;
-  }
+.pinfo__price-box {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--mk-border);
+  border-radius: var(--mk-radius-md);
+  background: var(--mk-surface);
 }
 
 .pinfo__price {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.75rem;
+  gap: 0.35rem 0.75rem;
 }
 
 .pinfo__price-value {
   font-size: 1.6rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--mk-ink);
 }
 
 .pinfo__price-value.is-sale {
-  color: hsl(var(--destructive));
+  color: var(--mk-danger);
 }
 
 .pinfo__price-old {
-  color: hsl(var(--muted-foreground));
+  color: var(--mk-ink-muted);
+  font-size: 1rem;
 }
 
 .pinfo__badge {
-  padding: 0.1rem 0.5rem;
+  padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: hsl(var(--destructive));
+  background: var(--mk-danger);
   color: #fff;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .pinfo__vat {
   flex-basis: 100%;
   font-size: 0.8125rem;
-  color: hsl(var(--muted-foreground));
+  color: var(--mk-ink-muted);
+  margin-top: 0.15rem;
 }
 
 .pinfo__price-request {
-  font-size: 1.35rem;
-  font-weight: 500;
-  color: hsl(var(--foreground));
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--mk-primary);
 }
 
-.pinfo__availability {
-  font-size: 0.875rem;
-  color: hsl(var(--muted-foreground));
-}
-
-.pinfo__description h2 {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-}
-
-.pinfo__description p {
+.pinfo__short-desc {
+  font-size: 0.9375rem;
   line-height: 1.6;
-  color: hsl(var(--muted-foreground));
-  white-space: pre-line;
+  color: var(--mk-ink-muted);
 }
 
-/* ---------- options ---------- */
+/* ---------- variants & options ---------- */
 .poptions {
   border: none;
   padding: 0;
@@ -202,8 +219,11 @@
 
 .poptions__label {
   margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mk-ink);
 }
 
 .poptions__list {
@@ -216,13 +236,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  min-height: 3rem;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 0.75rem;
+  min-height: 2.85rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--mk-border);
+  border-radius: var(--mk-radius-sm);
   background: #fff;
   cursor: pointer;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .poption input {
@@ -232,50 +252,144 @@
 }
 
 .poption.is-selected {
-  border-color: hsl(var(--primary));
-  box-shadow: 0 0 0 1px hsl(var(--primary));
-  background: hsl(195 60% 98%);
-}
-
-.poption:focus-within {
-  outline: 2px solid hsl(var(--primary) / 0.4);
-  outline-offset: 2px;
+  border-color: var(--mk-primary);
+  box-shadow: 0 0 0 1px var(--mk-primary);
+  background: var(--mk-primary-soft);
 }
 
 .poption__text {
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .poption__price {
   flex-shrink: 0;
-  font-weight: 600;
-  font-size: 0.875rem;
+  font-weight: 700;
+  font-size: 0.85rem;
 }
 
-/* ---------- buy / request ---------- */
+/* ---------- colour & custom config selector ---------- */
+.pconfig-box {
+  border: 1px solid var(--mk-border);
+  border-radius: var(--mk-radius-md);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  background: #ffffff;
+}
+
+.pconfig-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pconfig-mode-btn {
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--mk-border);
+  background: var(--mk-surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mk-ink-muted);
+  cursor: pointer;
+}
+
+.pconfig-mode-btn.is-active {
+  background: var(--mk-primary);
+  border-color: var(--mk-primary);
+  color: #ffffff;
+}
+
+.pswatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pswatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem 0.35rem 0.4rem;
+  border: 1px solid var(--mk-border);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--mk-ink);
+  cursor: pointer;
+}
+
+.pswatch.is-active {
+  border-color: var(--mk-primary);
+  box-shadow: 0 0 0 1px var(--mk-primary);
+  background: var(--mk-primary-soft);
+  font-weight: 600;
+}
+
+.pswatch__chip {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.pcustom-check {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mk-ink);
+  cursor: pointer;
+}
+
+.pcustom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+@media (min-width: 520px) {
+  .pcustom-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- buy / request actions ---------- */
+.pactions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .pbuy {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .pqty {
   display: inline-flex;
   align-items: center;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid var(--mk-border);
   border-radius: 999px;
-  height: 3.25rem;
+  height: 2.9rem;
+  background: #ffffff;
 }
 
 .pqty button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
+  width: 2.75rem;
   height: 100%;
   border: none;
   background: none;
-  color: hsl(var(--foreground));
+  color: var(--mk-ink);
   cursor: pointer;
 }
 
@@ -285,52 +399,148 @@
 }
 
 .pqty span {
-  min-width: 2rem;
+  min-width: 1.75rem;
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .pbuy__add {
   flex: 1 1 12rem;
-  min-height: 3.25rem;
-  border-radius: 999px;
-  gap: 0.5rem;
 }
 
 .prequest {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 1rem;
-  border-radius: 1rem;
-  background: hsl(195 40% 97%);
+  padding: 1rem 1.15rem;
+  border-radius: var(--mk-radius-md);
+  border: 1px solid rgba(19, 120, 154, 0.22);
+  background: var(--mk-primary-soft);
 }
 
 .prequest__note {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.5;
-  color: hsl(var(--foreground));
+  color: var(--mk-ink);
 }
 
 .prequest__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
-.prequest__actions .btn-luxury {
-  border-radius: 999px;
-  padding: 0.9rem 1.5rem;
+/* ---------- warranty & specs ---------- */
+.pwarranty {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.9rem 1rem;
+  border-radius: var(--mk-radius-md);
+  border: 1px solid var(--mk-border);
+  background: var(--mk-surface);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.pdetails-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 900px) {
+  .pdetails-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2rem;
+  }
+}
+
+.pspecs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.pspecs-table th,
+.pspecs-table td {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--mk-border);
+  text-align: left;
+}
+
+.pspecs-table th {
+  width: 44%;
+  font-weight: 500;
+  color: var(--mk-ink-muted);
+}
+
+.pspecs-table td {
+  font-weight: 600;
+  color: var(--mk-ink);
+}
+
+.pspecs-table tr:last-child th,
+.pspecs-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---------- reviews & Q&A ---------- */
+.previews {
+  margin-top: 2.75rem;
+}
+
+.previews__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.pqa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pqa-item {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--mk-border);
+  border-radius: var(--mk-radius-md);
+  background: #ffffff;
+}
+
+.pqa-item__q {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--mk-ink);
+  margin-bottom: 0.4rem;
+}
+
+.pqa-item__a {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--mk-ink-muted);
+}
+
+.preview-card {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--mk-border);
+  border-radius: var(--mk-radius-md);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
 /* ---------- related ---------- */
 .prelated {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
 }
 
 .prelated__title {
-  font-family: "Montserrat", sans-serif;
-  font-size: 1.25rem;
-  font-weight: 500;
-  margin-bottom: 1rem;
+  font-size: 1.35rem;
+  font-weight: 600 !important;
+  margin-bottom: 1.25rem;
 }

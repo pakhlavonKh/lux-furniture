@@ -49,7 +49,7 @@ export function CatalogEmpty({ children }: { children?: ReactNode }) {
       <PackageSearch className="cstate__icon" aria-hidden="true" />
       <p className="cstate__text">{t("catalog.noProducts")}</p>
       {children ?? (
-        <Link to="/" className="btn-outline-luxury">
+        <Link to="/" className="mk-btn mk-btn--outline">
           {t("catalog.clearFilters")}
         </Link>
       )}

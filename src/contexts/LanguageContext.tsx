@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { LanguageContext, type TranslateVars } from "./LanguageContextType";
 import { interpolate } from "@/lib/format";
+import { detectSystemLanguage, parseLanguage } from "@/lib/languageUrl";
 import enTranslations from "@/locales/en.json";
 import ruTranslations from "@/locales/ru.json";
 import uzTranslations from "@/locales/uz.json";
@@ -41,29 +42,34 @@ export function getNestedTranslation(
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>(() => {
-    // Get language from localStorage, browser language, or default to "en"
+  const [language, setLanguageState] = useState<Language>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("language");
-      if (saved === "en" || saved === "ru" || saved === "uz") return saved;
+      // 1. Explicit ?lang= in URL always takes precedence
+      const urlLang = parseLanguage(new URLSearchParams(window.location.search).get("lang"));
+      if (urlLang) return urlLang;
 
-      // Auto-detect from browser language with Uzbek priority
-      const browserLang = navigator.language.toLowerCase();
-      
-      // Priority order: uz (Uzbek) > ru (Russian) > en (English)
-      if (browserLang.startsWith("uz")) return "uz";
-      if (browserLang.startsWith("ru")) return "ru";
-      if (browserLang.startsWith("en")) return "en";
-      
-      // Default to English if no match
-      return "en";
+      // 2. Respect explicit user switch saved in localStorage
+      const source = localStorage.getItem("languageSource");
+      const saved = parseLanguage(localStorage.getItem("language"));
+      if (saved && source === "manual") return saved;
+
+      // 3. Auto-detect from browser / OS system preferences
+      return detectSystemLanguage();
     }
     return "en";
   });
 
-  // Save language to localStorage and update HTML lang attribute whenever it changes
+  // Explicit user switch persists manual preference; auto-detected defaults stay dynamic
+  const setLanguage = useCallback((nextLang: Language) => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("language", nextLang);
+      localStorage.setItem("languageSource", "manual");
+    }
+    setLanguageState(nextLang);
+  }, []);
+
+  // Update <html lang="..."> whenever active language changes
   useEffect(() => {
-    localStorage.setItem("language", language);
     if (typeof document !== "undefined") {
       document.documentElement.lang = language;
     }
@@ -77,7 +83,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     [language]
   );
 
-  const value = useMemo(() => ({ language, setLanguage, t }), [language, t]);
+  const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
 
   return (
     <LanguageContext.Provider value={value}>

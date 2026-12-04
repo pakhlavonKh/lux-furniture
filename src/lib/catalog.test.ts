@@ -1,5 +1,17 @@
 import type { Discount, ProductData } from "@/lib/api";
 import { ApiError, resolveMediaUrl } from "@/lib/api";
+import { loadStaticProducts } from "@/data/staticCatalog";
+import {
+  ASSORTMENT_GROUPS,
+  PRIMARY_LAMINATE_SWATCHES,
+  getAssortmentGroupForProduct,
+  getSeriesProfile,
+} from "@/data/catalogueConfig";
+import {
+  UZBEKISTAN_DELIVERY_REGIONS,
+  CONFIRMED_SHOWROOMS,
+  SUPPORTED_PAYMENT_METHODS,
+} from "@/data/mockFrontendData";
 import {
   applyDiscount,
   categoriesWithProducts,
@@ -7,9 +19,12 @@ import {
   isOrderableId,
   isPriceOnRequest,
   priceRange,
+  productArticleSku,
+  productGallery,
   subcategoriesWithProducts,
   variantLabel,
 } from "@/lib/catalog";
+import { clearRecentlyViewed, readRecentlyViewed, recordProductView } from "@/lib/recentlyViewed";
 import { formatPrice, interpolate } from "@/lib/format";
 import { normalizeUzPhone } from "@/lib/phone";
 
@@ -113,5 +128,43 @@ describe("phone", () => {
     expect(normalizeUzPhone("+998 90 123-45-67")).toBe("+998901234567");
     expect(normalizeUzPhone("90 123 45 67")).toBe("+998901234567");
     expect(normalizeUzPhone("12345")).toBeNull();
+  });
+});
+
+describe("manufacturer catalogue config and client feedback rules", () => {
+  it("maps every static product into a configured assortment group", () => {
+    const validIds = new Set(ASSORTMENT_GROUPS.map((g) => g.id));
+    for (const p of loadStaticProducts()) {
+      expect(validIds.has(getAssortmentGroupForProduct(p))).toBe(true);
+    }
+  });
+
+  it("provides ~5 main laminate swatches, ArtVision profile, and fallback gallery when API photos are missing", () => {
+    expect(PRIMARY_LAMINATE_SWATCHES).toHaveLength(5);
+    expect(getSeriesProfile("art-vision")?.warrantyMonths).toBe(36);
+    const sample = product({
+      slug: "art-vision-desk",
+      collections: ["art-vision"],
+      subcategory: "office-desks",
+      variants: [{ sku: "OFF-AVS-TBL-L16-16516575", price: 0, stock: 0 }],
+    });
+    expect(productArticleSku(sample)).toBe("OFF-AVS-TBL-L16-16516575");
+    expect(productGallery(sample).urls.length).toBeGreaterThan(0);
+    expect(productGallery(sample).isFallback).toBe(true);
+  });
+
+  it("lists Uzbekistan regions (12 regions + Tashkent + Karakalpakstan), 3 payment methods, and only confirmed showrooms", () => {
+    expect(UZBEKISTAN_DELIVERY_REGIONS).toHaveLength(14);
+    expect(SUPPORTED_PAYMENT_METHODS.map((m) => m.id)).toEqual(["payme", "bank_transfer", "cash"]);
+    expect(CONFIRMED_SHOWROOMS.map((s) => s.id)).toEqual(["samarkand", "fergana"]);
+  });
+
+  it("records and clears recently viewed products in storage", () => {
+    clearRecentlyViewed();
+    recordProductView(product({ slug: "desk-1" }));
+    recordProductView(product({ slug: "desk-2" }));
+    expect(readRecentlyViewed().map((i) => i.slug)).toEqual(["desk-2", "desk-1"]);
+    clearRecentlyViewed();
+    expect(readRecentlyViewed()).toEqual([]);
   });
 });
