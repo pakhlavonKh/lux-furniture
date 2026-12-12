@@ -2,6 +2,7 @@
 // Client-side persistence for recently viewed products using localStorage + useSyncExternalStore.
 import { useSyncExternalStore } from "react";
 import type { LocalizedString, ProductData } from "@/lib/api";
+import { primaryImage } from "@/lib/catalog";
 
 export interface RecentlyViewedEntry {
   slug: string;
@@ -67,7 +68,7 @@ export function recordProductView(product: ProductData) {
     category: product.category,
     subcategory: product.subcategory,
     sku: product.variants?.[0]?.sku,
-    image: product.images?.find((img) => img.isPrimary)?.url || product.images?.[0]?.url,
+    image: primaryImage(product) || undefined,
     basePrice: Number(product.basePrice) || 0,
     viewedAt: Date.now(),
   };

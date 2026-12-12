@@ -1,20 +1,25 @@
-// src/components/layout/Header.tsx — slim header: logo, search bar, phone, language switcher, account, cart.
+// src/components/layout/Header.tsx — brand-teal top bar (contacts, series and offers links),
+// then a frosted white bar with logo, menu, rounded search, phone, language switcher, account and cart.
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, User, ShoppingBag, Phone, ChevronRight, Search } from "lucide-react";
+import { Menu, X, User, ShoppingBag, Phone, ChevronRight, Search, Mail, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useCart } from "@/lib/cart";
-import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
+import { SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import manakuLogo from "@/assets/manaku_logo.png";
 
-const MOBILE_NAV = [
+const MAIN_MENU = [
   { key: "navigation.catalog", href: "/", match: [] as string[] },
   { key: "navigation.series", href: "/series", match: ["/series", "/collections"] },
   { key: "navigation.projects", href: "/projects", match: ["/projects"] },
+  { key: "navigation.about", href: "/about", match: ["/about", "/production"] },
+];
+
+const MOBILE_NAV = [
+  ...MAIN_MENU,
   { key: "navigation.corporate", href: "/corporate", match: ["/corporate", "/b2b"] },
   { key: "navigation.delivery", href: "/delivery", match: ["/delivery", "/payment", "/warranty"] },
-  { key: "navigation.about", href: "/about", match: ["/about", "/production"] },
   { key: "navigation.contact", href: "/contact", match: ["/contact"] },
 ];
 
@@ -38,6 +43,7 @@ export function Header() {
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -59,7 +65,7 @@ export function Header() {
   }, [isOpen]);
 
   const isActive = (href: string, match: string[]) => {
-    if (href === "/") return location.pathname === "/";
+    if (href === "/") return location.pathname === "/" || location.pathname.startsWith("/category/");
     return location.pathname === href || match.some((prefix) => location.pathname.startsWith(prefix));
   };
 
@@ -72,7 +78,7 @@ export function Header() {
     next.delete("page");
     next.delete("lang");
     next.set("lang", language);
-    navigate({ pathname: "/", search: `?${next.toString()}` });
+    navigate({ pathname: "/", search: `?${next.toString()}`, hash: "catalogue" });
     setIsOpen(false);
   };
 
@@ -105,13 +111,13 @@ export function Header() {
 
   const searchForm = (idSuffix: string) => (
     <form className="mk-header__search" role="search" onSubmit={submitSearch}>
-      <Search size={16} aria-hidden="true" className="mk-header__search-icon" />
+      <Search size={20} aria-hidden="true" className="mk-header__search-icon" />
       <input
         id={`header-search-${idSuffix}`}
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={t("header.search")}
+        placeholder={t("mh.header.searchShort")}
         aria-label={t("header.search")}
       />
       {query && (
@@ -128,7 +134,7 @@ export function Header() {
   );
 
   const langSwitch = (
-    <div className="mk-lang-switch" role="group" aria-label="Language">
+    <div className="mk-lang-switch" role="group" aria-label={t("mh.language")}>
       {(["ru", "uz", "en"] as const).map((lang) => (
         <button
           key={lang}
@@ -144,19 +150,59 @@ export function Header() {
 
   return (
     <header className={cn("mk-header", isScrolled && "mk-header--scrolled")}>
+      <div className="mk-topbar">
+        <div className="mk-container mk-topbar__inner">
+          <div className="mk-topbar__contacts">
+            <a href={`tel:${SHOP_PHONE}`}>
+              <Phone size={15} aria-hidden="true" />
+              <span>{SHOP_PHONE_LABEL}</span>
+            </a>
+            <a href={`mailto:${SHOP_EMAIL}`}>
+              <Mail size={15} aria-hidden="true" />
+              <span>{SHOP_EMAIL}</span>
+            </a>
+            <span className="mk-topbar__item">
+              <Clock size={15} aria-hidden="true" />
+              {t("mh.hoursShort")}
+            </span>
+          </div>
+          <div className="mk-topbar__pills">
+            <Link to="/series" className="mk-pill mk-pill--ghost">
+              {t("breadcrumb.series")}
+            </Link>
+            <Link to="/?discounted=1#catalogue" className="mk-pill mk-pill--light">
+              <span className="mk-pill__dot" aria-hidden="true" />
+              {t("discounts.discountedProducts")}
+            </Link>
+          </div>
+        </div>
+      </div>
+
       <nav className="mk-container mk-header__bar" aria-label={t("navigation.catalog")}>
         <Link to="/" className="mk-header__logo" aria-label="Manaku">
           <img src={manakuLogo} alt="Manaku" />
         </Link>
 
-        <div className="mk-header__nav">
-          {searchForm("desktop")}
+        <div className="mk-header__menu">
+          {MAIN_MENU.map((item) => (
+            <Link
+              key={item.href}
+              to={item.href}
+              className={cn("mk-header__menu-link", isActive(item.href, item.match) && "is-active")}
+            >
+              {t(item.key)}
+            </Link>
+          ))}
         </div>
 
+        <div className="mk-header__nav">{searchForm("desktop")}</div>
+
         <div className="mk-header__actions">
-          <a href={`tel:${SHOP_PHONE}`} className="mk-header__phone" aria-label={SHOP_PHONE_LABEL}>
-            <Phone size={14} aria-hidden="true" />
-            <span>{SHOP_PHONE_LABEL}</span>
+          <a href={`tel:${SHOP_PHONE}`} className="mk-header__phone">
+            <span className="mk-header__phone-icon" aria-hidden="true">
+              <Phone size={15} />
+            </span>
+            {SHOP_PHONE_LABEL}
           </a>
 
           {langSwitch}
@@ -167,7 +213,7 @@ export function Header() {
             title={t("header.account")}
             aria-label={t("header.account")}
           >
-            <User size={20} />
+            <User size={21} />
           </Link>
 
           <Link
@@ -176,7 +222,7 @@ export function Header() {
             title={t("header.cart")}
             aria-label={t("header.cart")}
           >
-            <ShoppingBag size={20} />
+            <ShoppingBag size={21} />
             {cartCount > 0 && <span className="mk-header__badge">{cartCount}</span>}
           </Link>
         </div>
@@ -226,12 +272,12 @@ export function Header() {
           </div>
 
           <div className="mk-mobile-drawer__footer">
-            <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--primary" style={{ width: "100%" }}>
+            <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--primary mk-mobile-drawer__call">
               <Phone size={16} aria-hidden="true" />
               {SHOP_PHONE_LABEL}
             </a>
 
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+            <div className="mk-mobile-drawer__row">
               {langSwitch}
 
               <Link

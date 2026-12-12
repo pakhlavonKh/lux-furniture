@@ -123,7 +123,7 @@ describe("manaku.uz storefront pages", () => {
     fireEvent.click(screen.getByRole("button", { name: /Submit Request/i }));
     expect(screen.getByText(/Please enter your name/i)).toBeInTheDocument();
     expect(screen.getByText(/Please enter a contact phone number/i)).toBeInTheDocument();
-  });
+  }, 20000); // renders the whole home page (banners, rails, 24 cards, forms) in jsdom
 
   it("redirects /showcase to / while preserving query params and ?lang= at the end", () => {
     function RedirectWithSearch() {

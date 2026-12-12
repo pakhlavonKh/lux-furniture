@@ -8,6 +8,7 @@ import {
   discountFor,
   isOrderableId,
   localized,
+  primaryImage,
   variantLabel,
   variantPrice,
 } from "@/lib/catalog";
@@ -44,7 +45,7 @@ export function useCartLines() {
       return {
         item,
         name: product ? localized(product.name, language) : localized(item.nameI18n, language) || item.name,
-        image: resolveMediaUrl(product?.images?.[0]?.url || item.image),
+        image: product ? primaryImage(product) : resolveMediaUrl(item.image),
         label: variant ? variantLabel(variant) : variantLabel({ ...item, sku: item.variantSku, price: 0, stock: 0 }),
         basePrice,
         discountPercent: discount?.percentage,

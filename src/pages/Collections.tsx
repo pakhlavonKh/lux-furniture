@@ -1,4 +1,5 @@
-// src/pages/Collections.tsx — furniture series directory organized by category.
+// src/pages/Collections.tsx — furniture series directory organized by category. A series without a
+// scene cover shows a photo of one of its own products, so no card is left as an empty placeholder.
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
@@ -8,7 +9,7 @@ import { useProducts } from "@/hooks/useCatalog";
 import { CatalogError } from "@/components/catalog/CatalogStates";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { ASSORTMENT_GROUPS, getAssortmentConfig, getAssortmentGroupForSeries, type AssortmentGroupId } from "@/data/catalogueConfig";
-import { collectionCover, collections, localized } from "@/lib/catalog";
+import { collectionCover, collections, localized, primaryImage } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "@/components/catalog/catalog.css";
@@ -21,8 +22,15 @@ const CollectionsPage = () => {
 
   const items = useMemo(() => {
     const counts = new Map<string, number>();
+    const productPhotos = new Map<string, string>();
     for (const p of data?.products ?? []) {
-      for (const c of p.collections ?? []) counts.set(c, (counts.get(c) || 0) + 1);
+      for (const c of p.collections ?? []) {
+        counts.set(c, (counts.get(c) || 0) + 1);
+        if (!productPhotos.has(c)) {
+          const photo = primaryImage(p);
+          if (photo) productPhotos.set(c, photo);
+        }
+      }
     }
     return collections
       .filter((c) => counts.has(c.id))
@@ -32,6 +40,7 @@ const CollectionsPage = () => {
           ...c,
           count: counts.get(c.id) || 0,
           cover: collectionCover(c.slug),
+          productPhoto: productPhotos.get(c.id),
           assortmentId,
           assortment: getAssortmentConfig(assortmentId),
         };
@@ -60,7 +69,7 @@ const CollectionsPage = () => {
           <p className="collections-page__text">{t("collections.description")}</p>
         </header>
 
-        <nav className="chips" style={{ marginBottom: "1.5rem" }} aria-label={t("catalog.assortmentLabel")}>
+        <div className="chips collections-page__chips" role="group" aria-label={t("catalog.assortmentLabel")}>
           <button
             type="button"
             className={cn("chip", !selectedGroup && "chip--active")}
@@ -78,38 +87,39 @@ const CollectionsPage = () => {
               {localized(group.shortName, language)}
             </button>
           ))}
-        </nav>
+        </div>
 
         {isError ? (
           <CatalogError onRetry={() => refetch()} />
         ) : (
           <div className="cgrid">
-            {(isLoading ? collections.slice(0, 8) : items).map((c) => {
-              const assortmentLabel =
-                "assortment" in c
-                  ? localized(c.assortment.shortName, language)
-                  : "";
-              return (
-                <Link key={c.id} to={`/series/${c.slug}`} className="ccard">
-                  <div className="ccard__media">
-                    {isLoading ? (
-                      <div className="skeleton" style={{ width: "100%", height: "100%" }} />
-                    ) : (
-                      <ProductImage src={collectionCover(c.slug)} alt={t(c.nameKey)} label={t(c.nameKey)} />
-                    )}
+            {isLoading
+              ? collections.slice(0, 8).map((c) => (
+                  <div key={c.id} className="ccard" aria-hidden="true">
+                    <div className="ccard__media">
+                      <div className="skeleton ccard__skeleton" />
+                    </div>
+                    <div className="ccard__body">
+                      <span className="ccard__title">{t(c.nameKey)}</span>
+                    </div>
                   </div>
-                  <div className="ccard__body">
-                    {assortmentLabel && <span className="ccard__cat">{assortmentLabel}</span>}
-                    <h2 className="ccard__title">{t(c.nameKey)}</h2>
-                    {"count" in c && (
-                      <span className="ccard__count">
-                        {t("collections.productsCount", { count: (c as { count: number }).count })}
-                      </span>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
+                ))
+              : items.map((c) => {
+                  const name = t(c.nameKey);
+                  const isProductShot = !c.cover && Boolean(c.productPhoto);
+                  return (
+                    <Link key={c.id} to={`/series/${c.slug}`} className="ccard">
+                      <div className={cn("ccard__media", isProductShot && "ccard__media--product")}>
+                        <ProductImage src={c.cover || c.productPhoto} alt={name} label={name} />
+                      </div>
+                      <div className="ccard__body">
+                        <span className="ccard__cat">{localized(c.assortment.shortName, language)}</span>
+                        <h2 className="ccard__title">{name}</h2>
+                        <span className="ccard__count">{t("collections.productsCount", { count: c.count })}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
           </div>
         )}
       </section>

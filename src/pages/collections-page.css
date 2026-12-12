@@ -1,13 +1,13 @@
 /* src/pages/collections-page.css — furniture series directory and series detail pages */
 
 .collections-page {
-  padding-top: 6rem;
+  padding-top: calc(var(--mk-header-h) + 1.75rem);
   padding-bottom: 4rem;
 }
 
 @media (min-width: 768px) {
   .collections-page {
-    padding-top: 7.5rem;
+    padding-top: calc(var(--mk-header-h) + 2.25rem);
     padding-bottom: 5rem;
   }
 }
@@ -18,36 +18,36 @@
 }
 
 .collections-page__title {
-  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
-  font-weight: 600 !important;
-  line-height: 1.15;
+  font-size: clamp(1.875rem, 3vw, 2.75rem);
+  font-weight: 700 !important;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: var(--mk-ink);
   overflow-wrap: anywhere;
 }
 
 .collections-page__text {
-  margin-top: 0.6rem;
+  margin-top: 0.75rem;
+  max-width: 40rem;
   line-height: 1.6;
   color: var(--mk-ink-muted);
+}
+
+.collections-page__chips {
+  margin-bottom: 1.75rem;
 }
 
 /* ---------- series directory cards ---------- */
 .cgrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
+  gap: 0.625rem;
 }
 
 @media (min-width: 900px) {
   .cgrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .cgrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1rem;
   }
 }
 
@@ -55,17 +55,28 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--mk-border);
-  border-radius: var(--mk-radius-md);
+  border-radius: var(--mk-radius-lg);
   overflow: hidden;
-  background: #fff;
+  background: #ffffff;
   color: var(--mk-ink);
   text-decoration: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.35s var(--mk-ease),
+    transform 0.35s var(--mk-ease);
 }
 
-.ccard:hover {
-  border-color: var(--mk-primary);
-  box-shadow: var(--mk-shadow-md);
+@media (hover: hover) {
+  .ccard:hover {
+    border-color: transparent;
+    box-shadow: var(--mk-shadow-md), 0 0 0 1px rgba(19, 120, 154, 0.16);
+    transform: translateY(-3px);
+  }
+}
+
+.ccard:focus-visible {
+  outline: none;
+  box-shadow: var(--mk-ring);
 }
 
 .ccard__media {
@@ -74,41 +85,59 @@
   overflow: hidden;
 }
 
-.ccard__media .pimage {
+.ccard__media .pimage,
+.ccard__skeleton {
   width: 100%;
   height: 100%;
 }
 
 .ccard__media img.pimage {
   object-fit: cover;
+  transition: transform 0.8s var(--mk-ease);
+}
+
+.ccard:hover .ccard__media img.pimage {
+  transform: scale(1.05);
+}
+
+/* series without a scene cover: one of its products, cut out on white */
+.ccard__media--product {
+  background: #ffffff;
+  border-bottom: 1px solid var(--mk-border);
+}
+
+.ccard__media--product img.pimage {
+  object-fit: contain;
+  padding: 0.75rem 1rem;
 }
 
 .ccard__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.3rem;
-  padding: 0.9rem 1rem;
-  flex: 1;
+  padding: 1rem 1.1rem 1.1rem;
 }
 
 .ccard__cat {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--mk-primary);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--mk-brand);
 }
 
 .ccard__title {
-  font-size: 1rem;
-  font-weight: 700 !important;
-  letter-spacing: 0.04em;
+  font-size: 1.125rem;
+  font-weight: 800 !important;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
 .ccard__count {
   margin-top: auto;
-  padding-top: 0.35rem;
+  padding-top: 0.4rem;
   font-size: 0.8125rem;
   color: var(--mk-ink-muted);
 }
@@ -121,7 +150,7 @@
   margin-bottom: 1.5rem;
   padding: 1.25rem;
   border: 1px solid var(--mk-border);
-  border-radius: var(--mk-radius-lg);
+  border-radius: var(--mk-radius-xl);
   background: var(--mk-surface);
 }
 
@@ -142,7 +171,7 @@
 
 .cdetail-hero__image-wrap {
   aspect-ratio: 16 / 10;
-  border-radius: var(--mk-radius-md);
+  border-radius: var(--mk-radius-lg);
   overflow: hidden;
   background: #ffffff;
   border: 1px solid var(--mk-border);

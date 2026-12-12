@@ -2802,5 +2802,100 @@
     "companyOptional": "Tashkilot (ixtiyoriy)",
     "submit": "So'rov yuborish",
     "callDirectly": "To'g'ridan-to'g'ri qo'ng'iroq"
+  },
+  "mh": {
+    "deliveryText": "O'z yetkazib berish va yig'ish xizmatimiz mebelni ofis yoki uyingizga olib kelib o'rnatadi.",
+    "header": {
+      "searchShort": "Qidirish"
+    },
+    "hoursShort": "Du–Ju 10:00–20:00, Sh 10:00–19:00",
+    "footer": {
+      "contactUs": "Biz bilan bog'lanish",
+      "hours": "Ish vaqti"
+    },
+    "rooms": {
+      "short": "Xonalar",
+      "title": "Mebelni xona turi bo'yicha tanlang"
+    },
+    "filters": {
+      "purpose": "Vazifasi"
+    },
+    "hero": {
+      "eyebrow": "2016-yildan beri o'z ishlab chiqarishimiz",
+      "eyebrowB": "Kompaniyalar va davlat buyurtmachilari uchun",
+      "a": {
+        "title": "Rahbar kabinetlari",
+        "text": "Stollar, qo'shimchalar, shkaflar va muzokara stollari bir uslubda — ALTO, METAR, DRIVE va boshqa seriyalar.",
+        "cta": "Kabinet tanlash"
+      },
+      "b": {
+        "title": "Ofisni to'liq jihozlash",
+        "text": "Ish joylari, muzokara xonalari va saqlash tizimlari — loyihadan butun O'zbekiston bo'ylab yetkazib berishgacha.",
+        "cta": "Katalogni ko'rish"
+      }
+    },
+    "why": {
+      "title": "Nega bizni tanlashadi",
+      "production": {
+        "title": "O'z ishlab chiqarishimiz",
+        "text": "Toshkentdagi fabrikamiz 2016-yildan beri ishlaydi: har bosqichda sifat nazorati va loyiha bo'yicha mebel."
+      },
+      "warranty": {
+        "title": "3 yilgacha kafolat",
+        "text": "Seriya va materiallarga qarab mebelga rasmiy kafolat."
+      },
+      "payment": {
+        "title": "Qulay to'lov",
+        "text": "Payme, kompaniyalar uchun bank o'tkazmasi yoki naqd pul — sizga qulay usulda."
+      },
+      "delivery": {
+        "title": "Yetkazib berish",
+        "text": "Toshkent bo'ylab va O'zbekistonning barcha viloyatlariga, jumladan Qoraqalpog'istonga yetkazib beramiz."
+      }
+    },
+    "product": {
+      "demoPhoto": "Namuna sifatidagi rasm — ushbu model rasmlari tez orada qo'shiladi.",
+      "description": "Tavsif",
+      "specs": "Xususiyatlar",
+      "article": "Artikul"
+    },
+    "rail": {
+      "prev": "Orqaga",
+      "next": "Oldinga"
+    },
+    "viewMode": "Katalog ko'rinishi",
+    "language": "Til",
+    "heroC": {
+      "title": "52 ta mebel seriyasi",
+      "text": "Bir uslubdagi to'plamlar — ish joyidan rahbar kabinetigacha.",
+      "cta": "Seriyalarni ko'rish"
+    },
+    "kicker": {
+      "types": "Katalog",
+      "rooms": "Xonalar",
+      "series": "Kolleksiyalar",
+      "discounts": "Aksiyalar",
+      "catalogue": "Assortiment",
+      "why": "Manaku",
+      "request": "Hisob-kitob uchun ariza"
+    },
+    "stats": {
+      "since": {
+        "value": "2016",
+        "label": "Toshkentda o'z ishlab chiqarishimiz"
+      },
+      "series": {
+        "value": "52",
+        "label": "ofis va uy mebeli seriyalari"
+      },
+      "regions": {
+        "value": "12",
+        "label": "yetkazib berish va yig'ish xizmati bor viloyat"
+      },
+      "warranty": {
+        "value": "3 yilgacha",
+        "label": "ishlab chiqaruvchi kafolati"
+      }
+    }
   }
 }

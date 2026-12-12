@@ -9,7 +9,7 @@
 
 @media (min-width: 768px) {
   .account-hero {
-    padding-top: 8rem;
+    padding-top: calc(var(--mk-header-h) + 2.5rem);
     padding-bottom: 2rem;
   }
 }
@@ -741,7 +741,7 @@ textarea.profile-form-input {
 
 /* Loading States */
 .account-loading {
-  padding-top: 8rem;
+  padding-top: calc(var(--mk-header-h) + 2.5rem);
   min-height: 100vh;
   display: flex;
   align-items: center;

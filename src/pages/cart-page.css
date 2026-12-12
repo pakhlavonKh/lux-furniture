@@ -1,19 +1,19 @@
 /* src/pages/cart-page.css — cart and checkout pages */
 
 .cart-page {
-  padding-top: 6.5rem;
+  padding-top: calc(var(--mk-header-h) + 2rem);
   padding-bottom: 4rem;
   min-height: 70vh;
 }
 
 @media (min-width: 768px) {
   .cart-page {
-    padding-top: 8rem;
+    padding-top: calc(var(--mk-header-h) + 2.5rem);
   }
 }
 
 .cart-page__title {
-  font-family: "Montserrat", sans-serif;
+  font-family: "Manrope", sans-serif;
   font-size: 1.75rem;
   font-weight: 400;
   margin-bottom: 1.25rem;

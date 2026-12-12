@@ -14,6 +14,7 @@ import {
   getSeriesCover,
   getSeriesGallery,
 } from "@/data/seriesMedia";
+import { demoProductPhotos } from "@/data/demoProductPhotos";
 
 /** Where the product list came from: the API, or the bundled catalog when the API is down. */
 export type CatalogSource = "api" | "static";
@@ -76,8 +77,9 @@ export function primaryImage(product: ProductData): string {
   const resolved = resolveMediaUrl(image?.url);
   if (resolved) return resolved;
 
-  const fallback = getFallbackProductImages(productSeries(product), product.subcategory)[0];
-  return fallback || "";
+  // No photo in the database yet: a temporary demo photo of the same series/type.
+  const demo = demoProductPhotos(product, 1)[0];
+  return demo || getFallbackProductImages(productSeries(product), product.subcategory)[0] || "";
 }
 
 export function productGallery(product: ProductData): { urls: string[]; isFallback: boolean } {
@@ -85,7 +87,8 @@ export function productGallery(product: ProductData): { urls: string[]; isFallba
   if (uploaded.length > 0) {
     return { urls: uploaded, isFallback: false };
   }
-  const fallback = getFallbackProductImages(productSeries(product), product.subcategory);
+  const demo = demoProductPhotos(product, 4);
+  const fallback = demo.length > 0 ? demo : getFallbackProductImages(productSeries(product), product.subcategory);
   return { urls: fallback, isFallback: fallback.length > 0 };
 }
 

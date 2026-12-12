@@ -2699,5 +2699,100 @@
     "companyOptional": "Company / Organization (optional)",
     "submit": "Submit Request",
     "callDirectly": "Call Directly"
+  },
+  "mh": {
+    "deliveryText": "Our own delivery and assembly team brings the furniture to your office or home and installs it.",
+    "header": {
+      "searchShort": "Search"
+    },
+    "hoursShort": "Mon–Fri 10:00–20:00, Sat 10:00–19:00",
+    "footer": {
+      "contactUs": "Contact us",
+      "hours": "Opening hours"
+    },
+    "rooms": {
+      "short": "Rooms",
+      "title": "Choose furniture by room"
+    },
+    "filters": {
+      "purpose": "Purpose"
+    },
+    "hero": {
+      "eyebrow": "Own production since 2016",
+      "eyebrowB": "For companies and public buyers",
+      "a": {
+        "title": "Executive offices",
+        "text": "Desks, extensions, cabinets and meeting tables in one style — ALTO, METAR, DRIVE and more.",
+        "cta": "Choose an office"
+      },
+      "b": {
+        "title": "Turnkey office",
+        "text": "Workstations, meeting rooms and storage — from layout to delivery anywhere in Uzbekistan.",
+        "cta": "Browse the catalogue"
+      }
+    },
+    "why": {
+      "title": "Why choose us",
+      "production": {
+        "title": "Own production",
+        "text": "Our factory in Tashkent has been running since 2016: quality control at every step and furniture made to your project."
+      },
+      "warranty": {
+        "title": "Up to 3-year warranty",
+        "text": "Official warranty on furniture depending on the series and materials."
+      },
+      "payment": {
+        "title": "Easy payment",
+        "text": "Payme, bank transfer for companies, or cash — whatever suits you."
+      },
+      "delivery": {
+        "title": "Delivery",
+        "text": "We deliver across Tashkent and to every region of Uzbekistan, including Karakalpakstan."
+      }
+    },
+    "product": {
+      "demoPhoto": "Sample photo — photos of this model are coming soon.",
+      "description": "Description",
+      "specs": "Specifications",
+      "article": "Article"
+    },
+    "rail": {
+      "prev": "Scroll back",
+      "next": "Scroll forward"
+    },
+    "viewMode": "Catalogue view",
+    "language": "Language",
+    "heroC": {
+      "title": "52 furniture series",
+      "text": "Matching sets in one style — from a workstation to an executive office.",
+      "cta": "View all series"
+    },
+    "kicker": {
+      "types": "Catalogue",
+      "rooms": "Rooms",
+      "series": "Collections",
+      "discounts": "Offers",
+      "catalogue": "Range",
+      "why": "Manaku",
+      "request": "Quote request"
+    },
+    "stats": {
+      "since": {
+        "value": "2016",
+        "label": "own production in Tashkent"
+      },
+      "series": {
+        "value": "52",
+        "label": "office and home furniture series"
+      },
+      "regions": {
+        "value": "12",
+        "label": "regions with delivery and assembly"
+      },
+      "warranty": {
+        "value": "up to 3 yrs",
+        "label": "manufacturer's warranty"
+      }
+    }
   }
 }

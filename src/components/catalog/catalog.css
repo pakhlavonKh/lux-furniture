@@ -1,53 +1,72 @@
 /* src/components/catalog/catalog.css — product grid, cards and catalog states */
 
-/* ---------- grid: 2 columns on phones, more on wider screens ---------- */
+/* ---------- grid: 2 columns on phones, 3–4 on wider screens ---------- */
 .pgrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 
 @media (min-width: 640px) {
   .pgrid {
+    gap: 1rem;
+  }
+}
+
+/* From laptops up the grid adds columns as space appears: 3–4 beside the filters on a laptop,
+   5 on a 1920 monitor, more on wider screens — cards keep their size instead of ballooning. */
+@media (min-width: 1024px) {
+  .pgrid {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+/* ---------- product card ---------- */
+.pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  height: 100%;
+  padding: 0.75rem;
+  background: #ffffff;
+  border: 1px solid var(--mk-border);
+  border-radius: var(--mk-radius-lg);
+  color: var(--mk-ink);
+  text-decoration: none;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.35s var(--mk-ease),
+    transform 0.35s var(--mk-ease);
+}
+
+@media (min-width: 1024px) {
+  .pcard {
+    padding: 1rem;
     gap: 1.15rem;
   }
 }
 
-@media (min-width: 900px) {
-  .pgrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (hover: hover) {
+  .pcard:hover {
+    border-color: transparent;
+    box-shadow: var(--mk-shadow-md), 0 0 0 1px rgba(19, 120, 154, 0.16);
+    transform: translateY(-3px);
   }
-}
-
-@media (min-width: 1280px) {
-  .pgrid--wide {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* ---------- simplified Woodline / IKEA card ---------- */
-.pcard {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  height: 100%;
-  background: #ffffff;
-  border-radius: 0.75rem;
-  color: var(--mk-ink, hsl(var(--foreground)));
-  text-decoration: none;
-  transition: transform 0.2s ease;
 }
 
 .pcard:focus-visible {
-  outline: 2px solid var(--mk-primary);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--mk-ring);
 }
 
 .pcard__media {
   position: relative;
-  aspect-ratio: 4 / 3;
-  background: #f5f3ef;
-  border-radius: 0.75rem;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--mk-radius-md);
+  background: #ffffff;
   overflow: hidden;
 }
 
@@ -57,58 +76,88 @@
 }
 
 .pcard__media img.pimage {
-  object-fit: cover;
-  transition: transform 0.35s ease;
+  object-fit: contain;
+  padding: 0.25rem;
+  transition: transform 0.6s var(--mk-ease);
 }
 
 .pcard:hover .pcard__media img.pimage {
-  transform: scale(1.03);
+  transform: scale(1.05);
 }
 
 .pcard__badges {
   position: absolute;
-  left: 0.55rem;
-  bottom: 0.55rem;
+  top: 0.25rem;
+  left: 0.25rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  pointer-events: none;
 }
 
 .pcard__badge {
-  padding: 0.16rem 0.5rem;
-  border-radius: 0.4rem;
-  background: var(--mk-danger, hsl(var(--destructive)));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--mk-accent);
   color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .pcard__badge--stock {
-  background: var(--mk-success, #1b7f56);
+  width: auto;
+  height: auto;
+  padding: 0.3rem 0.65rem;
+  background: var(--mk-brand-soft);
+  color: var(--mk-brand-dark);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .pcard__body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.22rem;
-  padding: 0.7rem 0.1rem 0.25rem;
+  gap: 0.85rem;
+  padding: 0 0.25rem 0.25rem;
+}
+
+.pcard__head {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .pcard__series {
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.05em;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--mk-primary, #13789a);
+  color: var(--mk-brand);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .pcard__series {
+    font-size: 0.75rem;
+  }
 }
 
 .pcard__title {
-  font-size: 0.92rem;
-  line-height: 1.35;
-  font-weight: 500 !important;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em !important;
   color: var(--mk-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -116,38 +165,111 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
-  transition: color 0.15s ease;
 }
 
-.pcard:hover .pcard__title {
-  color: var(--mk-primary, #13789a);
+@media (min-width: 1024px) {
+  .pcard__title {
+    font-size: 1.0625rem;
+  }
+}
+
+.pcard__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--mk-border);
+}
+
+.pcard__type {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--mk-ink-soft);
+}
+
+@media (min-width: 1024px) {
+  .pcard__type {
+    font-size: 0.8125rem;
+  }
+}
+
+.pcard__price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .pcard__price {
-  margin-top: 0.15rem;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.45rem;
+  gap: 0.15rem 0.6rem;
+  min-width: 0;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   color: var(--mk-ink);
 }
 
-.pcard__price--request {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--mk-primary);
+@media (min-width: 1024px) {
+  .pcard__price {
+    font-size: 1.125rem;
+  }
 }
 
-.pcard__price--sale {
-  color: var(--mk-danger);
+.pcard__price--request {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--mk-ink-muted);
+}
+
+@media (min-width: 1024px) {
+  .pcard__price--request {
+    font-size: 0.875rem;
+  }
 }
 
 .pcard__price--old {
   font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--mk-ink-muted);
+  font-weight: 500;
+  color: var(--mk-ink-soft);
+}
+
+@media (min-width: 1024px) {
+  .pcard__price--old {
+    font-size: 0.875rem;
+  }
+}
+
+/* arrow disc echoing the round logo mark; fills with the brand teal on hover */
+.pcard__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 999px;
+  background: var(--mk-brand-tint);
+  color: var(--mk-brand);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.35s var(--mk-ease);
+}
+
+/* two-up phone grid: the price needs the whole width, and touch has no hover to reward */
+@media (max-width: 639.98px) {
+  .pcard__go {
+    display: none;
+  }
+}
+
+.pcard:hover .pcard__go {
+  background: var(--mk-brand);
+  color: #ffffff;
+  transform: rotate(45deg);
 }
 
 /* ---------- image + placeholder ---------- */
@@ -160,31 +282,21 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  background:
-    radial-gradient(circle at 30% 20%, hsl(195 55% 94%), transparent 60%),
-    linear-gradient(160deg, #f3f8fa, #e8f1f4);
-  color: var(--mk-primary);
+  gap: 0.6rem;
+  background: var(--mk-brand-tint);
+  color: var(--mk-brand);
   text-align: center;
   padding: 1rem;
 }
 
 .pimage__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 999px;
-  border: 1.5px solid rgba(19, 120, 154, 0.35);
-  font-family: "Montserrat", sans-serif;
-  font-weight: 700;
-  font-size: 1rem;
-  opacity: 0.7;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: rgba(19, 120, 154, 0.35);
 }
 
 .pimage__label {
-  font-family: "Montserrat", sans-serif;
+  font-family: "Manrope", sans-serif;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -195,7 +307,7 @@
 
 /* ---------- skeleton ---------- */
 .skeleton {
-  background: linear-gradient(90deg, #eef3f5 25%, #f7fafb 37%, #eef3f5 63%);
+  background: linear-gradient(90deg, #f5f1eb 25%, #faf8f5 37%, #f5f1eb 63%);
   background-size: 400% 100%;
   animation: skeleton-shimmer 1.4s ease infinite;
 }
@@ -236,11 +348,15 @@
   color: var(--mk-ink-muted);
 }
 
+/* the state icon sits in a soft brand disc, echoing the round logo */
 .cstate__icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--mk-primary);
-  opacity: 0.75;
+  box-sizing: content-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 1.1rem;
+  border-radius: 999px;
+  background: var(--mk-brand-tint);
+  color: var(--mk-brand);
 }
 
 .cstate__text {

@@ -1,12 +1,16 @@
 // src/components/catalog/ProductCard.tsx
-// Simplified Woodline/IKEA-inspired card: clean photo, series, title and price.
+// Catalogue card: rounded tile, square photo on white, series in brand-teal caps, name,
+// product type, price (old price struck through) and an arrow disc that fills on hover.
 import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 import type { Discount, ProductData } from "@/lib/api";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { getProductTypeForSubcategory } from "@/data/catalogueConfig";
 import {
   applyDiscount,
   discountFor,
   getCollectionMeta,
+  localized,
   priceRange,
   primaryImage,
   productName,
@@ -27,6 +31,7 @@ export function ProductCard({ product, discounts = [], priority }: ProductCardPr
   const name = productName(product, language);
   const seriesMeta = getCollectionMeta(productSeries(product));
   const seriesName = seriesMeta ? t(seriesMeta.nameKey) : "";
+  const productType = getProductTypeForSubcategory(product.subcategory || "");
 
   const { min, max } = priceRange(product);
   const discount = min > 0 ? discountFor(product._id, discounts) : undefined;
@@ -37,12 +42,7 @@ export function ProductCard({ product, discounts = [], priority }: ProductCardPr
   return (
     <Link to={`/product/${product.slug}`} className="pcard">
       <div className="pcard__media">
-        <ProductImage
-          src={primaryImage(product)}
-          alt={name}
-          label={seriesName}
-          priority={priority}
-        />
+        <ProductImage src={primaryImage(product)} alt={name} label={seriesName} priority={priority} />
         {(discount || isInStock) && (
           <div className="pcard__badges">
             {discount && <span className="pcard__badge">−{discount.percentage}%</span>}
@@ -52,21 +52,29 @@ export function ProductCard({ product, discounts = [], priority }: ProductCardPr
       </div>
 
       <div className="pcard__body">
-        {seriesName && <p className="pcard__series">{seriesName}</p>}
-        <h3 className="pcard__title">{name}</h3>
+        <div className="pcard__head">
+          {seriesName && <p className="pcard__series">{seriesName}</p>}
+          <h3 className="pcard__title">{name}</h3>
+        </div>
 
-        <p className="pcard__price">
-          {min <= 0 ? (
-            <span className="pcard__price--request">{t("common.priceOnRequest")}</span>
-          ) : (
-            <>
-              <span className={discount ? "pcard__price--sale" : undefined}>
-                {max > min ? t("common.priceFrom", { price: priceLabel }) : priceLabel}
-              </span>
-              {discount && <s className="pcard__price--old">{formatPrice(min, language)}</s>}
-            </>
-          )}
-        </p>
+        <div className="pcard__foot">
+          {productType && <p className="pcard__type">{localized(productType.name, language)}</p>}
+          <div className="pcard__price-row">
+            <p className="pcard__price">
+              {min <= 0 ? (
+                <span className="pcard__price--request">{t("common.priceOnRequest")}</span>
+              ) : (
+                <>
+                  <span>{max > min ? t("common.priceFrom", { price: priceLabel }) : priceLabel}</span>
+                  {discount && <s className="pcard__price--old">{formatPrice(min, language)}</s>}
+                </>
+              )}
+            </p>
+            <span className="pcard__go" aria-hidden="true">
+              <ArrowUpRight size={16} />
+            </span>
+          </div>
+        </div>
       </div>
     </Link>
   );

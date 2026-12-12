@@ -41,6 +41,18 @@ import vestaTable from "@/assets/vesta/stol-peregovorov-na-10-chelovek-z-104-dub
 import altagammaTable from "@/assets/altagama/stol-dlya-peregovorov-altagamma-shpon-supbig-164085-2758.webp";
 import goliathTable from "@/assets/goliath/318f47db22df2ade1fbf7f5dd3677307.webp";
 import negoziatoreModule from "@/assets/negoziatore/Gemini_Generated_Image_qa7293qa7293qa72 (1).webp";
+import altoExecutiveOffice from "@/assets/alto/kabinet-rukovoditelya-alto-venge-magiya-dub-boford.webp";
+import driveOpenSpace from "@/assets/drive/Drive-Design-_tashkent.webp";
+import driveStorageWall from "@/assets/drive/Drive_2_2.webp";
+import artVisionOffice from "@/assets/artVision/Gemini_Generated_Image_enhrevenhrevenhr.webp";
+import receptionStock from "@/assets/demo/office-reception/stock-1758448500688.webp";
+import bedroomStock from "@/assets/demo/home-beds/stock-1616594039964.webp";
+// Clean interior shots (the collection covers above carry the series name burned into the photo,
+// which doubles up with the label we draw on top of tiles).
+import altoScene from "@/assets/alto/18097.970.webp";
+import driveScene from "@/assets/drive/Drive_5_3.webp";
+import metarScene from "@/assets/metar/Gemini_Generated_Image_4r8vbw4r8vbw4r8v.webp";
+import metarCabinetScene from "@/assets/metar/Gemini_Generated_Image_pwihvrpwihvrpwih.webp";
 
 export const SITE_MEDIA = {
   factory: factoryPhoto,
@@ -56,13 +68,29 @@ export const SITE_MEDIA = {
   goliathTable,
 };
 
+/** Wide photos for the two banners at the top of the home page. */
+export const HERO_MEDIA = {
+  executive: altoExecutiveOffice,
+  openSpace: driveOpenSpace,
+};
+
+/** Room tiles ("choose furniture by room") keyed by ROOM_USE_CASES id. */
+export const ROOM_COVERS: Record<string, string> = {
+  "executive-cabinet": metarCabinetScene,
+  "staff-workspace": artVisionOffice,
+  "meeting-room": goliathTable,
+  "reception-lounge": receptionStock,
+  "storage-archive": driveStorageWall,
+  "home-bedroom": bedroomStock,
+};
+
 /** Representative cover imagery per furniture series slug. */
 export const SERIES_COVERS: Record<string, string> = {
-  alto: altoCover,
+  alto: altoScene,
   "art-vision": artVisionCover,
-  drive: driveCover,
+  drive: driveScene,
   genesis: genesisCover,
-  metar: metarCover,
+  metar: metarScene,
   negoziatore: negoziatoreCover,
   vesta: vestaTable,
   altagamma: altagammaTable,

@@ -1,6 +1,7 @@
 // src/components/catalog/ProductImage.tsx
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/brand/BrandMark";
 
 interface ProductImageProps {
   src?: string;
@@ -22,9 +23,7 @@ export function ProductImage({ src, alt, label, className, priority = false }: P
   if (!src || failed) {
     return (
       <div className={cn("pimage pimage--placeholder", className)} role="img" aria-label={alt}>
-        <span className="pimage__mark" aria-hidden="true">
-          M
-        </span>
+        <BrandMark className="pimage__mark" />
         {label && <span className="pimage__label">{label}</span>}
       </div>
     );

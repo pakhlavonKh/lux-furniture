@@ -33,15 +33,18 @@ export function Discounts({ onShowAll }: DiscountsProps) {
   return (
     <section className="ik-shelf" aria-labelledby="discounts-shelf-heading">
       <div className="ik-shelf__head">
-        <div className="ik-shelf__title-row">
-          <h2 id="discounts-shelf-heading" className="ik-shelf__title">
-            {t("discounts.discountedProducts")}
-          </h2>
-          {products.length > 0 && onShowAll && (
-            <button type="button" className="ik-shelf__action" onClick={onShowAll}>
-              {t("discounts.viewAll")}
-            </button>
-          )}
+        <div className="ik-shelf__heading">
+          <p className="mk-kicker mk-kicker--accent">{t("mh.kicker.discounts")}</p>
+          <div className="ik-shelf__title-row">
+            <h2 id="discounts-shelf-heading" className="ik-shelf__title">
+              {t("discounts.discountedProducts")}
+            </h2>
+            {products.length > 0 && onShowAll && (
+              <button type="button" className="ik-shelf__action" onClick={onShowAll}>
+                {t("discounts.viewAll")}
+              </button>
+            )}
+          </div>
         </div>
 
         {products.length > 0 && (
@@ -50,7 +53,7 @@ export function Discounts({ onShowAll }: DiscountsProps) {
               type="button"
               className="ik-arrow-btn"
               onClick={() => scrollRail(-1)}
-              aria-label={t("product.prevPhoto")}
+              aria-label={t("mh.rail.prev")}
             >
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
@@ -58,7 +61,7 @@ export function Discounts({ onShowAll }: DiscountsProps) {
               type="button"
               className="ik-arrow-btn"
               onClick={() => scrollRail(1)}
-              aria-label={t("product.nextPhoto")}
+              aria-label={t("mh.rail.next")}
             >
               <ChevronRight size={16} aria-hidden="true" />
             </button>
@@ -77,10 +80,12 @@ export function Discounts({ onShowAll }: DiscountsProps) {
       ) : (
         <div className="ik-discounts-empty">
           <div className="ik-discounts-empty__text">
-            <Tag size={18} style={{ color: "var(--mk-primary)", flexShrink: 0 }} aria-hidden="true" />
+            <span className="ik-discounts-empty__icon" aria-hidden="true">
+              <Tag size={18} />
+            </span>
             <span>{t("discounts.emptyNotice")}</span>
           </div>
-          <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--outline">
+          <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--white">
             <Phone size={15} aria-hidden="true" />
             <span>{SHOP_PHONE_LABEL}</span>
           </a>

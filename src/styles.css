@@ -1,3 +1,8 @@
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/manrope/800.css";
 @import "./montserrat-font.css";
 @import "@fontsource/playfair-display/400.css";
 @import "@fontsource/playfair-display/500.css";
@@ -9,37 +14,37 @@
 
 /* 
   MANAKU - Luxury Furniture Design System (Pure CSS)
-  Updated color scheme: Teal/Turquoise primary (#13789A)
+  Updated color scheme: Teal/Turquoise primary (#13789a)
   Inspired by modern luxury with teal accents
 */
 
 :root {
   /* Core palette - teal/turquoise theme */
   --background: 0 0% 100%;
-  --foreground: 200 20% 15%;
+  --foreground: 0 0% 7%;
 
   /* Card surfaces */
-  --card: 0 0% 97%;
-  --card-foreground: 200 20% 15%;
+  --card: 36 38% 94%;
+  --card-foreground: 0 0% 7%;
 
   /* Popover */
   --popover: 0 0% 98%;
-  --popover-foreground: 200 20% 15%;
+  --popover-foreground: 0 0% 7%;
 
-  /* Primary - teal (#13789A) */
-  --primary: 195 74% 38%;
+  /* Primary - teal (#13789a) */
+  --primary: 195 78% 34%;
   --primary-foreground: 0 0% 98%;
 
   /* Secondary - lighter teal accent */
-  --secondary: 195 60% 60%;
-  --secondary-foreground: 200 20% 15%;
+  --secondary: 196 77% 12%;
+  --secondary-foreground: 0 0% 100%;
 
   /* Muted - soft gray */
-  --muted: 200 10% 88%;
-  --muted-foreground: 200 10% 45%;
+  --muted: 36 38% 94%;
+  --muted-foreground: 0 0% 42%;
 
   /* Accent - deeper teal */
-  --accent: 195 75% 32%;
+  --accent: 14 68% 46%;
   --accent-foreground: 0 0% 98%;
 
   /* Destructive */
@@ -47,11 +52,11 @@
   --destructive-foreground: 0 0% 100%;
 
   /* Borders and inputs */
-  --border: 200 15% 85%;
-  --input: 200 15% 90%;
-  --ring: 195 74% 38%;
+  --border: 36 26% 88%;
+  --input: 36 26% 88%;
+  --ring: 195 78% 34%;
 
-  --radius: 0.25rem;
+  --radius: 0.75rem;
 
   /* Luxury specific tokens */
   --cream: 0 0% 98%;
@@ -62,8 +67,8 @@
   --espresso: 200 20% 12%;
 
   /* Gradients */
-  --gradient-warm: linear-gradient(135deg, #13789a 0%, #1a9fb0 100%);
-  --gradient-hero: linear-gradient(180deg, #1a9fb0 0%, #13789a 100%);
+  --gradient-warm: linear-gradient(135deg, #13789a 0%, #1a8db3 100%);
+  --gradient-hero: linear-gradient(180deg, #1a8db3 0%, #13789a 100%);
 
   /* Shadows */
   --shadow-soft: 0 4px 20px -2px #13789a / 0.08;
@@ -151,7 +156,7 @@ html {
 body {
   background-color: hsl(var(--background)) !important;
   color: hsl(var(--foreground));
-  font-family: "Montserrat", system-ui, sans-serif !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -162,9 +167,9 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Montserrat", system-ui, sans-serif !important;
-  letter-spacing: -0.01em !important;
-  font-weight: 400 !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 a {
@@ -178,30 +183,42 @@ a img:hover {
 
 /* ===== LUXURY BUTTON VARIANTS ===== */
 
+/* Legacy class still used by cart, checkout, auth and order pages: it renders exactly like the
+   storefront's primary .mk-btn (brand-teal pill, sentence case) so every page speaks one language. */
 .btn-luxury {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 2rem;
-  font-size: 0.875rem !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.1em !important;
-  text-transform: uppercase !important;
-  background-color: hsl(var(--primary));
-  color: #f7f5f3 !important;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.6rem;
   border: none;
+  border-radius: 999px;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.2;
+  text-transform: none !important;
+  background-color: var(--mk-brand);
+  color: #ffffff !important;
   cursor: pointer;
-  transition: all 300ms ease;
   text-decoration: none !important;
-  display: inline-flex;
-  gap: 0.75rem;
   position: relative;
   overflow: hidden;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .btn-luxury:hover {
-  background-color: hsl(var(--primary)) !important;
-  color: #f7f5f3;
+  background-color: var(--mk-brand-dark) !important;
+  color: #ffffff;
+}
+
+.btn-luxury:focus-visible {
+  outline: none;
+  box-shadow: var(--mk-ring);
 }
 
 /* .btn-luxury:active {
@@ -213,10 +230,10 @@ a img:hover {
   align-items: center;
   justify-content: center;
   padding: 1rem 2rem;
-  font-size: 0.875rem !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.1em !important;
-  text-transform: uppercase !important;
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
   color: #fff;
   cursor: pointer;
   text-decoration: none !important;
@@ -293,13 +310,13 @@ a img:hover {
 /* ===== CONTAINER ===== */
 
 .container-luxury {
-  max-width: 1400px;
+  max-width: var(--mk-container-max);
   margin: 0 auto;
   padding: 1rem;
 }
 
 .container-collections {
-  max-width: 1400px;
+  max-width: var(--mk-container-max);
   margin: 0 auto;
   /* 5rem on every side left ~230px for content on a phone */
   padding: 3rem 1rem;
@@ -328,7 +345,7 @@ a img:hover {
 /* ===== TYPOGRAPHY UTILITIES ===== */
 
 .heading-display {
-  font-family: "Montserrat", system-ui, sans-serif !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
   font-size: 2.25rem !important;
   font-weight: 400 !important;
   line-height: 1 !important;
@@ -354,7 +371,7 @@ a img:hover {
 }
 
 .heading-section {
-  font-family: "Montserrat", system-ui, sans-serif !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
   font-size: 1.875rem !important;
   font-weight: 400 !important;
   line-height: 1.15 !important;
@@ -374,7 +391,7 @@ a img:hover {
 }
 
 .heading-card {
-  font-family: "Montserrat", system-ui, sans-serif !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
   font-size: 1.25rem !important;
   font-weight: 400 !important;
   line-height: 1.25 !important;
@@ -391,7 +408,7 @@ a img:hover {
 }
 
 .text-body {
-  font-family: "Montserrat", system-ui, sans-serif !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
   font-size: 1rem;
   font-weight: 300 !important;
   line-height: 1.625 !important;
@@ -399,7 +416,7 @@ a img:hover {
 }
 
 .text-caption {
-  font-family: "Montserrat", system-ui, sans-serif !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
   font-size: 1.5rem;
   font-weight: 500 !important;
   letter-spacing: 0.2em !important;
@@ -664,10 +681,10 @@ a img:hover {
   padding-top: 3rem;
 }
 .pt-28 {
-  padding-top: 7rem;
+  padding-top: calc(var(--mk-header-h) + 2.5rem);
 }
 .pt-32 {
-  padding-top: 8rem;
+  padding-top: calc(var(--mk-header-h) + 3rem);
 }
 
 .pb-2 {
@@ -1072,10 +1089,10 @@ a img:hover {
 }
 
 .font-serif {
-  font-family: "Montserrat", system-ui, sans-serif;
+  font-family: "Manrope", system-ui, sans-serif;
 }
 .font-sans {
-  font-family: "Montserrat", system-ui, sans-serif;
+  font-family: "Manrope", system-ui, sans-serif;
 }
 
 .italic {
@@ -3021,7 +3038,7 @@ header.header-white-top .hamburger.hamburger-inverse .hamburger-x {
 .product-card__price {
   font-size: 1rem; /* text-base */
   font-weight: 600; /* font-semibold */
-  color: #1a9fb0; /* primary (adjust to your brand color) */
+  color: #1a8db3; /* primary (adjust to your brand color) */
   margin-top: auto;
 }
 
@@ -3106,12 +3123,6 @@ header.header-white-top .hamburger.hamburger-inverse .hamburger-x {
 }
 
 /* Base button (your luxury style should already exist) */
-.btn-luxury {
-  /* keep your existing styles here */
-  border-radius: 1.5rem; /* rounded */
-  transition: opacity 0.2s ease; /* optional */
-}
-
 /* Disabled state */
 .btn-luxury:disabled {
   opacity: 0.5; /* disabled:opacity-50 */
@@ -3596,7 +3607,7 @@ header.header-white-top .hamburger.hamburger-inverse .hamburger-x {
 }
 
 .pagination-page-btn.active {
-  background-color: #1a9fb0;
+  background-color: #1a8db3;
   color: hsl(var(--background));
   border-color: hsl(var(--primary));
   font-weight: 600;

@@ -1,5 +1,5 @@
 // src/pages/Product.tsx — redesigned manufacturer product detail page.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ChevronLeft,
@@ -57,12 +57,12 @@ import "./product-page.css";
 
 function Gallery({ product, name, seriesName }: { product: ProductData; name: string; seriesName: string }) {
   const { t } = useLanguage();
-  const { urls: images } = useMemo(() => productGallery(product), [product]);
+  const { urls: images, isFallback } = useMemo(() => productGallery(product), [product]);
   const [index, setIndex] = useState(0);
   const current = images[index] || images[0];
 
   return (
-    <div className="pgallery">
+    <div className={cn("pgallery", images.length > 1 && "pgallery--thumbs")}>
       <div className="pgallery__main">
         <ProductImage
           src={current}
@@ -107,6 +107,17 @@ function Gallery({ product, name, seriesName }: { product: ProductData; name: st
           ))}
         </div>
       )}
+
+      {isFallback && images.length > 0 && <p className="pgallery__note">{t("mh.product.demoPhoto")}</p>}
+    </div>
+  );
+}
+
+function SpecRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="pspecs__row">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }
@@ -262,7 +273,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
       <nav className="pbreadcrumb" aria-label="breadcrumb">
         <Link to="/">{t("breadcrumb.catalog")}</Link>
         <span aria-hidden="true">/</span>
-        <Link to={`/?group=${assortment.id}`}>{localized(assortment.shortName, language)}</Link>
+        <Link to={`/?group=${assortment.id}#catalogue`}>{localized(assortment.shortName, language)}</Link>
         {seriesMeta && (
           <>
             <span aria-hidden="true">/</span>
@@ -278,27 +289,26 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
         <Gallery key={product.slug} product={product} name={name} seriesName={seriesName} />
 
         <div className="pinfo">
-          {/* 2. Product category, 3. Furniture series, 5. Article number */}
+          {/* Series (like the brand link on MANN HOME) and product type */}
           <div className="pinfo__top-meta">
-            <Link to={`/?group=${assortment.id}`} className="pinfo__meta-link">
-              {localized(assortment.shortName, language)}
-            </Link>
             {seriesMeta && (
-              <>
-                <span className="pinfo__meta-sep" aria-hidden="true">·</span>
-                <Link to={`/series/${seriesMeta.slug}`} className="pinfo__series">
-                  {t("common.series")} {seriesName}
-                </Link>
-              </>
+              <Link to={`/series/${seriesMeta.slug}`} className="pinfo__series">
+                {seriesName}
+              </Link>
             )}
-            <span className="pinfo__meta-sep" aria-hidden="true">·</span>
-            <span className="pinfo__sku">
-              {t("product.skuLabel")}: {displaySku}
-            </span>
+            <Link
+              to={productType ? `/?type=${productType.id}#catalogue` : `/?group=${assortment.id}#catalogue`}
+              className="pinfo__meta-link"
+            >
+              {productType ? localized(productType.name, language) : localized(assortment.shortName, language)}
+            </Link>
           </div>
 
-          {/* 4. Product name */}
+          {/* Product name and article number */}
           <h1 className="pinfo__title">{name}</h1>
+          <p className="pinfo__sku">
+            {t("mh.product.article")}: {displaySku}
+          </p>
 
           {/* 11. Price */}
           <div className="pinfo__price">
@@ -328,9 +338,6 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
               </span>
             )}
           </div>
-
-          {/* 7. Short product description */}
-          <p className="pinfo__short-desc">{conciseSummary}</p>
 
           {/* 9. Variant, Colour & Custom Configuration Selector */}
           {variants.length > 0 && (
@@ -574,7 +581,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
             )}
           </div>
 
-          {/* 10. Warranty information */}
+          {/* Warranty */}
           <div className="pwarranty">
             <ShieldCheck size={17} aria-hidden="true" />
             <p>
@@ -582,78 +589,55 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
               <span>{t("product.warrantyText", { months: warrantyMonths })}</span>
             </p>
           </div>
-        </div>
-      </div>
 
-      {/* 8. Main characteristics & series configurations */}
-      <div className={cn("pdetails-section", !seriesProfile && "is-single")}>
-        <div>
-          <h2 className="psection__title">{t("product.characteristics")}</h2>
-          <table className="pspecs-table">
-            <tbody>
-              <tr>
-                <th>{t("product.skuLabel")}</th>
-                <td className="pspecs-table__mono">{displaySku}</td>
-              </tr>
-              <tr>
-                <th>{t("product.categoryLabel")}</th>
-                <td>{localized(assortment.name, language)}</td>
-              </tr>
-              {seriesName && (
-                <tr>
-                  <th>{t("product.seriesLabel")}</th>
-                  <td>
-                    <Link to={`/series/${seriesMeta?.slug}`} className="pspecs-table__link">
+          {/* Description, specifications and series configurations as MANN HOME-style accordions */}
+          <div className="paccordions">
+            <details className="paccordion" open>
+              <summary className="paccordion__head">{t("mh.product.description")}</summary>
+              <div className="paccordion__body">
+                <p className="pinfo__short-desc">{conciseSummary}</p>
+              </div>
+            </details>
+
+            <details className="paccordion" open>
+              <summary className="paccordion__head">{t("mh.product.specs")}</summary>
+              <dl className="pspecs paccordion__body">
+                <SpecRow label={t("product.skuLabel")}>{displaySku}</SpecRow>
+                <SpecRow label={t("product.categoryLabel")}>{localized(assortment.name, language)}</SpecRow>
+                {seriesName && seriesMeta && (
+                  <SpecRow label={t("product.seriesLabel")}>
+                    <Link to={`/series/${seriesMeta.slug}`} className="pspecs__link">
                       {seriesName}
                     </Link>
-                  </td>
-                </tr>
-              )}
-              {sizeText && (
-                <tr>
-                  <th>{t("product.dimensionsLabel")}</th>
-                  <td>{sizeText}</td>
-                </tr>
-              )}
-              {materialText && (
-                <tr>
-                  <th>{t("product.materialLabel")}</th>
-                  <td>{materialText}</td>
-                </tr>
-              )}
-              <tr>
-                <th>{t("product.edgeBandingLabel")}</th>
-                <td>{t("product.edgeBandingValue")}</td>
-              </tr>
-              <tr>
-                <th>{t("product.availabilityLabel")}</th>
-                <td>{t(availabilityLabelKey(product.availability))}</td>
-              </tr>
-              <tr>
-                <th>{t("product.selectedConfigSummary")}</th>
-                <td>
+                  </SpecRow>
+                )}
+                {sizeText && <SpecRow label={t("product.dimensionsLabel")}>{sizeText}</SpecRow>}
+                {materialText && <SpecRow label={t("product.materialLabel")}>{materialText}</SpecRow>}
+                <SpecRow label={t("product.edgeBandingLabel")}>{t("product.edgeBandingValue")}</SpecRow>
+                <SpecRow label={t("product.availabilityLabel")}>{t(availabilityLabelKey(product.availability))}</SpecRow>
+                <SpecRow label={t("product.selectedConfigSummary")}>
                   {colorSummary}
                   {customDimensionsSummary ? ` · ${customDimensionsSummary}` : ""}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                </SpecRow>
+              </dl>
+            </details>
 
-        {seriesProfile && (
-          <div>
-            <h2 className="psection__title">
-              {seriesName
-                ? `${seriesName} — ${t("seriesPage.configurations")}`
-                : t("seriesPage.configurations")}
-            </h2>
-            <ul className="pseries-notes">
-              {seriesProfile.configurations.map((cfg, i) => (
-                <li key={i}>{localized(cfg, language)}</li>
-              ))}
-            </ul>
+            {seriesProfile && (
+              <details className="paccordion">
+                <summary className="paccordion__head">
+                  {seriesName
+                    ? `${seriesName} — ${t("seriesPage.configurations")}`
+                    : t("seriesPage.configurations")}
+                </summary>
+                <ul className="pseries-notes paccordion__body">
+                  {seriesProfile.configurations.map((cfg, i) => (
+                    <li key={i}>{localized(cfg, language)}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* 14. Reviews and Questions */}
