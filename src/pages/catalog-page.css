@@ -1703,3 +1703,9 @@
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45);
   color: var(--mk-ink);
 }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

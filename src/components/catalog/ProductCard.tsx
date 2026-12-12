@@ -17,6 +17,7 @@ import {
   productSeries,
 } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import { typeOfSubcategory } from "@/data/furnitureTypes";
 import { ProductImage } from "./ProductImage";
 import "./catalog.css";
 
@@ -42,7 +43,13 @@ export function ProductCard({ product, discounts = [], priority }: ProductCardPr
   return (
     <Link to={`/product/${product.slug}`} className="pcard">
       <div className="pcard__media">
-        <ProductImage src={primaryImage(product)} alt={name} label={seriesName} priority={priority} />
+        <ProductImage
+          src={primaryImage(product)}
+          alt={name}
+          label={seriesName}
+          priority={priority}
+          icon={typeOfSubcategory(product.subcategory)?.id}
+        />
         {(discount || isInStock) && (
           <div className="pcard__badges">
             {discount && <span className="pcard__badge">−{discount.percentage}%</span>}

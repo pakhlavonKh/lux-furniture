@@ -49,6 +49,7 @@ import {
 import { PRODUCTION_CAPABILITIES } from "@/data/mockFrontendData";
 import { HERO_MEDIA, PRODUCT_TYPE_COVERS, ROOM_COVERS, SITE_MEDIA } from "@/data/seriesMedia";
 import { demoPhotoFor } from "@/data/demoProductPhotos";
+import { typeById } from "@/data/furnitureTypes";
 import {
   collectionCover,
   collections,
@@ -158,6 +159,9 @@ export default function Catalog() {
 
   const activeRoomConfig = useMemo(() => ROOM_USE_CASES.find((r) => r.id === roomParam), [roomParam]);
   const activeTypeConfig = useMemo(() => PRODUCT_TYPE_GROUPS.find((pt) => pt.id === typeParam), [typeParam]);
+  // The header catalog menu links to its own furniture types (src/data/furnitureTypes.ts),
+  // whose ids partly differ from the tiles above (e.g. "document-cabinets"): accept those too.
+  const menuType = useMemo(() => (activeTypeConfig ? undefined : typeById(typeParam)), [activeTypeConfig, typeParam]);
 
   const filtered = useMemo(() => {
     const needle = query.toLowerCase();
@@ -195,6 +199,7 @@ export default function Catalog() {
       }
 
       if (activeTypeConfig && !activeTypeConfig.subcategoryIds.includes(p.subcategory || "")) return false;
+      if (menuType && !menuType.subcategories.includes(p.subcategory || "")) return false;
       if (seriesParam && !(p.collections || []).includes(seriesParam)) return false;
       if (discountedParam && (isPriceOnRequest(p) || !discountFor(p._id, discounts))) return false;
 
@@ -213,6 +218,7 @@ export default function Catalog() {
     legacyCategoryFilter,
     activeRoomConfig,
     activeTypeConfig,
+    menuType,
     seriesParam,
     discountedParam,
     discounts,
@@ -274,13 +280,15 @@ export default function Catalog() {
 
   const pageTitle = activeTypeConfig
     ? localized(activeTypeConfig.name, language)
-    : activeRoomConfig
-      ? localized(activeRoomConfig.name, language)
-      : currentAssortment
-        ? localized(currentAssortment.name, language)
-        : discountedParam
-          ? t("discounts.discountedProducts")
-          : t("catalog.title");
+    : menuType
+      ? t(`furnitureTypes.${menuType.id}`)
+      : activeRoomConfig
+        ? localized(activeRoomConfig.name, language)
+        : currentAssortment
+          ? localized(currentAssortment.name, language)
+          : discountedParam
+            ? t("discounts.discountedProducts")
+            : t("catalog.title");
 
   const scrollRail = (ref: React.RefObject<HTMLDivElement>, dir: number) => {
     ref.current?.scrollBy({ left: dir * 320, behavior: "smooth" });

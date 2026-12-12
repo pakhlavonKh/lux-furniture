@@ -21,3 +21,11 @@ export function interpolate(template: string, vars: Record<string, string | numb
     key in vars ? String(vars[key]) : match
   );
 }
+
+const pluralRules: Partial<Record<Language, Intl.PluralRules>> = {};
+
+/** CLDR plural category: ru → one/few/many/other, en/uz → one/other. */
+export function pluralCategory(count: number, language: Language): string {
+  pluralRules[language] ??= new Intl.PluralRules(language);
+  return pluralRules[language]!.select(count);
+}

@@ -2076,7 +2076,14 @@
     "expandMoreModels": "Показать все модели серии ({count})",
     "skuLabel": "Арт.",
     "recentlyViewed": "Вы недавно смотрели",
-    "clearRecent": "Очистить"
+    "clearRecent": "Очистить",
+    "countProducts": {
+      "one": "{count} товар",
+      "few": "{count} товара",
+      "many": "{count} товаров",
+      "other": "{count} товара"
+    },
+    "typesLabel": "Типы мебели"
   },
   "contact": {
     "seo": {
@@ -2801,5 +2808,27 @@
         "label": "гарантия производителя"
       }
     }
+  },
+  "furnitureTypes": {
+    "desks": "Столы",
+    "conference-tables": "Столы для переговоров",
+    "side-cabinets": "Приставные тумбы",
+    "mobile-pedestals": "Мобильные тумбы",
+    "document-cabinets": "Шкафы для документов",
+    "wardrobes": "Шкафы для одежды",
+    "credenzas": "Греденции",
+    "coffee-tables": "Журнальные столики",
+    "sets": "Готовые комплекты",
+    "partitions": "Экраны и перегородки",
+    "accessories": "Аксессуары",
+    "reception": "Стойки ресепшен",
+    "beds": "Кровати",
+    "chests": "Комоды",
+    "kitchen": "Кухонные шкафы"
+  },
+  "megaMenu": {
+    "summary": "Весь ассортимент: {products}, серий — {series}",
+    "goToCatalog": "Перейти в каталог",
+    "allCollections": "Все коллекции"
   }
 }

@@ -51,6 +51,7 @@ import {
 import { addToCart, MAX_QUANTITY } from "@/lib/cart";
 import { recordProductView } from "@/lib/recentlyViewed";
 import { formatPrice } from "@/lib/format";
+import { typeOfSubcategory } from "@/data/furnitureTypes";
 import { cn } from "@/lib/utils";
 import "@/components/catalog/catalog.css";
 import "./product-page.css";
@@ -69,6 +70,7 @@ function Gallery({ product, name, seriesName }: { product: ProductData; name: st
           alt={t("product.photoAlt", { name, index: index + 1 })}
           label={seriesName || name}
           priority
+          icon={typeOfSubcategory(product.subcategory)?.id}
         />
         {images.length > 1 && (
           <>

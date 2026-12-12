@@ -1,13 +1,15 @@
 // src/components/layout/Header.tsx — brand-teal top bar (contacts, series and offers links),
 // then a frosted white bar with logo, menu, rounded search, phone, language switcher, account and cart.
-import { useState, useEffect } from "react";
+// Hovering or focusing "Catalog" on desktop opens the furniture-type panel (CatalogMegaMenu).
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, User, ShoppingBag, Phone, ChevronRight, Search, Mail, Clock } from "lucide-react";
+import { Menu, X, User, ShoppingBag, Phone, ChevronDown, ChevronRight, Search, Mail, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useCart } from "@/lib/cart";
 import { SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import manakuLogo from "@/assets/manaku_logo.png";
+import { CatalogMegaMenu } from "./CatalogMegaMenu";
 
 const MAIN_MENU = [
   { key: "navigation.catalog", href: "/", match: [] as string[] },
@@ -32,6 +34,32 @@ export function Header() {
   const { language, setLanguage, t } = useLanguage();
   const { count: cartCount } = useCart();
 
+  // Catalog menu (desktop): opens on hover/focus of "Catalog" and closes with a short delay,
+  // so the pointer can travel from the link into the panel.
+  const [megaOpen, setMegaOpen] = useState(false);
+  const closeTimer = useRef<number>();
+  const openMega = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    setMegaOpen(true);
+  }, []);
+  const closeMegaSoon = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setMegaOpen(false), 160);
+  }, []);
+  const closeMega = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    setMegaOpen(false);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeMega();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [megaOpen, closeMega]);
+
   const urlQuery =
     location.pathname === "/" ? new URLSearchParams(location.search).get("q") || "" : "";
   const [query, setQuery] = useState(urlQuery);
@@ -50,6 +78,7 @@ export function Header() {
 
   useEffect(() => {
     setIsOpen(false);
+    setMegaOpen(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -149,7 +178,10 @@ export function Header() {
   );
 
   return (
-    <header className={cn("mk-header", isScrolled && "mk-header--scrolled")}>
+    <header
+      className={cn("mk-header", isScrolled && "mk-header--scrolled")}
+      onMouseLeave={closeMegaSoon}
+    >
       <div className="mk-topbar">
         <div className="mk-container mk-topbar__inner">
           <div className="mk-topbar__contacts">
@@ -184,18 +216,35 @@ export function Header() {
         </Link>
 
         <div className="mk-header__menu">
-          {MAIN_MENU.map((item) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              className={cn("mk-header__menu-link", isActive(item.href, item.match) && "is-active")}
-            >
-              {t(item.key)}
-            </Link>
-          ))}
+          {MAIN_MENU.map((item) => {
+            const isCatalog = item.href === "/";
+            return (
+              <Link
+                key={item.href}
+                to={item.href}
+                onMouseEnter={isCatalog ? openMega : closeMega}
+                onFocus={isCatalog ? openMega : undefined}
+                {...(isCatalog && {
+                  "aria-haspopup": "true" as const,
+                  "aria-expanded": megaOpen,
+                  "aria-controls": "catalog-mega-menu",
+                })}
+                className={cn(
+                  "mk-header__menu-link",
+                  isCatalog && "mk-header__menu-link--catalog",
+                  isActive(item.href, item.match) && "is-active",
+                )}
+              >
+                {t(item.key)}
+                {isCatalog && <ChevronDown size={14} aria-hidden="true" className="mk-header__menu-chevron" />}
+              </Link>
+            );
+          })}
         </div>
 
-        <div className="mk-header__nav">{searchForm("desktop")}</div>
+        <div className="mk-header__nav" onMouseEnter={closeMega}>
+          {searchForm("desktop")}
+        </div>
 
         <div className="mk-header__actions">
           <a href={`tel:${SHOP_PHONE}`} className="mk-header__phone">
@@ -252,6 +301,13 @@ export function Header() {
           </button>
         </div>
       </nav>
+
+      <CatalogMegaMenu
+        open={megaOpen}
+        onClose={closeMega}
+        onPointerEnter={openMega}
+        onPointerLeave={closeMegaSoon}
+      />
 
       {isOpen && (
         <div className="mk-mobile-drawer">
