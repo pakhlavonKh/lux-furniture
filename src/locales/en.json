@@ -2294,8 +2294,12 @@
   "discounts": {
     "specialOffers": "Special Offers",
     "discountedProducts": "Discounted Products",
+    "subtitle": "Models with active promotional discounts",
+    "viewAll": "Show all",
     "viewDetails": "View Details",
-    "off": "OFF"
+    "off": "OFF",
+    "emptyNotice": "No active discounted offers are published right now. Active promotions appear here once prices and discounts are set, or call us for current offers.",
+    "callForOffers": "Ask about offers"
   },
   "news": {
     "title": "Latest News",

@@ -80,7 +80,7 @@ export function Footer() {
             <h4>{t("footer.companyInfo.title")}</h4>
             <ul>
               <li>
-                <Link to="/showcase">{t("navigation.showcase")}</Link>
+                <Link to="/series">{t("navigation.series")}</Link>
               </li>
               <li>
                 <Link to="/about">{t("footer.companyInfo.aboutBrand")}</Link>

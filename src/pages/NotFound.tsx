@@ -20,8 +20,8 @@ const NotFound = () => {
           <Link to="/" className="mk-btn mk-btn--primary">
             {t("navigation.catalog")}
           </Link>
-          <Link to="/showcase" className="mk-btn mk-btn--outline">
-            {t("navigation.showcase")}
+          <Link to="/series" className="mk-btn mk-btn--outline">
+            {t("navigation.series")}
           </Link>
         </div>
       </section>

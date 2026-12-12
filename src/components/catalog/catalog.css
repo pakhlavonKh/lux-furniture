@@ -25,24 +25,17 @@
   }
 }
 
-/* ---------- standardized IKEA-clean card ---------- */
+/* ---------- simplified Woodline / IKEA card ---------- */
 .pcard {
   display: flex;
   flex-direction: column;
   min-width: 0;
   height: 100%;
   background: #ffffff;
-  border: 1px solid #e7ecee;
   border-radius: 0.75rem;
-  overflow: hidden;
   color: var(--mk-ink, hsl(var(--foreground)));
   text-decoration: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.pcard:hover {
-  border-color: var(--mk-primary, #13789a);
-  box-shadow: 0 8px 24px -16px rgba(19, 120, 154, 0.35);
+  transition: transform 0.2s ease;
 }
 
 .pcard:focus-visible {
@@ -53,7 +46,8 @@
 .pcard__media {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: #f5f7f8;
+  background: #f5f3ef;
+  border-radius: 0.75rem;
   overflow: hidden;
 }
 
@@ -71,45 +65,44 @@
   transform: scale(1.03);
 }
 
-.pcard__badge {
+.pcard__badges {
   position: absolute;
-  top: 0.6rem;
-  left: 0.6rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  left: 0.55rem;
+  bottom: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.pcard__badge {
+  padding: 0.16rem 0.5rem;
+  border-radius: 0.4rem;
   background: var(--mk-danger, hsl(var(--destructive)));
-  color: #fff;
-  font-size: 0.72rem;
+  color: #ffffff;
+  font-size: 0.7rem;
   font-weight: 700;
+  line-height: 1.25;
+}
+
+.pcard__badge--stock {
+  background: var(--mk-success, #1b7f56);
 }
 
 .pcard__body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.85rem 0.9rem 0.95rem;
+  gap: 0.22rem;
+  padding: 0.7rem 0.1rem 0.25rem;
 }
 
-@media (min-width: 640px) {
-  .pcard__body {
-    padding: 0.95rem 1.05rem 1.05rem;
-  }
-}
-
-.pcard__series-line {
-  font-size: 0.72rem;
+.pcard__series {
+  font-size: 0.7rem;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--mk-primary, #13789a);
-}
-
-.pcard__cat-inline {
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--mk-ink-muted, #52636b);
 }
 
 .pcard__title {
@@ -123,16 +116,19 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
-  margin-bottom: 0.2rem;
+  transition: color 0.15s ease;
+}
+
+.pcard:hover .pcard__title {
+  color: var(--mk-primary, #13789a);
 }
 
 .pcard__price {
-  margin-top: auto;
-  padding-top: 0.35rem;
+  margin-top: 0.15rem;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.5rem;
+  gap: 0.25rem 0.45rem;
   font-size: 1rem;
   font-weight: 700;
   color: var(--mk-ink);
@@ -152,23 +148,6 @@
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--mk-ink-muted);
-}
-
-.pcard__meta {
-  font-size: 0.72rem;
-  line-height: 1.35;
-  color: var(--mk-ink-muted);
-  margin-top: 0.15rem;
-  overflow-wrap: anywhere;
-}
-
-.pcard__sku {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-.pcard__meta .is-in-stock {
-  color: var(--mk-success, #1b7f56);
-  font-weight: 600;
 }
 
 /* ---------- image + placeholder ---------- */

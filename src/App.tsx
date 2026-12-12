@@ -3,10 +3,12 @@ import type { ComponentType } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createBrowserRouter,
+  Navigate,
   Outlet,
   RouterProvider,
   ScrollRestoration,
   isRouteErrorResponse,
+  useLocation,
   useRouteError,
   type RouteObject,
 } from "react-router-dom";
@@ -63,15 +65,20 @@ function RouteError() {
   );
 }
 
+function RedirectToHome() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: "/", search }} replace />;
+}
+
 const routes: RouteObject[] = [
   {
     element: <RootLayout />,
     errorElement: <RouteError />,
     children: [
       { path: "/", element: <Catalog /> },
-      { path: "/catalog", element: <Catalog /> },
+      { path: "/catalog", element: <RedirectToHome /> },
       { path: "/category/:slug", element: <Catalog /> },
-      { path: "/showcase", lazy: page(() => import("./pages/Index")) },
+      { path: "/showcase", element: <RedirectToHome /> },
       { path: "/series", lazy: page(() => import("./pages/Collections")) },
       { path: "/series/:slug", lazy: page(() => import("./pages/CollectionDetail")) },
       { path: "/collections", lazy: page(() => import("./pages/Collections")) },

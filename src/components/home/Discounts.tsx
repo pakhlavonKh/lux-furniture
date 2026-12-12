@@ -1,37 +1,91 @@
-// src/components/home/Discounts.tsx — products with an active discount (managed in the admin panel).
-import { useMemo } from "react";
+// src/components/home/Discounts.tsx — Discounted products shelf placed right after Furniture Series.
+import { useMemo, useRef } from "react";
+import { ChevronLeft, ChevronRight, Phone, Tag } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useDiscounts, useProducts } from "@/hooks/useCatalog";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { discountFor, isPriceOnRequest } from "@/lib/catalog";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import "@/components/catalog/catalog.css";
 
-export function Discounts() {
+interface DiscountsProps {
+  onShowAll?: () => void;
+}
+
+export function Discounts({ onShowAll }: DiscountsProps) {
   const { t } = useLanguage();
   const { discounts } = useDiscounts();
   const { data } = useProducts();
+  const railRef = useRef<HTMLDivElement>(null);
 
   const products = useMemo(
     () =>
-      (data?.products ?? []).filter((p) => !isPriceOnRequest(p) && discountFor(p._id, discounts)).slice(0, 12),
+      (data?.products ?? [])
+        .filter((p) => !isPriceOnRequest(p) && discountFor(p._id, discounts))
+        .slice(0, 12),
     [data, discounts]
   );
 
-  // No made-up promotions: the block appears only when real discounts exist.
-  if (products.length === 0) return null;
+  const scrollRail = (dir: number) => {
+    railRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
+  };
 
   return (
-    <section className="discounts-section">
-      <div className="container-luxury">
-        <h2 className="discounts-title">{t("discounts.discountedProducts")}</h2>
-        <div className="hscroll">
+    <section className="ik-shelf" aria-labelledby="discounts-shelf-heading">
+      <div className="ik-shelf__head">
+        <div className="ik-shelf__title-row">
+          <h2 id="discounts-shelf-heading" className="ik-shelf__title">
+            {t("discounts.discountedProducts")}
+          </h2>
+          {products.length > 0 && onShowAll && (
+            <button type="button" className="ik-shelf__action" onClick={onShowAll}>
+              {t("discounts.viewAll")}
+            </button>
+          )}
+        </div>
+
+        {products.length > 0 && (
+          <div className="ik-rail-arrows">
+            <button
+              type="button"
+              className="ik-arrow-btn"
+              onClick={() => scrollRail(-1)}
+              aria-label={t("product.prevPhoto")}
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ik-arrow-btn"
+              onClick={() => scrollRail(1)}
+              aria-label={t("product.nextPhoto")}
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {products.length > 0 ? (
+        <div ref={railRef} className="ik-discounts-rail">
           {products.map((product) => (
-            <div key={product._id} className="hscroll__item">
+            <div key={product._id || product.slug} className="ik-discounts-rail__item">
               <ProductCard product={product} discounts={discounts} />
             </div>
           ))}
         </div>
-      </div>
+      ) : (
+        <div className="ik-discounts-empty">
+          <div className="ik-discounts-empty__text">
+            <Tag size={18} style={{ color: "var(--mk-primary)", flexShrink: 0 }} aria-hidden="true" />
+            <span>{t("discounts.emptyNotice")}</span>
+          </div>
+          <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--outline">
+            <Phone size={15} aria-hidden="true" />
+            <span>{SHOP_PHONE_LABEL}</span>
+          </a>
+        </div>
+      )}
     </section>
   );
 }

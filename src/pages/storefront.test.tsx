@@ -1,6 +1,6 @@
 // src/pages/storefront.test.tsx — integration tests for manufacturer homepage, catalogue, series, product detail, and navigation.
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -8,7 +8,6 @@ import { LanguageUrlSync } from "@/components/common/LanguageUrlSync";
 import { detectSystemLanguage, withLangAtEnd } from "@/lib/languageUrl";
 import { loadStaticProducts } from "@/data/staticCatalog";
 import { Footer } from "@/components/layout/Footer";
-import Index from "./Index";
 import Catalog from "./Catalog";
 import CollectionDetail from "./CollectionDetail";
 import Product from "./Product";
@@ -58,35 +57,7 @@ function LocationProbe() {
 }
 
 describe("manaku.uz storefront pages", () => {
-  it("renders Showcase page (/showcase) with hero, featured products, series grid, factory info, and form validation", () => {
-    const { container } = renderWithRouter(
-      <Routes>
-        <Route path="/showcase" element={<Index />} />
-      </Routes>,
-      ["/showcase"]
-    );
-
-    expect(container.querySelector("header.mk-header--inverse")).not.toBeNull();
-    expect(screen.getByText(/Manaku Case & Office Furniture Manufacturing/i)).toBeInTheDocument();
-    expect(screen.getByText(/Featured Selection/i)).toBeInTheDocument();
-    expect(screen.getByText(/Industrial Manufacturing in Tashkent Since 2016/i)).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /Our Projects/i }).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Samarkand/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Fergana/i).length).toBeGreaterThan(0);
-
-    // Language switch updates stored language and active toggle
-    fireEvent.click(screen.getByRole("button", { name: "РУ" }));
-    expect(localStorage.getItem("language")).toBe("ru");
-    fireEvent.click(screen.getByRole("button", { name: "EN" }));
-    expect(localStorage.getItem("language")).toBe("en");
-
-    // Submit empty contact form -> validation errors appear
-    fireEvent.click(screen.getByRole("button", { name: /Submit Request/i }));
-    expect(screen.getByText(/Please enter your name/i)).toBeInTheDocument();
-    expect(screen.getByText(/Please enter a contact phone number/i)).toBeInTheDocument();
-  });
-
-  it("renders Catalogue on / with All Models first & default, custom dropdowns, and smooth By Series expand/collapse", () => {
+  it("renders unified / page with header Catalogue panel, top product types, series shelf, All Models default left, and merged manufacturer info", () => {
     const { container } = renderWithRouter(
       <Routes>
         <Route path="/" element={<Catalog />} />
@@ -94,36 +65,84 @@ describe("manaku.uz storefront pages", () => {
       ["/"]
     );
 
-    expect(container.querySelector("header.mk-header--inverse")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1, name: /Furniture Catalogue/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Staff Office/i })).toBeInTheDocument();
+    // Slim header keeps logo, search box, phone, language switcher, and account/cart without Catalogue or Series buttons
+    expect(screen.queryByRole("button", { name: /^Catalogue$/i })).toBeNull();
+    expect(container.querySelector(".mk-megamenu")).toBeNull();
+    expect(screen.getByRole("searchbox")).toBeInTheDocument();
 
-    // All Models is the first (left) pill and active by default
+    // Product types shelf at the top + Series shelf + Discounted Products shelf + All Products grid
+    const typesHeading = screen.getByRole("heading", { level: 2, name: /Product Type/i });
+    const seriesHeading = screen.getByRole("heading", { level: 2, name: /Series/i });
+    const discountsHeading = screen.getByRole("heading", { level: 2, name: /Discounted Products/i });
+    const catalogHeading = screen.getByRole("heading", { level: 1, name: /Furniture Catalogue/i });
+    expect(typesHeading).toBeInTheDocument();
+    expect(seriesHeading.compareDocumentPosition(discountsHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(discountsHeading.compareDocumentPosition(catalogHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Desks$/i })).toBeInTheDocument();
+    expect(catalogHeading).toBeInTheDocument();
+
+    // All Models is left-most and active by default; zero native selects or Recommended option
     const viewButtons = container.querySelectorAll(".catalog-view-switch button");
     expect(viewButtons[0].textContent).toMatch(/All Models/i);
     expect(viewButtons[0].className).toContain("is-active");
     expect(viewButtons[1].textContent).toMatch(/By Series/i);
     expect(screen.getAllByText(/Price on request/i).length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".pcard").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".pcard__sku").length).toBe(0);
+    expect(container.querySelectorAll(".pcard__cta").length).toBe(0);
+    expect(screen.queryByText(/Made to order/i)).toBeNull();
 
-    // Custom combobox dropdowns replace native <select>, and Recommended sort option is removed
-    expect(container.querySelectorAll(".catalog-tools select").length).toBe(0);
-    expect(screen.getAllByRole("combobox").length).toBe(3);
+    expect(container.querySelectorAll("select").length).toBe(0);
+    expect(screen.getAllByRole("combobox").length).toBe(3); // Series + Room filters + Contact subject
     expect(screen.queryByText(/Recommended/i)).toBeNull();
 
-    // Opening Series custom dropdown works cleanly
+    // Series custom dropdown opens cleanly
     const seriesCombo = screen.getByRole("combobox", { name: /^Series$/i });
     fireEvent.click(seriesCombo);
     expect(seriesCombo).toHaveAttribute("aria-expanded", "true");
 
-    // Switch to By Series and test animated expand / collapse
+    // Switch to By Series and verify smooth animated expand/collapse
     fireEvent.click(screen.getByRole("button", { name: /^By Series$/i }));
     expect(screen.getAllByText(/Open Series/i).length).toBeGreaterThan(0);
-
     const expandBtns = screen.getAllByRole("button", { name: /Show all models in series/i });
     fireEvent.click(expandBtns[0]);
     expect(container.querySelectorAll(".ik-expand-wrap.is-open").length).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: /^Collapse$/i }));
     expect(container.querySelectorAll(".ik-expand-wrap.is-open").length).toBe(0);
+
+    // Merged showcase sections & request form validation
+    expect(screen.getByText(/Industrial Manufacturing in Tashkent Since 2016/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Samarkand/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Fergana/i).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "РУ" }));
+    expect(localStorage.getItem("language")).toBe("ru");
+    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+    expect(localStorage.getItem("language")).toBe("en");
+
+    fireEvent.click(screen.getByRole("button", { name: /Submit Request/i }));
+    expect(screen.getByText(/Please enter your name/i)).toBeInTheDocument();
+    expect(screen.getByText(/Please enter a contact phone number/i)).toBeInTheDocument();
+  });
+
+  it("redirects /showcase to / while preserving query params and ?lang= at the end", () => {
+    function RedirectWithSearch() {
+      const loc = useLocation();
+      return <Navigate to={{ pathname: "/", search: loc.search }} replace />;
+    }
+
+    renderWithRouter(
+      <>
+        <LocationProbe />
+        <Routes>
+          <Route path="/" element={<Catalog />} />
+          <Route path="/showcase" element={<RedirectWithSearch />} />
+        </Routes>
+      </>,
+      ["/showcase?lang=uz"]
+    );
+
+    expect(screen.getByTestId("location-probe").textContent).toBe("/?lang=uz");
   });
 
   it("auto-detects system language and appends ?lang= at the end of the URL", () => {

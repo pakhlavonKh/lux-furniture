@@ -69,6 +69,21 @@ export const SERIES_COVERS: Record<string, string> = {
   goliath: goliathTable,
 };
 
+/** Representative product-type thumbnails for the top category strip. */
+export const PRODUCT_TYPE_COVERS: Record<string, string> = {
+  desks: altoDesk,
+  extensions: artVisionExtension,
+  pedestals: altoPedestal,
+  conference: altoConference,
+  cabinets: altoCabinet,
+  wardrobes: genesisCabinet,
+  "coffee-tables": altoCoffee,
+  reception: negoziatoreModule,
+  sets: altoCover,
+  beds: heroLivingPhoto,
+  accessories: metarLegDetail,
+};
+
 /** Multi-angle series gallery photos for series detail pages. */
 export const SERIES_GALLERIES: Record<string, string[]> = {
   alto: [altoCover, altoDesk, altoConference, altoCabinet, altoPedestal],

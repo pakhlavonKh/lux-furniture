@@ -280,14 +280,18 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
         <div className="pinfo">
           {/* 2. Product category, 3. Furniture series, 5. Article number */}
           <div className="pinfo__top-meta">
-            <Link to={`/?group=${assortment.id}`} className="mk-badge mk-badge--neutral">
+            <Link to={`/?group=${assortment.id}`} className="pinfo__meta-link">
               {localized(assortment.shortName, language)}
             </Link>
             {seriesMeta && (
-              <Link to={`/series/${seriesMeta.slug}`} className="pinfo__series">
-                {t("common.series")} {seriesName}
-              </Link>
+              <>
+                <span className="pinfo__meta-sep" aria-hidden="true">·</span>
+                <Link to={`/series/${seriesMeta.slug}`} className="pinfo__series">
+                  {t("common.series")} {seriesName}
+                </Link>
+              </>
             )}
+            <span className="pinfo__meta-sep" aria-hidden="true">·</span>
             <span className="pinfo__sku">
               {t("product.skuLabel")}: {displaySku}
             </span>
@@ -296,30 +300,37 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
           {/* 4. Product name */}
           <h1 className="pinfo__title">{name}</h1>
 
+          {/* 11. Price */}
+          <div className="pinfo__price">
+            {onRequest ? (
+              <span className="pinfo__price-request">{t("common.priceOnRequest")}</span>
+            ) : (
+              <>
+                <span className={cn("pinfo__price-value", discount && "is-sale")}>
+                  {formatPrice(finalPrice, language)}
+                </span>
+                {discount && (
+                  <>
+                    <s className="pinfo__price-old">{formatPrice(price, language)}</s>
+                    <span className="pinfo__badge">−{discount.percentage}%</span>
+                  </>
+                )}
+              </>
+            )}
+            {(!onRequest || product.availability === "in_stock") && (
+              <span className="pinfo__vat">
+                {[
+                  !onRequest ? t("product.vatIncluded") : "",
+                  product.availability === "in_stock" ? t("product.inStock") : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            )}
+          </div>
+
           {/* 7. Short product description */}
           <p className="pinfo__short-desc">{conciseSummary}</p>
-
-          {/* 11. Price */}
-          <div className="pinfo__price-box">
-            <div className="pinfo__price">
-              {onRequest ? (
-                <span className="pinfo__price-request">{t("common.priceOnRequest")}</span>
-              ) : (
-                <>
-                  <span className={cn("pinfo__price-value", discount && "is-sale")}>
-                    {formatPrice(finalPrice, language)}
-                  </span>
-                  {discount && (
-                    <>
-                      <s className="pinfo__price-old">{formatPrice(price, language)}</s>
-                      <span className="pinfo__badge">−{discount.percentage}%</span>
-                    </>
-                  )}
-                  <span className="pinfo__vat">{t("product.vatIncluded")}</span>
-                </>
-              )}
-            </div>
-          </div>
 
           {/* 9. Variant, Colour & Custom Configuration Selector */}
           {variants.length > 0 && (
@@ -349,13 +360,11 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
           )}
 
           {/* Colour & Custom Dimension Configurator */}
-          <div className="pconfig-box">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
-              <span className="poptions__label" style={{ marginBottom: 0, display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-                <Palette size={15} aria-hidden="true" />
-                {t("product.colorSectionTitle")}
-              </span>
-            </div>
+          <div className="pconfig">
+            <span className="poptions__label pconfig__heading">
+              <Palette size={15} aria-hidden="true" />
+              {t("product.colorSectionTitle")}
+            </span>
 
             <div className="pconfig-modes" role="group" aria-label={t("product.colorSectionTitle")}>
               <button
@@ -383,10 +392,8 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
 
             {colorMode !== "custom" ? (
               <>
-                <div>
-                  <p style={{ fontSize: "0.78rem", color: "var(--mk-ink-muted)", marginBottom: "0.45rem" }}>
-                    {t("product.primarySwatchesLabel")}
-                  </p>
+                <div className="pconfig__group">
+                  <p className="pconfig__caption">{t("product.primarySwatchesLabel")}</p>
                   <div className="pswatches">
                     {PRIMARY_LAMINATE_SWATCHES.map((swatch) => (
                       <button
@@ -403,10 +410,8 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                 </div>
 
                 {colorMode === "combined" && (
-                  <div>
-                    <p style={{ fontSize: "0.78rem", color: "var(--mk-ink-muted)", marginBottom: "0.45rem" }}>
-                      {t("product.secondarySwatchLabel")}
-                    </p>
+                  <div className="pconfig__group">
+                    <p className="pconfig__caption">{t("product.secondarySwatchLabel")}</p>
                     <div className="pswatches">
                       {PRIMARY_LAMINATE_SWATCHES.map((swatch) => (
                         <button
@@ -423,15 +428,11 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                   </div>
                 )}
 
-                <p style={{ fontSize: "0.78rem", color: "var(--mk-ink-muted)" }}>
-                  {t("product.customColorHint")}
-                </p>
+                <p className="pconfig__caption">{t("product.customColorHint")}</p>
               </>
             ) : (
               <div className="mk-field">
-                <p style={{ fontSize: "0.8rem", color: "var(--mk-ink-muted)" }}>
-                  {t("product.customColorHint")}
-                </p>
+                <p className="pconfig__caption">{t("product.customColorHint")}</p>
                 <input
                   type="text"
                   className="mk-input"
@@ -452,7 +453,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
             </label>
 
             {customDimsEnabled && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+              <div className="pcustom-panel">
                 <div className="pcustom-grid">
                   <div className="mk-field">
                     <label htmlFor="custom-w">{t("product.customWidth")}</label>
@@ -503,9 +504,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
             )}
 
             {(colorMode === "custom" || customDimsEnabled) && (
-              <div className="mk-alert mk-alert--warning" style={{ padding: "0.65rem 0.85rem", fontSize: "0.8rem" }}>
-                {t("product.customImpactNotice")}
-              </div>
+              <p className="pconfig-notice">{t("product.customImpactNotice")}</p>
             )}
           </div>
 
@@ -577,26 +576,24 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
 
           {/* 10. Warranty information */}
           <div className="pwarranty">
-            <ShieldCheck size={20} style={{ color: "var(--mk-primary)", flexShrink: 0, marginTop: 2 }} />
-            <div>
+            <ShieldCheck size={17} aria-hidden="true" />
+            <p>
               <strong>{t("product.warrantyTitle")}:</strong>{" "}
               <span>{t("product.warrantyText", { months: warrantyMonths })}</span>
-            </div>
+            </p>
           </div>
         </div>
       </div>
 
-      {/* 8. Main characteristics & configuration summary */}
-      <div className="pdetails-grid">
-        <section className="mk-card">
-          <h2 className="mk-h3" style={{ marginBottom: "0.75rem" }}>
-            {t("product.characteristics")}
-          </h2>
+      {/* 8. Main characteristics & series configurations */}
+      <div className={cn("pdetails-section", !seriesProfile && "is-single")}>
+        <div>
+          <h2 className="psection__title">{t("product.characteristics")}</h2>
           <table className="pspecs-table">
             <tbody>
               <tr>
                 <th>{t("product.skuLabel")}</th>
-                <td style={{ fontFamily: "monospace" }}>{displaySku}</td>
+                <td className="pspecs-table__mono">{displaySku}</td>
               </tr>
               <tr>
                 <th>{t("product.categoryLabel")}</th>
@@ -606,7 +603,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                 <tr>
                   <th>{t("product.seriesLabel")}</th>
                   <td>
-                    <Link to={`/series/${seriesMeta?.slug}`} style={{ color: "var(--mk-primary)" }}>
+                    <Link to={`/series/${seriesMeta?.slug}`} className="pspecs-table__link">
                       {seriesName}
                     </Link>
                   </td>
@@ -641,33 +638,28 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
               </tr>
             </tbody>
           </table>
-        </section>
+        </div>
 
-        <section className="mk-card">
-          <h2 className="mk-h3" style={{ marginBottom: "0.75rem" }}>
-            {t("product.description")}
-          </h2>
-          <p className="pinfo__short-desc" style={{ marginBottom: "1rem" }}>
-            {conciseSummary}
-          </p>
-          {seriesProfile && (
-            <ul style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+        {seriesProfile && (
+          <div>
+            <h2 className="psection__title">
+              {seriesName
+                ? `${seriesName} — ${t("seriesPage.configurations")}`
+                : t("seriesPage.configurations")}
+            </h2>
+            <ul className="pseries-notes">
               {seriesProfile.configurations.map((cfg, i) => (
-                <li key={i} className="mk-badge mk-badge--neutral" style={{ alignSelf: "flex-start" }}>
-                  {localized(cfg, language)}
-                </li>
+                <li key={i}>{localized(cfg, language)}</li>
               ))}
             </ul>
-          )}
-        </section>
+          </div>
+        )}
       </div>
 
       {/* 14. Reviews and Questions */}
-      <section className="previews mk-card">
-        <div className="mk-section__head mk-section__head--row" style={{ marginBottom: "1rem" }}>
-          <div>
-            <h2 className="mk-h3">{t("product.reviewsTitle")}</h2>
-          </div>
+      <section className="previews">
+        <div className="previews__head">
+          <h2 className="psection__title">{t("product.reviewsTitle")}</h2>
           <button
             type="button"
             className="mk-btn mk-btn--outline"
@@ -678,57 +670,51 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
           </button>
         </div>
 
-        <div className="mk-alert mk-alert--info" style={{ marginBottom: "1rem", fontSize: "0.8125rem" }}>
-          {t("product.sampleNotice")}
-        </div>
-
         <div className="previews__tabs">
           <button
             type="button"
-            className={cn("chip", qaTab === "qa" && "chip--active")}
+            className={cn("previews__tab", qaTab === "qa" && "is-active")}
             onClick={() => setQaTab("qa")}
           >
             {t("product.qaTab")} ({PRODUCT_REFERENCE_QA.length})
           </button>
           <button
             type="button"
-            className={cn("chip", qaTab === "reviews" && "chip--active")}
+            className={cn("previews__tab", qaTab === "reviews" && "is-active")}
             onClick={() => setQaTab("reviews")}
           >
             {t("product.reviewsTab")} ({SAMPLE_PRODUCT_REVIEWS.length})
           </button>
         </div>
 
+        <p className="previews__notice">{t("product.sampleNotice")}</p>
+
         {qaTab === "qa" ? (
           <div className="pqa-list">
             {PRODUCT_REFERENCE_QA.map((item) => (
               <article key={item.id} className="pqa-item">
-                <span className="mk-badge mk-badge--teal" style={{ marginBottom: "0.45rem" }}>
-                  {localized(item.topic, language)}
-                </span>
+                <span className="pqa-item__topic">{localized(item.topic, language)}</span>
                 <h3 className="pqa-item__q">{localized(item.question, language)}</h3>
                 <p className="pqa-item__a">{localized(item.answer, language)}</p>
               </article>
             ))}
           </div>
         ) : (
-          <div className="mk-grid mk-grid--2">
+          <div className="previews__grid">
             {SAMPLE_PRODUCT_REVIEWS.map((review) => (
               <article key={review.id} className="preview-card">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                <div className="preview-card__head">
                   <strong>{review.author}</strong>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.2rem", color: "#d99018", fontWeight: 700 }}>
+                  <span className="preview-card__rating">
                     <Star size={14} fill="#d99018" /> {review.rating}.0
                   </span>
                 </div>
                 {review.organization && (
-                  <span style={{ fontSize: "0.78rem", color: "var(--mk-ink-muted)" }}>
+                  <span className="preview-card__org">
                     {localized(review.organization, language)} · {review.date}
                   </span>
                 )}
-                <p style={{ fontSize: "0.875rem", lineHeight: 1.55, color: "var(--mk-ink)" }}>
-                  {localized(review.comment, language)}
-                </p>
+                <p className="preview-card__body">{localized(review.comment, language)}</p>
               </article>
             ))}
           </div>

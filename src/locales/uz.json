@@ -2397,8 +2397,12 @@
   "discounts": {
     "specialOffers": "Maxsus takliflar",
     "discountedProducts": "Chegirmali mahsulotlar",
+    "subtitle": "Amaldagi aksiyali chegirmaga ega modellar",
+    "viewAll": "Barchasini ko'rish",
     "viewDetails": "Batafsil",
-    "off": "CHEGIRMA"
+    "off": "CHEGIRMA",
+    "emptyNotice": "Hozirda faol chegirmali takliflar mavjud emas. Narxlar va aksiyalar sozlangandan so'ng chegirmali modellar shu yerda ko'rinadi.",
+    "callForOffers": "Telefon orqali bilish"
   },
   "news": {
     "title": "So'nggi yangiliklar",

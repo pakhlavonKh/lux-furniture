@@ -1,29 +1,308 @@
-/* src/pages/catalog-page.css — clean IKEA-inspired catalogue on / */
+/* src/pages/catalog-page.css — unified storefront home (/): shelves + full browsable catalogue + compact manufacturer strip */
 
 .catalog-page {
-  padding-top: 6rem;
-  padding-bottom: 4rem;
+  padding-top: 5.5rem;
+  padding-bottom: 3rem;
 }
 
 @media (min-width: 768px) {
   .catalog-page {
-    padding-top: 7.25rem;
-    padding-bottom: 5rem;
+    padding-top: 6.5rem;
+    padding-bottom: 4rem;
   }
+}
+
+/* ---------- Top Shelves (Product Types & Furniture Series) ---------- */
+.ik-shelf {
+  margin-bottom: 2.25rem;
+}
+
+.ik-shelf__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.ik-shelf__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.ik-shelf__title {
+  font-family: "Montserrat", sans-serif;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 600 !important;
+  color: var(--mk-ink);
+}
+
+.ik-shelf__action {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--mk-ink-muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ik-shelf__action:hover {
+  color: var(--mk-primary);
+}
+
+.ik-rail-arrows {
+  display: none;
+  gap: 0.4rem;
+}
+
+@media (min-width: 768px) {
+  .ik-rail-arrows {
+    display: flex;
+  }
+}
+
+.ik-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--mk-border);
+  background: #ffffff;
+  color: var(--mk-ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ik-arrow-btn:hover {
+  border-color: var(--mk-primary);
+  color: var(--mk-primary);
+}
+
+/* Mhome / Woodline-inspired horizontal square product type tiles */
+.ik-type-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(7.25rem, 8.5rem);
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding: 0.15rem 0 0.5rem;
+  margin: 0 -1rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 768px) {
+  .ik-type-rail {
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+    grid-auto-columns: minmax(8.5rem, 9.75rem);
+  }
+}
+
+.ik-type-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border-radius: 0.85rem;
+  border: 2px solid transparent;
+  background: #f5f3ef;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ik-type-tile:hover {
+  background: #eeebe5;
+}
+
+.ik-type-tile.is-active {
+  background: #ffffff;
+  border-color: var(--mk-primary);
+}
+
+.ik-type-tile__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #ebe7df;
+}
+
+.ik-type-tile__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ik-type-tile__label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--mk-ink);
+}
+
+.ik-type-tile.is-active .ik-type-tile__label {
+  color: var(--mk-primary);
+  font-weight: 700;
+}
+
+/* Compact Series Shelf */
+.ik-series-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(11.5rem, 48%);
+  gap: 0.85rem;
+  overflow-x: auto;
+  padding-bottom: 0.45rem;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 640px) {
+  .ik-series-rail {
+    grid-auto-columns: minmax(12rem, 30%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ik-series-rail {
+    grid-auto-columns: minmax(11.5rem, 18.5%);
+  }
+}
+
+.ik-series-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: var(--mk-ink);
+  min-width: 0;
+}
+
+.ik-series-tile__media {
+  aspect-ratio: 16 / 10;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--mk-surface);
+}
+
+.ik-series-tile__media .pimage,
+.ik-series-tile__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.ik-series-tile:hover .ik-series-tile__media img {
+  transform: scale(1.04);
+}
+
+.ik-series-tile__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mk-ink);
+}
+
+.ik-series-tile:hover .ik-series-tile__name {
+  color: var(--mk-primary);
+}
+
+.ik-series-tile__count {
+  font-size: 0.75rem;
+  color: var(--mk-ink-muted);
+}
+
+/* Discounts Shelf */
+.ik-discounts-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(12rem, 62%);
+  gap: 0.85rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 640px) {
+  .ik-discounts-rail {
+    grid-auto-columns: minmax(13.5rem, 36%);
+    gap: 1.15rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ik-discounts-rail {
+    grid-auto-columns: minmax(14.5rem, 23.5%);
+  }
+}
+
+.ik-discounts-rail__item {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.ik-discounts-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 0.85rem;
+  background: #f5f3ef;
+  border: 1px solid var(--mk-border);
+}
+
+@media (min-width: 768px) {
+  .ik-discounts-empty {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.ik-discounts-empty__text {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--mk-ink-muted);
+}
+
+/* ---------- Main Catalogue Section ---------- */
+.ik-products-section {
+  padding-top: 1.25rem;
+  border-top: 1px solid #e7ecee;
 }
 
 .catalog-page__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.15rem;
 }
 
 .catalog-page__title {
   font-family: "Montserrat", sans-serif;
-  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
   font-weight: 600 !important;
   line-height: 1.15;
   color: var(--mk-ink);
@@ -70,166 +349,46 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-/* ---------- IKEA Visual Category Strip ---------- */
-.ik-cats {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(7.25rem, 1fr);
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding: 0.15rem 0 0.5rem;
-  margin: 0 -1rem 1rem;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.ik-cats::-webkit-scrollbar {
-  display: none;
-}
-
-@media (min-width: 960px) {
-  .ik-cats {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.85rem;
-    overflow: visible;
-    margin: 0 0 1.25rem;
-    padding: 0;
-  }
-}
-
-.ik-cat {
+/* ---------- Compact Category & Select Filter Bar ---------- */
+.ik-filter-bar {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0;
-  border: none;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ik-cat__thumb {
-  aspect-ratio: 4 / 3;
-  width: 100%;
-  border-radius: 0.65rem;
-  overflow: hidden;
-  border: 2px solid transparent;
-  background: var(--mk-surface);
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.ik-cat__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.ik-cat:hover .ik-cat__thumb {
-  border-color: var(--mk-border-strong);
-}
-
-.ik-cat.is-active .ik-cat__thumb {
-  border-color: var(--mk-primary);
-}
-
-.ik-cat__label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--mk-ink);
-  transition: color 0.2s ease;
-}
-
-.ik-cat.is-active .ik-cat__label {
-  font-weight: 700;
-  color: var(--mk-primary);
-}
-
-/* ---------- Search & Filter Tools (single calm bar) ---------- */
-.catalog-tools {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.55rem;
-  margin: 0.5rem 0 2rem;
-}
-
-.catalog-search {
-  grid-column: 1 / -1;
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-@media (min-width: 560px) {
-  .catalog-tools {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .catalog-tools > .mk-cselect:last-of-type .mk-cselect__menu {
-    left: auto;
-    right: 0;
-    transform-origin: top right;
-  }
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
 }
 
 @media (min-width: 1024px) {
-  .catalog-tools {
-    grid-template-columns: minmax(15rem, 2fr) repeat(3, minmax(9.5rem, 1fr)) auto;
+  .ik-filter-bar {
+    flex-direction: row;
     align-items: center;
-  }
-
-  .catalog-search {
-    grid-column: auto;
+    justify-content: space-between;
   }
 }
 
-.catalog-search__icon {
-  position: absolute;
-  left: 0.9rem;
-  width: 1rem;
-  height: 1rem;
-  color: var(--mk-ink-muted);
-  pointer-events: none;
-}
-
-.catalog-search input {
-  width: 100%;
-  height: 2.75rem;
-  padding: 0 2.5rem 0 2.5rem;
-  border: 1px solid var(--mk-border);
-  border-radius: 999px;
-  background: #ffffff;
-  font-size: 1rem;
-  color: var(--mk-ink);
-}
-
-.catalog-search input:focus {
-  outline: none;
-  border-color: var(--mk-primary);
-  box-shadow: 0 0 0 3px rgba(19, 120, 154, 0.14);
-}
-
-.catalog-search input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.catalog-search__clear {
-  position: absolute;
-  right: 0.5rem;
-  display: inline-flex;
+.ik-filter-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
   align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--mk-ink-muted);
-  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .ik-filter-selects {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .ik-filter-selects .mk-cselect {
+    width: auto;
+    min-width: 11.5rem;
+  }
+}
+
+.ik-filter-selects .mk-cselect:last-of-type .mk-cselect__menu {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
 }
 
 .catalog-reset {
@@ -239,16 +398,12 @@
   background: none;
   padding: 0.25rem 0;
   color: var(--mk-primary);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-
-@media (min-width: 1024px) {
-  .catalog-reset {
-    grid-column: auto;
-  }
+  white-space: nowrap;
 }
 
 /* ---------- Open IKEA Series Grouping & Smooth Expand ---------- */
@@ -377,7 +532,8 @@
   .mk-collapsible__panel,
   .mk-collapsible__chevron,
   .mk-cselect__menu,
-  .mk-cselect__chevron {
+  .mk-cselect__chevron,
+  .mk-megamenu {
     transition: none;
     animation: none;
   }
@@ -391,4 +547,129 @@
 
 .is-refreshing {
   opacity: 0.85;
+}
+
+/* ---------- Merged Manufacturer Info Band at bottom of / ---------- */
+.ik-info-band {
+  padding: 3.5rem 0;
+  border-top: 1px solid var(--mk-border);
+}
+
+.ik-factory {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .ik-factory {
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 3rem;
+  }
+}
+
+.ik-factory__media {
+  border-radius: var(--mk-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--mk-border);
+  aspect-ratio: 4 / 3;
+}
+
+.ik-factory__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ik-factory__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ik-factory__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--mk-ink);
+}
+
+.ik-factory__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.ik-factory__list svg {
+  color: var(--mk-primary);
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+.ik-factory__list span {
+  color: var(--mk-ink-muted);
+}
+
+.ik-summary-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--mk-border);
+}
+
+@media (min-width: 820px) {
+  .ik-summary-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+.ik-summary-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ik-summary-col h3 {
+  font-size: 1.05rem;
+  font-weight: 600 !important;
+  color: var(--mk-ink);
+}
+
+.ik-summary-col p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--mk-ink-muted);
+}
+
+.ik-summary-col__link {
+  padding-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mk-primary);
+  text-decoration: none;
+}
+
+.ik-summary-col__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ik-phone-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--mk-primary);
+  text-decoration: none;
 }
