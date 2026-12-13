@@ -9,6 +9,14 @@ interface AdminOrdersProps {
   onSelectOrder: (order: Order) => void;
 }
 
+/** Orders may come from phone-only accounts (no e-mail) or from guests (no account at all). */
+function customerLabel(order: Order): string {
+  const name = order.user?.name || order.deliveryAddress?.fullName;
+  const contact = order.user?.phone || order.deliveryAddress?.phone || order.user?.email;
+  const label = [name, contact].filter(Boolean).join(", ") || "Unknown customer";
+  return order.user ? label : `${label} (guest)`;
+}
+
 export function AdminOrders({
   orders,
   loading,
@@ -56,7 +64,7 @@ export function AdminOrders({
                   <div>
                     <p className="admin-order-number">{order.orderNumber || order._id}</p>
                     <p className="admin-order-meta">
-                      {order.user?.email || "Unknown customer"} · {order.orderStatus}
+                      {customerLabel(order)} · {order.orderStatus}
                     </p>
                   </div>
                   <div>
@@ -80,7 +88,7 @@ export function AdminOrders({
               <strong>Order:</strong> {selectedOrder.orderNumber || selectedOrder._id}
             </p>
             <p>
-              <strong>Customer:</strong> {selectedOrder.user?.email || "Unknown"}
+              <strong>Customer:</strong> {customerLabel(selectedOrder)}
             </p>
             <p>
               <strong>Status:</strong> {selectedOrder.orderStatus}

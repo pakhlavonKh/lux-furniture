@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Star,
+  Zap,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Layout } from "@/components/layout/Layout";
@@ -238,8 +239,8 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
     return [...sameSeries, ...sameAssortment.filter((p) => !sameSeries.includes(p))].slice(0, 4);
   }, [catalog, product.slug, seriesId, assortment.id]);
 
-  const handleAdd = () => {
-    if (!selected || !product._id) return;
+  const putInCart = (): boolean => {
+    if (!selected || !product._id) return false;
     addToCart(
       {
         productId: product._id,
@@ -256,11 +257,21 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
       quantity
     );
     setQuantity(1);
+    return true;
+  };
+
+  const handleAdd = () => {
+    if (!putInCart()) return;
     toast.success(t("product.addedToCart"), {
       description: name,
       className: "toast-basket-primary",
       action: { label: t("product.goToCart"), onClick: () => navigate("/cart") },
     });
+  };
+
+  // Two clicks: "Buy now" here, "Place order" on the checkout page (no sign-in needed).
+  const handleBuyNow = () => {
+    if (putInCart()) navigate("/checkout");
   };
 
   return (
@@ -544,6 +555,10 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                   <button type="button" className="mk-btn mk-btn--primary pbuy__add" onClick={handleAdd}>
                     <ShoppingBag size={17} aria-hidden="true" />
                     {t("product.addToCart")}
+                  </button>
+                  <button type="button" className="mk-btn pbuy__now" onClick={handleBuyNow}>
+                    <Zap size={17} aria-hidden="true" />
+                    {t("product.buyNow")}
                   </button>
                 </div>
 

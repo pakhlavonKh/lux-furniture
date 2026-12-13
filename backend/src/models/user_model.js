@@ -1,6 +1,8 @@
 // backend/src/models/user_model.js
 import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
 import prisma, { withMongoId } from "../config/prisma.js";
+import { phoneLookupKeys } from "../utils/phone.js";
 
 export const hashPassword = async (plainPassword) => {
   const salt = await bcrypt.genSalt(12);
@@ -32,6 +34,7 @@ class UserDocument {
       where: { id: this.id },
       data: {
         name: this.name,
+        email: this.email ?? null,
         phone: this.phone ?? null,
         address: this.address ?? null,
         role: this.role,
@@ -70,6 +73,29 @@ const User = {
     const user = await prisma.user.findFirst({ where: normalizeWhere(where) });
     if (!user) return null;
     return new UserDocument(user);
+  },
+
+  /**
+   * Accounts whose phone is this number. New profiles store "+998XXXXXXXXX", older ones
+   * kept whatever was typed ("90 123-45-67"), so the comparison is done on digits.
+   * Normally there is at most one; legacy data may hold duplicates, newest first.
+   */
+  findByPhone: async (normalizedPhone) => {
+    const keys = phoneLookupKeys(normalizedPhone);
+    if (keys.length === 0) return [];
+    const rows = await prisma.$queryRaw`
+      SELECT id FROM users
+      WHERE phone IS NOT NULL
+        AND regexp_replace(phone, '[^0-9]', '', 'g') IN (${Prisma.join(keys)})
+      ORDER BY "createdAt" DESC
+      LIMIT 5
+    `;
+    if (rows.length === 0) return [];
+    const users = await prisma.user.findMany({
+      where: { id: { in: rows.map((r) => r.id) } },
+      orderBy: { createdAt: "desc" },
+    });
+    return users.map((u) => new UserDocument(u));
   },
 
   findById: async (id) => {

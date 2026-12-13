@@ -2246,7 +2246,11 @@
     "pending": "Pending",
     "processing": "Processing",
     "cancelled": "Cancelled",
-    "viewBasket": "View Basket"
+    "viewBasket": "View Basket",
+    "loadFailedHint": "The server didn't respond. Try again or sign in again.",
+    "emailOptional": "E-mail (optional)",
+    "emailHint": "For receipts and order updates.",
+    "emailPlaceholder": "name@example.com"
   },
   "cart": {
     "seo": {
@@ -2296,7 +2300,27 @@
     "payOnline": "Pay online",
     "failed": "Couldn't place the order",
     "summary": "Your order",
-    "recipient": "Recipient"
+    "recipient": "Recipient",
+    "contactTitle": "Recipient",
+    "contactHint": "No account needed — just a name and a phone number.",
+    "haveAccount": "Ordered before?",
+    "signIn": "Sign in",
+    "addressOptional": "optional",
+    "addressPlaceholder": "City, street, building — or we'll ask on the phone",
+    "addComment": "Add a comment",
+    "payTitle": "Payment",
+    "payManual": "After a manager's call",
+    "payManualHint": "We confirm stock and dates. Cash, card or bank transfer.",
+    "payOnlineOption": "Online now",
+    "onlineNeedsAccount": "Online payment is available after signing in",
+    "submitHint": "A manager will call you to confirm the order.",
+    "saveTitle": "Keep this order in your profile",
+    "saveText": "Create a password to track this order and check out in one click next time.",
+    "saveButton": "Create account",
+    "saved": "Done! The order is in your profile.",
+    "toProfile": "Open profile",
+    "itemsTitle": "Your order",
+    "total": "Total"
   },
   "discounts": {
     "specialOffers": "Special Offers",
@@ -2475,10 +2499,23 @@
       "OUT_OF_STOCK": "Some items are not available in the requested quantity.",
       "PRODUCT_UNAVAILABLE": "Some items are no longer available. Please update your cart.",
       "VARIANT_UNAVAILABLE": "Some items are no longer available. Please update your cart.",
-      "MISSING_PHONE": "Add your phone number in your profile.",
+      "MISSING_PHONE": "Enter a phone number.",
       "MISSING_ADDRESS": "Add a delivery address in your profile.",
       "METHOD_UNAVAILABLE": "This payment method is not available.",
-      "EMPTY_CART": "Your cart is empty."
+      "EMPTY_CART": "Your cart is empty.",
+      "INVALID_CREDENTIALS": "Wrong phone number or password.",
+      "CREDENTIALS_REQUIRED": "Enter your phone and password.",
+      "PHONE_TAKEN": "This number is already registered. Sign in instead.",
+      "EMAIL_TAKEN": "This e-mail belongs to another account.",
+      "PHONE_INVALID": "Check the phone number.",
+      "PHONE_REQUIRED": "Enter a phone number.",
+      "EMAIL_INVALID": "Check the e-mail.",
+      "NAME_REQUIRED": "Enter your name.",
+      "PASSWORD_SHORT": "The password needs at least 6 characters.",
+      "PASSWORD_LONG": "The password is too long.",
+      "LOGIN_REQUIRED_FOR_ONLINE": "Online payment is available after signing in.",
+      "TOO_MANY_ORDERS": "Too many orders in a row. Try later or give us a call.",
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes."
     },
     "network": "No connection to the server. Please try again later.",
     "generic": "Something went wrong. Please try again."
@@ -2546,7 +2583,8 @@
     "reviewsTab": "Customer Reviews",
     "sampleNotice": "Frontend presentation demo: live review submission and server-side moderation are not connected to a backend in this build.",
     "askQuestionBtn": "Ask a Question",
-    "selectedConfigSummary": "Selected configuration"
+    "selectedConfigSummary": "Selected configuration",
+    "buyNow": "Buy now"
   },
   "profile": {
     "welcome": "Welcome, {name}",
@@ -2823,5 +2861,43 @@
     "summary": "Full range: {products} in {series} series",
     "goToCatalog": "Go to catalog",
     "allCollections": "All collections"
+  },
+  "auth": {
+    "seoLoginTitle": "Sign in | Manaku",
+    "seoSignupTitle": "Create an account | Manaku",
+    "seoDescription": "Sign in or create a Manaku account with your phone number.",
+    "loginTitle": "Sign in",
+    "signupTitle": "Create an account",
+    "loginSubtitle": "With your phone number and password",
+    "signupSubtitle": "10 seconds: name, phone and password. Add an e-mail later if you like.",
+    "name": "Full name",
+    "namePlaceholder": "e.g. Alisher Karimov",
+    "phone": "Phone",
+    "email": "E-mail",
+    "password": "Password",
+    "passwordNew": "Create a password",
+    "passwordHint": "At least 6 characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submitLogin": "Sign in",
+    "submitSignup": "Create account",
+    "toSignup": "Create an account",
+    "toLogin": "I already have an account",
+    "or": "or",
+    "guestCheckout": "Check out without an account",
+    "guestContinue": "Continue without an account",
+    "forgot": "Forgot password?",
+    "forgotText": "Call us and we'll restore access in a couple of minutes:",
+    "useEmail": "Sign in with e-mail",
+    "usePhone": "Sign in with phone",
+    "welcomeBack": "Welcome back, {name}!",
+    "welcome": "Account created",
+    "close": "Back to the site",
+    "errors": {
+      "nameRequired": "Enter your name",
+      "phoneIncomplete": "Enter the full number",
+      "passwordShort": "At least 6 characters",
+      "emailInvalid": "Check the e-mail"
+    }
   }
 }

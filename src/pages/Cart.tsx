@@ -1,5 +1,4 @@
 // src/pages/Cart.tsx
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
@@ -7,8 +6,6 @@ import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useCartLines } from "@/hooks/useCartLines";
 import { ProductImage } from "@/components/catalog/ProductImage";
-import { AuthPromptModal } from "@/components/auth/AuthPromptModal";
-import { useUser } from "@/hooks/profileHooks";
 import { MAX_QUANTITY, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import "@/components/catalog/catalog.css";
@@ -19,11 +16,6 @@ export default function Cart() {
   const navigate = useNavigate();
   const { setQuantity, remove } = useCart();
   const { lines, total, isLoading, live } = useCartLines();
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const token = localStorage.getItem("authToken");
-
-  const { data: user } = useUser();
-  const profileIncomplete = Boolean(token && user && (!user.phone || !user.address));
   const hasUnavailable = lines.some((l) => !l.available);
   const vat = Math.round(total * (12 / 112));
 
@@ -127,40 +119,15 @@ export default function Cart() {
             {!live && !isLoading && <p className="cart-summary__warning">{t("product.orderOffline")}</p>}
             {hasUnavailable && live && <p className="cart-summary__warning">{t("cart.removeUnavailable")}</p>}
 
-            {profileIncomplete ? (
-              <>
-                <p className="cart-summary__warning">
-                  {!user?.phone && !user?.address
-                    ? t("checkout.profileRequired")
-                    : !user?.phone
-                      ? t("checkout.phoneRequired")
-                      : t("checkout.addressRequired")}
-                </p>
-                <button
-                  type="button"
-                  className="btn-luxury cart-summary__cta"
-                  onClick={() => navigate("/profile", { state: { focus: "address" } })}
-                >
-                  {t("checkout.editAddress")}
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="btn-luxury cart-summary__cta"
-                disabled={!live || hasUnavailable || total <= 0}
-                onClick={() => {
-                  const currentToken = localStorage.getItem("authToken");
-                  if (!currentToken) {
-                    setShowAuthModal(true);
-                    return;
-                  }
-                  navigate("/checkout");
-                }}
-              >
-                {t("cart.checkout")}
-              </button>
-            )}
+            {/* No sign-in and no profile needed: name and phone are asked on the checkout page. */}
+            <button
+              type="button"
+              className="btn-luxury cart-summary__cta"
+              disabled={!live || hasUnavailable || total <= 0}
+              onClick={() => navigate("/checkout")}
+            >
+              {t("cart.checkout")}
+            </button>
 
             <Link to="/" className="cart-summary__continue">
               {t("cart.continueShopping")}
@@ -168,11 +135,6 @@ export default function Cart() {
           </aside>
         </div>
       </section>
-      <AuthPromptModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        redirectUrl="/checkout"
-      />
     </Layout>
   );
 }

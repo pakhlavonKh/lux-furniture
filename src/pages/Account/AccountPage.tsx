@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { ShoppingCart } from "lucide-react"
+import { ShoppingCart, UserRound } from "lucide-react"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Layout } from "@/components/layout/Layout"
 import { useLanguage } from "@/contexts/useLanguageHook"
@@ -41,7 +41,7 @@ export default function AccountPage() {
     }
   }, [location])
 
-  const { data: user, isLoading: userLoading } = useUser()
+  const { data: user, isLoading: userLoading, isFetching: userFetching, refetch: refetchUser } = useUser()
 
   const { data: ordersData, isLoading: ordersLoading } = useQuery({
     queryKey: ["orders"],
@@ -63,7 +63,40 @@ export default function AccountPage() {
 
   const orders = ordersData?.orders ?? []
 
-  if (!user) return null
+  // The token is there but the profile did not load (API down, network error, server error).
+  // A 401 clears the token in apiFetch and the effect above sends the user to /login; for anything
+  // else show a real page with a way forward instead of rendering nothing (a blank white screen).
+  if (!user) {
+    const signInAgain = () => {
+      localStorage.removeItem("authToken")
+      localStorage.removeItem("user")
+      navigate("/login", { replace: true })
+    }
+    return (
+      <Layout>
+        <section className="mk-container mk-page-offset">
+          <div className="cstate account-error" role="alert">
+            <UserRound className="cstate__icon" aria-hidden="true" />
+            <h1 className="account-error__title">{t("profile.loadFailed")}</h1>
+            <p className="cstate__text">{t("account.loadFailedHint")}</p>
+            <div className="account-error__actions">
+              <button
+                type="button"
+                className="mk-btn mk-btn--primary"
+                onClick={() => refetchUser()}
+                disabled={userFetching}
+              >
+                {t("common.retry")}
+              </button>
+              <button type="button" className="mk-btn mk-btn--outline" onClick={signInAgain}>
+                {t("account.logout")}
+              </button>
+            </div>
+          </div>
+        </section>
+      </Layout>
+    )
+  }
 
   return (
     <Layout>

@@ -659,6 +659,23 @@
   flex: 1 1 12rem;
 }
 
+/* "Buy now": straight to checkout with this item */
+.pbuy__now {
+  flex: 1 1 100%;
+  min-height: 3.25rem;
+  font-size: 0.9375rem;
+  color: #fff;
+  background: var(--mk-brand-ink);
+  transition: background-color 0.2s, box-shadow 0.25s, transform 0.12s;
+}
+
+.pbuy__now:hover {
+  background: var(--mk-brand-deep);
+  box-shadow: 0 14px 30px -16px rgba(7, 42, 54, 0.9);
+}
+
+.pbuy__now:active { transform: scale(0.98); }
+
 .prequest {
   display: flex;
   flex-direction: column;

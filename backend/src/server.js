@@ -158,7 +158,7 @@ const authLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true,
-  message: { success: false, message: "Too many attempts, try again later" },
+  message: { success: false, message: "Too many attempts, try again later", code: "TOO_MANY_ATTEMPTS" },
 });
 
 const contactLimiter = rateLimit({
@@ -169,8 +169,20 @@ const contactLimiter = rateLimit({
   message: { success: false, message: "Too many messages, try again later" },
 });
 
+// Orders without an account are not tied to anyone, so they are limited per IP
+// (generous enough for a family/office behind one carrier IP). Signed-in orders skip it.
+const guestCheckoutLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProd ? 15 : 100000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => req.method !== "POST" || Boolean(req.headers.authorization),
+  message: { success: false, message: "Too many orders, try again later", code: "TOO_MANY_ORDERS" },
+});
+
 app.use("/api", readLimiter, writeLimiter);
 app.use(["/api/auth/login", "/api/auth/register"], authLimiter);
+app.use("/api/checkout", guestCheckoutLimiter);
 app.use("/api/telegram/contact", contactLimiter);
 
 /* ==============================

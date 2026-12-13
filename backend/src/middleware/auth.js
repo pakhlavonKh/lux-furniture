@@ -31,7 +31,7 @@ export const authenticate_token = async (req, res, next) => {
     const userId = decoded.sub;
 
     if (!userId) {
-      return res.status(403).json({
+      return res.status(401).json({
         success: false,
         message: "Invalid token payload",
       });
@@ -58,7 +58,7 @@ export const authenticate_token = async (req, res, next) => {
       });
     }
 
-    return res.status(403).json({
+    return res.status(401).json({
       success: false,
       message: "Invalid token",
     });

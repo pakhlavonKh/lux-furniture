@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { apiErrorText } from "@/lib/apiErrors";
+import { PhoneInput } from "@/components/forms/PhoneInput";
+import { isCompletePhone, nationalDigits, toE164 } from "@/lib/phone";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import "../account.css";
@@ -36,16 +39,17 @@ export default function ProfileCard({ user }: Props) {
     if (user) {
       setEmail(user.email || "");
       setName(user.name || "");
-      setPhone(user.phone || "");
+      setPhone(nationalDigits(user.phone || ""));
       setAddress(user.address || "");
     }
   }, [user]);
 
   const mutation = useMutation({
     mutationFn: async () => {
+      if (phone && !isCompletePhone(phone)) throw new Error(t("auth.errors.phoneIncomplete"));
       return apiFetch("/api/users/me", {
         method: "PUT",
-        body: JSON.stringify({ name, phone, address }),
+        body: JSON.stringify({ name, phone: phone ? toE164(phone) : "", email, address }),
       });
     },
     onSuccess: () => {
@@ -59,7 +63,7 @@ export default function ProfileCard({ user }: Props) {
     onError: (error: unknown) => {
       toast({
         title: t("account.updateFailed"),
-        description: (error instanceof Error && error.message) || t("account.somethingWentWrong"),
+        description: error instanceof Error && !("status" in error) ? error.message : apiErrorText(error, t),
         variant: "destructive",
       });
     },
@@ -87,19 +91,6 @@ export default function ProfileCard({ user }: Props) {
         </div>
 
         <div className="profile-form-fields">
-          {/* Email Field */}
-          <div className="profile-form-field">
-            <label className="profile-form-label">{t("account.email")}</label>
-            {/* The API does not change e-mail (it is the login), so it is shown read-only. */}
-            <input
-              className="profile-form-input"
-              type="email"
-              value={email}
-              readOnly
-              aria-readonly="true"
-            />
-          </div>
-
           {/* Name Field */}
           <div className="profile-form-field">
             <label className="profile-form-label">{t("account.fullName")}</label>
@@ -112,16 +103,35 @@ export default function ProfileCard({ user }: Props) {
             />
           </div>
 
-          {/* Phone Field */}
+          {/* Phone: the login of the account */}
           <div className="profile-form-field">
-            <label className="profile-form-label">{t("account.phone")}</label>
-            <input
-              className="profile-form-input"
-              type="tel"
+            <label className="profile-form-label" htmlFor="profile-phone">
+              {t("account.phone")}
+            </label>
+            <PhoneInput
+              id="profile-phone"
+              className="profile-form-input profile-phone-input"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder={t("account.phonePlaceholder")}
+              onValueChange={setPhone}
             />
+          </div>
+
+          {/* E-mail: optional, can be added any time */}
+          <div className="profile-form-field">
+            <label className="profile-form-label" htmlFor="profile-email">
+              {t("account.emailOptional")}
+            </label>
+            <input
+              id="profile-email"
+              className="profile-form-input"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t("account.emailPlaceholder")}
+            />
+            <p className="profile-form-hint">{t("account.emailHint")}</p>
           </div>
 
 

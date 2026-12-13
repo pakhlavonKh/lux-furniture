@@ -2342,7 +2342,11 @@
     "keepUpdated": "Sizning ma'lumotlaringizni yangilashtirib turing",
     "saving": "Saqlanmoqda...",
     "saveChanges": "O'zgarishlarni saqlash",
-    "logout": "Chiqish"
+    "logout": "Chiqish",
+    "loadFailedHint": "Server javob bermadi. Qayta urinib ko'ring yoki qaytadan kiring.",
+    "emailOptional": "E-mail (ixtiyoriy)",
+    "emailHint": "Cheklar va buyurtma xabarlari uchun.",
+    "emailPlaceholder": "name@example.com"
   },
   "checkout": {
     "title": "Pul to'lash",
@@ -2399,7 +2403,27 @@
     "payOnline": "Onlayn to'lash",
     "failed": "Buyurtma berib bo'lmadi",
     "summary": "Buyurtmangiz",
-    "recipient": "Qabul qiluvchi"
+    "recipient": "Qabul qiluvchi",
+    "contactTitle": "Qabul qiluvchi",
+    "contactHint": "Ro‘yxatdan o‘tish shart emas — faqat ism va telefon.",
+    "haveAccount": "Oldin buyurtma berganmisiz?",
+    "signIn": "Kirish",
+    "addressOptional": "ixtiyoriy",
+    "addressPlaceholder": "Shahar, ko‘cha, uy — yoki telefonda aniqlaymiz",
+    "addComment": "Izoh qo‘shish",
+    "payTitle": "To‘lov",
+    "payManual": "Menejer qo‘ng‘irog‘idan keyin",
+    "payManualHint": "Mavjudligi va muddatlarni tasdiqlaymiz. Naqd, karta yoki o‘tkazma.",
+    "payOnlineOption": "Darhol onlayn",
+    "onlineNeedsAccount": "Onlayn to‘lov akkauntga kirgandan keyin",
+    "submitHint": "Buyurtmani tasdiqlash uchun menejer qo‘ng‘iroq qiladi.",
+    "saveTitle": "Buyurtmani profilingizda saqlang",
+    "saveText": "Parol o‘ylab toping — buyurtmani kuzatasiz, keyingisini bir bosishda rasmiylashtirasiz.",
+    "saveButton": "Akkaunt yaratish",
+    "saved": "Tayyor! Buyurtma profilingizda saqlandi.",
+    "toProfile": "Profilni ochish",
+    "itemsTitle": "Buyurtmangiz",
+    "total": "Jami"
   },
   "discounts": {
     "specialOffers": "Maxsus takliflar",
@@ -2578,10 +2602,23 @@
       "OUT_OF_STOCK": "Ba'zi mahsulotlar kerakli miqdorda mavjud emas.",
       "PRODUCT_UNAVAILABLE": "Ba'zi mahsulotlar endi mavjud emas. Savatni yangilang.",
       "VARIANT_UNAVAILABLE": "Ba'zi mahsulotlar endi mavjud emas. Savatni yangilang.",
-      "MISSING_PHONE": "Profilda telefon raqamingizni kiriting.",
+      "MISSING_PHONE": "Telefon raqamini kiriting.",
       "MISSING_ADDRESS": "Profilda yetkazib berish manzilini kiriting.",
       "METHOD_UNAVAILABLE": "Bu to'lov usuli mavjud emas.",
-      "EMPTY_CART": "Savat bo'sh."
+      "EMPTY_CART": "Savat bo'sh.",
+      "INVALID_CREDENTIALS": "Telefon raqami yoki parol noto‘g‘ri.",
+      "CREDENTIALS_REQUIRED": "Telefon va parolni kiriting.",
+      "PHONE_TAKEN": "Bu raqam allaqachon ro‘yxatdan o‘tgan. Akkauntga kiring.",
+      "EMAIL_TAKEN": "Bu e-mail boshqa akkauntga bog‘langan.",
+      "PHONE_INVALID": "Telefon raqamini tekshiring.",
+      "PHONE_REQUIRED": "Telefon raqamini kiriting.",
+      "EMAIL_INVALID": "E-mailni tekshiring.",
+      "NAME_REQUIRED": "Ismingizni kiriting.",
+      "PASSWORD_SHORT": "Parol kamida 6 ta belgidan iborat bo‘lsin.",
+      "PASSWORD_LONG": "Parol juda uzun.",
+      "LOGIN_REQUIRED_FOR_ONLINE": "Onlayn to‘lov akkauntga kirgandan keyin mavjud.",
+      "TOO_MANY_ORDERS": "Ketma-ket juda ko‘p buyurtma. Keyinroq urinib ko‘ring yoki qo‘ng‘iroq qiling.",
+      "TOO_MANY_ATTEMPTS": "Juda ko‘p urinish. Bir necha daqiqa kuting."
     },
     "network": "Server bilan aloqa yo'q. Keyinroq urinib ko'ring.",
     "generic": "Nimadir xato ketdi. Qayta urinib ko'ring."
@@ -2649,7 +2686,8 @@
     "reviewsTab": "Sharhlar",
     "sampleNotice": "Namoyish interfeysi: sharhlarni serverda saqlash va moderatsiya qilish hali backend bilan ulanmagan.",
     "askQuestionBtn": "Menejerga savol berish",
-    "selectedConfigSummary": "Tanlangan variant"
+    "selectedConfigSummary": "Tanlangan variant",
+    "buyNow": "Hozir sotib olish"
   },
   "profile": {
     "welcome": "Xush kelibsiz, {name}",
@@ -2926,5 +2964,43 @@
     "summary": "Butun assortiment: {products}, seriyalar — {series}",
     "goToCatalog": "Katalogga o'tish",
     "allCollections": "Barcha kolleksiyalar"
+  },
+  "auth": {
+    "seoLoginTitle": "Kirish | Manaku",
+    "seoSignupTitle": "Ro‘yxatdan o‘tish | Manaku",
+    "seoDescription": "Manaku’ga telefon raqami orqali kirish va ro‘yxatdan o‘tish.",
+    "loginTitle": "Kirish",
+    "signupTitle": "Akkaunt yaratish",
+    "loginSubtitle": "Telefon raqami va parol bilan",
+    "signupSubtitle": "10 soniya: ism, telefon va parol. Pochtani keyinroq qo‘shish mumkin.",
+    "name": "Ism va familiya",
+    "namePlaceholder": "Masalan, Alisher Karimov",
+    "phone": "Telefon",
+    "email": "E-mail",
+    "password": "Parol",
+    "passwordNew": "Parol o‘ylab toping",
+    "passwordHint": "Kamida 6 ta belgi",
+    "showPassword": "Parolni ko‘rsatish",
+    "hidePassword": "Parolni yashirish",
+    "submitLogin": "Kirish",
+    "submitSignup": "Akkaunt yaratish",
+    "toSignup": "Akkaunt yaratish",
+    "toLogin": "Menda akkaunt bor",
+    "or": "yoki",
+    "guestCheckout": "Ro‘yxatdan o‘tmasdan buyurtma berish",
+    "guestContinue": "Ro‘yxatdan o‘tmasdan davom etish",
+    "forgot": "Parolni unutdingizmi?",
+    "forgotText": "Bizga qo‘ng‘iroq qiling — kirishni bir necha daqiqada tiklaymiz:",
+    "useEmail": "E-mail orqali kirish",
+    "usePhone": "Telefon orqali kirish",
+    "welcomeBack": "Xush kelibsiz, {name}!",
+    "welcome": "Akkaunt yaratildi",
+    "close": "Saytga qaytish",
+    "errors": {
+      "nameRequired": "Ismingizni kiriting",
+      "phoneIncomplete": "Raqamni to‘liq kiriting",
+      "passwordShort": "Kamida 6 ta belgi",
+      "emailInvalid": "E-mailni tekshiring"
+    }
   }
 }

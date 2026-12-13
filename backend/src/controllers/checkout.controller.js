@@ -11,16 +11,35 @@ import {
   buildDeliveryAddress,
   normalizeRequestedItems,
   priceOrder,
+  resolveContact,
 } from "../services/checkout.service.js";
+import { createOrderClaimToken } from "../services/order_claim.service.js";
 import payment_service from "../services/payment_service.js";
 import telegramService from "../services/telegram_service.js";
 
 /** "manual" = no online payment; a manager confirms the order and arranges payment. */
 export const MANUAL_PAYMENT = "manual";
 
+async function rememberContact(user, contact) {
+  const updates = {};
+  if (!user.phone && contact.phone) {
+    const owners = await User.findByPhone(contact.phone);
+    if (!owners.some((u) => String(u.id) !== String(user.id))) updates.phone = contact.phone;
+  }
+  if (contact.address && contact.address !== user.address) updates.address = contact.address;
+  if (!String(user.name || "").trim() && contact.name) updates.name = contact.name;
+  if (Object.keys(updates).length > 0) await User.findByIdAndUpdate(user.id, updates);
+}
+
 /**
  * POST /api/checkout
- * body: { items: [{ productId, variantSku, quantity }], paymentMethod, comment? }
+ * body: { items: [{ productId, variantSku, quantity }], contact: { name, phone, address? },
+ *         paymentMethod, comment? }
+ *
+ * Works with and without an account ("buy in two clicks"): a guest gives a name and a phone,
+ * a manager calls back to confirm. Signed-in customers get the form prefilled and the contact
+ * they used is remembered in the profile. Online payment needs an account (the payment is
+ * tied to its owner), so guests always order with manual confirmation.
  *
  * The storefront keeps the cart in localStorage, so the lines come with the request.
  * Older clients that did not send items fall back to the server-side cart.
@@ -28,25 +47,24 @@ export const MANUAL_PAYMENT = "manual";
  */
 export const checkout = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user_id);
-    if (!user) throw new HttpError(404, "User not found");
+    const body = req.body || {};
+    const user = req.user_id ? await User.findById(req.user_id) : null;
+    if (req.user_id && !user) throw new HttpError(404, "User not found");
 
-    if (!user.phone) {
-      throw new HttpError(400, "Phone number is required to proceed with checkout", "MISSING_PHONE");
-    }
-    if (!user.address) {
-      throw new HttpError(400, "Delivery address is required to proceed with checkout", "MISSING_ADDRESS");
-    }
+    const contact = resolveContact(user, body.contact);
 
-    const paymentMethod = String(req.body.paymentMethod || MANUAL_PAYMENT);
+    const paymentMethod = String(body.paymentMethod || MANUAL_PAYMENT);
     const isOnline = paymentMethod !== MANUAL_PAYMENT;
+    if (isOnline && !user) {
+      throw new HttpError(400, "Sign in to pay online", "LOGIN_REQUIRED_FOR_ONLINE");
+    }
     if (isOnline && !payment_service.is_method_available(paymentMethod)) {
       throw new HttpError(400, "This payment method is not available", "METHOD_UNAVAILABLE");
     }
 
-    const serverCart = await Cart.findOne({ user: user._id });
-    const requested = Array.isArray(req.body.items)
-      ? req.body.items
+    const serverCart = user ? await Cart.findOne({ user: user._id }) : null;
+    const requested = Array.isArray(body.items)
+      ? body.items
       : (serverCart?.items || []).map((i) => ({
           productId: String(i.product),
           variantSku: i.variantSku,
@@ -88,7 +106,7 @@ export const checkout = async (req, res, next) => {
 
       const createdOrder = await Order.create(
         {
-          user: user._id,
+          user: user ? user._id : null,
           items: priced.orderItems,
           subtotal: priced.subtotal,
           vatAmount: priced.vatAmount,
@@ -100,7 +118,7 @@ export const checkout = async (req, res, next) => {
           paymentMethod,
           paymentStatus: "pending",
           orderStatus: "created",
-          deliveryAddress: buildDeliveryAddress(user, req.body.comment),
+          deliveryAddress: buildDeliveryAddress(contact, body.comment),
         },
         tx
       );
@@ -119,9 +137,10 @@ export const checkout = async (req, res, next) => {
       await telegramService.notifyOrder(
         {
           orderId: order.orderNumber || order.id || order._id,
-          customerName: user.name,
-          customerEmail: user.email,
-          customerPhone: user.phone,
+          customerName: contact.name,
+          customerEmail: user?.email || null,
+          customerPhone: contact.phone,
+          isGuest: !user,
           amount: order.grandTotal,
           currency: order.currency,
           items: order.items.map((i) => ({
@@ -138,7 +157,19 @@ export const checkout = async (req, res, next) => {
       console.warn("Telegram order notify failed:", tgError.message);
     }
 
-    return res.status(201).json({ success: true, order });
+    // Remember what the customer typed, so the next order is prefilled.
+    if (user) {
+      await rememberContact(user, contact).catch((e) =>
+        console.warn("Could not save checkout contact to profile:", e.message)
+      );
+    }
+
+    return res.status(201).json({
+      success: true,
+      order,
+      // Lets the guest turn this order into an account with one password field.
+      ...(user ? {} : { claimToken: createOrderClaimToken(order.id || order._id) }),
+    });
   } catch (error) {
     next(error);
   }

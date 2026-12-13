@@ -215,6 +215,7 @@ class TelegramService {
       paymentMethod,
       deliveryAddress,
       orderStatus,
+      isGuest,
     } = orderData;
 
     const orderItems = items || products || [];
@@ -250,9 +251,8 @@ class TelegramService {
 <b>🛍️ New Order Placed</b>
 
 <b>Order ID:</b> #${escapeHtml(orderId)}
-<b>Customer:</b> ${escapeHtml(customerName)}
-<b>Email:</b> ${escapeHtml(customerEmail)}
-<b>Phone:</b> ${escapeHtml(customerPhone)}
+<b>Customer:</b> ${escapeHtml(customerName)}${isGuest ? ' (guest checkout, no account)' : ''}
+${customerEmail ? `<b>Email:</b> ${escapeHtml(customerEmail)}\n` : ''}<b>Phone:</b> ${escapeHtml(customerPhone)}
 
 <b>Products:</b>
 ${productList}
@@ -314,12 +314,16 @@ ${message}
    * Format user registration message
    */
   formatUserRegistrationMessage(userData) {
-    const { email, name, isAdmin } = userData;
+    const { email, phone, name, isAdmin } = userData;
+    const contacts = [
+      phone ? `<b>Phone:</b> ${escapeHtml(phone)}` : null,
+      email ? `<b>Email:</b> ${escapeHtml(email)}` : null,
+    ].filter(Boolean).join('\n');
 
     return `
 <b>👤 New User Registration</b>
 
-<b>Email:</b> ${escapeHtml(email)}
+${contacts}
 <b>Name:</b> ${escapeHtml(name)}
 <b>Role:</b> ${isAdmin ? '🔑 Admin' : 'User'}
 

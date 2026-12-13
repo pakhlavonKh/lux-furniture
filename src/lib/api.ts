@@ -482,11 +482,13 @@ export interface Order {
   grandTotal?: number;
   createdAt?: string;
   updatedAt?: string;
+  /** null for guest orders (placed without an account). */
   user?: {
     _id?: string;
-    email?: string;
+    email?: string | null;
     name?: string;
-  };
+    phone?: string | null;
+  } | null;
   items?: OrderItem[];
   deliveryAddress?: {
     fullName?: string;
@@ -523,16 +525,31 @@ export interface CheckoutItemInput {
 /** "manual" = the order is confirmed by a manager, no online payment. */
 export type PaymentMethod = "manual" | "payme" | "click" | "uzum";
 
+export interface CheckoutContact {
+  name: string;
+  /** "+998XXXXXXXXX" */
+  phone: string;
+  address?: string;
+}
+
+/**
+ * Places an order, with or without an account. Guests get a `claimToken`: registering
+ * with it moves the order into the new account.
+ */
 export async function createOrder(input: {
   items: CheckoutItemInput[];
+  contact: CheckoutContact;
   paymentMethod: PaymentMethod;
   comment?: string;
-}): Promise<Order> {
-  const response = await apiFetch<{ success: boolean; order: Order }>("/api/checkout", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-  return response.order;
+}): Promise<{ order: Order; claimToken?: string }> {
+  const response = await apiFetch<{ success: boolean; order: Order; claimToken?: string }>(
+    "/api/checkout",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
+  );
+  return { order: response.order, claimToken: response.claimToken };
 }
 
 export async function getOnlinePaymentMethods(): Promise<PaymentMethod[]> {

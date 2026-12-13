@@ -802,3 +802,59 @@ textarea.profile-form-input {
   width: 1rem;
   height: 1rem;
 }
+
+/* profile could not be loaded: a real page with retry / sign-in-again instead of a blank screen */
+.account-error {
+  max-width: 32rem;
+  margin: 0 auto;
+}
+
+.account-error__title {
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  color: var(--mk-ink);
+}
+
+.account-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* phone field with the fixed +998 prefix (PhoneInput) */
+.profile-phone-input {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.profile-phone-input .phone-input__prefix {
+  font-weight: 600;
+  color: var(--mk-ink);
+  padding-right: 0.6rem;
+  border-right: 1px solid var(--mk-border-strong);
+}
+
+.profile-phone-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.profile-phone-input:focus-within {
+  border-color: var(--mk-brand);
+  box-shadow: var(--mk-ring);
+}
+
+.profile-form-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--mk-ink-soft);
+}

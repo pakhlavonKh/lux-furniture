@@ -1,11 +1,13 @@
-// src/pages/Checkout/CheckoutPage.tsx
-import { useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
+// src/pages/Checkout/CheckoutPage.tsx — "buy in two clicks".
+// No account needed: a name and a phone are enough, a manager calls back to confirm.
+// Signed-in customers (and returning guests, from localStorage) get the form prefilled,
+// so a repeat order is: "Buy" on the product → "Place order".
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, MessageSquarePlus, ShoppingBag } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
-import { AuthPromptModal } from "@/components/auth/AuthPromptModal";
+import { PhoneInput } from "@/components/forms/PhoneInput";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useCartLines } from "@/hooks/useCartLines";
 import { useUser } from "@/hooks/profileHooks";
@@ -17,9 +19,13 @@ import {
   type Order,
   type PaymentMethod,
 } from "@/lib/api";
+import { apiErrorCode, apiErrorText } from "@/lib/apiErrors";
+import { loginRequest, registerRequest, saveSession } from "@/lib/auth";
 import { clearCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
-import "../cart-page.css";
+import { displayPhone, isCompletePhone, nationalDigits, toE164 } from "@/lib/phone";
+import { cn } from "@/lib/utils";
+import "./checkout.css";
 
 const METHOD_LABELS: Record<PaymentMethod, string> = {
   manual: "",
@@ -28,244 +34,476 @@ const METHOD_LABELS: Record<PaymentMethod, string> = {
   uzum: "Uzum",
 };
 
-function Shell({ children }: { children: ReactNode }) {
-  return (
-    <Layout>
-      <section className="cart-page container-luxury">
-        <div style={{ maxWidth: "40rem", margin: "0 auto", display: "grid", gap: "1rem" }}>{children}</div>
-      </section>
-    </Layout>
-  );
+/** A guest's last contact, so the next order is prefilled too. */
+const GUEST_CONTACT_KEY = "checkoutContact";
+
+interface Contact {
+  name: string;
+  phone: string; // national digits
+  address: string;
+}
+
+function readGuestContact(): Contact | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(GUEST_CONTACT_KEY) || "null");
+    if (!raw || typeof raw !== "object") return null;
+    return {
+      name: String(raw.name || ""),
+      phone: nationalDigits(String(raw.phone || "")),
+      address: String(raw.address || ""),
+    };
+  } catch {
+    return null;
+  }
+}
+
+interface Placed {
+  order: Order;
+  claimToken?: string;
+  contact: { name: string; phone: string };
+  guest: boolean;
 }
 
 export default function CheckoutPage() {
-  const navigate = useNavigate();
   const { t, language } = useLanguage();
-  const token = localStorage.getItem("authToken");
+  const queryClient = useQueryClient();
+  const [token, setToken] = useState(() => localStorage.getItem("authToken"));
   const { lines, total, live, isLoading: cartLoading } = useCartLines();
-  const [comment, setComment] = useState("");
-  const [processing, setProcessing] = useState<PaymentMethod | null>(null);
-  const [placed, setPlaced] = useState<Order | null>(null);
-
-  const { data: user, isLoading } = useUser();
+  const { data: user, isLoading: userLoading } = useUser();
   const { data: onlineMethods = [] } = useQuery({
     queryKey: ["payment-methods"],
     queryFn: getOnlinePaymentMethods,
-    enabled: Boolean(token),
     staleTime: 10 * 60 * 1000,
+    retry: false,
   });
 
-  const errorMessage = (error: unknown) => {
-    if (error instanceof ApiError) {
-      if (error.code) {
-        const key = `errors.codes.${error.code}`;
-        const text = t(key);
-        if (text !== key) return text;
-      }
-      if (error.status === 0) return t("errors.network");
-      if (error.status < 500) return error.message;
-    }
-    return t("errors.generic");
-  };
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [comment, setComment] = useState("");
+  const [showComment, setShowComment] = useState(false);
+  const [method, setMethod] = useState<PaymentMethod>("manual");
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const [placed, setPlaced] = useState<Placed | null>(null);
+  const prefilled = useRef(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
 
-  const placeOrder = async (method: PaymentMethod) => {
-    setProcessing(method);
+  // Prefill once: the profile for signed-in customers, the last guest order otherwise.
+  useEffect(() => {
+    if (prefilled.current) return;
+    if (token && userLoading) return;
+    const source: Contact | null = user
+      ? { name: user.name || "", phone: nationalDigits(user.phone || ""), address: user.address || "" }
+      : readGuestContact();
+    if (source) {
+      setName(source.name);
+      setPhone(source.phone);
+      setAddress(source.address);
+    }
+    prefilled.current = true;
+  }, [token, user, userLoading]);
+
+  const orderable = lines.filter((l) => l.available);
+  const isGuest = !token;
+  const canPayOnline = !isGuest && onlineMethods.length > 0;
+
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (processing) return;
+    setFormError(null);
+
+    const found: typeof errors = {};
+    if (name.trim().length < 2) found.name = t("auth.errors.nameRequired");
+    if (!isCompletePhone(phone)) found.phone = t("auth.errors.phoneIncomplete");
+    setErrors(found);
+    if (found.name) return nameRef.current?.focus();
+    if (found.phone) return phoneRef.current?.focus();
+
+    const paymentMethod: PaymentMethod = canPayOnline ? method : "manual";
+    const contact = { name: name.trim(), phone: toE164(phone), address: address.trim() };
+
+    setProcessing(true);
     try {
-      const order = await createOrder({
-        paymentMethod: method,
-        comment,
-        items: lines
-          .filter((l) => l.available)
-          .map((l) => ({
-            productId: l.item.productId,
-            variantSku: l.item.variantSku,
-            quantity: l.item.quantity,
-          })),
+      const { order, claimToken } = await createOrder({
+        items: orderable.map((l) => ({
+          productId: l.item.productId,
+          variantSku: l.item.variantSku,
+          quantity: l.item.quantity,
+        })),
+        contact,
+        paymentMethod,
+        comment: comment.trim(),
       });
       clearCart();
+      if (isGuest) {
+        localStorage.setItem(GUEST_CONTACT_KEY, JSON.stringify(contact));
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["me"] });
+        queryClient.invalidateQueries({ queryKey: ["orders"] });
+      }
 
-      if (method !== "manual" && order._id) {
+      if (paymentMethod !== "manual" && order._id) {
         const url = await startOnlinePayment({
           orderId: order._id,
-          method,
+          method: paymentMethod,
           returnUrl: `${window.location.origin}/profile/orders/${order._id}`,
-          phone: user?.phone,
+          phone: contact.phone,
         });
         if (url) {
           window.location.href = url;
           return;
         }
       }
-      setPlaced(order);
+      setPlaced({ order, claimToken, contact, guest: isGuest });
       window.scrollTo({ top: 0 });
     } catch (error) {
-      toast.error(t("checkout.failed"), { description: errorMessage(error) });
+      // An expired session was cleared by apiFetch: the next attempt goes through as a guest.
+      if (error instanceof ApiError && error.status === 401) setToken(localStorage.getItem("authToken"));
+      setFormError(apiErrorText(error, t));
     } finally {
-      setProcessing(null);
+      setProcessing(false);
     }
   };
 
   if (placed) {
     return (
-      <Shell>
-        <div className="checkout-success">
-          <CheckCircle2 aria-hidden="true" />
-          <h1 className="cart-page__title">{t("checkout.orderPlacedTitle", { number: placed.orderNumber || "" })}</h1>
-          <p className="checkout-muted">{t("checkout.orderPlacedText", { phone: user?.phone || "" })}</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", justifyContent: "center" }}>
-            {placed._id && (
-              <Link to={`/profile/orders/${placed._id}`} className="btn-luxury cart-page__cta">
-                {t("checkout.viewOrder")}
-              </Link>
-            )}
-            <Link to="/" className="btn-ghost-luxury">
+      <Layout>
+        <section className="mk-container mk-page-offset co-page">
+          <OrderPlaced placed={placed} />
+        </section>
+      </Layout>
+    );
+  }
+
+  const loading = cartLoading || (Boolean(token) && userLoading);
+
+  return (
+    <Layout>
+      <section className="mk-container mk-page-offset co-page">
+        <header className="co-head">
+          <Link to="/cart" className="co-head__back">
+            <ArrowLeft size={16} aria-hidden="true" />
+            {t("checkout.backToCart")}
+          </Link>
+          <h1 className="co-head__title">{t("checkout.title")}</h1>
+          {isGuest && (
+            <p className="co-head__account">
+              {t("checkout.haveAccount")}{" "}
+              <Link to="/login?redirect=%2Fcheckout">{t("checkout.signIn")}</Link>
+            </p>
+          )}
+        </header>
+
+        {loading ? (
+          <p className="co-muted">{t("common.loading")}</p>
+        ) : orderable.length === 0 || !live ? (
+          <div className="cstate">
+            <ShoppingBag className="cstate__icon" aria-hidden="true" />
+            <p className="cstate__text">{live ? t("cart.empty") : t("product.orderOffline")}</p>
+            <Link to="/" className="mk-btn mk-btn--primary">
               {t("cart.continueShopping")}
             </Link>
           </div>
-        </div>
-      </Shell>
-    );
-  }
+        ) : (
+          <form className="co-grid" onSubmit={onSubmit} noValidate>
+            <div className="co-main">
+              <section className="co-card" aria-labelledby="co-contact">
+                <h2 id="co-contact" className="co-card__title">
+                  <span className="co-card__step">1</span>
+                  {t("checkout.contactTitle")}
+                </h2>
+                {isGuest && <p className="co-card__hint">{t("checkout.contactHint")}</p>}
 
-  if (!token) {
-    return (
-      <Shell>
-        <AuthPromptModal
-          isOpen={true}
-          onClose={() => navigate("/cart")}
-          redirectUrl="/checkout"
-        />
-      </Shell>
-    );
-  }
+                <div className="co-fields">
+                  <div className={cn("co-field", errors.name && "has-error")}>
+                    <label htmlFor="co-name">{t("auth.name")}</label>
+                    <input
+                      ref={nameRef}
+                      id="co-name"
+                      className="co-input"
+                      autoComplete="name"
+                      autoCapitalize="words"
+                      maxLength={100}
+                      placeholder={t("auth.namePlaceholder")}
+                      value={name}
+                      aria-invalid={Boolean(errors.name) || undefined}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (errors.name) setErrors((x) => ({ ...x, name: undefined }));
+                      }}
+                    />
+                    {errors.name && <p className="co-field__error">{errors.name}</p>}
+                  </div>
 
-  if (isLoading || cartLoading) {
-    return (
-      <Shell>
-        <p className="checkout-muted">{t("common.loading")}</p>
-      </Shell>
-    );
-  }
+                  <div className={cn("co-field", errors.phone && "has-error")}>
+                    <label htmlFor="co-phone">{t("auth.phone")}</label>
+                    <PhoneInput
+                      ref={phoneRef}
+                      id="co-phone"
+                      className="co-input co-input--phone"
+                      value={phone}
+                      invalid={Boolean(errors.phone)}
+                      onValueChange={(d) => {
+                        setPhone(d);
+                        if (errors.phone) setErrors((x) => ({ ...x, phone: undefined }));
+                      }}
+                    />
+                    {errors.phone && <p className="co-field__error">{errors.phone}</p>}
+                  </div>
 
-  if (!user) {
-    return (
-      <Shell>
-        <h1 className="cart-page__title">{t("checkout.profileNotLoaded")}</h1>
-        <button type="button" className="btn-luxury cart-page__cta" onClick={() => navigate("/profile")}>
-          {t("checkout.myProfile")}
-        </button>
-      </Shell>
-    );
-  }
+                  <div className="co-field co-field--wide">
+                    <label htmlFor="co-address">
+                      {t("checkout.deliveryAddress")}{" "}
+                      <span className="co-field__optional">· {t("checkout.addressOptional")}</span>
+                    </label>
+                    <input
+                      id="co-address"
+                      className="co-input"
+                      autoComplete="street-address"
+                      maxLength={500}
+                      placeholder={t("checkout.addressPlaceholder")}
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                    />
+                  </div>
 
-  const orderable = lines.filter((l) => l.available);
-  if (orderable.length === 0 || !live) {
-    return (
-      <Shell>
-        <h1 className="cart-page__title">{t("checkout.title")}</h1>
-        <p className="checkout-muted">{live ? t("cart.empty") : t("product.orderOffline")}</p>
-        <Link to="/cart" className="btn-ghost-luxury" style={{ justifySelf: "start" }}>
-          {t("checkout.backToCart")}
-        </Link>
-      </Shell>
-    );
-  }
+                  <div className="co-field co-field--wide">
+                    {showComment ? (
+                      <>
+                        <label htmlFor="co-comment">{t("checkout.commentLabel")}</label>
+                        <textarea
+                          id="co-comment"
+                          className="co-input co-input--area"
+                          rows={3}
+                          maxLength={500}
+                          autoFocus
+                          placeholder={t("checkout.commentPlaceholder")}
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                        />
+                      </>
+                    ) : (
+                      <button type="button" className="co-link" onClick={() => setShowComment(true)}>
+                        <MessageSquarePlus size={16} aria-hidden="true" />
+                        {t("checkout.addComment")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </section>
 
-  if (!user.phone || !user.address) {
-    return (
-      <Shell>
-        <h1 className="cart-page__title">{t("checkout.completeProfile")}</h1>
-        <p className="checkout-muted">{t("checkout.profileRequired")}</p>
-        <button
-          type="button"
-          className="btn-luxury cart-page__cta"
-          onClick={() => navigate("/profile", { state: { focus: "address" } })}
-        >
-          {t("checkout.editAddress")}
-        </button>
-      </Shell>
-    );
-  }
+              <section className="co-card" aria-labelledby="co-pay">
+                <h2 id="co-pay" className="co-card__title">
+                  <span className="co-card__step">2</span>
+                  {t("checkout.payTitle")}
+                </h2>
+                <div className="co-pay" role="radiogroup" aria-labelledby="co-pay">
+                  <label className={cn("co-pay__option", (method === "manual" || !canPayOnline) && "is-checked")}>
+                    <input
+                      type="radio"
+                      name="pay"
+                      value="manual"
+                      checked={method === "manual" || !canPayOnline}
+                      onChange={() => setMethod("manual")}
+                    />
+                    <span className="co-pay__text">
+                      <strong>{t("checkout.payManual")}</strong>
+                      <small>{t("checkout.payManualHint")}</small>
+                    </span>
+                  </label>
+                  {canPayOnline &&
+                    onlineMethods.map((m) => (
+                      <label key={m} className={cn("co-pay__option", method === m && "is-checked")}>
+                        <input type="radio" name="pay" value={m} checked={method === m} onChange={() => setMethod(m)} />
+                        <span className="co-pay__text">
+                          <strong>{METHOD_LABELS[m] || m}</strong>
+                          <small>{t("checkout.payOnlineOption")}</small>
+                        </span>
+                      </label>
+                    ))}
+                </div>
+                {isGuest && onlineMethods.length > 0 && (
+                  <p className="co-card__hint">
+                    {t("checkout.onlineNeedsAccount")} ·{" "}
+                    <Link to="/login?redirect=%2Fcheckout">{t("checkout.signIn")}</Link>
+                  </p>
+                )}
+              </section>
+            </div>
+
+            <aside className="co-summary" aria-labelledby="co-summary-title">
+              <h2 id="co-summary-title" className="co-summary__title">
+                {t("checkout.itemsTitle")}
+              </h2>
+              <ul className="co-items">
+                {orderable.map((l) => (
+                  <li key={l.item.id} className="co-item">
+                    <div className="co-item__media">
+                      {l.image ? <img src={l.image} alt="" loading="lazy" /> : null}
+                      <span className="co-item__qty">{l.item.quantity}</span>
+                    </div>
+                    <div className="co-item__body">
+                      <p className="co-item__name">{l.name}</p>
+                      {l.label && <p className="co-item__meta">{l.label}</p>}
+                    </div>
+                    <p className="co-item__price">{formatPrice(l.unitPrice * l.item.quantity, language)}</p>
+                  </li>
+                ))}
+              </ul>
+              <div className="co-summary__total">
+                <span>{t("checkout.total")}</span>
+                <strong>{formatPrice(total, language)}</strong>
+              </div>
+
+              {formError && <p className="co-alert co-alert--summary">{formError}</p>}
+
+              <button
+                type="submit"
+                className="mk-btn mk-btn--primary co-submit"
+                disabled={processing}
+                aria-busy={processing}
+              >
+                {processing && <span className="co-spinner" aria-hidden="true" />}
+                <span className={cn(processing && "co-submit__label--hidden")}>{t("checkout.placeOrder")}</span>
+              </button>
+              <p className="co-summary__note">{t("checkout.submitHint")}</p>
+            </aside>
+
+            {/* Phones: total and the button stay under the thumb while the form scrolls. */}
+            <div className="co-mobilebar">
+              {formError && (
+                <p className="co-alert co-alert--bar" role="alert">
+                  {formError}
+                </p>
+              )}
+              <div className="co-mobilebar__row">
+                <div className="co-mobilebar__total">
+                  <span>{t("checkout.total")}</span>
+                  <strong>{formatPrice(total, language)}</strong>
+                </div>
+                <button
+                  type="submit"
+                  className="mk-btn mk-btn--primary co-submit"
+                  disabled={processing}
+                  aria-busy={processing}
+                >
+                  {processing && <span className="co-spinner" aria-hidden="true" />}
+                  <span className={cn(processing && "co-submit__label--hidden")}>{t("checkout.placeOrder")}</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+      </section>
+    </Layout>
+  );
+}
+
+/** "Thank you" screen. A guest can keep the order in an account with a single password field. */
+function OrderPlaced({ placed }: { placed: Placed }) {
+  const { t } = useLanguage();
+  const queryClient = useQueryClient();
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [mode, setMode] = useState<"register" | "login">("register");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { order, claimToken, contact, guest } = placed;
+  const canSave = guest && Boolean(claimToken);
+  const signedIn = !guest || saved;
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+    if (password.length < 6) {
+      setError(t("auth.errors.passwordShort"));
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const res =
+        mode === "register"
+          ? await registerRequest({ name: contact.name, phone: contact.phone, password, claimToken })
+          : await loginRequest({ phone: contact.phone, password, claimToken });
+      saveSession(res.token, res.user);
+      queryClient.removeQueries();
+      setSaved(true);
+    } catch (err) {
+      // The number already has an account: the same field becomes "enter your password".
+      if (apiErrorCode(err) === "PHONE_TAKEN") {
+        setMode("login");
+        setPassword("");
+      }
+      setError(apiErrorText(err, t));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
-    <Shell>
-      <h1 className="cart-page__title">{t("checkout.title")}</h1>
+    <div className="co-done">
+      <CheckCircle2 className="co-done__icon" aria-hidden="true" />
+      {/* No-break space/hyphen: the order number and the phone never split across lines. */}
+      <h1 className="co-done__title">
+        {t("checkout.orderPlacedTitle", { number: (order.orderNumber || "").replace(/-/g, "\u2011") })}
+      </h1>
+      <p className="co-done__text">
+        {t("checkout.orderPlacedText", { phone: displayPhone(contact.phone).replace(/ /g, "\u00a0") })}
+      </p>
 
-      <div className="checkout-card">
-        <h2>{t("checkout.summary")}</h2>
-        <ul className="checkout-items">
-          {orderable.map((l) => (
-            <li key={l.item.id}>
-              <span>
-                {l.name}
-                {l.label ? ` · ${l.label}` : ""} × {l.item.quantity}
-              </span>
-              <span>{formatPrice(l.unitPrice * l.item.quantity, language)}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="cart-summary__row cart-summary__row--total">
-          <span>{t("cart.total")}</span>
-          <span>{formatPrice(total, language)}</span>
-        </div>
-      </div>
-
-      <div className="checkout-card">
-        <h2>{t("checkout.deliveryAddress")}</h2>
-        <p>
-          {t("checkout.recipient")}: {user.name}, {user.phone}
-        </p>
-        <p className="checkout-muted" style={{ whiteSpace: "pre-wrap" }}>
-          {user.address}
-        </p>
-        <Link to="/profile" state={{ focus: "address" }} className="cart-summary__continue" style={{ textAlign: "left" }}>
-          {t("checkout.editAddress")}
-        </Link>
-        <label htmlFor="checkout-comment" className="checkout-muted">
-          {t("checkout.commentLabel")}
-        </label>
-        <textarea
-          id="checkout-comment"
-          value={comment}
-          maxLength={500}
-          onChange={(e) => setComment(e.target.value)}
-          placeholder={t("checkout.commentPlaceholder")}
-          disabled={Boolean(processing)}
-        />
-      </div>
-
-      <div className="checkout-card">
-        <p className="checkout-muted">{t("checkout.manualNote")}</p>
-        <button
-          type="button"
-          className="btn-luxury cart-page__cta"
-          onClick={() => placeOrder("manual")}
-          disabled={Boolean(processing)}
-        >
-          {processing === "manual" ? t("checkout.placing") : t("checkout.placeOrder")}
-        </button>
-
-        {onlineMethods.length > 0 && (
-          <div className="checkout-methods">
-            <p className="checkout-muted">{t("checkout.payOnline")}</p>
-            {onlineMethods.map((method) => (
+      {canSave && !saved && (
+        <form className="co-save" onSubmit={save} noValidate>
+          <h2 className="co-save__title">{t("checkout.saveTitle")}</h2>
+          <p className="co-save__text">{mode === "register" ? t("checkout.saveText") : error}</p>
+          <div className="co-save__row">
+            <div className="co-input co-input--password">
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                aria-label={mode === "register" ? t("auth.passwordNew") : t("auth.password")}
+                placeholder={mode === "register" ? t("auth.passwordNew") : t("auth.password")}
+                value={password}
+                maxLength={128}
+                onChange={(e) => setPassword(e.target.value)}
+              />
               <button
-                key={method}
                 type="button"
-                className="btn-ghost-luxury"
-                onClick={() => placeOrder(method)}
-                disabled={Boolean(processing)}
+                className="co-input__toggle"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
               >
-                {processing === method ? t("checkout.preparing") : METHOD_LABELS[method] || method}
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
-            ))}
+            </div>
+            <button type="submit" className="mk-btn mk-btn--primary" disabled={saving} aria-busy={saving}>
+              {mode === "register" ? t("checkout.saveButton") : t("auth.submitLogin")}
+            </button>
           </div>
-        )}
-      </div>
+          {error && mode === "register" && (
+            <p className="co-field__error" role="alert">
+              {error}
+            </p>
+          )}
+        </form>
+      )}
+      {saved && <p className="co-save__done">{t("checkout.saved")}</p>}
 
-      <Link to="/cart" className="cart-summary__continue">
-        {t("checkout.backToCart")}
-      </Link>
-    </Shell>
+      <div className="co-done__actions">
+        {signedIn && order._id && (
+          <Link to={`/profile/orders/${order._id}`} className="mk-btn mk-btn--primary">
+            {t("checkout.viewOrder")}
+          </Link>
+        )}
+        <Link to="/" className="mk-btn mk-btn--outline">
+          {t("cart.continueShopping")}
+        </Link>
+      </div>
+    </div>
   );
 }

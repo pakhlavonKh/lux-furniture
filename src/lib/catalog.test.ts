@@ -26,7 +26,8 @@ import {
 } from "@/lib/catalog";
 import { clearRecentlyViewed, readRecentlyViewed, recordProductView } from "@/lib/recentlyViewed";
 import { formatPrice, interpolate } from "@/lib/format";
-import { normalizeUzPhone } from "@/lib/phone";
+import { displayPhone, formatNational, isCompletePhone, nationalDigits, normalizeUzPhone, toE164 } from "@/lib/phone";
+import { safeRedirect } from "@/lib/auth";
 
 const product = (overrides: Partial<ProductData> = {}): ProductData => ({
   _id: "p1",
@@ -128,6 +129,33 @@ describe("phone", () => {
     expect(normalizeUzPhone("+998 90 123-45-67")).toBe("+998901234567");
     expect(normalizeUzPhone("90 123 45 67")).toBe("+998901234567");
     expect(normalizeUzPhone("12345")).toBeNull();
+  });
+
+  it("keeps the 9 national digits of anything typed, pasted or autofilled", () => {
+    expect(nationalDigits("+998 90 123-45-67")).toBe("901234567");
+    expect(nationalDigits("998901234567")).toBe("901234567");
+    expect(nationalDigits("90 12")).toBe("9012");
+    expect(nationalDigits("9012345678999")).toBe("901234567");
+  });
+
+  it("masks the number as it is typed", () => {
+    expect(formatNational("9")).toBe("9");
+    expect(formatNational("901")).toBe("90 1");
+    expect(formatNational("901234567")).toBe("90 123 45 67");
+    expect(isCompletePhone("901234567")).toBe(true);
+    expect(isCompletePhone("90123456")).toBe(false);
+    expect(isCompletePhone("012345678")).toBe(false);
+    expect(toE164("901234567")).toBe("+998901234567");
+    expect(displayPhone("+998901234567")).toBe("+998 90 123 45 67");
+  });
+});
+
+describe("auth redirects", () => {
+  it("only follows same-site paths", () => {
+    expect(safeRedirect("/checkout")).toBe("/checkout");
+    expect(safeRedirect("//evil.example")).toBeNull();
+    expect(safeRedirect("https://evil.example")).toBeNull();
+    expect(safeRedirect(null)).toBeNull();
   });
 });
 

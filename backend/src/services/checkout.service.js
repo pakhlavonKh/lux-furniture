@@ -1,6 +1,7 @@
 // backend/src/services/checkout.service.js
 import { isValidId } from "../config/prisma.js";
 import { HttpError } from "../middleware/error_handler.js";
+import { normalizeUzPhone } from "../utils/phone.js";
 import { applyDiscount, findBestDiscount } from "./discount.service.js";
 
 export const MAX_ITEM_QUANTITY = 99;
@@ -141,8 +142,41 @@ export function priceOrder(items, productsById, discounts, { requireIkpu = false
   };
 }
 
+const cleanText = (value, max) =>
+  typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
+
 /**
- * Builds the delivery block from the saved profile. The profile address is a
+ * Who receives the order. The checkout form sends { name, phone, address } (prefilled from
+ * the profile for signed-in customers); anything left out falls back to the profile.
+ * The address is optional: the manager confirms it on the phone call.
+ * Throws when the name or a valid phone is missing.
+ */
+export function resolveContact(user, rawContact) {
+  const src = rawContact && typeof rawContact === "object" ? rawContact : {};
+
+  const name = cleanText(src.name, 100) || cleanText(user?.name, 100);
+  if (name.length < 2) {
+    throw new HttpError(400, "Name is required", "NAME_REQUIRED");
+  }
+
+  const typedPhone = typeof src.phone === "string" && src.phone.trim() !== "" ? src.phone : null;
+  const rawPhone = typedPhone ?? user?.phone ?? "";
+  if (!String(rawPhone).trim()) {
+    throw new HttpError(400, "Phone number is required", "MISSING_PHONE");
+  }
+  const phone = normalizeUzPhone(rawPhone) || (typedPhone ? null : String(rawPhone).trim());
+  if (!phone) {
+    throw new HttpError(400, "Invalid phone number", "PHONE_INVALID");
+  }
+
+  const address =
+    typeof src.address === "string" ? cleanText(src.address, 500) : cleanText(user?.address, 500);
+
+  return { name, phone, address };
+}
+
+/**
+ * Builds the delivery block from the contact (or a saved profile). The profile address is a
  * free-form string ("Tashkent, Yunusabad, street 1"); the first part is the city.
  */
 export function buildDeliveryAddress(user, comment) {
