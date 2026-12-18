@@ -50,10 +50,20 @@ export function AdminDiscounts({
               <div key={d._id} className="admin-list-item">
                 <div className="admin-list-item-info">
                   <p className="admin-list-item-title">
-                    {d.title?.[language] || d.title?.en}
+                    {d.title?.[language] || d.title?.en || d.title?.ru || `${d.percentage}% Discount`}
+                    {d.code && (
+                      <span className="admin-badge admin-badge-yellow" style={{ marginLeft: 8 }}>
+                        {d.code}
+                      </span>
+                    )}
                   </p>
                   <p className="admin-list-item-desc">
-                    {d.description?.[language] || d.description?.en}
+                    {d.description?.[language] || d.description?.en || d.description?.ru || ""}
+                    {(d.startDate || d.endDate) && (
+                      <span style={{ marginLeft: 8, opacity: 0.75 }}>
+                        ({d.startDate ? d.startDate.slice(0, 10) : "…"} → {d.endDate ? d.endDate.slice(0, 10) : "∞"})
+                      </span>
+                    )}
                   </p>
                 </div>
 

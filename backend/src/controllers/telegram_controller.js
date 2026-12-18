@@ -1,7 +1,8 @@
 // backend/src/controllers/telegram_controller.js
 import crypto from 'crypto';
-import prisma, { withMongoId } from '../config/prisma.js';
+import prisma, { isValidId, withMongoId } from '../config/prisma.js';
 import telegramService from '../services/telegram_service.js';
+import { updateOrderStatus } from '../services/order.service.js';
 
 const PAGE_SIZE = 10;
 
@@ -82,14 +83,18 @@ const buildUsersPage = async (page) => {
   };
 };
 
-const buildOrdersPage = async (page) => {
+const buildOrdersPage = async (page, { pendingOnly = false } = {}) => {
+  const where = pendingOnly
+    ? { orderStatus: { in: ['created', 'confirmed', 'in_production', 'ready'] } }
+    : {};
   const safePage = getPageNumber(page);
-  const totalOrders = await prisma.order.count();
+  const totalOrders = await prisma.order.count({ where });
   const totalPages = Math.max(1, Math.ceil(totalOrders / PAGE_SIZE));
   const currentPage = Math.min(safePage, totalPages);
   const skip = (currentPage - 1) * PAGE_SIZE;
 
   const orders = await prisma.order.findMany({
+    where,
     orderBy: { createdAt: 'desc' },
     skip,
     take: PAGE_SIZE,
@@ -100,12 +105,14 @@ const buildOrdersPage = async (page) => {
       currency: true,
       paymentStatus: true,
       orderStatus: true,
+      deliveryAddress: true,
       createdAt: true,
       user: {
         select: {
           id: true,
           name: true,
           email: true,
+          phone: true,
         },
       },
     },
@@ -119,6 +126,7 @@ const buildOrdersPage = async (page) => {
     page: currentPage,
     totalPages,
     totalOrders,
+    title: pendingOnly ? 'Pending Orders' : 'Orders',
   };
 };
 
@@ -168,32 +176,63 @@ const sendUsersPanel = async ({ chatId, messageId = null, page = 1 } = {}) => {
   });
 };
 
-const sendOrdersPanel = async ({ chatId, messageId = null, page = 1 } = {}) => {
-  const payload = await buildOrdersPage(page);
+const sendOrdersPanel = async ({ chatId, messageId = null, page = 1, pendingOnly = false } = {}) => {
+  const payload = await buildOrdersPage(page, { pendingOnly });
   return sendPanel({
     chatId,
     messageId,
     mode: 'orders',
     payload,
     keyboard: telegramService.buildPaginationKeyboard(
-      'orders',
+      pendingOnly ? 'pending' : 'orders',
       payload.page,
       payload.totalPages
     ),
   });
 };
 
+const sendOrderDetail = async ({ chatId, messageId = null, orderIdOrNumber }) => {
+  const ref = String(orderIdOrNumber || '').trim();
+  const order = await prisma.order.findFirst({
+    where: isValidId(ref) ? { id: ref } : { orderNumber: ref.replace(/^#/, '') },
+    include: {
+      user: { select: { id: true, name: true, email: true, phone: true } },
+    },
+  });
+
+  if (!order) {
+    return telegramService.sendMessage(`Order <b>${ref}</b> not found.`, {
+      chat_id: chatId,
+      reply_markup: telegramService.buildAdminKeyboard(),
+    });
+  }
+
+  const mapped = withMongoId(order);
+  if (order.user) mapped.user = withMongoId(order.user);
+
+  const text = telegramService.formatOrderDetailMessage(mapped);
+  const keyboard = telegramService.buildOrderActionKeyboard(
+    mapped.id,
+    mapped.orderStatus,
+    mapped.paymentStatus
+  );
+
+  if (messageId) {
+    return telegramService.editMessageText(chatId, messageId, text, { reply_markup: keyboard });
+  }
+  return telegramService.sendMessage(text, { chat_id: chatId, reply_markup: keyboard });
+};
+
 const handleCommand = async (message) => {
   const chatId = message.chat?.id;
   const text = String(message.text || '').trim();
-  const command = text.split(/\s+/)[0].split('@')[0].toLowerCase();
+  const [rawCmd, ...args] = text.split(/\s+/);
+  const command = rawCmd.split('@')[0].toLowerCase();
 
   switch (command) {
     case '/start':
     case '/menu':
     case '/dashboard':
-      await sendMainMenu({ chatId });
-      break;
     case '/stats':
       await sendMainMenu({ chatId });
       break;
@@ -201,7 +240,25 @@ const handleCommand = async (message) => {
       await sendUsersPanel({ chatId, page: 1 });
       break;
     case '/orders':
-      await sendOrdersPanel({ chatId, page: 1 });
+      await sendOrdersPanel({ chatId, page: 1, pendingOnly: false });
+      break;
+    case '/pending':
+      await sendOrdersPanel({ chatId, page: 1, pendingOnly: true });
+      break;
+    case '/order':
+      if (args[0]) {
+        await sendOrderDetail({ chatId, orderIdOrNumber: args[0] });
+      } else {
+        await telegramService.sendMessage('Usage: <code>/order ORD-261218-XXXXXX</code>', {
+          chat_id: chatId,
+        });
+      }
+      break;
+    case '/help':
+      await telegramService.sendMessage(telegramService.formatHelpMessage(), {
+        chat_id: chatId,
+        reply_markup: telegramService.buildAdminKeyboard(),
+      });
       break;
     default:
       break;
@@ -213,27 +270,64 @@ const handleCallbackQuery = async (callbackQuery) => {
   const messageId = callbackQuery.message?.message_id;
   const data = String(callbackQuery.data || '');
 
-  await telegramService.answerCallbackQuery(callbackQuery.id);
-
   if (data === 'lf:menu' || data === 'lf:refresh' || data === 'lf:stats') {
+    await telegramService.answerCallbackQuery(callbackQuery.id);
     await sendMainMenu({ chatId, messageId });
     return;
   }
 
-  const [prefix, action, pageRaw] = data.split(':');
+  const [prefix, action, arg1, arg2] = data.split(':');
 
   if (prefix !== 'lf') {
+    await telegramService.answerCallbackQuery(callbackQuery.id);
     return;
   }
 
   if (action === 'users') {
-    await sendUsersPanel({ chatId, messageId, page: getPageNumber(pageRaw) });
+    await telegramService.answerCallbackQuery(callbackQuery.id);
+    await sendUsersPanel({ chatId, messageId, page: getPageNumber(arg1) });
     return;
   }
 
   if (action === 'orders') {
-    await sendOrdersPanel({ chatId, messageId, page: getPageNumber(pageRaw) });
+    await telegramService.answerCallbackQuery(callbackQuery.id);
+    await sendOrdersPanel({ chatId, messageId, page: getPageNumber(arg1), pendingOnly: false });
+    return;
   }
+
+  if (action === 'pending') {
+    await telegramService.answerCallbackQuery(callbackQuery.id);
+    await sendOrdersPanel({ chatId, messageId, page: getPageNumber(arg1), pendingOnly: true });
+    return;
+  }
+
+  if (action === 'order' && arg1) {
+    await telegramService.answerCallbackQuery(callbackQuery.id);
+    await sendOrderDetail({ chatId, messageId, orderIdOrNumber: arg1 });
+    return;
+  }
+
+  if ((action === 'ostatus' || action === 'pstatus') && arg1 && arg2) {
+    try {
+      const updated = await updateOrderStatus(
+        arg1,
+        action === 'ostatus' ? { orderStatus: arg2 } : { paymentStatus: arg2 }
+      );
+      await telegramService.answerCallbackQuery(callbackQuery.id, `Updated to ${arg2}`);
+      const text = telegramService.formatOrderDetailMessage(updated);
+      const keyboard = telegramService.buildOrderActionKeyboard(
+        updated.id,
+        updated.orderStatus,
+        updated.paymentStatus
+      );
+      await telegramService.editMessageText(chatId, messageId, text, { reply_markup: keyboard });
+    } catch (err) {
+      await telegramService.answerCallbackQuery(callbackQuery.id, err.message || 'Update failed');
+    }
+    return;
+  }
+
+  await telegramService.answerCallbackQuery(callbackQuery.id);
 };
 
 /**
@@ -453,7 +547,13 @@ export const submitContactForm = async (req, res) => {
   try {
     const { name, email, phone, subject, message } = req.body;
 
-    if (!name || !email || !subject || !message) {
+    const cleanName = typeof name === 'string' ? name.trim().slice(0, 100) : '';
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase().slice(0, 150) : '';
+    const cleanPhone = typeof phone === 'string' ? phone.trim().slice(0, 30) : null;
+    const cleanSubject = typeof subject === 'string' ? subject.trim().slice(0, 150) : '';
+    const cleanMessage = typeof message === 'string' ? message.trim().slice(0, 2000) : '';
+
+    if (!cleanName || !cleanEmail || !cleanSubject || !cleanMessage) {
       return res.status(400).json({
         success: false,
         message: 'Missing required fields',
@@ -461,7 +561,7 @@ export const submitContactForm = async (req, res) => {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(cleanEmail)) {
       return res.status(400).json({
         success: false,
         message: 'Invalid email format',
@@ -469,11 +569,11 @@ export const submitContactForm = async (req, res) => {
     }
 
     const contactData = {
-      name: name.trim(),
-      email: email.toLowerCase(),
-      phone: phone?.trim() || null,
-      subject: subject.trim(),
-      message: message.trim(),
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone || null,
+      subject: cleanSubject,
+      message: cleanMessage,
     };
 
     await telegramService.notifyContactForm(contactData, {

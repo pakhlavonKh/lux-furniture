@@ -4,6 +4,7 @@ import {
   getAllDiscounts,
   getDiscountById,
   getDiscountForProduct,
+  validatePromoCode,
   createDiscount,
   updateDiscount,
   deleteDiscount,
@@ -14,6 +15,7 @@ const router = express.Router();
 
 // Public routes
 router.get("/", getAllDiscounts);
+router.post("/validate", validatePromoCode);
 router.get("/product/:productId", getDiscountForProduct);
 router.get("/:id", getDiscountById);
 

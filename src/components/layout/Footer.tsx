@@ -95,6 +95,16 @@ export function Footer() {
               <li>
                 <Link to="/contact">{t("footer.companyInfo.contact")}</Link>
               </li>
+              <li>
+                <Link to="/privacy">
+                  {language === "uz" ? "Maxfiylik siyosati" : language === "en" ? "Privacy Policy" : "Политика конфиденциальности"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms">
+                  {language === "uz" ? "Ommaviy oferta" : language === "en" ? "Terms & Offer" : "Публичная оферта"}
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -512,6 +512,54 @@ export async function getOrderById(id: string): Promise<Order> {
   return response.data;
 }
 
+export async function updateOrderStatus(
+  id: string,
+  payload: { orderStatus?: string; paymentStatus?: string }
+): Promise<Order> {
+  const response = await apiFetch<{ success: boolean; data: Order }>(
+    `/api/orders/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+  return response.data;
+}
+
+/* ===========================
+   USERS ADMIN API
+=========================== */
+
+export interface AdminUser {
+  _id?: string;
+  id?: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  role?: string;
+  is_admin?: boolean;
+  ordersCount?: number;
+  last_login_at?: string | null;
+  createdAt?: string;
+}
+
+export async function getAllUsers(): Promise<AdminUser[]> {
+  const response = await apiFetch<{ success: boolean; data: AdminUser[] }>("/api/users");
+  return response.data || [];
+}
+
+export async function updateUserRole(id: string, is_admin: boolean): Promise<AdminUser> {
+  const response = await apiFetch<{ success: boolean; data: AdminUser }>(
+    `/api/users/${encodeURIComponent(id)}/role`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ is_admin }),
+    }
+  );
+  return response.data;
+}
+
 /* ===========================
    CHECKOUT
 =========================== */
@@ -541,6 +589,7 @@ export async function createOrder(input: {
   contact: CheckoutContact;
   paymentMethod: PaymentMethod;
   comment?: string;
+  promoCode?: string;
 }): Promise<{ order: Order; claimToken?: string }> {
   const response = await apiFetch<{ success: boolean; order: Order; claimToken?: string }>(
     "/api/checkout",
@@ -550,6 +599,63 @@ export async function createOrder(input: {
     }
   );
   return { order: response.order, claimToken: response.claimToken };
+}
+
+export interface PromoValidation {
+  code: string;
+  percentage: number;
+  productIds: string[];
+  title?: LocalizedString;
+}
+
+export async function validatePromoCode(code: string): Promise<PromoValidation> {
+  const response = await apiFetch<{ success: boolean; data: PromoValidation }>(
+    "/api/discounts/validate",
+    {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    }
+  );
+  return response.data;
+}
+
+/* ===========================
+   TELEGRAM ADMIN API
+=========================== */
+
+export interface TelegramStatus {
+  configured: boolean;
+  bot_token: string;
+  group_chat_id: string;
+  webhook_url: string;
+  connection_test?: {
+    success: boolean;
+    message: string;
+    bot?: { username?: string; first_name?: string; id?: number };
+  };
+}
+
+export async function getTelegramStatus(): Promise<TelegramStatus> {
+  return apiFetch<TelegramStatus>("/api/telegram/status");
+}
+
+export async function sendTelegramTestMessage(): Promise<{ success: boolean; message: string }> {
+  return apiFetch<{ success: boolean; message: string }>("/api/telegram/test-message", {
+    method: "POST",
+  });
+}
+
+export async function setupTelegramWebhook(webhookUrl: string, dropPendingUpdates = false): Promise<{ success: boolean; message: string }> {
+  return apiFetch<{ success: boolean; message: string }>("/api/telegram/webhook/setup", {
+    method: "POST",
+    body: JSON.stringify({ webhookUrl, dropPendingUpdates }),
+  });
+}
+
+export async function removeTelegramWebhook(): Promise<{ success: boolean; message: string }> {
+  return apiFetch<{ success: boolean; message: string }>("/api/telegram/webhook", {
+    method: "DELETE",
+  });
 }
 
 export async function getOnlinePaymentMethods(): Promise<PaymentMethod[]> {

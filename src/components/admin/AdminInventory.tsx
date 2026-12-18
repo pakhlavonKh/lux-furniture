@@ -27,12 +27,16 @@ export function AdminInventory({
   savingStockId,
   onSaveStock,
 }: AdminInventoryProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const filtered = products.filter((product) => {
-    const matchesSearch = product.name.en
-      .toLowerCase()
-      .includes(search.toLowerCase());
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      (product.name?.en || "").toLowerCase().includes(q) ||
+      (product.name?.ru || "").toLowerCase().includes(q) ||
+      (product.name?.uz || "").toLowerCase().includes(q) ||
+      (product.variants || []).some((v) => (v.sku || "").toLowerCase().includes(q));
     const matchesCategory =
       category === "all" || product.category === category;
     return matchesSearch && matchesCategory;
@@ -97,7 +101,9 @@ export function AdminInventory({
                   )}
 
                   <div className="inventory-item-info">
-                    <h4 className="inventory-item-name">{product.name.en}</h4>
+                    <h4 className="inventory-item-name">
+                      {product.name?.[language] || product.name?.en || product.name?.ru}
+                    </h4>
                     <p className="inventory-item-meta">
                       {product.category} · {t("admin.sku")}:{" "}
                       {product.variants?.[0]?.sku}

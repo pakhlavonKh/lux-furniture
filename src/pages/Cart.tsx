@@ -88,20 +88,24 @@ export default function Cart() {
                         <Plus className="w-4 h-4" />
                       </button>
                     </div>
-                    <button
-                      type="button"
-                      className="cart-line__remove"
-                      onClick={() => remove(line.item.id)}
-                      aria-label={t("cart.remove")}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
 
-                {line.available && (
-                  <p className="cart-line__total">{formatPrice(line.unitPrice * line.item.quantity, language)}</p>
-                )}
+                <div className="cart-line__aside">
+                  {line.available ? (
+                    <p className="cart-line__total">{formatPrice(line.unitPrice * line.item.quantity, language)}</p>
+                  ) : (
+                    <span />
+                  )}
+                  <button
+                    type="button"
+                    className="cart-line__remove"
+                    onClick={() => remove(line.item.id)}
+                    aria-label={t("cart.remove")}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -119,7 +123,6 @@ export default function Cart() {
             {!live && !isLoading && <p className="cart-summary__warning">{t("product.orderOffline")}</p>}
             {hasUnavailable && live && <p className="cart-summary__warning">{t("cart.removeUnavailable")}</p>}
 
-            {/* No sign-in and no profile needed: name and phone are asked on the checkout page. */}
             <button
               type="button"
               className="btn-luxury cart-summary__cta"

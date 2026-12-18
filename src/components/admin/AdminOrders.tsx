@@ -1,12 +1,27 @@
-import { FileText, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { FileText, Loader2, Search, Check } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import type { Order } from "@/lib/api";
+
+const ORDER_STATUSES = [
+  "created",
+  "confirmed",
+  "in_production",
+  "ready",
+  "shipped",
+  "delivered",
+  "cancelled",
+] as const;
+
+const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"] as const;
 
 interface AdminOrdersProps {
   orders: Order[];
   loading: boolean;
   selectedOrder: Order | null;
+  updatingOrderId?: string | null;
   onSelectOrder: (order: Order) => void;
+  onUpdateStatus: (orderId: string, payload: { orderStatus?: string; paymentStatus?: string }) => Promise<void>;
 }
 
 /** Orders may come from phone-only accounts (no e-mail) or from guests (no account at all). */
@@ -21,9 +36,37 @@ export function AdminOrders({
   orders,
   loading,
   selectedOrder,
+  updatingOrderId,
   onSelectOrder,
+  onUpdateStatus,
 }: AdminOrdersProps) {
   const { t } = useLanguage();
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [draftOrderStatus, setDraftOrderStatus] = useState(selectedOrder?.orderStatus || "created");
+  const [draftPaymentStatus, setDraftPaymentStatus] = useState(selectedOrder?.paymentStatus || "pending");
+
+  useEffect(() => {
+    if (selectedOrder) {
+      setDraftOrderStatus(selectedOrder.orderStatus || "created");
+      setDraftPaymentStatus(selectedOrder.paymentStatus || "pending");
+    }
+  }, [selectedOrder]);
+
+  const filtered = orders.filter((order) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      (order.orderNumber || "").toLowerCase().includes(q) ||
+      customerLabel(order).toLowerCase().includes(q);
+    const matchesStatus = statusFilter === "all" || order.orderStatus === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const hasChanges =
+    selectedOrder &&
+    (draftOrderStatus !== (selectedOrder.orderStatus || "created") ||
+      draftPaymentStatus !== (selectedOrder.paymentStatus || "pending"));
 
   return (
     <div>
@@ -33,11 +76,35 @@ export function AdminOrders({
       </div>
 
       <div className="admin-card">
-        <div className="admin-card-header">
+        <div className="admin-card-header" style={{ flexWrap: "wrap", gap: 12 }}>
           <div>
             <h3 className="admin-card-title">
-              {t("admin.orders")} ({orders.length})
+              {t("admin.orders")} ({filtered.length})
             </h3>
+          </div>
+          <div className="inventory-controls" style={{ marginBottom: 0, flex: 1, maxWidth: 460 }}>
+            <div className="inventory-search">
+              <Search size={16} />
+              <input
+                type="text"
+                placeholder="Search order # or customer..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="inventory-search-input"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="inventory-filter-select"
+            >
+              <option value="all">All statuses</option>
+              {ORDER_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -47,14 +114,14 @@ export function AdminOrders({
               <Loader2 size={48} className="animate-spin" />
               <p>Loading orders...</p>
             </div>
-          ) : orders.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className="admin-empty">
               <FileText size={48} />
-              <p>No orders yet</p>
+              <p>{orders.length === 0 ? "No orders yet" : "No orders match your filter"}</p>
             </div>
           ) : (
             <div className="admin-orders-list">
-              {orders.map((order) => (
+              {filtered.map((order) => (
                 <button
                   key={order._id}
                   type="button"
@@ -64,7 +131,7 @@ export function AdminOrders({
                   <div>
                     <p className="admin-order-number">{order.orderNumber || order._id}</p>
                     <p className="admin-order-meta">
-                      {customerLabel(order)} · {order.orderStatus}
+                      {customerLabel(order)} · {order.orderStatus} · {order.paymentStatus}
                     </p>
                   </div>
                   <div>
@@ -80,18 +147,62 @@ export function AdminOrders({
 
       {selectedOrder && (
         <div className="admin-card" style={{ marginTop: 20 }}>
-          <div className="admin-card-header">
-            <h3 className="admin-card-title">Order details</h3>
+          <div className="admin-card-header" style={{ flexWrap: "wrap", gap: 12 }}>
+            <h3 className="admin-card-title">
+              Order {selectedOrder.orderNumber || selectedOrder._id}
+            </h3>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <select
+                value={draftOrderStatus}
+                onChange={(e) => setDraftOrderStatus(e.target.value)}
+                className="inventory-filter-select"
+                aria-label="Order status"
+              >
+                {ORDER_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    Order: {s}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={draftPaymentStatus}
+                onChange={(e) => setDraftPaymentStatus(e.target.value)}
+                className="inventory-filter-select"
+                aria-label="Payment status"
+              >
+                {PAYMENT_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    Payment: {s}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="admin-btn admin-btn-primary admin-btn-sm"
+                disabled={!hasChanges || updatingOrderId === selectedOrder._id}
+                onClick={() =>
+                  selectedOrder._id &&
+                  onUpdateStatus(selectedOrder._id, {
+                    orderStatus: draftOrderStatus,
+                    paymentStatus: draftPaymentStatus,
+                  })
+                }
+              >
+                {updatingOrderId === selectedOrder._id ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Check size={14} />
+                )}
+                Update Status
+              </button>
+            </div>
           </div>
           <div className="admin-card-body">
-            <p>
-              <strong>Order:</strong> {selectedOrder.orderNumber || selectedOrder._id}
-            </p>
             <p>
               <strong>Customer:</strong> {customerLabel(selectedOrder)}
             </p>
             <p>
-              <strong>Status:</strong> {selectedOrder.orderStatus}
+              <strong>Payment Method:</strong> {selectedOrder.paymentMethod || "manual"} ({selectedOrder.paymentStatus || "pending"})
             </p>
             <p>
               <strong>Total:</strong> {selectedOrder.grandTotal?.toLocaleString()} UZS

@@ -62,19 +62,17 @@ const Discount = {
     const existing = await prisma.discount.findUnique({ where: { id } });
     if (!existing) return null;
 
-    const updateData = { ...data };
-    if (updateData.code) {
-      updateData.code = updateData.code.toUpperCase().trim();
-    }
-    if (updateData.percentage !== undefined) {
-      updateData.percentage = Number(updateData.percentage);
-    }
-    if (updateData.startDate !== undefined) {
-      updateData.startDate = updateData.startDate ? new Date(updateData.startDate) : null;
-    }
-    if (updateData.endDate !== undefined) {
-      updateData.endDate = updateData.endDate ? new Date(updateData.endDate) : null;
-    }
+    const updateData = {};
+    if (data.title !== undefined) updateData.title = data.title;
+    if (data.description !== undefined) updateData.description = data.description;
+    if (data.code !== undefined) updateData.code = data.code ? String(data.code).toUpperCase().trim() : null;
+    if (data.percentage !== undefined) updateData.percentage = Number(data.percentage);
+    if (data.productIds !== undefined) updateData.productIds = Array.isArray(data.productIds) ? data.productIds : [];
+    if (data.image !== undefined) updateData.image = data.image;
+    if (data.isActive !== undefined) updateData.isActive = Boolean(data.isActive);
+    if (data.startDate !== undefined) updateData.startDate = data.startDate ? new Date(data.startDate) : null;
+    if (data.endDate !== undefined) updateData.endDate = data.endDate ? new Date(data.endDate) : null;
+    if (data.order !== undefined) updateData.order = Number(data.order);
     const discount = await prisma.discount.update({
       where: { id },
       data: updateData,

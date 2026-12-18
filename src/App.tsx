@@ -95,6 +95,8 @@ const routes: RouteObject[] = [
       { path: "/about", lazy: page(() => import("./pages/About")) },
       { path: "/production", lazy: page(() => import("./pages/About")) },
       { path: "/contact", lazy: page(() => import("./pages/Contact")) },
+      { path: "/privacy", lazy: async () => { const m = await import("./pages/Legal"); return { Component: () => <m.default doc="privacy" /> }; } },
+      { path: "/terms", lazy: async () => { const m = await import("./pages/Legal"); return { Component: () => <m.default doc="terms" /> }; } },
       { path: "/cart", lazy: page(() => import("./pages/Cart")) },
       { path: "/login", lazy: page(() => import("./pages/Auth/AuthPage")) },
       { path: "/signup", lazy: page(() => import("./pages/Auth/AuthPage")) },

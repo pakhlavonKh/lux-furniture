@@ -3,7 +3,7 @@
 // Signed-in customers (and returning guests, from localStorage) get the form prefilled,
 // so a repeat order is: "Buy" on the product → "Place order".
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, MessageSquarePlus, ShoppingBag } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
@@ -16,8 +16,10 @@ import {
   createOrder,
   getOnlinePaymentMethods,
   startOnlinePayment,
+  validatePromoCode,
   type Order,
   type PaymentMethod,
+  type PromoValidation,
 } from "@/lib/api";
 import { apiErrorCode, apiErrorText } from "@/lib/apiErrors";
 import { loginRequest, registerRequest, saveSession } from "@/lib/auth";
@@ -87,6 +89,10 @@ export default function CheckoutPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState<Placed | null>(null);
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<PromoValidation | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoChecking, setPromoChecking] = useState(false);
   const prefilled = useRef(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -109,6 +115,34 @@ export default function CheckoutPage() {
   const orderable = lines.filter((l) => l.available);
   const isGuest = !token;
   const canPayOnline = !isGuest && onlineMethods.length > 0;
+
+  const promoDiscountAmount = appliedPromo
+    ? orderable.reduce((sum, l) => {
+        const applies =
+          appliedPromo.productIds.length === 0 ||
+          appliedPromo.productIds.includes(l.item.productId);
+        if (!applies) return sum;
+        return sum + Math.round((l.unitPrice * appliedPromo.percentage) / 100) * l.item.quantity;
+      }, 0)
+    : 0;
+  const finalTotal = Math.max(0, total - promoDiscountAmount);
+
+  const handleApplyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code || promoChecking) return;
+    setPromoError(null);
+    setPromoChecking(true);
+    try {
+      const res = await validatePromoCode(code);
+      setAppliedPromo(res);
+      setPromoInput(res.code);
+    } catch (err) {
+      setAppliedPromo(null);
+      setPromoError(err instanceof Error ? err.message : "Invalid promo code");
+    } finally {
+      setPromoChecking(false);
+    }
+  };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -136,6 +170,7 @@ export default function CheckoutPage() {
         contact,
         paymentMethod,
         comment: comment.trim(),
+        ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
       });
       clearCart();
       if (isGuest) {
@@ -167,6 +202,10 @@ export default function CheckoutPage() {
       setProcessing(false);
     }
   };
+
+  if (!token) {
+    return <Navigate to="/signup?redirect=%2Fcheckout" replace />;
+  }
 
   if (placed) {
     return (
@@ -353,9 +392,57 @@ export default function CheckoutPage() {
                   </li>
                 ))}
               </ul>
+              <div style={{ margin: "0.75rem 0", paddingTop: "0.75rem", borderTop: "1px solid var(--mk-border, #e5e7eb)" }}>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <input
+                    type="text"
+                    className="co-input"
+                    placeholder="Promo code"
+                    value={promoInput}
+                    disabled={Boolean(appliedPromo) || promoChecking}
+                    onChange={(e) => {
+                      setPromoInput(e.target.value.toUpperCase());
+                      if (promoError) setPromoError(null);
+                    }}
+                    style={{ flex: 1, minWidth: 0 }}
+                  />
+                  {appliedPromo ? (
+                    <button
+                      type="button"
+                      className="mk-btn"
+                      onClick={() => {
+                        setAppliedPromo(null);
+                        setPromoInput("");
+                        setPromoError(null);
+                      }}
+                    >
+                      ×
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="mk-btn"
+                      disabled={!promoInput.trim() || promoChecking}
+                      onClick={handleApplyPromo}
+                    >
+                      {promoChecking ? "..." : "Apply"}
+                    </button>
+                  )}
+                </div>
+                {promoError && (
+                  <p className="co-field__error" style={{ marginTop: "0.35rem" }}>
+                    {promoError}
+                  </p>
+                )}
+                {appliedPromo && (
+                  <p style={{ fontSize: "0.82rem", color: "var(--mk-primary)", marginTop: "0.35rem" }}>
+                    {appliedPromo.code} (−{appliedPromo.percentage}%)
+                  </p>
+                )}
+              </div>
               <div className="co-summary__total">
                 <span>{t("checkout.total")}</span>
-                <strong>{formatPrice(total, language)}</strong>
+                <strong>{formatPrice(finalTotal, language)}</strong>
               </div>
 
               {formError && <p className="co-alert co-alert--summary">{formError}</p>}
@@ -369,7 +456,12 @@ export default function CheckoutPage() {
                 {processing && <span className="co-spinner" aria-hidden="true" />}
                 <span className={cn(processing && "co-submit__label--hidden")}>{t("checkout.placeOrder")}</span>
               </button>
-              <p className="co-summary__note">{t("checkout.submitHint")}</p>
+              <p className="co-summary__note">
+                {t("checkout.submitHint")}{" "}
+                <Link to="/privacy" style={{ textDecoration: "underline" }}>
+                  {language === "uz" ? "Maxfiylik siyosati" : language === "en" ? "Privacy Policy" : "Политика конфиденциальности"}
+                </Link>
+              </p>
             </aside>
 
             {/* Phones: total and the button stay under the thumb while the form scrolls. */}
@@ -382,7 +474,7 @@ export default function CheckoutPage() {
               <div className="co-mobilebar__row">
                 <div className="co-mobilebar__total">
                   <span>{t("checkout.total")}</span>
-                  <strong>{formatPrice(total, language)}</strong>
+                  <strong>{formatPrice(finalTotal, language)}</strong>
                 </div>
                 <button
                   type="submit"

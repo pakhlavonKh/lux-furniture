@@ -75,7 +75,7 @@ const seedAdmin = async () => {
       return;
     }
 
-    const admin = await User.create({
+    await User.create({
       email,
       password,
       name: name.trim(),

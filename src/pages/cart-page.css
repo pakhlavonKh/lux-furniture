@@ -101,7 +101,8 @@
 }
 
 .cart-line__name {
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
   color: hsl(var(--foreground));
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -116,8 +117,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
 }
 
 .cart-line__price s {
@@ -136,22 +138,40 @@
 .cart-line__actions {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.cart-line__aside {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .cart-line__aside {
+    grid-column: 3;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
 }
 
 .cart-line__remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border: none;
   border-radius: 999px;
   background: transparent;
   color: hsl(var(--muted-foreground));
   cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .cart-line__remove:hover {
@@ -160,24 +180,51 @@
 }
 
 .cart-line__total {
-  grid-column: 2;
+  font-size: 1rem;
   font-weight: 600;
   white-space: nowrap;
-}
-
-@media (min-width: 640px) {
-  .cart-line__total {
-    grid-column: 3;
-    align-self: start;
-  }
+  color: hsl(var(--foreground));
 }
 
 .pqty.pqty--small {
-  height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
 }
 
 .pqty.pqty--small button {
-  width: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.pqty.pqty--small button:hover:not(:disabled) {
+  background: hsl(195 30% 96%);
+}
+
+.pqty.pqty--small button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pqty.pqty--small span {
+  min-width: 2.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
 }
 
 /* ---------- summary ---------- */

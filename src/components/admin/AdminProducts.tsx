@@ -1,4 +1,5 @@
-import { Plus, Edit2, Trash2, Loader2, Package } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Plus, Edit2, Trash2, Loader2, Package, Search } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { resolveMediaUrl, type ProductData } from "@/lib/api";
 
@@ -20,6 +21,34 @@ export function AdminProducts({
   onDelete,
 }: AdminProductsProps) {
   const { t, language } = useLanguage();
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+
+  const categories = useMemo(
+    () => Array.from(new Set(products.map((p) => p.category).filter(Boolean))).sort(),
+    [products],
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return products.filter((p) => {
+      const matchesSearch =
+        !q ||
+        (p.name?.en || "").toLowerCase().includes(q) ||
+        (p.name?.ru || "").toLowerCase().includes(q) ||
+        (p.name?.uz || "").toLowerCase().includes(q) ||
+        (p.slug || "").toLowerCase().includes(q) ||
+        (p.variants || []).some((v) => (v.sku || "").toLowerCase().includes(q));
+      const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
+      const isActive = p.isActive !== false;
+      const matchesStatus =
+        statusFilter === "all" ||
+        (statusFilter === "active" && isActive) ||
+        (statusFilter === "inactive" && !isActive);
+      return matchesSearch && matchesCategory && matchesStatus;
+    });
+  }, [products, search, categoryFilter, statusFilter]);
 
   return (
     <div>
@@ -29,16 +58,50 @@ export function AdminProducts({
       </div>
 
       <div className="admin-card">
-        <div className="admin-card-header">
+        <div className="admin-card-header" style={{ flexWrap: "wrap", gap: 12 }}>
           <div>
             <h3 className="admin-card-title">
-              {t("admin.products")} ({products.length})
+              {t("admin.products")} ({filtered.length}
+              {filtered.length !== products.length ? ` / ${products.length}` : ""})
             </h3>
           </div>
-          <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-            <Plus size={16} />
-            {t("admin.addProduct")}
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <div className="inventory-search" style={{ minWidth: 200 }}>
+              <Search size={16} />
+              <input
+                type="text"
+                placeholder={t("admin.searchProducts") || "Search name, slug, SKU..."}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="inventory-search-input"
+              />
+            </div>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="inventory-filter-select"
+            >
+              <option value="all">{t("admin.allCategories") || "All categories"}</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
+              className="inventory-filter-select"
+            >
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+              <Plus size={16} />
+              {t("admin.addProduct")}
+            </button>
+          </div>
         </div>
 
         <div className="admin-card-body no-pad">
@@ -47,18 +110,20 @@ export function AdminProducts({
               <Loader2 size={24} className="animate-spin" style={{ margin: "0 auto" }} />
               <p style={{ marginTop: 12 }}>Loading products...</p>
             </div>
-          ) : products.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className="admin-empty">
               <Package size={48} />
-              <p>No products yet. Add your first product.</p>
-              <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-                <Plus size={16} />
-                {t("admin.addProduct")}
-              </button>
+              <p>{products.length === 0 ? "No products yet. Add your first product." : "No products match your filter."}</p>
+              {products.length === 0 && (
+                <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+                  <Plus size={16} />
+                  {t("admin.addProduct")}
+                </button>
+              )}
             </div>
           ) : (
             <div className="admin-product-table">
-              {products.map((product) => (
+              {filtered.map((product) => (
                 <div key={product._id} className="admin-product-row">
                   {product.images?.[0]?.url ? (
                     <img

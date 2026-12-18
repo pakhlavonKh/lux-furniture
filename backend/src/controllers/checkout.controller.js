@@ -49,7 +49,7 @@ export const checkout = async (req, res, next) => {
   try {
     const body = req.body || {};
     const user = req.user_id ? await User.findById(req.user_id) : null;
-    if (req.user_id && !user) throw new HttpError(404, "User not found");
+    if (!user) throw new HttpError(401, "Sign in to place an order", "LOGIN_REQUIRED");
 
     const contact = resolveContact(user, body.contact);
 
@@ -79,13 +79,23 @@ export const checkout = async (req, res, next) => {
     const productsById = new Map(products.map((p) => [String(p.id || p._id), p]));
     const discounts = await Discount.find(activeDiscountFilter());
 
-    const priced = priceOrder(items, productsById, discounts, { requireIkpu: isOnline });
+    const priced = priceOrder(items, productsById, discounts, {
+      requireIkpu: isOnline,
+      promoCode: body.promoCode || null,
+    });
+
+    const lowStockThreshold = Number(process.env.LOW_STOCK_THRESHOLD || 3);
+    const lowStockAlerts = [];
+    const salesByProduct = new Map();
+    for (const item of items) {
+      salesByProduct.set(item.productId, (salesByProduct.get(item.productId) || 0) + item.quantity);
+    }
 
     const order = await prisma.$transaction(async (tx) => {
       // Lock product rows inside the transaction so concurrent buyers cannot oversell.
       for (const r of priced.stockReservations) {
         const rows = await tx.$queryRaw`
-          SELECT id, variants FROM products WHERE id = ${r.productId} FOR UPDATE
+          SELECT id, name, variants FROM products WHERE id = ${r.productId} FOR UPDATE
         `;
         const row = rows[0];
         const variants = Array.isArray(row?.variants) ? [...row.variants] : [];
@@ -95,12 +105,33 @@ export const checkout = async (req, res, next) => {
         if (idx === -1) {
           throw new HttpError(409, "Not enough stock", "OUT_OF_STOCK");
         }
-        variants[idx] = { ...variants[idx], stock: Number(variants[idx].stock) - r.quantity };
+        const nextStock = Number(variants[idx].stock) - r.quantity;
+        variants[idx] = { ...variants[idx], stock: nextStock };
         const totalStock = variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
 
         await tx.product.update({
           where: { id: r.productId },
           data: { variants, totalStock },
+        });
+
+        if (nextStock <= lowStockThreshold) {
+          const pName =
+            typeof row?.name === "string"
+              ? row.name
+              : row?.name?.ru || row?.name?.en || row?.name?.uz || r.productId;
+          lowStockAlerts.push({
+            productId: `${r.productId} (${r.sku})`,
+            productName: pName,
+            currentStock: nextStock,
+            threshold: lowStockThreshold,
+          });
+        }
+      }
+
+      for (const [productId, qty] of salesByProduct.entries()) {
+        await tx.product.update({
+          where: { id: productId },
+          data: { salesCount: { increment: qty } },
         });
       }
 
@@ -110,7 +141,7 @@ export const checkout = async (req, res, next) => {
           items: priced.orderItems,
           subtotal: priced.subtotal,
           vatAmount: priced.vatAmount,
-          assemblyTotal: 0,
+          assemblyTotal: priced.assemblyTotal,
           discountAmount: priced.discountAmount,
           deliveryPrice: 0,
           grandTotal: priced.grandTotal,
@@ -151,8 +182,11 @@ export const checkout = async (req, res, next) => {
           deliveryAddress: order.deliveryAddress,
           orderStatus: order.orderStatus,
         },
-        { reply_markup: telegramService.buildAdminKeyboard() }
+        { reply_markup: telegramService.buildOrderActionKeyboard(order.id || order._id) }
       );
+      for (const alert of lowStockAlerts) {
+        await telegramService.alertInventory(alert);
+      }
     } catch (tgError) {
       console.warn("Telegram order notify failed:", tgError.message);
     }

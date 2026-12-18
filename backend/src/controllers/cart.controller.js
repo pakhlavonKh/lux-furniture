@@ -50,6 +50,7 @@ export const addToCart = async (req, res, next) => {
     }
 
     const availableStock = variant.stock;
+    const tracksStock = (product.availability || "in_stock") === "in_stock";
 
     const existingItem = req.cart.items.find(
       item =>
@@ -61,7 +62,7 @@ export const addToCart = async (req, res, next) => {
       ? existingItem.quantity + quantity
       : quantity;
 
-    if (newQuantity > availableStock) {
+    if (tracksStock && newQuantity > availableStock) {
       return res.status(400).json({
         success: false,
         message: "Not enough stock available",
@@ -139,8 +140,9 @@ export const updateCartItem = async (req, res, next) => {
     }
 
     const availableStock = variant.stock;
+    const tracksStock = (product.availability || "in_stock") === "in_stock";
 
-    if (quantity > availableStock) {
+    if (tracksStock && quantity > availableStock) {
       return res.status(400).json({
         success: false,
         message: "Not enough stock available",

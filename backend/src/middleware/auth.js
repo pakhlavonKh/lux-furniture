@@ -25,7 +25,7 @@ export const authenticate_token = async (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(token, config.JWT_SECRET);
+    const decoded = jwt.verify(token, config.JWT_SECRET, { algorithms: ["HS256"] });
 
     // ✅ ВАЖНО: используем sub
     const userId = decoded.sub;
@@ -83,7 +83,7 @@ export const optional_auth = async (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(token, config.JWT_SECRET);
+    const decoded = jwt.verify(token, config.JWT_SECRET, { algorithms: ["HS256"] });
 
     // ✅ используем sub
     const userId = decoded.sub;

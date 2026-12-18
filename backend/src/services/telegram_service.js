@@ -165,11 +165,48 @@ class TelegramService {
           { text: '👥 Users', callback_data: 'lf:users:1' },
         ],
         [
-          { text: '🛍️ Orders', callback_data: 'lf:orders:1' },
+          { text: '⏳ Pending Orders', callback_data: 'lf:pending:1' },
+          { text: '🛍️ All Orders', callback_data: 'lf:orders:1' },
+        ],
+        [
           { text: '🔄 Refresh', callback_data: 'lf:refresh' },
         ],
       ],
     };
+  }
+
+  buildOrderActionKeyboard(orderId, orderStatus = 'created', paymentStatus = 'pending') {
+    const id = String(orderId);
+    const rows = [];
+    const statusRow = [];
+
+    if (orderStatus === 'created') {
+      statusRow.push({ text: '✅ Confirm', callback_data: `lf:ostatus:${id}:confirmed` });
+    } else if (orderStatus === 'confirmed' || orderStatus === 'in_production' || orderStatus === 'ready') {
+      statusRow.push({ text: '🚚 Ship', callback_data: `lf:ostatus:${id}:shipped` });
+    } else if (orderStatus === 'shipped') {
+      statusRow.push({ text: '✔️ Deliver', callback_data: `lf:ostatus:${id}:delivered` });
+    }
+
+    if (paymentStatus !== 'paid' && orderStatus !== 'cancelled') {
+      statusRow.push({ text: '💰 Mark Paid', callback_data: `lf:pstatus:${id}:paid` });
+    }
+
+    if (statusRow.length > 0) rows.push(statusRow);
+
+    const secondRow = [];
+    if (orderStatus !== 'cancelled' && orderStatus !== 'delivered') {
+      secondRow.push({ text: '❌ Cancel', callback_data: `lf:ostatus:${id}:cancelled` });
+    }
+    secondRow.push({ text: '🔄 Refresh', callback_data: `lf:order:${id}` });
+    rows.push(secondRow);
+
+    rows.push([
+      { text: '🛍️ Orders', callback_data: 'lf:orders:1' },
+      { text: '🏠 Menu', callback_data: 'lf:menu' },
+    ]);
+
+    return { inline_keyboard: rows };
   }
 
   buildPaginationKeyboard(type, page, totalPages) {
@@ -277,14 +314,14 @@ ${addressLines ? `<b>Delivery:</b>\n${addressLines}\n` : ''}
     return `
 <b>📧 New Contact Form Submission</b>
 
-<b>Name:</b> ${name}
-<b>Email:</b> ${email}
-<b>Phone:</b> ${phone || 'Not provided'}
+<b>Name:</b> ${escapeHtml(name)}
+<b>Email:</b> ${escapeHtml(email)}
+<b>Phone:</b> ${phone ? escapeHtml(phone) : 'Not provided'}
 
-<b>Subject:</b> ${subject}
+<b>Subject:</b> ${escapeHtml(subject)}
 
 <b>Message:</b>
-${message}
+${escapeHtml(message)}
 
 <b>Received:</b> ${new Date().toLocaleString()}
     `.trim();
@@ -354,12 +391,12 @@ ${contacts}
           .map((user, index) => {
             const position = startPosition + index;
             const role = user.is_admin || user.role === 'admin' ? 'Admin' : 'User';
+            const email = user.email ? `\n    Email: ${escapeHtml(user.email)}` : '';
             const phone = user.phone ? `\n    Phone: ${escapeHtml(user.phone)}` : '';
 
             return `
-${position}. <b>${escapeHtml(user.name)}</b>
-    Email: ${escapeHtml(user.email)}
-    Role: ${escapeHtml(role)}${phone}
+${position}. <b>${escapeHtml(user.name)}</b>${email}${phone}
+    Role: ${escapeHtml(role)}
     Joined: ${new Date(user.createdAt).toLocaleDateString()}`.trim();
           })
           .join('\n\n')
@@ -375,13 +412,20 @@ ${lines}
     `.trim();
   }
 
-  formatOrdersMessage({ orders, page, totalPages, totalOrders }) {
+  formatOrdersMessage({ orders, page, totalPages, totalOrders, title = 'Orders' }) {
     const startPosition = (page - 1) * 10 + 1;
     const lines = orders.length
       ? orders
           .map((order, index) => {
             const position = startPosition + index;
-            const customer = order.user?.name || order.user?.email || 'Unknown customer';
+            const baseCustomer =
+              order.user?.name ||
+              order.deliveryAddress?.fullName ||
+              order.user?.phone ||
+              order.deliveryAddress?.phone ||
+              order.user?.email ||
+              'Unknown customer';
+            const customer = order.user ? baseCustomer : `${baseCustomer} (guest)`;
             const status = `${order.paymentStatus || 'pending'} / ${order.orderStatus || 'created'}`;
 
             return `
@@ -395,12 +439,65 @@ ${position}. <b>#${escapeHtml(order.orderNumber || order._id)}</b>
       : 'No orders found';
 
     return `
-<b>🛍️ Orders</b>
+<b>🛍️ ${escapeHtml(title)}</b>
 
 <b>Total:</b> ${formatMoney(totalOrders)}
 <b>Page:</b> ${page}/${totalPages}
 
 ${lines}
+    `.trim();
+  }
+
+  formatOrderDetailMessage(order) {
+    const baseCustomer =
+      order.user?.name ||
+      order.deliveryAddress?.fullName ||
+      order.user?.phone ||
+      order.deliveryAddress?.phone ||
+      order.user?.email ||
+      'Unknown customer';
+    const customer = order.user ? baseCustomer : `${baseCustomer} (guest)`;
+    const phone = order.user?.phone || order.deliveryAddress?.phone;
+    const items = Array.isArray(order.items) ? order.items : [];
+    const itemLines = items.length
+      ? items
+          .map((i) => {
+            const label = [i.nameSnapshot || 'Item', i.variantSnapshot?.size].filter(Boolean).join(' — ');
+            return `  • <b>${escapeHtml(label)}</b> × ${Number(i.quantity || 1)} (${formatMoney(i.totalItemPrice ?? i.priceSnapshot ?? 0)} ${escapeHtml(order.currency || 'UZS')})`;
+          })
+          .join('\n')
+      : '  • No items';
+
+    const addr = order.deliveryAddress
+      ? [order.deliveryAddress.city, order.deliveryAddress.address].filter(Boolean).map(escapeHtml).join(', ')
+      : '';
+
+    return `
+<b>📦 Order #${escapeHtml(order.orderNumber || order.id || order._id)}</b>
+
+<b>Customer:</b> ${escapeHtml(customer)}
+${phone ? `<b>Phone:</b> ${escapeHtml(phone)}\n` : ''}${addr ? `<b>Delivery:</b> ${addr}\n` : ''}<b>Order Status:</b> ${escapeHtml(order.orderStatus || 'created')}
+<b>Payment:</b> ${escapeHtml(order.paymentMethod || 'manual')} (${escapeHtml(order.paymentStatus || 'pending')})
+<b>Total:</b> ${formatMoney(order.grandTotal)} ${escapeHtml(order.currency || 'UZS')}
+
+<b>Items:</b>
+${itemLines}
+
+<b>Created:</b> ${new Date(order.createdAt).toLocaleString()}
+    `.trim();
+  }
+
+  formatHelpMessage() {
+    return `
+<b>🤖 Manaku Admin Bot Commands</b>
+
+/menu — Open admin dashboard
+/stats — Store statistics &amp; revenue
+/pending — Pending orders
+/orders — All orders (paginated)
+/order &lt;number&gt; — Look up order by number
+/users — Registered users (paginated)
+/help — Show this help message
     `.trim();
   }
 
@@ -413,10 +510,10 @@ ${lines}
     return `
 <b>⚠️ Low Inventory Alert</b>
 
-<b>Product:</b> ${productName}
-<b>Product ID:</b> ${productId}
-<b>Current Stock:</b> ${currentStock} units
-<b>Threshold:</b> ${threshold} units
+<b>Product:</b> ${escapeHtml(productName)}
+<b>Product ID:</b> ${escapeHtml(productId)}
+<b>Current Stock:</b> ${escapeHtml(currentStock)} units
+<b>Threshold:</b> ${escapeHtml(threshold)} units
 
 <b>Alert:</b> Stock is running low!
 <b>Time:</b> ${new Date().toLocaleString()}

@@ -1,6 +1,5 @@
 // src/controllers/auth_controller.js
 
-import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { config } from "../config/config.js";
 import User from "../models/user_model.js";
@@ -24,13 +23,6 @@ const generateToken = (userId) => {
 };
 
 const isNonEmptyString = (value) => typeof value === "string" && value.trim() !== "";
-
-// Constant-time comparison so the key cannot be guessed byte by byte from timings.
-const safeEqual = (a, b) => {
-  const left = Buffer.from(String(a));
-  const right = Buffer.from(String(b));
-  return left.length === right.length && crypto.timingSafeEqual(left, right);
-};
 
 /* ===========================
    HELPERS
@@ -137,7 +129,7 @@ export const login = async (req, res) => {
 
 export const register = async (req, res) => {
   try {
-    const { name, phone, email, password, admin_key, claimToken } = req.body || {};
+    const { name, phone, email, password, claimToken } = req.body || {};
 
     const cleanName = typeof name === "string" ? name.trim().replace(/\s+/g, " ") : "";
     if (cleanName.length < 2 || cleanName.length > MAX_NAME_LENGTH) {
@@ -179,24 +171,14 @@ export const register = async (req, res) => {
       return fail(res, 409, "Email already registered", "EMAIL_TAKEN");
     }
 
-    // Check if trying to register as admin
-    let isAdmin = false;
-    if (admin_key) {
-      // Admin self-registration works only when the server has a key configured.
-      if (config.ADMIN_REGISTRATION_KEY && safeEqual(admin_key, config.ADMIN_REGISTRATION_KEY)) {
-        isAdmin = true;
-      } else {
-        return fail(res, 403, "Invalid admin registration key");
-      }
-    }
-
+    // Admin accounts are only created via backend CLI (seed_admin.js), never via public signup.
     const user = await User.create({
       email: normalizedEmail,
       phone: normalizedPhone,
       password,
       name: cleanName,
-      is_admin: isAdmin,
-      role: isAdmin ? "admin" : "user",
+      is_admin: false,
+      role: "user",
     });
 
     // A guest who just ordered: move that order into the new account.

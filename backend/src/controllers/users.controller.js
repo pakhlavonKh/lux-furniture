@@ -1,4 +1,5 @@
 // backend/src/controllers/users.controller.js
+import prisma, { isValidId, withMongoId } from "../config/prisma.js";
 import User, { stripPassword } from "../models/user_model.js";
 import { isEmailLike, normalizeUzPhone } from "../utils/phone.js";
 
@@ -97,6 +98,83 @@ export const updateMe = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       user: updatedUser,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAllUsers = async (req, res, next) => {
+  try {
+    const users = await prisma.user.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        phone: true,
+        address: true,
+        role: true,
+        is_admin: true,
+        last_login_at: true,
+        createdAt: true,
+        _count: { select: { orders: true } },
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: users.map((u) => ({
+        ...withMongoId(u),
+        ordersCount: u._count?.orders ?? 0,
+        _count: undefined,
+      })),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateUserRole = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { is_admin } = req.body || {};
+
+    if (!isValidId(id)) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const currentUserId = req.user?._id || req.user?.id;
+    if (String(id) === String(currentUserId) && is_admin === false) {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot remove your own admin access",
+      });
+    }
+
+    const nextIsAdmin = Boolean(is_admin);
+    const updated = await prisma.user.update({
+      where: { id },
+      data: {
+        is_admin: nextIsAdmin,
+        role: nextIsAdmin ? "admin" : "user",
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        phone: true,
+        address: true,
+        role: true,
+        is_admin: true,
+        last_login_at: true,
+        createdAt: true,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: withMongoId(updated),
     });
   } catch (error) {
     next(error);

@@ -1,12 +1,13 @@
-import { Package, Newspaper, Percent, Warehouse } from "lucide-react";
+import { Package, Newspaper, Percent, Warehouse, FileText, DollarSign } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import type { ProductData, News, Discount } from "@/lib/api";
+import type { ProductData, News, Discount, Order } from "@/lib/api";
 
 interface AdminDashboardProps {
   dbProducts: ProductData[];
   catalogCount: number;
   newsList: News[];
   discounts: Discount[];
+  orders?: Order[];
 }
 
 export function AdminDashboard({
@@ -14,8 +15,9 @@ export function AdminDashboard({
   catalogCount,
   newsList,
   discounts,
+  orders = [],
 }: AdminDashboardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const totalVariants = dbProducts.reduce(
     (acc, p) => acc + (p.variants?.length || 0),
@@ -27,6 +29,12 @@ export function AdminDashboard({
       acc + (p.variants?.reduce((s, v) => s + (v.stock || 0), 0) || 0),
     0,
   );
+
+  const paidOrders = orders.filter((o) => o.paymentStatus === "paid");
+  const pendingOrders = orders.filter(
+    (o) => o.orderStatus !== "cancelled" && o.orderStatus !== "delivered",
+  );
+  const totalRevenue = paidOrders.reduce((sum, o) => sum + (o.grandTotal || 0), 0);
 
   const stats = [
     {
@@ -98,7 +106,7 @@ export function AdminDashboard({
               )}
               <div className="admin-product-info">
                 <p className="admin-product-name">
-                  {product.name?.en || "Untitled"}
+                  {product.name?.[language] || product.name?.en || product.name?.ru || "Untitled"}
                 </p>
                 <p className="admin-product-meta">
                   {product.category} · {product.variants?.length || 0} variants
@@ -137,6 +145,24 @@ export function AdminDashboard({
           <p className="admin-stat-label">Active Discounts</p>
           <p className="admin-stat-value">
             {discounts.filter((d) => d.isActive).length}
+          </p>
+        </div>
+        <div className="admin-stat-card">
+          <div className="admin-stat-icon blue">
+            <FileText />
+          </div>
+          <p className="admin-stat-label">Orders (Pending)</p>
+          <p className="admin-stat-value">
+            {orders.length} ({pendingOrders.length})
+          </p>
+        </div>
+        <div className="admin-stat-card">
+          <div className="admin-stat-icon green">
+            <DollarSign />
+          </div>
+          <p className="admin-stat-label">Paid Revenue</p>
+          <p className="admin-stat-value">
+            {totalRevenue.toLocaleString()} UZS
           </p>
         </div>
       </div>

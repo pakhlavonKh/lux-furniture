@@ -13,6 +13,7 @@ import {
   LocalizedString,
   Collection,
   Order,
+  AdminUser,
   getAllNews,
   createNews,
   updateNews,
@@ -26,6 +27,9 @@ import {
   updateCollection,
   deleteCollection,
   getAllOrders,
+  updateOrderStatus,
+  getAllUsers,
+  updateUserRole,
   getApiProducts,
   deleteApiProduct,
   updateVariantStock,
@@ -41,6 +45,8 @@ import { AdminCollections } from "@/components/admin/AdminCollections";
 import { AdminOrders } from "@/components/admin/AdminOrders";
 import { AdminNews } from "@/components/admin/AdminNews";
 import { AdminDiscounts } from "@/components/admin/AdminDiscounts";
+import { AdminUsers } from "@/components/admin/AdminUsers";
+import { AdminTelegram } from "@/components/admin/AdminTelegram";
 import "./admin/admin.css";
 
 interface User {
@@ -60,14 +66,11 @@ const Admin = () => {
   // Auth state
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
-    confirmPassword: "",
   });
-  const [adminKey, setAdminKey] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Layout state
@@ -132,6 +135,12 @@ const Admin = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
+
+  // Users
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
 
   // === Data loading ===
 
@@ -203,6 +212,72 @@ const Admin = () => {
       setOrdersLoading(false);
     }
   }, [toast]);
+
+  const loadUsers = useCallback(async () => {
+    setUsersLoading(true);
+    try {
+      const data = await getAllUsers();
+      setUsers(data);
+    } catch {
+      toast({
+        title: "Error",
+        description: "Failed to load users",
+        variant: "destructive",
+      });
+    } finally {
+      setUsersLoading(false);
+    }
+  }, [toast]);
+
+  const handleUpdateOrderStatus = async (
+    orderId: string,
+    payload: { orderStatus?: string; paymentStatus?: string }
+  ) => {
+    setUpdatingOrderId(orderId);
+    try {
+      const updated = await updateOrderStatus(orderId, payload);
+      setOrders((prev) => prev.map((o) => (o._id === orderId ? updated : o)));
+      setSelectedOrder((prev) => (prev?._id === orderId ? updated : prev));
+      if (payload.orderStatus === "cancelled") {
+        loadDbProducts();
+      }
+      toast({ title: "Success", description: "Order status updated", duration: 3000 });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update order status",
+        variant: "destructive",
+      });
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  const handleToggleAdmin = async (target: AdminUser) => {
+    const uid = target._id || target.id;
+    if (!uid) return;
+    const nextIsAdmin = !Boolean(target.is_admin || target.role === "admin");
+    setUpdatingUserId(uid);
+    try {
+      const updated = await updateUserRole(uid, nextIsAdmin);
+      setUsers((prev) =>
+        prev.map((u) => ((u._id || u.id) === uid ? { ...u, ...updated } : u))
+      );
+      toast({
+        title: "Success",
+        description: nextIsAdmin ? "Admin access granted" : "Admin access revoked",
+        duration: 3000,
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update user role",
+        variant: "destructive",
+      });
+    } finally {
+      setUpdatingUserId(null);
+    }
+  };
 
   // === Auth ===
 
@@ -277,8 +352,9 @@ const Admin = () => {
       loadDbProducts();
       loadCollections();
       loadOrders();
+      loadUsers();
     }
-  }, [user, loadNewsAndDiscounts, loadDbProducts, loadCollections, loadOrders]);
+  }, [user, loadNewsAndDiscounts, loadDbProducts, loadCollections, loadOrders, loadUsers]);
 
   // Listen for unauthorized errors from API
   useEffect(() => {
@@ -299,66 +375,31 @@ const Admin = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      if (isLogin) {
-        const response = await fetch(`${API_BASE}/api/auth/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: formData.email,
-            password: formData.password,
-          }),
-        });
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.message || "Login failed");
-        }
-        const data = await response.json();
-        if (!data.user?.is_admin) {
-          throw new Error("You do not have admin access.");
-        }
-        const userData: User = {
+      const response = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           email: formData.email,
-          id: data.user?.id || data.userId,
-          is_admin: data.user?.is_admin || false,
-        };
-        localStorage.setItem("adminUser", JSON.stringify(userData));
-        localStorage.setItem("authToken", data.token);
-        setUser(userData);
-        toast({ title: "Welcome back!", description: "You have successfully logged in.", duration: 4000 });
-      } else {
-        if (formData.password !== formData.confirmPassword) {
-          toast({ title: "Error", description: "Passwords do not match.", variant: "destructive", duration: 5000 });
-          setIsSubmitting(false);
-          return;
-        }
-        const response = await fetch(`${API_BASE}/api/auth/register`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: formData.email,
-            password: formData.password,
-            name: formData.email.split("@")[0],
-            ...(adminKey && { admin_key: adminKey }),
-          }),
-        });
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.message || "Registration failed");
-        }
-        const data = await response.json();
-        if (!data.user?.is_admin) {
-          throw new Error("Admin registration key is invalid or not provided. Contact an existing admin for the correct key.");
-        }
-        const userData: User = {
-          email: formData.email,
-          id: data.user?.id || data.userId,
-          is_admin: data.user?.is_admin || false,
-        };
-        localStorage.setItem("adminUser", JSON.stringify(userData));
-        localStorage.setItem("authToken", data.token);
-        setUser(userData);
-        toast({ title: "Account created!", description: "You have successfully registered as an admin.", duration: 4000 });
+          password: formData.password,
+        }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Login failed");
       }
+      const data = await response.json();
+      if (!data.user?.is_admin) {
+        throw new Error("You do not have admin access.");
+      }
+      const userData: User = {
+        email: formData.email,
+        id: data.user?.id || data.userId,
+        is_admin: data.user?.is_admin || false,
+      };
+      localStorage.setItem("adminUser", JSON.stringify(userData));
+      localStorage.setItem("authToken", data.token);
+      setUser(userData);
+      toast({ title: "Welcome back!", description: "You have successfully logged in.", duration: 4000 });
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "An error occurred";
       toast({ title: "Error", description: errorMessage, variant: "destructive", duration: 5000 });
@@ -372,8 +413,7 @@ const Admin = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("authToken");
     setUser(null);
-    setFormData({ email: "", password: "", confirmPassword: "" });
-    setAdminKey("");
+    setFormData({ email: "", password: "" });
     toast({ title: "Logged out", description: "You have been logged out successfully." });
     navigate("/");
   };
@@ -470,8 +510,9 @@ const Admin = () => {
       toast({ title: "Error", description: "Please enter a valid percentage (1-100)", variant: "destructive" });
       return;
     }
-    if (selectedProductsForDiscount.length === 0) {
-      toast({ title: "Error", description: "Please select at least one product", variant: "destructive" });
+    const cleanCode = (discountFormData.code || "").trim().toUpperCase();
+    if (!cleanCode && selectedProductsForDiscount.length === 0) {
+      toast({ title: "Error", description: "Select at least one product or enter a promo code", variant: "destructive" });
       return;
     }
     setNewsLoading(true);
@@ -479,8 +520,11 @@ const Admin = () => {
       const discountData = {
         title: discountFormData.title || { en: "", ru: "", uz: "" },
         description: discountFormData.description || { en: "", ru: "", uz: "" },
+        code: cleanCode || undefined,
         percentage: discountFormData.percentage || 0,
         productIds: selectedProductsForDiscount,
+        startDate: discountFormData.startDate || undefined,
+        endDate: discountFormData.endDate || undefined,
         isActive: discountFormData.isActive ?? true,
         image: discountFormData.image,
       };
@@ -494,7 +538,7 @@ const Admin = () => {
       setShowDiscountForm(false);
       setEditingDiscount(null);
       setSelectedProductsForDiscount([]);
-      setDiscountFormData({ title: emptyLocalized(), description: emptyLocalized(), percentage: 0, image: { url: "", public_id: "", alt: "" }, isActive: true, order: 0, productIds: [] });
+      setDiscountFormData({ title: emptyLocalized(), description: emptyLocalized(), code: "", percentage: 0, startDate: "", endDate: "", image: { url: "", public_id: "", alt: "" }, isActive: true, order: 0, productIds: [] });
       await loadNewsAndDiscounts();
     } catch (error) {      console.error("❌ Error saving discount:", error);      toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to save discount", variant: "destructive" });
     } finally {
@@ -505,9 +549,12 @@ const Admin = () => {
   const handleEditDiscount = (discount: DiscountType) => {
     setEditingDiscount(discount);
     setDiscountFormData({
-      title: discount.title,
-      description: discount.description,
+      title: discount.title || emptyLocalized(),
+      description: discount.description || emptyLocalized(),
+      code: discount.code || "",
       percentage: discount.percentage,
+      startDate: discount.startDate ? discount.startDate.slice(0, 10) : "",
+      endDate: discount.endDate ? discount.endDate.slice(0, 10) : "",
       isActive: discount.isActive,
       image: discount.image,
       productIds: discount.productIds,
@@ -552,6 +599,7 @@ const Admin = () => {
             catalogCount={dbProducts.length}
             newsList={newsList}
             discounts={discounts}
+            orders={orders}
           />
         )}
 
@@ -599,71 +647,12 @@ const Admin = () => {
         )}
 
         {activeTab === "discounts" && (
-          <>
-            <AdminDiscounts
-              discounts={discounts}
-              onAdd={() => setShowDiscountForm(true)}
-              onEdit={handleEditDiscount}
-              onDelete={handleDeleteDiscount}
-            />
-            {/* Debug Info */}
-            <div style={{
-              marginTop: 20,
-              padding: 12,
-              backgroundColor: "#f0f0f0",
-              borderRadius: 4,
-              fontSize: 12,
-              fontFamily: "monospace",
-              color: "#666"
-            }}>
-              <details>
-                <summary style={{ cursor: "pointer", fontWeight: 600, marginBottom: 8 }}>🔍 Debug Info & Product IDs</summary>
-                <div>
-                  <p><strong>Products loaded:</strong> {dbProducts.length}</p>
-                  <p><strong>Discounts loaded:</strong> {discounts.length}</p>
-                  
-                  {dbProducts.length > 0 && (
-                    <div style={{ marginTop: 12, marginBottom: 12, padding: 10, backgroundColor: "white", borderRadius: 3 }}>
-                      <p style={{ fontWeight: 600, marginBottom: 8, color: "#e53e3e" }}>⚠️ ACTUAL PRODUCT IDs (use these for discounts):</p>
-                      {dbProducts.map((p, i) => (
-                        <div key={p._id} style={{ marginBottom: 6 }}>
-                          <p>
-                            <strong>{i + 1}.</strong> {typeof p.name === "string" ? p.name : p.name?.en}
-                          </p>
-                          <p style={{ marginLeft: 12, fontSize: 11, color: "#999", wordBreak: "break-all" }}>
-                            _id: {p._id}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  
-                  {discounts.length > 0 && (
-                    <div>
-                      <p style={{ fontWeight: 600, marginBottom: 8 }}>Discount details:</p>
-                      {discounts.map((d, i) => (
-                        <div key={d._id} style={{ marginLeft: 12, marginBottom: 8, padding: 8, backgroundColor: "white", borderRadius: 3 }}>
-                          <p><strong>{i + 1}. {d.title?.en}</strong></p>
-                          <p>  Percentage: {d.percentage}%</p>
-                          <p>  Active: {d.isActive ? "Yes" : "No"}</p>
-                          <p>  Product IDs in discount: {d.productIds?.length || 0} items</p>
-                          {d.productIds && d.productIds.length > 0 && (
-                            <div style={{ fontSize: 11, color: "#999", marginLeft: 12 }}>
-                              {d.productIds.map((pid, j) => (
-                                <p key={j} style={{ wordBreak: "break-all", margin: "2px 0" }}>
-                                  [{j + 1}] {pid}
-                                </p>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </details>
-            </div>
-          </>
+          <AdminDiscounts
+            discounts={discounts}
+            onAdd={() => setShowDiscountForm(true)}
+            onEdit={handleEditDiscount}
+            onDelete={handleDeleteDiscount}
+          />
         )}
 
         {activeTab === "collections" && (
@@ -697,9 +686,23 @@ const Admin = () => {
             orders={orders}
             loading={ordersLoading}
             selectedOrder={selectedOrder}
+            updatingOrderId={updatingOrderId}
             onSelectOrder={(order) => setSelectedOrder(order)}
+            onUpdateStatus={handleUpdateOrderStatus}
           />
         )}
+
+        {activeTab === "users" && (
+          <AdminUsers
+            users={users}
+            loading={usersLoading}
+            currentUserId={user.id}
+            updatingUserId={updatingUserId}
+            onToggleAdmin={handleToggleAdmin}
+          />
+        )}
+
+        {activeTab === "telegram" && <AdminTelegram />}
 
         {/* Product Form Modal */}
         {showProductForm && (
@@ -948,20 +951,69 @@ const Admin = () => {
               </div>
               <div className="modal-body">
                 <form onSubmit={handleSaveDiscount}>
-                  <div>
-                    <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
-                      {t("admin.discountPercentage")}
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="100"
-                      value={discountFormData.percentage ?? 0}
-                      onChange={(e) => setDiscountFormData({ ...discountFormData, percentage: Number(e.target.value) })}
-                      className="admin-input"
-                      placeholder="e.g., 15"
-                      required
-                    />
+                  <MultiLangInput
+                    label="Title"
+                    value={discountFormData.title || emptyLocalized()}
+                    onChange={(title) => setDiscountFormData({ ...discountFormData, title })}
+                  />
+                  <MultiLangInput
+                    label="Description"
+                    value={discountFormData.description || emptyLocalized()}
+                    onChange={(description) => setDiscountFormData({ ...discountFormData, description })}
+                    type="textarea"
+                  />
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div>
+                      <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
+                        {t("admin.discountPercentage")}
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="100"
+                        value={discountFormData.percentage ?? 0}
+                        onChange={(e) => setDiscountFormData({ ...discountFormData, percentage: Number(e.target.value) })}
+                        className="admin-input"
+                        placeholder="e.g., 15"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
+                        Promo Code (optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={discountFormData.code || ""}
+                        onChange={(e) => setDiscountFormData({ ...discountFormData, code: e.target.value.toUpperCase() })}
+                        className="admin-input"
+                        placeholder="e.g., OFFICE15"
+                      />
+                    </div>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div>
+                      <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
+                        Start Date (optional)
+                      </label>
+                      <input
+                        type="date"
+                        value={discountFormData.startDate ? discountFormData.startDate.slice(0, 10) : ""}
+                        onChange={(e) => setDiscountFormData({ ...discountFormData, startDate: e.target.value })}
+                        className="admin-input"
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
+                        End Date (optional)
+                      </label>
+                      <input
+                        type="date"
+                        value={discountFormData.endDate ? discountFormData.endDate.slice(0, 10) : ""}
+                        onChange={(e) => setDiscountFormData({ ...discountFormData, endDate: e.target.value })}
+                        className="admin-input"
+                      />
+                    </div>
                   </div>
                   <div>
                     <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
@@ -1060,7 +1112,7 @@ const Admin = () => {
     );
   }
 
-  // === Login/Signup form ===
+  // === Login form (admin accounts are created via backend CLI only) ===
 
   return (
     <div className="admin-auth-page">
@@ -1076,9 +1128,7 @@ const Admin = () => {
         </div>
 
         <div className="admin-auth-card">
-          <h2 className="admin-auth-title">
-            {isLogin ? t("admin.login") : t("admin.signup")}
-          </h2>
+          <h2 className="admin-auth-title">{t("admin.login")}</h2>
 
           <form onSubmit={handleSubmit}>
             <div className="admin-auth-field">
@@ -1114,59 +1164,17 @@ const Admin = () => {
               </div>
             </div>
 
-            {!isLogin && (
-              <>
-                <div className="admin-auth-field">
-                  <label htmlFor="confirmPassword">{t("admin.confirmPassword")}</label>
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    required
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                <div className="admin-auth-field">
-                  <label htmlFor="adminKey">Admin Registration Key</label>
-                  <input
-                    type="password"
-                    id="adminKey"
-                    name="adminKey"
-                    placeholder="Enter admin key to create admin account"
-                    value={adminKey}
-                    onChange={(e) => setAdminKey(e.target.value)}
-                  />
-                  <small style={{ color: "#999", marginTop: 4, display: "block" }}>
-                    Required to create an admin account. Ask existing admin for the key.
-                  </small>
-                </div>
-              </>
-            )}
-
             <button type="submit" disabled={isSubmitting} className="admin-auth-submit">
               {isSubmitting ? (
                 <Loader2 size={18} className="animate-spin" />
               ) : (
                 <>
                   <LogIn size={16} />
-                  {isLogin ? t("admin.login") : t("admin.signup")}
+                  {t("admin.login")}
                 </>
               )}
             </button>
           </form>
-
-          <div className="admin-auth-switch">
-            <button onClick={() => {
-              setIsLogin(!isLogin);
-              setAdminKey("");
-            }}>
-              {isLogin
-                ? t("admin.noAccount") + " " + t("admin.signup")
-                : t("admin.alreadyHaveAccount") + " " + t("admin.login")}
-            </button>
-          </div>
         </div>
 
         <div className="admin-auth-back">

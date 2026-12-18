@@ -13,17 +13,39 @@ export const activeDiscountFilter = (now = new Date()) => ({
   ],
 });
 
-/** Highest discount (percent) that lists this product, or null. */
-export const findBestDiscount = (discounts, productId) => {
+/** Highest discount (percent) that lists this product (or promo-code match), or null. */
+export const findBestDiscount = (discounts, productId, promoCode = null) => {
   const id = String(productId);
+  const normalizedPromo = promoCode ? String(promoCode).trim().toUpperCase() : null;
   let best = null;
   for (const discount of discounts) {
-    const ids = Array.isArray(discount.productIds) ? discount.productIds.map(String) : [];
-    if (!ids.includes(id)) continue;
     if (!(discount.percentage > 0)) continue;
+    const ids = Array.isArray(discount.productIds) ? discount.productIds.map(String) : [];
+    const code = discount.code ? String(discount.code).trim().toUpperCase() : null;
+
+    if (code) {
+      // Code-gated discounts only apply when the customer supplies the matching promo code.
+      if (!normalizedPromo || code !== normalizedPromo) continue;
+      // If productIds is empty on a promo code discount, it applies to all products.
+      if (ids.length > 0 && !ids.includes(id)) continue;
+    } else {
+      if (!ids.includes(id)) continue;
+    }
+
     if (!best || discount.percentage > best.percentage) best = discount;
   }
   return best;
+};
+
+/** Finds an active discount matching the given promo code, or null. */
+export const findPromoDiscount = (discounts, promoCode) => {
+  const normalized = String(promoCode || "").trim().toUpperCase();
+  if (!normalized) return null;
+  return (
+    discounts.find(
+      (d) => d.code && String(d.code).trim().toUpperCase() === normalized && d.percentage > 0
+    ) || null
+  );
 };
 
 export const applyDiscount = (price, percentage) =>

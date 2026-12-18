@@ -2,7 +2,7 @@
 import { isValidId } from "../config/prisma.js";
 import { HttpError } from "../middleware/error_handler.js";
 import { normalizeUzPhone } from "../utils/phone.js";
-import { applyDiscount, findBestDiscount } from "./discount.service.js";
+import { applyDiscount, findBestDiscount, findPromoDiscount } from "./discount.service.js";
 
 export const MAX_ITEM_QUANTITY = 99;
 export const MAX_CART_LINES = 50;
@@ -45,6 +45,7 @@ export function normalizeRequestedItems(rawItems) {
       productId,
       variantSku,
       quantity: (existing?.quantity || 0) + quantity,
+      assemblySelected: Boolean(raw?.assemblySelected || existing?.assemblySelected),
     });
   }
 
@@ -65,11 +66,16 @@ export function normalizeRequestedItems(rawItems) {
  * @param {Array} discounts    currently active discounts
  * @param {object} options     { requireIkpu } — fiscal receipts of online payments need IKPU
  */
-export function priceOrder(items, productsById, discounts, { requireIkpu = false } = {}) {
+export function priceOrder(items, productsById, discounts, { requireIkpu = false, promoCode = null } = {}) {
   let subtotal = 0;
   let discountAmount = 0;
+  let assemblyTotal = 0;
   const orderItems = [];
   const stockReservations = [];
+
+  if (promoCode && !findPromoDiscount(discounts, promoCode)) {
+    throw new HttpError(400, "Invalid or expired promo code", "INVALID_PROMO_CODE");
+  }
 
   for (const item of items) {
     const product = productsById.get(item.productId);
@@ -100,11 +106,15 @@ export function priceOrder(items, productsById, discounts, { requireIkpu = false
     }
 
     const pid = product.id || product._id;
-    const discount = findBestDiscount(discounts, pid);
+    const discount = findBestDiscount(discounts, pid, promoCode);
     const unitPrice = applyDiscount(price, discount?.percentage || 0);
-    const lineTotal = unitPrice * item.quantity;
+    const assemblySelected = Boolean(item.assemblySelected && product.assemblyAvailable);
+    const assemblyPriceSnapshot = assemblySelected ? Math.max(0, Number(product.assemblyPrice || 0)) : 0;
+    const lineAssembly = assemblyPriceSnapshot * item.quantity;
+    const lineTotal = unitPrice * item.quantity + lineAssembly;
 
-    subtotal += lineTotal;
+    subtotal += unitPrice * item.quantity;
+    assemblyTotal += lineAssembly;
     discountAmount += (price - unitPrice) * item.quantity;
 
     orderItems.push({
@@ -118,8 +128,8 @@ export function priceOrder(items, productsById, discounts, { requireIkpu = false
         material: variant.material,
       },
       quantity: item.quantity,
-      assemblySelected: false,
-      assemblyPriceSnapshot: 0,
+      assemblySelected,
+      assemblyPriceSnapshot,
       totalItemPrice: lineTotal,
     });
 
@@ -132,13 +142,16 @@ export function priceOrder(items, productsById, discounts, { requireIkpu = false
     }
   }
 
+  const grandTotal = subtotal + assemblyTotal;
+
   return {
     orderItems,
     stockReservations,
     subtotal,
+    assemblyTotal,
     discountAmount,
-    vatAmount: vatShare(subtotal),
-    grandTotal: subtotal,
+    vatAmount: vatShare(grandTotal),
+    grandTotal,
   };
 }
 

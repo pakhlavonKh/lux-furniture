@@ -7,13 +7,14 @@ import {
   FileText,
   Newspaper,
   Percent,
+  Users,
+  Bot,
   LogOut,
   Menu,
-  X,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 
-export type AdminTab = "dashboard" | "products" | "inventory" | "collections" | "orders" | "news" | "discounts";
+export type AdminTab = "dashboard" | "products" | "inventory" | "collections" | "orders" | "news" | "discounts" | "users" | "telegram";
 
 interface AdminLayoutProps {
   activeTab: AdminTab;
@@ -23,7 +24,7 @@ interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: { id: AdminTab; labelKey: string; icon: React.ReactNode }[] = [
+const NAV_ITEMS: { id: AdminTab; labelKey: string; fallbackLabel?: string; icon: React.ReactNode }[] = [
   { id: "dashboard", labelKey: "admin.dashboard", icon: <LayoutDashboard /> },
   { id: "products", labelKey: "admin.products", icon: <Package /> },
   { id: "inventory", labelKey: "admin.inventory", icon: <Warehouse /> },
@@ -31,6 +32,8 @@ const NAV_ITEMS: { id: AdminTab; labelKey: string; icon: React.ReactNode }[] = [
   { id: "orders", labelKey: "admin.orders", icon: <FileText /> },
   { id: "news", labelKey: "admin.news", icon: <Newspaper /> },
   { id: "discounts", labelKey: "admin.discounts", icon: <Percent /> },
+  { id: "users", labelKey: "admin.users", fallbackLabel: "Users", icon: <Users /> },
+  { id: "telegram", labelKey: "admin.telegram", fallbackLabel: "Telegram Bot", icon: <Bot /> },
 ];
 
 export function AdminLayout({
@@ -83,7 +86,7 @@ export function AdminLayout({
               }}
             >
               {item.icon}
-              {t(item.labelKey)}
+              {t(item.labelKey) !== item.labelKey ? t(item.labelKey) : (item.fallbackLabel || item.labelKey)}
             </button>
           ))}
         </nav>

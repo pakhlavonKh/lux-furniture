@@ -3,6 +3,7 @@ import express from "express";
 import {
   getCart,
   addToCart,
+  updateCartItem,
   removeFromCart,
 } from "../controllers/cart.controller.js";
 
@@ -19,6 +20,7 @@ router.use(cartResolver);
 
 router.get("/", getCart);
 router.post("/", addToCart);
+router.put("/", updateCartItem);
 router.delete("/item", removeFromCart);
 
 export default router;

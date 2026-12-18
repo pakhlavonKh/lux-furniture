@@ -41,12 +41,15 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lux_user}:${POSTGRES_PASSWORD:-lux_secure_password_2026}@postgres:5432/${POSTGRES_DB:-lux_furniture}?schema=public
       JWT_SECRET: ${JWT_SECRET:-lux-furniture-jwt-secret-key-change-in-production}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
-      ADMIN_REGISTRATION_KEY: ${ADMIN_REGISTRATION_KEY:-change-me-in-production}
+      ADMIN_REGISTRATION_KEY: ${ADMIN_REGISTRATION_KEY:-}
       API_URL: ${API_URL:-http://localhost:5001}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
       FRONTEND_URL_PROD: ${FRONTEND_URL_PROD:-https://lux-furniture.com}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_GROUP_CHAT_ID: ${TELEGRAM_GROUP_CHAT_ID:-}
+      TELEGRAM_ADMIN_CHAT_IDS: ${TELEGRAM_ADMIN_CHAT_IDS:-}
+      TELEGRAM_WEBHOOK_URL: ${TELEGRAM_WEBHOOK_URL:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
       PAYME_MERCHANT_ID: ${PAYME_MERCHANT_ID:-}
       PAYME_SECRET_KEY: ${PAYME_SECRET_KEY:-}
       CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}

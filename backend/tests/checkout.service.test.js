@@ -36,8 +36,8 @@ test("normalizeRequestedItems merges duplicate lines and validates input", () =>
     { productId: ID_B, variantSku: "X", quantity: 1 },
   ]);
   assert.deepEqual(items, [
-    { productId: ID_A, variantSku: "SKU-1", quantity: 3 },
-    { productId: ID_B, variantSku: "X", quantity: 1 },
+    { productId: ID_A, variantSku: "SKU-1", quantity: 3, assemblySelected: false },
+    { productId: ID_B, variantSku: "X", quantity: 1, assemblySelected: false },
   ]);
 
   assert.throws(() => normalizeRequestedItems([]), { code: "EMPTY_CART" });
@@ -157,4 +157,48 @@ test("safe_equal is false for missing secrets", () => {
   assert.equal(safe_equal("abc", "abd"), false);
   assert.equal(safe_equal(undefined, undefined), false);
   assert.equal(safe_equal("", ""), false);
+});
+
+test("priceOrder applies promo codes and rejects invalid ones", () => {
+  const promo = { code: "OFFICE10", percentage: 10, productIds: [] };
+  const withoutCode = priceOrder(
+    [{ productId: ID_A, variantSku: "SKU-1", quantity: 1 }],
+    byId(product()),
+    [promo]
+  );
+  assert.equal(withoutCode.grandTotal, 1_000_000);
+
+  const withCode = priceOrder(
+    [{ productId: ID_A, variantSku: "SKU-1", quantity: 1 }],
+    byId(product()),
+    [promo],
+    { promoCode: "office10" }
+  );
+  assert.equal(withCode.discountAmount, 100_000);
+  assert.equal(withCode.grandTotal, 900_000);
+
+  assert.throws(
+    () =>
+      priceOrder(
+        [{ productId: ID_A, variantSku: "SKU-1", quantity: 1 }],
+        byId(product()),
+        [promo],
+        { promoCode: "NOPE" }
+      ),
+    { code: "INVALID_PROMO_CODE" }
+  );
+});
+
+test("priceOrder adds assembly fee when assemblySelected and assemblyAvailable", () => {
+  const p = product({ assemblyAvailable: true, assemblyPrice: 50_000 });
+  const res = priceOrder(
+    [{ productId: ID_A, variantSku: "SKU-1", quantity: 2, assemblySelected: true }],
+    byId(p),
+    []
+  );
+  assert.equal(res.subtotal, 2_000_000);
+  assert.equal(res.assemblyTotal, 100_000);
+  assert.equal(res.grandTotal, 2_100_000);
+  assert.equal(res.orderItems[0].assemblySelected, true);
+  assert.equal(res.orderItems[0].assemblyPriceSnapshot, 50_000);
 });

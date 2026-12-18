@@ -1,14 +1,11 @@
-// src/pages/Auth/AuthPage.tsx — one screen for sign-in and sign-up (/login, /signup).
-// Phone-first: signing up takes a name, a phone and a password; e-mail is added later in
-// the profile, if at all. Buying never requires an account ("continue without an account").
+// src/pages/Auth/AuthPage.tsx — Customer sign-in and sign-up (/login, /signup), matching Admin auth style.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Eye, EyeOff, Phone, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LogIn, Phone, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { SEO } from "@/components/SEO";
-import { BrandGlyph } from "@/components/brand/BrandMark";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { readCart } from "@/lib/cart";
@@ -17,45 +14,34 @@ import { hasSession, loginRequest, registerRequest, safeRedirect, saveSession } 
 import { isCompletePhone, toE164 } from "@/lib/phone";
 import { SHOP_PHONE, SHOP_PHONE_LABEL, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import logoWhite from "@/assets/manaku_logo_white.png";
 import "./auth.css";
 
 type Mode = "login" | "signup";
 type FieldName = "name" | "phone" | "email" | "password";
-
-const LANGS = ["ru", "uz", "en"] as const;
 
 function Field({
   id,
   label,
   aside,
   error,
-  hint,
   children,
 }: {
   id: string;
   label: string;
   aside?: ReactNode;
   error?: string;
-  hint?: string;
   children: ReactNode;
 }) {
   return (
-    <div className={cn("auth-field", error && "has-error")}>
-      <div className="auth-field__head">
-        <label htmlFor={id} className="auth-field__label">
-          {label}
-        </label>
+    <div className={cn("cauth-field", error && "has-error")}>
+      <div className="cauth-field__head">
+        <label htmlFor={id}>{label}</label>
         {aside}
       </div>
       {children}
       {error ? (
-        <p id={`${id}-msg`} className="auth-field__error">
+        <p id={`${id}-msg`} className="cauth-field__error">
           {error}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-msg`} className="auth-field__hint">
-          {hint}
         </p>
       ) : null}
     </div>
@@ -63,7 +49,7 @@ function Field({
 }
 
 export default function AuthPage() {
-  const { t, language, setLanguage } = useLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -91,10 +77,8 @@ export default function AuthPage() {
   const params = new URLSearchParams(location.search);
   const redirect = safeRedirect(params.get("redirect"));
   const cartHasItems = readCart().length > 0;
-  const fromCheckout = redirect === "/checkout" || (!redirect && cartHasItems);
   const isSignup = mode === "signup";
 
-  // Already signed in: nothing to do here.
   useEffect(() => {
     if (hasSession()) navigate(redirect || "/account", { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,17 +90,9 @@ export default function AuthPage() {
     setFormError(null);
     setShowForgot(false);
     if (next === "signup") setUseEmail(false);
-    // Keep the address bar meaningful (refresh / share) without remounting the page.
     const url = `/${next}${location.search}`;
     window.history.replaceState(window.history.state, "", url);
     window.setTimeout(() => (next === "signup" ? refs.name : refs.phone).current?.focus(), 60);
-  };
-
-  const leave = () => {
-    if (fromCheckout) navigate("/checkout");
-    // "default" = this page was opened directly, there is no in-app page to go back to.
-    else if (location.key !== "default") navigate(-1);
-    else navigate("/");
   };
 
   const validate = (): Partial<Record<FieldName, string>> => {
@@ -150,7 +126,6 @@ export default function AuthPage() {
         : await loginRequest(useEmail ? { email: email.trim(), password } : { phone: toE164(phone), password });
 
       saveSession(res.token, res.user);
-      // Drop anything cached for a previous visitor (profile, orders).
       queryClient.removeQueries();
       toast.success(
         isSignup ? t("auth.welcome") : t("auth.welcomeBack", { name: res.user.name.split(" ")[0] || "" })
@@ -165,100 +140,53 @@ export default function AuthPage() {
     }
   };
 
-  const describedBy = (field: FieldName) =>
-    errors[field] || (field === "password" && isSignup) ? `auth-${field}-msg` : undefined;
-
-  const fade = reduceMotion
-    ? {}
-    : {
-        initial: { opacity: 0, height: 0 },
-        animate: { opacity: 1, height: "auto" },
-        exit: { opacity: 0, height: 0 },
-        transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
-      };
+  const describedBy = (field: FieldName) => (errors[field] ? `auth-${field}-msg` : undefined);
 
   return (
-    <div className="auth-screen">
+    <div className="cauth-page">
       <SEO
         title={isSignup ? t("auth.seoSignupTitle") : t("auth.seoLoginTitle")}
         description={t("auth.seoDescription")}
         url={`${SITE_URL}/${mode}`}
       />
 
-      <div className="auth-screen__bg" aria-hidden="true">
-        <div className="auth-screen__grid" />
-        <span className="auth-tile auth-tile--1" />
-        <span className="auth-tile auth-tile--2" />
-        <span className="auth-tile auth-tile--3" />
-        <span className="auth-tile auth-tile--4" />
-        <span className="auth-tile auth-tile--5" />
-        <BrandGlyph className="auth-screen__glyph" />
-      </div>
-
-      <header className="auth-top">
-        <Link to="/" className="auth-top__logo" aria-label="Manaku">
-          <img src={logoWhite} alt="Manaku" />
-        </Link>
-        <div className="auth-top__actions">
-          <div className="auth-lang" role="group" aria-label={t("mh.language")}>
-            {LANGS.map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                className={cn("auth-lang__btn", language === lang && "is-active")}
-                aria-pressed={language === lang}
-                onClick={() => setLanguage(lang)}
-              >
-                {lang === "ru" ? "РУ" : lang.toUpperCase()}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="auth-top__close" onClick={leave} aria-label={t("auth.close")}>
-            <X size={18} aria-hidden="true" />
-          </button>
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="cauth-wrapper"
+      >
+        <div className="cauth-logo">
+          <h1>Manaku</h1>
+          <p>{isSignup ? t("auth.signupSubtitle") : t("auth.loginSubtitle")}</p>
         </div>
-      </header>
 
-      <main className="auth-main">
-        <motion.section
-          className="auth-card"
-          aria-labelledby="auth-title"
-          initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <h1 id="auth-title" className="auth-card__title">
-            {isSignup ? t("auth.signupTitle") : t("auth.loginTitle")}
-          </h1>
-          <p className="auth-card__subtitle">{isSignup ? t("auth.signupSubtitle") : t("auth.loginSubtitle")}</p>
+        <div className="cauth-card">
+          <h2 className="cauth-title">{isSignup ? t("auth.signupTitle") : t("auth.loginTitle")}</h2>
 
-          <form className="auth-form" onSubmit={onSubmit} noValidate>
-            <AnimatePresence initial={false}>
-              {isSignup && (
-                <motion.div key="name" className="auth-collapse" {...fade}>
-                  <Field id="auth-name" label={t("auth.name")} error={errors.name}>
-                    <input
-                      ref={refs.name}
-                      id="auth-name"
-                      className="auth-input"
-                      type="text"
-                      autoComplete="name"
-                      autoCapitalize="words"
-                      enterKeyHint="next"
-                      placeholder={t("auth.namePlaceholder")}
-                      value={name}
-                      maxLength={100}
-                      aria-invalid={Boolean(errors.name) || undefined}
-                      aria-describedby={describedBy("name")}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (errors.name) setErrors((x) => ({ ...x, name: undefined }));
-                      }}
-                    />
-                  </Field>
-                </motion.div>
-              )}
-            </AnimatePresence>
+          <form onSubmit={onSubmit} noValidate>
+            {isSignup && (
+              <Field id="auth-name" label={t("auth.name")} error={errors.name}>
+                <input
+                  ref={refs.name}
+                  id="auth-name"
+                  className="cauth-input"
+                  type="text"
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  enterKeyHint="next"
+                  placeholder={t("auth.namePlaceholder")}
+                  value={name}
+                  maxLength={100}
+                  aria-invalid={Boolean(errors.name) || undefined}
+                  aria-describedby={describedBy("name")}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (errors.name) setErrors((x) => ({ ...x, name: undefined }));
+                  }}
+                />
+              </Field>
+            )}
 
             {useEmail ? (
               <Field
@@ -266,7 +194,7 @@ export default function AuthPage() {
                 label={t("auth.email")}
                 error={errors.email}
                 aside={
-                  <button type="button" className="auth-link" onClick={() => setUseEmail(false)}>
+                  <button type="button" className="cauth-inline-link" onClick={() => setUseEmail(false)}>
                     {t("auth.usePhone")}
                   </button>
                 }
@@ -274,7 +202,7 @@ export default function AuthPage() {
                 <input
                   ref={refs.email}
                   id="auth-email"
-                  className="auth-input"
+                  className="cauth-input"
                   type="email"
                   inputMode="email"
                   autoComplete="email"
@@ -296,7 +224,7 @@ export default function AuthPage() {
                 error={errors.phone}
                 aside={
                   !isSignup && (
-                    <button type="button" className="auth-link" onClick={() => setUseEmail(true)}>
+                    <button type="button" className="cauth-inline-link" onClick={() => setUseEmail(true)}>
                       {t("auth.useEmail")}
                     </button>
                   )
@@ -305,7 +233,7 @@ export default function AuthPage() {
                 <PhoneInput
                   ref={refs.phone}
                   id="auth-phone"
-                  className="auth-input auth-input--phone"
+                  className="cauth-input cauth-input--phone"
                   enterKeyHint="next"
                   value={phone}
                   invalid={Boolean(errors.phone)}
@@ -322,12 +250,11 @@ export default function AuthPage() {
               id="auth-password"
               label={isSignup ? t("auth.passwordNew") : t("auth.password")}
               error={errors.password}
-              hint={isSignup ? t("auth.passwordHint") : undefined}
               aside={
                 !isSignup && (
                   <button
                     type="button"
-                    className="auth-link"
+                    className="cauth-inline-link"
                     aria-expanded={showForgot}
                     onClick={() => setShowForgot((v) => !v)}
                   >
@@ -336,13 +263,14 @@ export default function AuthPage() {
                 )
               }
             >
-              <div className={cn("auth-input auth-input--password", errors.password && "is-invalid")}>
+              <div className={cn("cauth-password", errors.password && "is-invalid")}>
                 <input
                   ref={refs.password}
                   id="auth-password"
                   type={showPassword ? "text" : "password"}
                   autoComplete={isSignup ? "new-password" : "current-password"}
                   enterKeyHint="go"
+                  placeholder={isSignup ? t("auth.passwordHint") : ""}
                   value={password}
                   maxLength={128}
                   aria-invalid={Boolean(errors.password) || undefined}
@@ -354,70 +282,61 @@ export default function AuthPage() {
                 />
                 <button
                   type="button"
-                  className="auth-input__toggle"
+                  className="cauth-eye"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
                   aria-pressed={showPassword}
                 >
-                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                 </button>
               </div>
             </Field>
 
-            <AnimatePresence initial={false}>
-              {showForgot && !isSignup && (
-                <motion.div key="forgot" className="auth-collapse" {...fade}>
-                  <p className="auth-note">
-                    {t("auth.forgotText")}{" "}
-                    <a href={`tel:${SHOP_PHONE}`} className="auth-note__phone">
-                      <Phone size={14} aria-hidden="true" />
-                      {SHOP_PHONE_LABEL}
-                    </a>
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {showForgot && !isSignup && (
+              <p className="cauth-note">
+                {t("auth.forgotText")}{" "}
+                <a href={`tel:${SHOP_PHONE}`} className="cauth-note__phone">
+                  <Phone size={13} aria-hidden="true" />
+                  {SHOP_PHONE_LABEL}
+                </a>
+              </p>
+            )}
 
-            <div aria-live="polite">
-              {formError && (
-                <p className="auth-alert" role="alert">
-                  {formError.text}
-                  {formError.code === "PHONE_TAKEN" && (
-                    <button type="button" className="auth-alert__action" onClick={() => switchMode("login")}>
-                      {t("auth.submitLogin")}
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </button>
-                  )}
-                </p>
-              )}
-            </div>
+            {formError && (
+              <p className="cauth-alert" role="alert">
+                {formError.text}
+                {formError.code === "PHONE_TAKEN" && (
+                  <button type="button" className="cauth-alert__action" onClick={() => switchMode("login")}>
+                    {t("auth.submitLogin")}
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </button>
+                )}
+              </p>
+            )}
 
-            <button type="submit" className="auth-btn auth-btn--primary" disabled={submitting} aria-busy={submitting}>
-              {submitting ? <span className="auth-spinner" aria-hidden="true" /> : null}
-              <span className={cn(submitting && "auth-btn__label--hidden")}>
-                {isSignup ? t("auth.submitSignup") : t("auth.submitLogin")}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="auth-btn auth-btn--outline"
-              onClick={() => switchMode(isSignup ? "login" : "signup")}
-              disabled={submitting}
-            >
-              {isSignup ? t("auth.toLogin") : t("auth.toSignup")}
+            <button type="submit" className="cauth-submit" disabled={submitting} aria-busy={submitting}>
+              {submitting ? (
+                <span className="cauth-spinner" aria-hidden="true" />
+              ) : (
+                <>
+                  {isSignup ? <UserPlus size={16} aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
+                  {isSignup ? t("auth.submitSignup") : t("auth.submitLogin")}
+                </>
+              )}
             </button>
           </form>
 
-          <div className="auth-divider" role="separator">
-            <span>{t("auth.or")}</span>
+          <div className="cauth-switch">
+            <button type="button" onClick={() => switchMode(isSignup ? "login" : "signup")} disabled={submitting}>
+              {isSignup ? t("auth.toLogin") : t("auth.toSignup")}
+            </button>
           </div>
+        </div>
 
-          <button type="button" className="auth-btn auth-btn--dark" onClick={leave}>
-            {fromCheckout ? <ShoppingBag size={17} aria-hidden="true" /> : null}
-            {fromCheckout ? t("auth.guestCheckout") : t("auth.guestContinue")}
-          </button>
-        </motion.section>
-      </main>
+        <div className="cauth-back">
+          <Link to="/">← Back to website</Link>
+        </div>
+      </motion.div>
     </div>
   );
 }

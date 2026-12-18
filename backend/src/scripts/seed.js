@@ -11,9 +11,8 @@ dotenv.config({
   path: path.resolve(__dirname, "../../.env"),
 });
 
-import prisma, { connectDB, disconnectDB, withMongoId } from "../config/prisma.js";
+import prisma, { connectDB, disconnectDB } from "../config/prisma.js";
 import User from "../models/user_model.js";
-import Product from "../models/product.model.js";
 import Collection from "../models/collection.model.js";
 import News from "../models/news.model.js";
 import Discount from "../models/discount.model.js";

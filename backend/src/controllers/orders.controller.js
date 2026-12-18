@@ -1,6 +1,7 @@
 // backend/src/controllers/orders.controller.js
 import Order from "../models/order.model.js";
 import prisma, { isValidId, withMongoId } from "../config/prisma.js";
+import { updateOrderStatus as updateOrderStatusService } from "../services/order.service.js";
 
 async function populateOrderProducts(order) {
   if (!order || !Array.isArray(order.items)) return order;
@@ -100,6 +101,22 @@ export const getOrderById = async (req, res, next) => {
     res.json({
       success: true,
       data: order,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateOrderStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { orderStatus, paymentStatus } = req.body || {};
+    const updated = await updateOrderStatusService(id, { orderStatus, paymentStatus });
+    const populated = await populateOrderProducts(updated);
+
+    res.json({
+      success: true,
+      data: populated,
     });
   } catch (error) {
     next(error);

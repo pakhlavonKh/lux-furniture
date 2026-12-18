@@ -8,13 +8,21 @@ import Cart from "../models/cart.model.js";
 
 export const cartResolver = async (req, res, next) => {
   try {
-    const guestId = req.headers["x-guest-id"];
+    const rawGuestId = req.headers["x-guest-id"];
+    const guestId = typeof rawGuestId === "string" ? rawGuestId.trim() : "";
     const userId = req.user?._id;
 
     if (!userId && !guestId) {
       return res.status(400).json({
         success: false,
         message: "No user or guest identifier provided",
+      });
+    }
+
+    if (!userId && !/^[a-zA-Z0-9_-]{8,128}$/.test(guestId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid guest identifier",
       });
     }
 
