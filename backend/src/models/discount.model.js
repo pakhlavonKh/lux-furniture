@@ -1,6 +1,7 @@
 // backend/src/models/discount.model.js
 import prisma, { withMongoId } from "../config/prisma.js";
 import { activeDiscountFilter } from "../services/discount.service.js";
+import { endOfShopDay, startOfShopDay } from "../utils/dates.js";
 
 const Discount = {
   find: async (where = {}) => {
@@ -23,13 +24,14 @@ const Discount = {
   },
 
   /**
-   * Find the best discount for a given product.
-   * productIds is a JSON array column, so we use Prisma's `array_contains`.
+   * The best discount a product has on its own. Promo codes are left out: they apply only when
+   * the customer types the code. productIds is a JSON array column, hence `array_contains`.
    */
   findForProduct: async (productId, now = new Date()) => {
     const discounts = await prisma.discount.findMany({
       where: {
         ...activeDiscountFilter(now),
+        code: null,
         productIds: {
           array_contains: String(productId),
         },
@@ -50,8 +52,8 @@ const Discount = {
         productIds: data.productIds || [],
         image: data.image || null,
         isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
-        startDate: data.startDate ? new Date(data.startDate) : new Date(),
-        endDate: data.endDate ? new Date(data.endDate) : null,
+        startDate: startOfShopDay(data.startDate) || new Date(),
+        endDate: endOfShopDay(data.endDate),
         order: data.order !== undefined ? Number(data.order) : 0,
       },
     });
@@ -70,8 +72,8 @@ const Discount = {
     if (data.productIds !== undefined) updateData.productIds = Array.isArray(data.productIds) ? data.productIds : [];
     if (data.image !== undefined) updateData.image = data.image;
     if (data.isActive !== undefined) updateData.isActive = Boolean(data.isActive);
-    if (data.startDate !== undefined) updateData.startDate = data.startDate ? new Date(data.startDate) : null;
-    if (data.endDate !== undefined) updateData.endDate = data.endDate ? new Date(data.endDate) : null;
+    if (data.startDate !== undefined) updateData.startDate = startOfShopDay(data.startDate);
+    if (data.endDate !== undefined) updateData.endDate = endOfShopDay(data.endDate);
     if (data.order !== undefined) updateData.order = Number(data.order);
     const discount = await prisma.discount.update({
       where: { id },

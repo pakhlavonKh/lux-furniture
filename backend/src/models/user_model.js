@@ -20,6 +20,11 @@ export function stripPassword(user) {
   return safe;
 }
 
+/** False for a token issued before the password was last changed. `iat` has whole seconds. */
+export const isSessionCurrent = (user, issuedAt) =>
+  !user?.password_changed_at ||
+  Number(issuedAt) >= Math.floor(new Date(user.password_changed_at).getTime() / 1000);
+
 class UserDocument {
   constructor(data) {
     Object.assign(this, withMongoId(data));
@@ -128,6 +133,7 @@ const User = {
     const updateData = { ...data };
     if (updateData.password) {
       updateData.password = await hashPassword(updateData.password);
+      updateData.password_changed_at = new Date();
     }
     const user = await prisma.user.update({
       where: { id },

@@ -7,13 +7,13 @@ import {
   updateNews,
   deleteNews,
 } from "../controllers/news_controller.js";
-import { authenticate_token, authorize_admin } from "../middleware/auth.js";
+import { authenticate_token, authorize_admin, optional_auth } from "../middleware/auth.js";
 
 const router = express.Router();
 
 // Public routes
-router.get("/", getAllNews);
-router.get("/:id", getNewsById);
+router.get("/", optional_auth, getAllNews);
+router.get("/:id", optional_auth, getNewsById);
 
 // Protected routes (admin only)
 router.post("/", authenticate_token, authorize_admin, createNews);

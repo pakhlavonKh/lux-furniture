@@ -1,6 +1,9 @@
 // backend/src/models/news.model.js
 import prisma, { withMongoId } from "../config/prisma.js";
 
+/** Columns the admin panel may change. It sends the whole record back, `_id` and dates included. */
+const EDITABLE = ["title", "description", "content", "image", "isActive", "order", "publishedAt"];
+
 const News = {
   find: async (filter = {}) => {
     const where = {};
@@ -43,7 +46,9 @@ const News = {
     const existing = await prisma.news.findUnique({ where: { id } });
     if (!existing) return null;
 
-    const updateData = { ...data };
+    const updateData = Object.fromEntries(
+      Object.entries(data).filter(([key, value]) => EDITABLE.includes(key) && value !== undefined)
+    );
     if (updateData.publishedAt) {
       updateData.publishedAt = new Date(updateData.publishedAt);
     }

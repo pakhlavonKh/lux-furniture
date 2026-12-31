@@ -1,6 +1,12 @@
 // backend/src/models/collection.model.js
 import prisma, { withMongoId } from "../config/prisma.js";
 
+/** Columns the admin panel may change. It sends the whole record back, `_id` and dates included. */
+const EDITABLE = ["name", "displayName", "description", "image", "order", "isActive"];
+
+/** `name` is the key products refer to and a part of the page address: "Loft Line" → "loft-line". */
+export const collectionKey = (name) => String(name || "").trim().toLowerCase().replace(/\s+/g, "-");
+
 const Collection = {
   find: async (where = {}) => {
     const collections = await prisma.collection.findMany({
@@ -24,7 +30,7 @@ const Collection = {
   create: async (data) => {
     const collection = await prisma.collection.create({
       data: {
-        name: data.name?.toLowerCase().trim(),
+        name: collectionKey(data.name),
         displayName: data.displayName?.trim(),
         description: data.description?.trim() || null,
         image: data.image || null,
@@ -39,13 +45,29 @@ const Collection = {
     const existing = await prisma.collection.findUnique({ where: { id } });
     if (!existing) return null;
 
-    const updateData = { ...data };
-    if (updateData.name) {
-      updateData.name = updateData.name.toLowerCase().trim();
-    }
-    const collection = await prisma.collection.update({
-      where: { id },
-      data: updateData,
+    const updateData = Object.fromEntries(
+      Object.entries(data).filter(([key, value]) => EDITABLE.includes(key) && value !== undefined)
+    );
+    if (updateData.name) updateData.name = collectionKey(updateData.name);
+    else delete updateData.name;
+
+    const collection = await prisma.$transaction(async (tx) => {
+      if (updateData.name && updateData.name !== existing.name) {
+        // Products store the collection name: rename it there too, or they fall out of the series.
+        const members = await tx.product.findMany({
+          where: { collections: { array_contains: existing.name } },
+          select: { id: true, collections: true },
+        });
+        for (const product of members) {
+          await tx.product.update({
+            where: { id: product.id },
+            data: {
+              collections: product.collections.map((c) => (c === existing.name ? updateData.name : c)),
+            },
+          });
+        }
+      }
+      return tx.collection.update({ where: { id }, data: updateData });
     });
     return withMongoId(collection);
   },

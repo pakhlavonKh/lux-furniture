@@ -2,7 +2,7 @@
 
 import jwt from "jsonwebtoken";
 import { config } from "../config/config.js";
-import User, { stripPassword } from "../models/user_model.js";
+import User, { isSessionCurrent, stripPassword } from "../models/user_model.js";
 
 /* ===========================
    STRICT AUTH (REQUIRED)
@@ -43,6 +43,13 @@ export const authenticate_token = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: "User not found",
+      });
+    }
+
+    if (!isSessionCurrent(user, decoded.iat)) {
+      return res.status(401).json({
+        success: false,
+        message: "Password was changed, sign in again",
       });
     }
 
@@ -94,7 +101,7 @@ export const optional_auth = async (req, res, next) => {
 
     const user = stripPassword(await User.findById(userId));
 
-    if (user) {
+    if (user && isSessionCurrent(user, decoded.iat)) {
       req.user = user;
       req.user_id = user._id || user.id;
     }

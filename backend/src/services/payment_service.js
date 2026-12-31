@@ -2,6 +2,7 @@ import { isValidId } from "../config/prisma.js";
 import { Payment } from "../models/payment_model.js";
 import Order from "../models/order.model.js";
 import { HttpError } from "../middleware/error_handler.js";
+import { updateOrderStatus } from "./order.service.js";
 
 import payme_service from "../payments/templates/payme_service.js";
 import click_service from "../payments/templates/click_service.js";
@@ -39,6 +40,16 @@ const enabledMethods = () =>
       .map((m) => m.trim().toLowerCase())
       .filter(Boolean)
   );
+
+/** A paid new order is confirmed; one already in production or shipped keeps its status. */
+const markOrderPaid = async (order_id) => {
+  const order = await Order.findById(order_id);
+  if (!order) return;
+  await Order.findByIdAndUpdate(order_id, {
+    paymentStatus: "paid",
+    ...(order.orderStatus === "created" ? { orderStatus: "confirmed" } : {}),
+  });
+};
 
 class PaymentService {
   is_method_available(method) {
@@ -193,10 +204,7 @@ class PaymentService {
     ============================ */
 
     if (callback_result.status === PAYMENT_STATUS.COMPLETED) {
-      await Order.findByIdAndUpdate(payment.order, {
-        paymentStatus: "paid",
-        orderStatus: "confirmed",
-      });
+      await markOrderPaid(payment.order);
     }
 
     if (callback_result.status === PAYMENT_STATUS.FAILED) {
@@ -250,10 +258,7 @@ class PaymentService {
     );
 
     if (payment && status === PAYMENT_STATUS.COMPLETED) {
-      await Order.findByIdAndUpdate(payment.order, {
-        paymentStatus: "paid",
-        orderStatus: "confirmed",
-      });
+      await markOrderPaid(payment.order);
     }
 
     return status;
@@ -343,7 +348,8 @@ class PaymentService {
       status: PAYMENT_STATUS.REFUNDED,
     });
 
-    await Order.findByIdAndUpdate(payment.order_id, {
+    // Through the order service: cancelling returns the reserved stock.
+    await updateOrderStatus(payment.order_id, {
       paymentStatus: "refunded",
       orderStatus: "cancelled",
     });

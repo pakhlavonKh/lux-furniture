@@ -1,5 +1,6 @@
 // backend/src/services/telegram_service.js
 import axios from 'axios';
+import { describeOrderItem } from '../utils/order_item.js';
 
 const escapeHtml = (value) =>
   String(value ?? '')
@@ -14,8 +15,12 @@ const formatMoney = (value) => {
   return new Intl.NumberFormat('en-US').format(numericValue);
 };
 
+// Customers wait for these calls (checkout, request form): a silent Telegram must not hold them.
+const TELEGRAM_TIMEOUT_MS = 8000;
+
 class TelegramService {
   constructor() {
+    this.http = axios.create({ timeout: TELEGRAM_TIMEOUT_MS });
     this.bot_token = process.env.TELEGRAM_BOT_TOKEN;
     this.group_chat_id = process.env.TELEGRAM_GROUP_CHAT_ID;
     this.api_url = `https://api.telegram.org/bot${this.bot_token}`;
@@ -41,7 +46,7 @@ class TelegramService {
         return null;
       }
 
-      const response = await axios.post(`${this.api_url}/sendMessage`, {
+      const response = await this.http.post(`${this.api_url}/sendMessage`, {
         chat_id: options.chat_id || options.chatId || this.group_chat_id,
         text: message,
         parse_mode: options.parse_mode || 'HTML',
@@ -64,7 +69,7 @@ class TelegramService {
         return null;
       }
 
-      const response = await axios.post(`${this.api_url}/editMessageText`, {
+      const response = await this.http.post(`${this.api_url}/editMessageText`, {
         chat_id: chatId,
         message_id: messageId,
         text: message,
@@ -87,7 +92,7 @@ class TelegramService {
         return null;
       }
 
-      const response = await axios.post(
+      const response = await this.http.post(
         `${this.api_url}/answerCallbackQuery`,
         {
           callback_query_id: callbackQueryId,
@@ -111,7 +116,7 @@ class TelegramService {
         };
       }
 
-      const response = await axios.post(`${this.api_url}/setWebhook`, {
+      const response = await this.http.post(`${this.api_url}/setWebhook`, {
         url: webhookUrl,
         allowed_updates: options.allowed_updates || ['message', 'callback_query'],
         secret_token: options.secret_token,
@@ -140,7 +145,7 @@ class TelegramService {
         };
       }
 
-      const response = await axios.post(`${this.api_url}/deleteWebhook`, {
+      const response = await this.http.post(`${this.api_url}/deleteWebhook`, {
         drop_pending_updates: options.drop_pending_updates ?? false,
       });
 
@@ -267,7 +272,9 @@ class TelegramService {
             const price =
               p.totalItemPrice ?? p.price ?? p.priceSnapshot ?? 0;
 
-            return `  • <b>${name}</b> - ${quantity}x ${formatMoney(price)} ${escapeHtml(currency || 'UZS')}`;
+            const details = describeOrderItem(p);
+
+            return `  • <b>${name}</b> - ${quantity}x ${formatMoney(price)} ${escapeHtml(currency || 'UZS')}${details ? `\n    ${escapeHtml(details)}` : ''}`;
           })
           .join('\n')
       : '  • No items provided';
@@ -315,9 +322,8 @@ ${addressLines ? `<b>Delivery:</b>\n${addressLines}\n` : ''}
 <b>📧 New Contact Form Submission</b>
 
 <b>Name:</b> ${escapeHtml(name)}
-<b>Email:</b> ${escapeHtml(email)}
 <b>Phone:</b> ${phone ? escapeHtml(phone) : 'Not provided'}
-
+${email ? `<b>Email:</b> ${escapeHtml(email)}\n` : ''}
 <b>Subject:</b> ${escapeHtml(subject)}
 
 <b>Message:</b>
@@ -462,8 +468,8 @@ ${lines}
     const itemLines = items.length
       ? items
           .map((i) => {
-            const label = [i.nameSnapshot || 'Item', i.variantSnapshot?.size].filter(Boolean).join(' — ');
-            return `  • <b>${escapeHtml(label)}</b> × ${Number(i.quantity || 1)} (${formatMoney(i.totalItemPrice ?? i.priceSnapshot ?? 0)} ${escapeHtml(order.currency || 'UZS')})`;
+            const details = describeOrderItem(i);
+            return `  • <b>${escapeHtml(i.nameSnapshot || 'Item')}</b> × ${Number(i.quantity || 1)} (${formatMoney(i.totalItemPrice ?? i.priceSnapshot ?? 0)} ${escapeHtml(order.currency || 'UZS')})${details ? `\n    ${escapeHtml(details)}` : ''}`;
           })
           .join('\n')
       : '  • No items';
@@ -572,7 +578,7 @@ ${itemLines}
         };
       }
 
-      const response = await axios.get(`${this.api_url}/getMe`);
+      const response = await this.http.get(`${this.api_url}/getMe`);
 
       if (response.data.ok) {
         return {

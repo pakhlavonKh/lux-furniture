@@ -31,10 +31,47 @@ async function rememberContact(user, contact) {
   if (Object.keys(updates).length > 0) await User.findByIdAndUpdate(user.id, updates);
 }
 
+/** Prices the requested lines from the database: the quote and the order use the same numbers. */
+async function priceItems(rawItems, options) {
+  const items = normalizeRequestedItems(rawItems);
+  const products = await Product.find({ ids: items.map((i) => i.productId) });
+  const productsById = new Map(products.map((p) => [String(p.id || p._id), p]));
+  const discounts = await Discount.find(activeDiscountFilter());
+  return { items, priced: priceOrder(items, productsById, discounts, options) };
+}
+
+/**
+ * POST /api/checkout/quote
+ * body: { items, promoCode? } — the same lines as in POST /api/checkout.
+ *
+ * What the order will cost, before it is placed. The checkout page shows these numbers instead
+ * of adding discounts up on its own, so the promised total is always the charged one.
+ */
+export const quote = async (req, res, next) => {
+  try {
+    const { priced } = await priceItems(req.body?.items, { promoCode: req.body?.promoCode || null });
+    return res.status(200).json({
+      success: true,
+      data: {
+        subtotal: priced.subtotal,
+        assemblyTotal: priced.assemblyTotal,
+        discountAmount: priced.discountAmount,
+        vatAmount: priced.vatAmount,
+        grandTotal: priced.grandTotal,
+        priceToConfirm: priced.priceToConfirm,
+        promo: priced.promo,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 /**
  * POST /api/checkout
- * body: { items: [{ productId, variantSku, quantity }], contact: { name, phone, address? },
- *         paymentMethod, comment? }
+ * body: { items: [{ productId, variantSku, quantity, assemblySelected?, configuration? }],
+ *         contact: { name, phone, address? }, paymentMethod, comment?, promoCode?,
+ *         expectedTotal? — what the customer saw on the page }
  *
  * Works with and without an account ("buy in two clicks"): a guest gives a name and a phone,
  * a manager calls back to confirm. Signed-in customers get the form prefilled and the contact
@@ -69,20 +106,21 @@ export const checkout = async (req, res, next) => {
           productId: String(i.product),
           variantSku: i.variantSku,
           quantity: i.quantity,
+          assemblySelected: i.assemblySelected,
         }));
 
-    const items = normalizeRequestedItems(requested);
-
-    const products = await Product.find({
-      ids: items.map((i) => i.productId),
-    });
-    const productsById = new Map(products.map((p) => [String(p.id || p._id), p]));
-    const discounts = await Discount.find(activeDiscountFilter());
-
-    const priced = priceOrder(items, productsById, discounts, {
+    const { items, priced } = await priceItems(requested, {
       requireIkpu: isOnline,
       promoCode: body.promoCode || null,
     });
+    if (typeof body.expectedTotal === "number" && Math.abs(body.expectedTotal - priced.grandTotal) >= 1) {
+      // A price or a discount changed while the page was open: show the new total first.
+      throw new HttpError(409, "The total has changed", "TOTAL_CHANGED");
+    }
+    if (isOnline && priced.priceToConfirm) {
+      // Own dimensions or a special decor: the final price is not known yet, nothing to charge.
+      throw new HttpError(409, "The price of a custom item must be confirmed first", "PRICE_TO_CONFIRM");
+    }
 
     const lowStockThreshold = Number(process.env.LOW_STOCK_THRESHOLD || 3);
     const lowStockAlerts = [];
@@ -174,10 +212,7 @@ export const checkout = async (req, res, next) => {
           isGuest: !user,
           amount: order.grandTotal,
           currency: order.currency,
-          items: order.items.map((i) => ({
-            ...i,
-            nameSnapshot: [i.nameSnapshot, i.variantSnapshot?.size].filter(Boolean).join(" — "),
-          })),
+          items: order.items,
           paymentMethod: order.paymentMethod,
           deliveryAddress: order.deliveryAddress,
           orderStatus: order.orderStatus,

@@ -1,4 +1,5 @@
 // backend/src/controllers/users.controller.js
+import crypto from "crypto";
 import prisma, { isValidId, withMongoId } from "../config/prisma.js";
 import User, { stripPassword } from "../models/user_model.js";
 import { isEmailLike, normalizeUzPhone } from "../utils/phone.js";
@@ -135,6 +136,38 @@ export const getAllUsers = async (req, res, next) => {
   }
 };
 
+// No 0/O, 1/l/I: the manager dictates the password over the phone.
+const PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
+const temporaryPassword = () =>
+  Array.from({ length: 8 }, () => PASSWORD_ALPHABET[crypto.randomInt(PASSWORD_ALPHABET.length)]).join("");
+
+/**
+ * POST /api/users/:id/reset-password — admin only.
+ * The customer forgot the password and called the shop (the sign-in page tells them to). Sets a new
+ * one, returns it once for the manager to dictate, and signs the account out everywhere else.
+ */
+export const resetUserPassword = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const user = isValidId(id) ? await User.findById(id) : null;
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    if (user.is_admin && String(user.id) !== String(req.user?.id)) {
+      return res.status(403).json({
+        success: false,
+        message: "The password of another admin cannot be reset here",
+      });
+    }
+
+    const password = temporaryPassword();
+    await User.findByIdAndUpdate(id, { password });
+    return res.status(200).json({ success: true, data: { password } });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const updateUserRole = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -150,6 +183,10 @@ export const updateUserRole = async (req, res, next) => {
         success: false,
         message: "You cannot remove your own admin access",
       });
+    }
+
+    if (!(await User.findById(id))) {
+      return res.status(404).json({ success: false, message: "User not found" });
     }
 
     const nextIsAdmin = Boolean(is_admin);

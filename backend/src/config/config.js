@@ -1,5 +1,6 @@
 // backend/src/config/config.js
 import dotenv from "dotenv";
+import crypto from "crypto";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -21,9 +22,31 @@ const defaultDbUrl =
   process.env.DATABASE_URL ||
   "postgresql://postgres:postgres@localhost:5432/lux_furniture?schema=public";
 
-if (isProduction && !process.env.JWT_SECRET) {
+/**
+ * SHA-256 of the secrets that were once written in this public repository (docker-compose.yml and
+ * the development default below). Anyone can sign an admin token with them.
+ */
+const PUBLISHED_SECRETS = [
+  "a6b1d213393086e505196dc3929878fcca8ebf6ffa721ec39af6b533d61daae6",
+  "3828909e1310d6a9e1017270403e95229008971971a9edaf5da900c2f7ac35cd",
+];
+
+/** What is wrong with the token secret of a production server, or null. */
+export function jwtSecretProblem(secret) {
+  if (!secret) return "JWT_SECRET обязателен в production";
+  if (PUBLISHED_SECRETS.includes(crypto.createHash("sha256").update(secret).digest("hex"))) {
+    return "JWT_SECRET — пример из публичного репозитория, с ним любой может войти администратором";
+  }
+  return null;
+}
+
+if (isProduction) {
   // Без секрета нельзя ни выдать, ни проверить токен — падаем сразу, а не на первом логине.
-  throw new Error("JWT_SECRET обязателен в production");
+  const problem = jwtSecretProblem(process.env.JWT_SECRET);
+  if (problem) throw new Error(`${problem}. Свой секрет: openssl rand -hex 32`);
+  if (process.env.JWT_SECRET.length < 32) {
+    console.warn("JWT_SECRET короче 32 символов: его можно подобрать. Свой секрет: openssl rand -hex 32");
+  }
 }
 
 const list = (value) =>

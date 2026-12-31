@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildDeliveryAddress,
+  normalizeConfiguration,
   normalizeRequestedItems,
   priceOrder,
   vatShare,
@@ -145,7 +146,114 @@ test("buildDeliveryAddress uses the profile and appends the comment", () => {
     city: "Toshkent",
     address: "Yunusobod, 5-uy. call 1h before",
   });
-  assert.equal(buildDeliveryAddress({ name: "", phone: "1", address: "Chilonzor 9" }).city, "Toshkent");
+});
+
+test("buildDeliveryAddress never makes a city up", () => {
+  const split = (address) => {
+    const block = buildDeliveryAddress({ name: "Ali", phone: "1", address });
+    return [block.city, block.address];
+  };
+  // No comma, the city is still recognised.
+  assert.deepEqual(split("Самарканд Регистан 5"), ["Самарканд", "Регистан 5"]);
+  assert.deepEqual(split("г. Самарканд, ул. Регистан 5"), ["г. Самарканд", "ул. Регистан 5"]);
+  assert.deepEqual(split("Andijon"), ["Andijon", ""]);
+  // No city typed: it stays empty and nothing is lost.
+  assert.deepEqual(split("Chilonzor 9"), ["", "Chilonzor 9"]);
+  assert.deepEqual(split("Amir Temur 5, kv 3"), ["", "Amir Temur 5, kv 3"]);
+  assert.deepEqual(split("Ташкентская 5"), ["", "Ташкентская 5"]);
+  assert.deepEqual(split(""), ["", ""]);
+});
+
+const white = { color: "Белый платинум (W980)", selection: { colorMode: "single", primary: "white-platinum" } };
+const wenge = { color: "Венге Магия (H1137)", selection: { colorMode: "single", primary: "wenge-magic" } };
+const line = (configuration, quantity = 1, extra = {}) => ({
+  productId: ID_A,
+  variantSku: "SKU-1",
+  quantity,
+  configuration,
+  ...extra,
+});
+
+test("the same desk in two colours stays two lines, the same colour is merged", () => {
+  const items = normalizeRequestedItems([line(white), line(wenge, 2), line(white, 3)]);
+  assert.deepEqual(
+    items.map((i) => [i.configuration.color, i.quantity]),
+    [
+      [white.color, 4],
+      [wenge.color, 2],
+    ]
+  );
+  // Assembly is ordered for one line only, so it must not spread to the other.
+  const assembly = normalizeRequestedItems([line(white), line(white, 1, { assemblySelected: true })]);
+  assert.deepEqual(assembly.map((i) => i.assemblySelected), [false, true]);
+});
+
+test("the chosen colour, own size and comment reach the order", () => {
+  const [item] = normalizeRequestedItems([
+    line({
+      color: `  ${white.color} `,
+      customSize: "2400 × 1200 × 760 мм",
+      note: "вырез под кабель",
+      selection: { ...white.selection, width: "2400", unknown: "x" },
+      price: 1,
+    }),
+  ]);
+  const { orderItems, priceToConfirm } = priceOrder([item], byId(product()), []);
+  assert.deepEqual(orderItems[0].configuration, {
+    color: white.color,
+    customSize: "2400 × 1200 × 760 мм",
+    note: "вырез под кабель",
+    selection: { colorMode: "single", primary: "white-platinum", width: "2400" },
+    priceToConfirm: true,
+  });
+  assert.equal(priceToConfirm, true);
+  assert.equal(priceOrder(normalizeRequestedItems([line(white)]), byId(product()), []).priceToConfirm, false);
+  for (const nothing of [undefined, null, {}, "x", [], { color: "  " }]) {
+    assert.equal(normalizeConfiguration(nothing), null);
+  }
+});
+
+test("stock is counted per variant, not per line", () => {
+  const inStock = product({
+    availability: "in_stock",
+    variants: [{ sku: "SKU-1", price: 1_000_000, stock: 3, isActive: true }],
+  });
+  const items = normalizeRequestedItems([line(white, 2), line(wenge, 2)]);
+  assert.throws(() => priceOrder(items, byId(inStock), []), { code: "OUT_OF_STOCK" });
+
+  const fits = priceOrder(normalizeRequestedItems([line(white, 2), line(wenge)]), byId(inStock), []);
+  assert.deepEqual(fits.stockReservations, [{ productId: ID_A, sku: "SKU-1", quantity: 3 }]);
+});
+
+test("a promo code does not add up with the product discount: the larger one wins", () => {
+  const own = { productIds: [ID_A], percentage: 15 };
+  const items = [{ productId: ID_A, variantSku: "SKU-1", quantity: 1 }];
+  const price = (promo) =>
+    priceOrder(items, byId(product()), [own, { code: "OFFICE", percentage: promo, productIds: [] }], {
+      promoCode: "office",
+    });
+
+  const smaller = price(10);
+  assert.equal(smaller.grandTotal, 850_000);
+  assert.deepEqual(smaller.promo, { code: "OFFICE", percentage: 10, applied: false });
+
+  const larger = price(20);
+  assert.equal(larger.grandTotal, 800_000);
+  assert.equal(larger.promo.applied, true);
+  assert.deepEqual(larger.orderItems[0].discountSnapshot, { percentage: 20, code: "OFFICE" });
+});
+
+test("VAT follows the rate of each product", () => {
+  const zeroRated = { ...product(), _id: ID_B, vatPercent: 0 };
+  const result = priceOrder(
+    [
+      { productId: ID_A, variantSku: "SKU-1", quantity: 1 },
+      { productId: ID_B, variantSku: "SKU-1", quantity: 1 },
+    ],
+    byId(product({ vatPercent: 12 }), zeroRated),
+    []
+  );
+  assert.equal(result.vatAmount, vatShare(1_000_000, 12));
 });
 
 test("vatShare extracts the 12% VAT included in the price", () => {

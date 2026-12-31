@@ -4,11 +4,11 @@ import {
   getTelegramStatus,
   testTelegramConnection,
   sendTestMessage,
-  submitContactForm,
   handleTelegramWebhook,
   setupTelegramWebhook,
   removeTelegramWebhook,
 } from "../controllers/telegram_controller.js";
+import { createLead } from "../controllers/leads.controller.js";
 
 import {
   authenticate_token,
@@ -19,7 +19,8 @@ const router = express.Router();
 
 router.post("/webhook", handleTelegramWebhook);
 
-router.post("/contact", submitContactForm);
+// Former address of the request form; pages cached in browsers still use it.
+router.post("/contact", createLead);
 
 router.post(
   "/webhook/setup",

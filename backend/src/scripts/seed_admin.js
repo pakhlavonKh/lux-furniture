@@ -1,4 +1,5 @@
-// backend/src/scripts/seed_admin.js
+// backend/src/scripts/seed_admin.js — npm run seed:admin
+// Creates an administrator, or sets a new password for an existing one.
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
@@ -66,10 +67,19 @@ const seedAdmin = async () => {
       }
     }
 
+    // Sign-in looks e-mails up in lower case.
+    email = email.trim().toLowerCase();
     const existingAdmin = await User.findOne({ email });
 
     if (existingAdmin) {
+      if (!existingAdmin.is_admin) {
+        throw new Error(`${email} is a customer account; admin rights are given in the admin panel`);
+      }
       console.log(`\n⚠️  Admin account already exists: ${email}`);
+      if (process.stdin.isTTY && (await getUserInput("Set this password for it? (yes/no): ")) === "yes") {
+        await User.findByIdAndUpdate(existingAdmin.id, { password });
+        console.log("✅ Password changed. All devices have to sign in again.");
+      }
       rl.close();
       await disconnectDB();
       return;

@@ -2,6 +2,9 @@
 import Discount from "../models/discount.model.js";
 import { activeDiscountFilter, findPromoDiscount } from "../services/discount.service.js";
 
+const isAdmin = (req) => Boolean(req.user?.is_admin);
+const hasCode = (discount) => Boolean(String(discount?.code || "").trim());
+
 const normalizePromoCode = (code) => {
   const trimmed = typeof code === "string" ? code.trim().toUpperCase() : "";
   return trimmed || null;
@@ -14,14 +17,11 @@ export const getAllDiscounts = async (req, res) => {
   try {
     // "active" means "applies right now" (flag + date window), the same rule checkout uses,
     // so the storefront never shows a discount that the order will not get.
-    const activeOnly = req.query.active === "true";
-    const filter = activeOnly ? activeDiscountFilter() : {};
-    let discounts = await Discount.find(filter);
-
-    // Public storefront queries should not auto-display code-gated promo discounts.
-    if (activeOnly && req.query.includeCodes !== "true") {
-      discounts = discounts.filter((d) => !d.code || !String(d.code).trim());
-    }
+    // Drafts, finished campaigns and promo codes are for the admin panel only, whatever
+    // the query says: a public list of codes is a public list of free discounts.
+    const activeOnly = !isAdmin(req) || req.query.active === "true";
+    let discounts = await Discount.find(activeOnly ? activeDiscountFilter() : {});
+    if (activeOnly) discounts = discounts.filter((d) => !hasCode(d));
 
     res.status(200).json({
       success: true,
@@ -43,7 +43,8 @@ export const getAllDiscounts = async (req, res) => {
 export const getDiscountById = async (req, res) => {
   try {
     const { id } = req.params;
-    const discount = await Discount.findById(id);
+    let discount = await Discount.findById(id);
+    if (!isAdmin(req) && (!discount?.isActive || hasCode(discount))) discount = null;
 
     if (!discount) {
       return res.status(404).json({

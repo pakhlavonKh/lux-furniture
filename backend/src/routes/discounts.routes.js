@@ -9,15 +9,15 @@ import {
   updateDiscount,
   deleteDiscount,
 } from "../controllers/discount_controller.js";
-import { authenticate_token, authorize_admin } from "../middleware/auth.js";
+import { authenticate_token, authorize_admin, optional_auth } from "../middleware/auth.js";
 
 const router = express.Router();
 
-// Public routes
-router.get("/", getAllDiscounts);
+// Public routes (admins additionally see promo codes, drafts and finished campaigns)
+router.get("/", optional_auth, getAllDiscounts);
 router.post("/validate", validatePromoCode);
 router.get("/product/:productId", getDiscountForProduct);
-router.get("/:id", getDiscountById);
+router.get("/:id", optional_auth, getDiscountById);
 
 // Protected routes (admin only)
 router.post("/", authenticate_token, authorize_admin, createDiscount);

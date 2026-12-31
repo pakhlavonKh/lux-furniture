@@ -40,6 +40,7 @@ import newsRoutes from "./routes/news.routes.js";
 import discountsRoutes from "./routes/discounts.routes.js";
 import collectionRoutes from "./routes/collection.routes.js";
 import productsRoutes from "./routes/products.routes.js";
+import leadsRoutes from "./routes/leads.routes.js";
 
 import { error_handler } from "./middleware/error_handler.js";
 import { config } from "./config/config.js";
@@ -129,13 +130,23 @@ app.use(
 // Mobile carriers in Uzbekistan put many subscribers behind one public IP (CGNAT),
 // so read limits must be generous; writes and auth are limited much harder.
 const isProd = NODE_ENV === "production";
+// JSON like every other answer: the site takes anything else for "the server is not there".
+const tooManyRequests = {
+  success: false,
+  message: "Too many requests, try again later",
+  code: "TOO_MANY_REQUESTS",
+};
+
+/** Asking for the total changes nothing: it is a read, only its cart does not fit into an address. */
+const isRead = (req) => req.method === "GET" || req.originalUrl.startsWith("/api/checkout/quote");
 
 const readLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: isProd ? 3000 : 100000,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.method !== "GET",
+  skip: (req) => !isRead(req),
+  message: tooManyRequests,
 });
 
 const writeLimiter = rateLimit({
@@ -145,10 +156,11 @@ const writeLimiter = rateLimit({
   legacyHeaders: false,
   // Payment providers and Telegram must never be throttled.
   skip: (req) =>
-    req.method === "GET" ||
+    isRead(req) ||
     req.method === "OPTIONS" ||
     req.originalUrl.startsWith("/api/telegram/webhook") ||
     /^\/api\/payments\/(payme|click|uzum)\//.test(req.originalUrl),
+  message: tooManyRequests,
 });
 
 // Only failed attempts count, so a shared IP does not lock out honest users.
@@ -166,7 +178,8 @@ const contactLimiter = rateLimit({
   max: isProd ? 10 : 100000,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: "Too many messages, try again later" },
+  skip: (req) => req.method !== "POST",
+  message: { success: false, message: "Too many messages, try again later", code: "TOO_MANY_MESSAGES" },
 });
 
 // Orders without an account are not tied to anyone, so they are limited per IP
@@ -176,14 +189,16 @@ const guestCheckoutLimiter = rateLimit({
   max: isProd ? 15 : 100000,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.method !== "POST" || Boolean(req.headers.authorization),
+  // Asking for the total (/quote) places nothing, so it does not use up the order limit.
+  skip: (req) =>
+    req.method !== "POST" || req.path === "/quote" || Boolean(req.headers.authorization),
   message: { success: false, message: "Too many orders, try again later", code: "TOO_MANY_ORDERS" },
 });
 
 app.use("/api", readLimiter, writeLimiter);
 app.use(["/api/auth/login", "/api/auth/register"], authLimiter);
 app.use("/api/checkout", guestCheckoutLimiter);
-app.use("/api/telegram/contact", contactLimiter);
+app.use(["/api/leads", "/api/telegram/contact"], contactLimiter);
 
 /* ==============================
    CORE MIDDLEWARE
@@ -263,6 +278,7 @@ app.use("/api/news", newsRoutes);
 app.use("/api/discounts", discountsRoutes);
 app.use("/api/collections", collectionRoutes);
 app.use("/api/products", productsRoutes);
+app.use("/api/leads", leadsRoutes);
 
 /* ==============================
    HEALTH CHECK

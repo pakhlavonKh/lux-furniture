@@ -1,5 +1,5 @@
 // backend/src/controllers/collection.controller.js
-import Collection from "../models/collection.model.js";
+import Collection, { collectionKey } from "../models/collection.model.js";
 
 /* ===========================
    GET ALL COLLECTIONS
@@ -66,7 +66,7 @@ export const createCollection = async (req, res) => {
       });
     }
 
-    const existing = await Collection.findOne({ name: name.toLowerCase() });
+    const existing = await Collection.findOne({ name: collectionKey(name) });
     if (existing) {
       return res.status(409).json({
         success: false,
@@ -75,7 +75,7 @@ export const createCollection = async (req, res) => {
     }
 
     const collection = await Collection.create({
-      name: name.toLowerCase(),
+      name,
       displayName,
       description,
       image,
@@ -115,7 +115,7 @@ export const updateCollection = async (req, res) => {
     // If name is being changed, check uniqueness
     if (updates.name) {
       const existing = await Collection.findOne({
-        name: updates.name.toLowerCase(),
+        name: collectionKey(updates.name),
         NOT: { id: id },
       });
       if (existing) {
@@ -124,7 +124,6 @@ export const updateCollection = async (req, res) => {
           message: "A collection with this name already exists",
         });
       }
-      updates.name = updates.name.toLowerCase();
     }
 
     const collection = await Collection.findByIdAndUpdate(id, updates);

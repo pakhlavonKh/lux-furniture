@@ -6,8 +6,9 @@ import News from "../models/news.model.js";
 =========================== */
 export const getAllNews = async (req, res) => {
   try {
-    const activeOnly = req.query.active === "true";
-    
+    // Unpublished news is visible in the admin panel only.
+    const activeOnly = !req.user?.is_admin || req.query.active === "true";
+
     const filter = activeOnly ? { isActive: true } : {};
     const news = await News.find(filter);
 
@@ -32,7 +33,7 @@ export const getNewsById = async (req, res) => {
     const { id } = req.params;
     const news = await News.findById(id);
 
-    if (!news) {
+    if (!news || (!news.isActive && !req.user?.is_admin)) {
       return res.status(404).json({
         success: false,
         message: "News not found",

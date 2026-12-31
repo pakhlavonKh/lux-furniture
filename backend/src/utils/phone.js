@@ -25,6 +25,18 @@ export function normalizeUzPhone(value) {
 }
 
 /**
+ * A number the shop can call back: an Uzbek one in any spelling, or a foreign one typed with "+"
+ * (corporate customers write from abroad). Returns E.164 or null.
+ */
+export function normalizeContactPhone(value) {
+  const uz = normalizeUzPhone(value);
+  if (uz) return uz;
+  const digits = phoneDigits(value);
+  const isForeign = /^\s*\+/.test(String(value ?? "")) && !digits.startsWith(UZ_COUNTRY);
+  return isForeign && /^[1-9]\d{9,14}$/.test(digits) ? `+${digits}` : null;
+}
+
+/**
  * Forms a stored phone may have been saved in before normalisation existed:
  * with and without the country code. Used to find legacy profiles by phone.
  */
