@@ -9,10 +9,12 @@ services:
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-lux_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lux_secure_password_2026}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env, see .env.docker.example}
       POSTGRES_DB: ${POSTGRES_DB:-lux_furniture}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Only from this server: Docker opens published ports past the firewall. To connect from your
+      # own computer use a tunnel: ssh -L 5432:localhost:5432 user@server
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
     networks:
@@ -38,28 +40,39 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5001
-      DATABASE_URL: postgresql://${POSTGRES_USER:-lux_user}:${POSTGRES_PASSWORD:-lux_secure_password_2026}@postgres:5432/${POSTGRES_DB:-lux_furniture}?schema=public
-      JWT_SECRET: ${JWT_SECRET:-lux-furniture-jwt-secret-key-change-in-production}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lux_user}:${POSTGRES_PASSWORD:?set it in .env}@postgres:5432/${POSTGRES_DB:-lux_furniture}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?set it in .env, see .env.docker.example}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       ADMIN_REGISTRATION_KEY: ${ADMIN_REGISTRATION_KEY:-}
       API_URL: ${API_URL:-http://localhost:5001}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
-      FRONTEND_URL_PROD: ${FRONTEND_URL_PROD:-https://lux-furniture.com}
+      FRONTEND_URL_PROD: ${FRONTEND_URL_PROD:-https://manaku.uz}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_GROUP_CHAT_ID: ${TELEGRAM_GROUP_CHAT_ID:-}
       TELEGRAM_ADMIN_CHAT_IDS: ${TELEGRAM_ADMIN_CHAT_IDS:-}
       TELEGRAM_WEBHOOK_URL: ${TELEGRAM_WEBHOOK_URL:-}
       TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      PAYMENTS_ENABLED: ${PAYMENTS_ENABLED:-}
       PAYME_MERCHANT_ID: ${PAYME_MERCHANT_ID:-}
       PAYME_SECRET_KEY: ${PAYME_SECRET_KEY:-}
       CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
       CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
       UZUM_MERCHANT_ID: ${UZUM_MERCHANT_ID:-}
       UZUM_SECRET_KEY: ${UZUM_SECRET_KEY:-}
+      UZUM_API_KEY: ${UZUM_API_KEY:-}
+      LOW_STOCK_THRESHOLD: ${LOW_STOCK_THRESHOLD:-3}
+      # The first administrator, created by "npm run seed".
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
     ports:
       - "5001:5001"
     volumes:
       - uploads_data:/app/uploads
+      # The catalogue that "npm run seed" loads into the database.
+      - ./src:/src:ro
+      - ./AMBIGUITIES.md:/AMBIGUITIES.md:ro
     networks:
       - lux_network
 
@@ -70,6 +83,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        VITE_SITE_URL: ${VITE_SITE_URL:-https://manaku.uz}
     container_name: lux_frontend
     restart: always
     depends_on:

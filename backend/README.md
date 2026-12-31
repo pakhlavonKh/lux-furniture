@@ -1,6 +1,6 @@
 # Manaku API
 
-Node.js 20+, Express, MongoDB (Mongoose). Настройки — `backend/.env`, пример в `.env.example`.
+Node.js 20+, Express, PostgreSQL (Prisma, схема — `prisma/schema.prisma`). Настройки — `backend/.env`, пример в `.env.example`.
 Общая инструкция по запуску и деплою — в корневом `README.md`.
 
 ## Скрипты
@@ -9,11 +9,13 @@ Node.js 20+, Express, MongoDB (Mongoose). Настройки — `backend/.env`,
 |---|---|
 | `npm start` / `npm run dev` | запуск API (порт `PORT`, по умолчанию 5001) |
 | `npm test` | юнит-тесты (`node --test`) |
+| `npx prisma db push` | привести таблицы базы к `prisma/schema.prisma` |
+| `npm run seed` | каталог + первый администратор; ничего не удаляет и не перезаписывает |
 | `npm run seed:products` | загрузить каталог из `src/data/catalogData.ts`; повторный запуск не трогает правки из админки |
 | `npm run seed:products:sync` | то же + обновить названия/категории/варианты существующих товаров |
 | `npm run seed:products:test` | сид в тестовую базу (`backend/.env.test`) |
 | `npm run validate:seeds` | проверить каталог (SKU, slug, подкатегории) без записи в базу |
-| `npm run seed:admin` | создать администратора (интерактивно) |
+| `npm run seed:admin` | создать администратора или задать ему новый пароль (интерактивно) |
 | `npm run copy-assets` | скопировать картинки из `src/assets` в `backend/uploads` |
 
 ## Основные эндпоинты
@@ -27,12 +29,15 @@ Node.js 20+, Express, MongoDB (Mongoose). Настройки — `backend/.env`,
 | `GET /api/news?active=true` | все | новости |
 | `POST /api/auth/register`, `/api/auth/login` | все | регистрация/вход (JWT) |
 | `GET/PUT /api/users/me` | пользователь | профиль: имя, телефон, адрес |
-| `POST /api/checkout` | пользователь | оформить заказ: `{ items: [{ productId, variantSku, quantity }], paymentMethod: "manual", comment }` |
+| `POST /api/users/:id/reset-password` | админ | новый пароль покупателю; показывается один раз |
+| `POST /api/checkout/quote` | все | итог без оформления: `{ items, promoCode }` → сумма, скидка, НДС, действует ли промокод |
+| `POST /api/checkout` | пользователь | оформить заказ: `{ items: [{ productId, variantSku, quantity, configuration, assemblySelected }], contact, promoCode, expectedTotal }` |
 | `GET /api/orders/my`, `/api/orders/:id` | пользователь | свои заказы |
 | `GET /api/orders` | админ | все заказы |
 | `GET /api/payments/methods` | все | включённые онлайн-оплаты (сейчас пусто) |
 | `POST /api/upload` | админ | загрузка фото (JPEG/PNG/WebP/GIF/AVIF, до 10 МБ) |
-| `POST /api/telegram/contact` | все | форма контактов → Telegram |
+| `POST /api/leads` | все | заявка с сайта → база и Telegram |
+| `GET /api/leads`, `PATCH /api/leads/:id` | админ | список заявок, статус заявки |
 | `POST /api/telegram/webhook` | Telegram | команды бота; только админские чаты + секрет |
 
 ## Правила, на которые опирается код

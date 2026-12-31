@@ -32,15 +32,16 @@ Copy the example docker environment file:
 ```bash
 cp .env.docker.example .env
 ```
-Open `.env` and set your secure passwords:
+Open `.env` and fill it in:
 ```bash
 nano .env
 ```
-Key settings to customize:
-- `POSTGRES_PASSWORD`: Choose a strong database password.
-- `JWT_SECRET`: Random 32+ character string.
-- `ADMIN_REGISTRATION_KEY`: Your secret key to create admin accounts.
-- `API_URL` & `FRONTEND_URL`: Your VPS IP or domain name.
+Two values are required, the containers do not start without them. Generate each with `openssl rand -hex 32`:
+- `POSTGRES_PASSWORD`: the database password.
+- `JWT_SECRET`: signs the sessions of customers and administrators.
+
+Then set `VITE_SITE_URL`, `FRONTEND_URL` and `API_URL` to the address of your site, and the Telegram settings.
+Every setting is explained in the file itself.
 
 ### Step 3: Start the Full Stack
 ```bash
@@ -56,16 +57,16 @@ Docker will automatically:
 
 ## 🌱 Seeding Initial Data
 
-Run the turnkey master seed script inside the running backend container:
+Run the seed script inside the running backend container:
 ```bash
 docker compose exec backend npm run seed
 ```
-This will automatically populate:
-- Default Admin User: `admin@lux-furniture.com` (password: `admin123456`)
-- Living Room, Bedroom, Dining, Office, and Premium Collections
-- Luxury Sample Products with variants & images
-- Initial Spring Discounts
-- News articles
+It adds what is missing and never deletes or overwrites anything, so it is safe to run again:
+- the furniture catalogue (products and series from `src/data` and `src/locales`);
+- the first administrator, if there is none: `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`. Without
+  `ADMIN_PASSWORD` a random password is made up and shown **once**, write it down.
+
+There is no default password.
 
 ---
 
@@ -98,11 +99,19 @@ docker compose down
 git pull origin main
 docker compose up --build -d
 ```
+The database schema is updated by itself when the backend starts. Make a backup first (see below).
 
-### Create Custom Admin User
+`.env` is no longer a part of the repository. If `git pull` complains about local changes in it, move the
+file aside for the first update:
+```bash
+mv .env .env.server && git checkout -- .env && git pull origin main && mv .env.server .env
+```
+
+### Create an Administrator or Change the Password
 ```bash
 docker compose exec backend npm run seed:admin
 ```
+Enter the e-mail of an existing administrator to give the account a new password.
 
 ### Database Backup & Restore
 ```bash
@@ -112,6 +121,29 @@ docker compose exec -t postgres pg_dump -U lux_user lux_furniture > backup_$(dat
 # Restore database
 cat backup_2026-09-08.sql | docker compose exec -T postgres psql -U lux_user -d lux_furniture
 ```
+
+---
+
+## 🔑 Changing the Secrets
+
+Earlier versions of this repository contained example values of `JWT_SECRET`, the database password and the
+administrator's password. They are public: with them anyone can sign in as an administrator. If your server was
+started with them, replace all three.
+
+1. Put new values of `JWT_SECRET` and `POSTGRES_PASSWORD` into `.env` (`openssl rand -hex 32` for each).
+   With a new `JWT_SECRET` everybody has to sign in again.
+2. Give the same new password to the existing database, it keeps the old one otherwise:
+   ```bash
+   docker compose exec postgres psql -U lux_user -d lux_furniture -c "ALTER USER lux_user PASSWORD 'NEW_PASSWORD'"
+   ```
+3. Restart with the new settings:
+   ```bash
+   docker compose up --build -d
+   ```
+4. Change the administrator's password with `npm run seed:admin` (above).
+
+The database port is open only on the server itself. To look into the database from your own computer use a
+tunnel: `ssh -L 5432:localhost:5432 user@server`.
 
 ---
 

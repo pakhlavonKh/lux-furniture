@@ -1,0 +1,6 @@
+# The image installs its own modules; settings come from docker-compose.
+.env
+.env.*
+node_modules
+tests
+*.log

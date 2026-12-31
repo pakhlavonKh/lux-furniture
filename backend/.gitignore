@@ -50,5 +50,4 @@ logs/
 *.cert
 
 # Docker
-.dockerignore
 docker-compose.override.yml

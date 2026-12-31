@@ -8,6 +8,11 @@ RUN npm ci
 
 COPY . .
 
+# Public address of the site: canonical links, sitemap.xml, link previews.
+ARG VITE_SITE_URL=https://manaku.uz
+# The API is proxied by nginx on the same domain (nginx.conf), so its address stays empty.
+ENV VITE_SITE_URL=$VITE_SITE_URL VITE_API_URL=
+
 # Build Vite React SPA
 RUN npm run build
 

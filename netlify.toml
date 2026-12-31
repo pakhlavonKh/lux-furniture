@@ -4,7 +4,7 @@
 
 # Option: serve the API through the site's own domain (no CORS, no VITE_API_URL).
 # Replace the host with your backend and leave VITE_API_URL empty in Netlify.
-# Must stay ABOVE the SPA fallback below.
+# Must stay ABOVE the rules below.
 # [[redirects]]
 #   from = "/api/*"
 #   to = "https://api.example.uz/api/:splat"
@@ -17,11 +17,33 @@
 #   status = 200
 #   force = true
 
-# SPA fallback: every unknown path renders the React app.
+# Every page is a file written at build time (scripts/prerender.mjs): /about -> about.html.
+# What was added in the admin panel after the build, and orders, are opened by the app itself:
+[[redirects]]
+  from = "/product/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/series/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/collections/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile/*"
+  to = "/index.html"
+  status = 200
+
+# Anything else does not exist: the app's "not found" page with the status 404.
 [[redirects]]
   from = "/*"
   to = "/index.html"
-  status = 200
+  status = 404
 
 # Hashed build files never change: cache them for a year.
 [[headers]]

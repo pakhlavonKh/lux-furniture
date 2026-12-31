@@ -1,0 +1,12 @@
+# Not needed to build the site, or secret.
+.git
+.kombai
+.vscode
+.idea
+.env
+.env.*
+node_modules
+dist
+backend
+*.log
+*.md
