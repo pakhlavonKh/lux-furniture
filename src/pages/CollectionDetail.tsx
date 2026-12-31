@@ -4,34 +4,28 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronDown, Grid, List, Phone } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
-import { SEO } from "@/components/SEO";
+import { NoIndex, SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useDiscounts, useProducts } from "@/hooks/useCatalog";
+import { useSeries } from "@/hooks/useSeries";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { CatalogEmpty, CatalogError, ProductGridSkeleton } from "@/components/catalog/CatalogStates";
 import { OrderRequestModal } from "@/components/common/OrderRequestModal";
-import {
-  PRODUCT_TYPE_GROUPS,
-  getAssortmentConfig,
-  getProductTypeForSubcategory,
-  getSeriesProfile,
-} from "@/data/catalogueConfig";
+import { getAssortmentConfig, getSeriesProfile } from "@/data/catalogueConfig";
+import { furnitureTypes, typeById, typeOfSubcategory } from "@/data/furnitureTypes";
 import {
   applyDiscount,
   availabilityLabelKey,
-  collectionCover,
-  collectionGallery,
-  collections,
   discountFor,
-  getCollectionMeta,
   localized,
   priceRange,
   productArticleSku,
   productName,
 } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
-import { SHOP_PHONE, SHOP_PHONE_LABEL, SITE_URL } from "@/lib/site";
+import { seriesSeo } from "@/lib/seo";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "@/components/catalog/catalog.css";
 import "./collections-page.css";
@@ -84,29 +78,44 @@ const CollectionDetail = () => {
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [quoteOpen, setQuoteOpen] = useState(false);
 
-  const collection = getCollectionMeta(slug);
+  const { seriesBySlug, isLoading: seriesLoading } = useSeries();
+  const collection = seriesBySlug(slug);
   const products = useMemo(
     () => (data?.products ?? []).filter((p) => collection && (p.collections || []).includes(collection.id)),
     [data, collection]
   );
 
   const productTypesInSeries = useMemo(() => {
-    return PRODUCT_TYPE_GROUPS.map((pt) => {
-      const matched = products.filter((p) => pt.subcategoryIds.includes(p.subcategory || ""));
-      return { ...pt, count: matched.length };
-    }).filter((pt) => pt.count > 0);
-  }, [products]);
+    return furnitureTypes
+      .map((type) => ({
+        id: type.id,
+        name: t(`furnitureTypes.${type.id}`),
+        count: products.filter((p) => type.subcategories.includes(p.subcategory || "")).length,
+      }))
+      .filter((type) => type.count > 0);
+  }, [products, t]);
 
   const filteredProducts = useMemo(() => {
     if (!selectedType) return products;
-    const typeCfg = PRODUCT_TYPE_GROUPS.find((pt) => pt.id === selectedType);
-    if (!typeCfg) return products;
-    return products.filter((p) => typeCfg.subcategoryIds.includes(p.subcategory || ""));
+    const type = typeById(selectedType);
+    if (!type) return products;
+    return products.filter((p) => type.subcategories.includes(p.subcategory || ""));
   }, [products, selectedType]);
+
+  if (!collection && seriesLoading) {
+    return (
+      <Layout>
+        <section className="collections-page mk-container">
+          <ProductGridSkeleton />
+        </section>
+      </Layout>
+    );
+  }
 
   if (!collection) {
     return (
       <Layout>
+        <NoIndex />
         <section className="collections-page mk-container">
           <div className="cstate">
             <h1 className="collections-page__title">{t("collections.notFound")}</h1>
@@ -119,30 +128,20 @@ const CollectionDetail = () => {
     );
   }
 
-  const name = t(collection.nameKey);
+  const name = collection.name;
   const profile = getSeriesProfile(collection.slug);
   const assortment = profile ? getAssortmentConfig(profile.assortmentId) : undefined;
-  const rawDescription = t(collection.descriptionKey);
-  const intro =
-    rawDescription && rawDescription !== collection.descriptionKey
-      ? rawDescription
-      : profile
-        ? localized(profile.intro, language)
-        : "";
-  const gallery = collectionGallery(collection.slug);
-  const activeHeroImage = gallery[galleryIndex] || collectionCover(collection.slug);
+  const intro = collection.description || (profile ? localized(profile.intro, language) : "");
+  const { gallery } = collection;
+  const activeHeroImage = gallery[galleryIndex] || collection.cover;
 
   const relatedSeries = (profile?.relatedSlugs || [])
-    .map((relSlug) => collections.find((c) => c.slug === relSlug))
+    .map((relSlug) => seriesBySlug(relSlug))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   return (
     <Layout>
-      <SEO
-        title={`${name} — ${profile ? localized(profile.categoryLabel, language) : t("common.series")} | Manaku`}
-        description={intro || name}
-        url={`${SITE_URL}/series/${collection.slug}`}
-      />
+      <SEO {...seriesSeo(collection, t, language)} />
 
       <section className="collections-page mk-container">
         <nav className="pbreadcrumb" aria-label="breadcrumb">
@@ -258,7 +257,7 @@ const CollectionDetail = () => {
                       document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
                   >
-                    {localized(pt.name, language)} ({pt.count})
+                    {pt.name} ({pt.count})
                   </button>
                 ))}
               </div>
@@ -327,7 +326,7 @@ const CollectionDetail = () => {
                       const { min, max } = priceRange(p);
                       const discount = min > 0 ? discountFor(p._id, discounts) : undefined;
                       const finalPrice = applyDiscount(min, discount?.percentage);
-                      const typeCfg = getProductTypeForSubcategory(p.subcategory);
+                      const type = typeOfSubcategory(p.subcategory);
                       const firstVariant = p.variants?.[0];
                       const sizesList = Array.from(
                         new Set((p.variants || []).map((v) => v.size?.replace(/\*/g, "×")).filter(Boolean))
@@ -343,13 +342,13 @@ const CollectionDetail = () => {
                               {productName(p, language)}
                             </Link>
                           </td>
-                          <td>{typeCfg ? localized(typeCfg.name, language) : "—"}</td>
+                          <td>{type ? t(`furnitureTypes.${type.id}`) : "—"}</td>
                           <td style={{ fontFamily: "monospace", fontSize: "0.78rem" }}>
                             {productArticleSku(p, firstVariant)}
                           </td>
                           <td>{sizesList.length > 0 ? sizesList.slice(0, 2).join(", ") : "—"}</td>
                           <td>{materialsList.length > 0 ? materialsList.join(" / ") : "—"}</td>
-                          <td>{t(availabilityLabelKey(p.availability))}</td>
+                          <td>{t(availabilityLabelKey(p))}</td>
                           <td style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
                             {min <= 0 ? (
                               <span style={{ color: "var(--mk-primary)", fontWeight: 600 }}>
@@ -426,11 +425,11 @@ const CollectionDetail = () => {
             <CollapsibleSection id="related" title={t("seriesPage.relatedSeries")} defaultOpen>
               <div className="cgrid">
                 {relatedSeries.map((rel) => {
-                  const relName = t(rel.nameKey);
+                  const relName = rel.name;
                   return (
                     <Link key={rel.id} to={`/series/${rel.slug}`} className="ccard">
                       <div className="ccard__media">
-                        <ProductImage src={collectionCover(rel.slug)} alt={relName} label={relName} />
+                        <ProductImage src={rel.cover} alt={relName} label={relName} />
                       </div>
                       <div className="ccard__body">
                         <h3 className="ccard__title">{relName}</h3>

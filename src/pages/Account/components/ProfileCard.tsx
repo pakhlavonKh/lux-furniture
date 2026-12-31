@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
+import { forgetCustomer } from "@/hooks/profileHooks";
 import { apiFetch } from "@/lib/api";
+import { clearSession } from "@/lib/auth";
 import { apiErrorText } from "@/lib/apiErrors";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { isCompletePhone, nationalDigits, toE164 } from "@/lib/phone";
@@ -70,8 +72,8 @@ export default function ProfileCard({ user }: Props) {
   });
 
   const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("user");
+    clearSession();
+    forgetCustomer(queryClient);
     toast({
       title: t("account.logoutTitle"),
       description: t("account.logoutDesc"),

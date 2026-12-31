@@ -12,9 +12,12 @@ export function parseLanguage(raw: string | null | undefined): Language | null {
   return null;
 }
 
+/** For visitors whose language the site does not have: product names exist in Russian first. */
+export const DEFAULT_LANGUAGE: Language = "ru";
+
 /** Detect preferred language from browser/OS language settings in priority order. */
 export function detectSystemLanguage(): Language {
-  if (typeof navigator === "undefined") return "en";
+  if (typeof navigator === "undefined") return DEFAULT_LANGUAGE;
 
   const candidates: string[] = [];
   if (Array.isArray(navigator.languages)) {
@@ -36,7 +39,7 @@ export function detectSystemLanguage(): Language {
     if (parsed) return parsed;
   }
 
-  return "en";
+  return DEFAULT_LANGUAGE;
 }
 
 /** Ensure ?lang=<language> is always placed at the very end of the query string. */

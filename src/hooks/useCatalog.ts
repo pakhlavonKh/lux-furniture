@@ -9,7 +9,7 @@ import {
   type Discount,
   type ProductData,
 } from "@/lib/api";
-import type { CatalogSource } from "@/lib/catalog";
+import { featuredFirst, type CatalogSource } from "@/lib/catalog";
 
 export interface CatalogResult {
   products: ProductData[];
@@ -29,8 +29,9 @@ const isUnavailable = (error: unknown) =>
 
 async function fetchCatalog(): Promise<CatalogResult> {
   try {
-    const products = await getApiProducts();
-    if (products.length > 0) return { products, source: "api" };
+    // "active" matters for a signed-in admin: the API would add hidden products to the shop.
+    const products = await getApiProducts({ active: true });
+    if (products.length > 0) return { products: featuredFirst(products), source: "api" };
     // An empty catalog is never valid for the shop (e.g. the database was not seeded).
     console.warn("Catalog API returned no products, showing the bundled catalog");
   } catch (error) {

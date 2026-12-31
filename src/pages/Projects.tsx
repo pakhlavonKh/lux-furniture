@@ -8,7 +8,7 @@ import { OrderRequestModal } from "@/components/common/OrderRequestModal";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { OUR_PROJECTS } from "@/data/mockFrontendData";
 import { localized } from "@/lib/catalog";
-import { SITE_URL } from "@/lib/site";
+import { pageSeo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import "./home.css";
 
@@ -24,11 +24,7 @@ export default function Projects() {
 
   return (
     <Layout>
-      <SEO
-        title={`${t("home.sections.projectsTitle")} | Manaku`}
-        description={t("home.sections.projectsSubtitle")}
-        url={`${SITE_URL}/projects`}
-      />
+      <SEO {...pageSeo("/projects", t)} />
 
       <section className="mk-page-offset mk-container">
         <nav className="pbreadcrumb" aria-label="breadcrumb">

@@ -6,11 +6,12 @@ import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useProducts } from "@/hooks/useCatalog";
+import { useSeries } from "@/hooks/useSeries";
 import { CatalogError } from "@/components/catalog/CatalogStates";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { ASSORTMENT_GROUPS, getAssortmentConfig, getAssortmentGroupForSeries, type AssortmentGroupId } from "@/data/catalogueConfig";
-import { collectionCover, collections, localized, primaryImage } from "@/lib/catalog";
-import { SITE_URL } from "@/lib/site";
+import { localized, primaryImage } from "@/lib/catalog";
+import { pageSeo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import "@/components/catalog/catalog.css";
 import "./collections-page.css";
@@ -18,6 +19,7 @@ import "./collections-page.css";
 const CollectionsPage = () => {
   const { t, language } = useLanguage();
   const { data, isLoading, isError, refetch } = useProducts();
+  const { series } = useSeries();
   const [selectedGroup, setSelectedGroup] = useState<AssortmentGroupId | "">("");
 
   const items = useMemo(() => {
@@ -32,30 +34,25 @@ const CollectionsPage = () => {
         }
       }
     }
-    return collections
+    return series
       .filter((c) => counts.has(c.id))
       .map((c) => {
         const assortmentId = getAssortmentGroupForSeries(c.id);
         return {
           ...c,
           count: counts.get(c.id) || 0,
-          cover: collectionCover(c.slug),
           productPhoto: productPhotos.get(c.id),
           assortmentId,
           assortment: getAssortmentConfig(assortmentId),
         };
       })
       .filter((c) => !selectedGroup || c.assortmentId === selectedGroup)
-      .sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || a.displayOrder - b.displayOrder);
-  }, [data, selectedGroup]);
+      .sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || a.order - b.order);
+  }, [data, series, selectedGroup]);
 
   return (
     <Layout>
-      <SEO
-        title={t("collections.seo.title")}
-        description={t("collections.seo.description")}
-        url={`${SITE_URL}/series`}
-      />
+      <SEO {...pageSeo("/series", t)} />
 
       <section className="collections-page mk-container">
         <nav className="pbreadcrumb" aria-label="breadcrumb">
@@ -94,18 +91,18 @@ const CollectionsPage = () => {
         ) : (
           <div className="cgrid">
             {isLoading
-              ? collections.slice(0, 8).map((c) => (
+              ? series.slice(0, 8).map((c) => (
                   <div key={c.id} className="ccard" aria-hidden="true">
                     <div className="ccard__media">
                       <div className="skeleton ccard__skeleton" />
                     </div>
                     <div className="ccard__body">
-                      <span className="ccard__title">{t(c.nameKey)}</span>
+                      <span className="ccard__title">{c.name}</span>
                     </div>
                   </div>
                 ))
               : items.map((c) => {
-                  const name = t(c.nameKey);
+                  const name = c.name;
                   const isProductShot = !c.cover && Boolean(c.productPhoto);
                   return (
                     <Link key={c.id} to={`/series/${c.slug}`} className="ccard">

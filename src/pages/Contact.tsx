@@ -7,7 +7,8 @@ import { OrderRequestForm } from "@/components/common/OrderRequestForm";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { CONFIRMED_SHOWROOMS } from "@/data/mockFrontendData";
 import { localized } from "@/lib/catalog";
-import { SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_LABEL, SITE_URL } from "@/lib/site";
+import { pageSeo } from "@/lib/seo";
+import { SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import "./home.css";
 
 const Contact = () => {
@@ -25,11 +26,7 @@ const Contact = () => {
 
   return (
     <Layout>
-      <SEO
-        title={t("contact.seo.title")}
-        description={t("contact.seo.description")}
-        url={`${SITE_URL}/contact`}
-      />
+      <SEO {...pageSeo("/contact", t)} />
 
       <section className="mk-page-offset mk-container">
         <nav className="pbreadcrumb" aria-label="breadcrumb">

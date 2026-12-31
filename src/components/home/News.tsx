@@ -3,8 +3,7 @@ import { useLanguage } from "@/contexts/useLanguageHook";
 import { useNews } from "@/hooks/useCatalog";
 import { localized } from "@/lib/catalog";
 import { resolveMediaUrl } from "@/lib/api";
-
-const DATE_LOCALES = { ru: "ru-RU", uz: "uz-UZ", en: "en-GB" } as const;
+import { DATE_LOCALES } from "@/lib/format";
 
 export function News() {
   const { language, t } = useLanguage();

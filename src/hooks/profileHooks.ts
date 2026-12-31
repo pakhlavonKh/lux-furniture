@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
+import type { OrderConfiguration } from "@/lib/productConfig";
 
 type PaymentMethod = "manual" | "payme" | "click" | "uzum";
 
@@ -17,6 +18,8 @@ export interface OrderItem {
   priceSnapshot?: number;
   totalItemPrice: number;
   variantSnapshot?: { sku?: string; size?: string; color?: string; material?: string };
+  configuration?: OrderConfiguration;
+  assemblySelected?: boolean;
   // Populated by /api/orders/my and /api/orders/:id
   product?: {
     _id?: string;
@@ -53,6 +56,15 @@ function getAuthToken(): string | null {
   }
 }
 
+/** Everything loaded for one customer. After signing out the next person must not see it. */
+const PERSONAL_QUERIES = ["me", "orders", "order"];
+
+export function forgetCustomer(queryClient: QueryClient) {
+  queryClient.removeQueries({
+    predicate: (query) => PERSONAL_QUERIES.includes(String(query.queryKey[0])),
+  });
+}
+
 export function useUser() {
   const token = getAuthToken();
 
@@ -67,6 +79,7 @@ export function useUser() {
   });
 }
 
+/** The customer's orders. The only place that loads them: every page shares this cache entry. */
 export function useOrders() {
   const token = getAuthToken();
 

@@ -10,7 +10,7 @@ import {
   UZBEKISTAN_DELIVERY_REGIONS,
 } from "@/data/mockFrontendData";
 import { localized } from "@/lib/catalog";
-import { SITE_URL } from "@/lib/site";
+import { pageSeo } from "@/lib/seo";
 import "./home.css";
 
 export default function Delivery() {
@@ -18,11 +18,7 @@ export default function Delivery() {
 
   return (
     <Layout>
-      <SEO
-        title={t("deliveryPage.seoTitle")}
-        description={t("deliveryPage.seoDesc")}
-        url={`${SITE_URL}/delivery`}
-      />
+      <SEO {...pageSeo("/delivery", t)} />
 
       <section className="mk-page-offset mk-container">
         <nav className="pbreadcrumb" aria-label="breadcrumb">

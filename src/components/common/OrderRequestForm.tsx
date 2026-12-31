@@ -1,11 +1,12 @@
 // src/components/common/OrderRequestForm.tsx
 // Reusable phone-first order & quote request form with validation and honest API status feedback.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Phone, AlertTriangle, Send } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { CustomSelect } from "@/components/common/CustomSelect";
-import { apiFetch, ApiError } from "@/lib/api";
-import { normalizeUzPhone } from "@/lib/phone";
+import { createLead } from "@/lib/api";
+import { apiErrorCode, apiErrorText } from "@/lib/apiErrors";
+import { normalizeContactPhone } from "@/lib/phone";
 import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 
 export interface OrderRequestFormProps {
@@ -31,7 +32,20 @@ export function OrderRequestForm({
   const [subject, setSubject] = useState(defaultSubject);
   const [message, setMessage] = useState(defaultMessage);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "offline" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "failed">("idle");
+  /** Why the request was refused, when the reason is something the customer can fix. */
+  const [refusal, setRefusal] = useState("");
+  const resultRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // The answer appears above the fields. On a phone that is off the screen, and an emptied form
+  // without a word looks like a failure: bring the answer into view.
+  useEffect(() => {
+    if (status !== "sent" && status !== "failed") return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    resultRef.current?.scrollIntoView?.({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    resultRef.current?.focus({ preventScroll: true });
+  }, [status]);
 
   useEffect(() => {
     setSubject(defaultSubject);
@@ -44,22 +58,27 @@ export function OrderRequestForm({
   const validate = () => {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = t("contact.nameRequired");
-    const trimmedPhone = phone.trim();
-    if (!trimmedPhone || (!normalizeUzPhone(trimmedPhone) && trimmedPhone.replace(/\D/g, "").length < 9)) {
-      next.phone = t("contact.phoneRequired");
+    if (!phone.trim()) next.phone = t("contact.phoneRequired");
+    else if (!normalizeContactPhone(phone)) next.phone = t("contact.phoneInvalid");
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      next.email = t("auth.errors.emailInvalid");
     }
     if (!message.trim() && !contextSummary) {
       next.message = t("contact.messageRequired");
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    // The button is at the bottom, the first mistake may be off the screen.
+    const first = ["name", "phone", "email", "message"].find((field) => next[field]);
+    if (first) formRef.current?.querySelector<HTMLElement>(`#req-${first}`)?.focus();
+    return !first;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (status === "submitting" || !validate()) return;
 
     setStatus("submitting");
+    setRefusal("");
     const composedMessage = [
       contextSummary ? `[${t("orderRequest.selectedProduct")}]: ${contextSummary}` : "",
       company.trim() ? `[${t("orderRequest.companyOptional")}]: ${company.trim()}` : "",
@@ -69,15 +88,12 @@ export function OrderRequestForm({
       .join("\n\n");
 
     try {
-      await apiFetch("/api/telegram/contact", {
-        method: "POST",
-        body: JSON.stringify({
-          name: name.trim(),
-          phone: normalizeUzPhone(phone) || phone.trim(),
-          email: email.trim() || "no-email@manaku.uz",
-          subject,
-          message: composedMessage,
-        }),
+      await createLead({
+        name: name.trim(),
+        phone: normalizeContactPhone(phone) ?? phone.trim(),
+        email: email.trim() || undefined,
+        subject,
+        message: composedMessage,
       });
       setStatus("sent");
       setName("");
@@ -87,11 +103,9 @@ export function OrderRequestForm({
       setMessage("");
       onSuccess?.();
     } catch (err) {
-      if (err instanceof ApiError && err.isUnavailable) {
-        setStatus("offline");
-      } else {
-        setStatus("error");
-      }
+      const code = apiErrorCode(err);
+      if (code && code !== "LEAD_NOT_ACCEPTED") setRefusal(apiErrorText(err, t));
+      setStatus("failed");
     }
   };
 
@@ -128,7 +142,7 @@ export function OrderRequestForm({
       )}
 
       {status === "sent" && (
-        <div className="mk-alert mk-alert--success" role="status">
+        <div ref={resultRef} tabIndex={-1} style={{ outline: "none" }} className="mk-alert mk-alert--success" role="status">
           <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             <strong>{t("contact.submitSuccessTitle")}.</strong> {t("contact.submitSuccessDesc")}
@@ -136,11 +150,11 @@ export function OrderRequestForm({
         </div>
       )}
 
-      {(status === "offline" || status === "error") && (
-        <div className="mk-alert mk-alert--warning" role="alert">
+      {status === "failed" && (
+        <div ref={resultRef} tabIndex={-1} style={{ outline: "none" }} className="mk-alert mk-alert--warning" role="alert">
           <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            {t("contact.submitOfflineDesc", { phone: SHOP_PHONE_LABEL })}{" "}
+            {refusal || t("contact.submitOfflineDesc", { phone: SHOP_PHONE_LABEL })}{" "}
             <a href={`tel:${SHOP_PHONE}`} style={{ fontWeight: 700, textDecoration: "underline" }}>
               {SHOP_PHONE_LABEL}
             </a>
@@ -148,7 +162,7 @@ export function OrderRequestForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mk-form" noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} className="mk-form" noValidate>
         <div className="mk-form__row mk-form__row--2">
           <div className="mk-field">
             <label htmlFor="req-name">{t("contact.nameLabel")}</label>
@@ -204,11 +218,15 @@ export function OrderRequestForm({
             <input
               id="req-email"
               type="email"
-              className="mk-input"
+              className={`mk-input ${errors.email ? "is-error" : ""}`}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+              }}
               placeholder="name@company.uz"
             />
+            {errors.email && <span className="mk-field__error">{errors.email}</span>}
           </div>
         </div>
 

@@ -285,8 +285,9 @@
     "decrease": "Miqdorni kamaytirish",
     "increase": "Miqdorni oshirish",
     "unavailable": "Bu mahsulotni hozir onlayn buyurtma qilib bo'lmaydi",
-    "vatIncluded": "Shu jumladan QQS 12%",
-    "removeUnavailable": "Davom etish uchun mavjud bo'lmagan mahsulotlarni o'chiring"
+    "vatIncluded": "Shu jumladan QQS {percent}%",
+    "removeUnavailable": "Davom etish uchun mavjud bo'lmagan mahsulotlarni o'chiring",
+    "onlyLeft": "Faqat {count} dona qolgan. Miqdorni kamaytiring."
   },
   "hero": {
     "discover": "Kashf etish",
@@ -2154,7 +2155,8 @@
     "products": "mahsulotlar",
     "seo": {
       "title": "Mebel katalogi | Manaku",
-      "description": "Ishlab chiqaruvchidan seriyalar va toifalar bo'yicha korpus va ofis mebellari."
+      "description": "Ishlab chiqaruvchidan seriyalar va toifalar bo'yicha korpus va ofis mebellari.",
+      "categoryDescription": "{name}: Manaku ishlab chiqaruvchisidan modellar, o'lchamlar va materiallar. O'zbekiston bo'ylab yetkazib berish va yig'ish."
     },
     "allProducts": "Barcha mahsulotlar",
     "loadError": "Katalogni yuklab bo'lmadi. Internet aloqasini tekshiring va qayta urinib ko'ring.",
@@ -2241,7 +2243,8 @@
     "nameLabel": "Ismingiz *",
     "submitSuccessTitle": "So'rov yuborildi",
     "submitSuccessDesc": "Murojaatingiz qabul qilindi, ko'rsatilgan telefon raqami orqali siz bilan bog'lanamiz.",
-    "submitOfflineDesc": "Yuborish serveri vaqtincha mavjud emas. Iltimos, {phone} raqamiga to'g'ridan-to'g'ri qo'ng'iroq qiling."
+    "submitOfflineDesc": "Yuborish serveri vaqtincha mavjud emas. Iltimos, {phone} raqamiga to'g'ridan-to'g'ri qo'ng'iroq qiling.",
+    "phoneInvalid": "Telefon raqamini tekshiring, masalan +998 90 123 45 67"
   },
   "login": {
     "seo": {
@@ -2346,7 +2349,8 @@
     "loadFailedHint": "Server javob bermadi. Qayta urinib ko'ring yoki qaytadan kiring.",
     "emailOptional": "E-mail (ixtiyoriy)",
     "emailHint": "Cheklar va buyurtma xabarlari uchun.",
-    "emailPlaceholder": "name@example.com"
+    "emailPlaceholder": "name@example.com",
+    "ordersFailed": "Buyurtmalarni yuklab bo'lmadi"
   },
   "checkout": {
     "title": "Pul to'lash",
@@ -2423,7 +2427,11 @@
     "saved": "Tayyor! Buyurtma profilingizda saqlandi.",
     "toProfile": "Profilni ochish",
     "itemsTitle": "Buyurtmangiz",
-    "total": "Jami"
+    "total": "Jami",
+    "promoPlaceholder": "Promokod",
+    "promoApply": "Qo'llash",
+    "promoRemove": "Promokodni olib tashlash",
+    "promoNotCombined": "{code}: mahsulotlarga kattaroq chegirma amal qilmoqda, chegirmalar qo'shilmaydi."
   },
   "discounts": {
     "specialOffers": "Maxsus takliflar",
@@ -2432,7 +2440,7 @@
     "viewAll": "Barchasini ko'rish",
     "viewDetails": "Batafsil",
     "off": "CHEGIRMA",
-    "emptyNotice": "Hozirda faol chegirmali takliflar mavjud emas. Narxlar va aksiyalar sozlangandan so'ng chegirmali modellar shu yerda ko'rinadi.",
+    "emptyNotice": "Hozirda faol aksiyalar yo'q. Joriy shartlarni telefon orqali aniqlang.",
     "callForOffers": "Telefon orqali bilish"
   },
   "news": {
@@ -2513,7 +2521,7 @@
     "titleAndDescRequired": "Sarlavha va tavsif barcha 3 tilda talab qilinadi",
     "content": "Mazmun",
     "active": "Faol",
-    "featured": "Ajratib ko'rsatilgan",
+    "featured": "Tavsiya etilgan",
     "order": "Tartib",
     "newCreated": "Yangilik muvaffaqiyatli yaratildi",
     "newsUpdated": "Yangilik muvaffaqiyatli yangilandi",
@@ -2553,7 +2561,7 @@
     "assembly": "Yig'ish",
     "assemblyAvailable": "Yig'ish mavjud",
     "assemblyPrice": "Yig'ish narxi (UZS)",
-    "isFeatured": "Ajratilgan mahsulot",
+    "isFeatured": "Tavsiya etilgan: katalogda birinchi",
     "variantImage": "Variantning rasmi",
     "variants": "Variantlar",
     "addVariant": "Variant qo'shish",
@@ -2591,7 +2599,140 @@
     "priceRequired": "Narxi har bir variant uchun 0 dan katta bo'lishi kerak",
     "duplicateSku": "Takroriy SKU topildi",
     "errorTitle": "Xato",
-    "errorDesc": "Xatolik yuz berdi"
+    "errorDesc": "Xatolik yuz berdi",
+    "orders": "Buyurtmalar",
+    "users": "Mijozlar",
+    "telegram": "Telegram bot",
+    "leads": "So'rovlar",
+    "ordersDesc": "Saytdan buyurtmalar: tarkibi, yetkazib berish va holati",
+    "searchOrders": "Buyurtma raqami, ism yoki telefon",
+    "allStatuses": "Barcha holatlar",
+    "noOrders": "Hozircha buyurtmalar yo'q",
+    "nothingFound": "Hech narsa topilmadi",
+    "unknownCustomer": "Nomsiz",
+    "guest": "akkauntsiz",
+    "orderStatus": "Buyurtma holati",
+    "paymentStatus": "To'lov holati",
+    "updateStatus": "Holatni saqlash",
+    "customer": "Mijoz",
+    "paymentMethod": "To'lov usuli",
+    "paymentManual": "menejer qo'ng'irog'idan keyin",
+    "total": "Summa",
+    "discount": "Chegirma",
+    "delivery": "Yetkazib berish",
+    "items": "Tarkibi",
+    "priceToConfirm": "Narxni tasdiqlash kerak",
+    "orderUpdated": "Buyurtma holati yangilandi",
+    "confirmCancelOrder": "{number} buyurtmasi bekor qilinsinmi? Uni qayta tiklab bo'lmaydi.",
+    "usersManagement": "Mijozlar va ruxsatlar",
+    "usersDesc": "Ro'yxatdan o'tgan mijozlar va administrator huquqlari",
+    "searchUsers": "Ism, telefon yoki e-mail",
+    "allRoles": "Hammasi",
+    "admins": "Administratorlar",
+    "you": "Bu siz",
+    "noContact": "Kontakt yo'q",
+    "ordersCount": "buyurtmalar: {count}",
+    "joined": "{date} dan",
+    "roleAdmin": "Administrator",
+    "grantAdmin": "Huquq berish",
+    "revokeAdmin": "Huquqni olish",
+    "cannotChangeSelf": "O'z huquqlaringizni o'zgartirib bo'lmaydi",
+    "confirmGrant": "«{name}»ga admin paneliga to'liq ruxsat berilsinmi?",
+    "confirmRevoke": "«{name}»dan admin paneliga ruxsat olib tashlansinmi?",
+    "accessGranted": "Ruxsat berildi",
+    "accessRevoked": "Ruxsat olib tashlandi",
+    "resetPassword": "Parolni tiklash",
+    "confirmResetPassword": "«{name}» paroli tiklansinmi? Eskisi barcha qurilmalarda ishlamay qoladi.",
+    "newPassword": "«{name}» uchun yangi parol. Uni mijozga ayting, u boshqa ko'rsatilmaydi:",
+    "leadsManagement": "Saytdan so'rovlar",
+    "leadsDesc": "Narx so'rovlari, savollar va shourumga yozilish. Telegram javob bermasa ham shu yerda saqlanadi.",
+    "searchLeads": "Ism, telefon yoki matn",
+    "noLeads": "Hozircha so'rovlar yo'q",
+    "leadStatuses": {
+      "new": "Yangi",
+      "in_progress": "Jarayonda",
+      "done": "Bajarildi"
+    },
+    "notInTelegram": "Telegramga yetmadi",
+    "confirmDelete": "«{name}» o'chirilsinmi? Qaytarib bo'lmaydi.",
+    "confirmClose": "Saqlamasdan yopilsinmi?",
+    "loadFailed": "Ma'lumotlarni yuklab bo'lmadi",
+    "saveFailed": "Saqlab bo'lmadi",
+    "deleteFailed": "O'chirib bo'lmadi",
+    "sessionExpired": "Sessiya tugadi, qayta kiring",
+    "loggedOut": "Admin paneldan chiqdingiz",
+    "hidden": "Yashirin",
+    "visible": "Saytda",
+    "variantsCount": "variantlar: {count}",
+    "untitled": "Nomsiz",
+    "overview": "Do'kon bo'yicha umumiy ma'lumot",
+    "recentProducts": "Yangi mahsulotlar",
+    "recentProductsDesc": "Oxirgi qo'shilganlar",
+    "totalVariants": "Jami variantlar",
+    "totalStock": "Omborda jami",
+    "activeNews": "Saytdagi yangiliklar",
+    "activeDiscounts": "Amaldagi chegirmalar",
+    "ordersPending": "Buyurtmalar (jarayonda)",
+    "paidRevenue": "To'langan",
+    "collectionsDesc": "Saytdagi mebel seriyalari: nomi, tavsifi, tartibi",
+    "noCollections": "Hozircha kolleksiyalar yo'q",
+    "noDescription": "Tavsifsiz",
+    "collectionKey": "Manzil (lotin harflarida)",
+    "displayName": "Saytdagi nomi",
+    "collectionSaved": "Kolleksiya saqlandi",
+    "collectionDeleted": "Kolleksiya o'chirildi",
+    "collectionFieldsRequired": "Kolleksiya manzili va nomini kiriting",
+    "discountStates": {
+      "active": "Amal qilmoqda",
+      "scheduled": "Hali boshlanmagan",
+      "finished": "Tugagan",
+      "off": "O'chirilgan"
+    },
+    "promoCodeOptional": "Promokod (ixtiyoriy)",
+    "startDate": "Birinchi kun (ixtiyoriy)",
+    "endDate": "Oxirgi kun (ixtiyoriy)",
+    "discountProducts": "Chegirmali mahsulotlar",
+    "selectedCount": "Tanlangan: {count}",
+    "percentInvalid": "1 dan 100% gacha chegirma kiriting",
+    "discountTargetRequired": "Mahsulotlarni tanlang yoki promokod kiriting",
+    "editNews": "Yangilikni tahrirlash",
+    "noVariants": "Hozircha variantlar yo'q",
+    "variantNumber": "Variant {number}",
+    "uploadFailed": "Yuklanmadi",
+    "primary": "Asosiy",
+    "upload": "Yuklash",
+    "textIn": "{language} tilidagi matn",
+    "checkFields": "Maydonlarni tekshiring",
+    "slugInvalid": "Mahsulot manzili: faqat lotin harflari, raqamlar va defis",
+    "ikpu": "MXIK (onlayn to'lov uchun kerak)",
+    "ikpuInvalid": "MXIK: 15 dan 17 gacha raqam",
+    "ikpuPlaceholder": "17 ta raqam, masalan 09401001001000000",
+    "packageNumber": "Qadoq kodi",
+    "priceNegative": "Narx manfiy bo'lishi mumkin emas (0 = narx so'rov bo'yicha)",
+    "availability": "Mavjudligi",
+    "availabilityHint": "«Mavjud»: qoldiq variantlar bo'yicha hisoblanadi, nol bo'lsa buyurtma berib bo'lmaydi",
+    "collectionCreated": "Kolleksiya yaratildi",
+    "telegramDesc": "Bot bilan aloqa, bildirishnomalarni tekshirish va vebhuk",
+    "botStatus": "Bot holati",
+    "refresh": "Yangilash",
+    "sendTest": "Test yuborish",
+    "testSent": "Test xabari yuborildi",
+    "testFailed": "Xabar yuborilmadi",
+    "connection": "Aloqa",
+    "connected": "Bot javob bermoqda",
+    "notConnected": "Bot javob bermayapti",
+    "botToken": "Bot tokeni",
+    "groupChat": "Bildirishnomalar guruhi",
+    "webhookAddress": "Vebhuk manzili",
+    "isSet": "kiritilgan",
+    "isNotSet": "kiritilmagan",
+    "webhookSettings": "Vebhuk sozlamalari",
+    "setWebhook": "Ulash",
+    "removeWebhook": "Vebhukni o'chirish",
+    "confirmRemoveWebhook": "Vebhuk o'chirilsinmi? Bot buyruqlari va tugmalari ishlamay qoladi.",
+    "webhookSet": "Vebhuk ulandi",
+    "webhookRemoved": "Vebhuk o'chirildi",
+    "newsTitle": "Sarlavha"
   },
   "errors": {
     "notFound": "Sahifa topilmadi",
@@ -2618,7 +2759,15 @@
       "PASSWORD_LONG": "Parol juda uzun.",
       "LOGIN_REQUIRED_FOR_ONLINE": "Onlayn to‘lov akkauntga kirgandan keyin mavjud.",
       "TOO_MANY_ORDERS": "Ketma-ket juda ko‘p buyurtma. Keyinroq urinib ko‘ring yoki qo‘ng‘iroq qiling.",
-      "TOO_MANY_ATTEMPTS": "Juda ko‘p urinish. Bir necha daqiqa kuting."
+      "TOO_MANY_ATTEMPTS": "Juda ko‘p urinish. Bir necha daqiqa kuting.",
+      "INVALID_PROMO_CODE": "Promokod topilmadi yoki muddati tugagan.",
+      "TOTAL_CHANGED": "Buyurtma summasi o'zgardi. Yangi summani tekshirib, qayta rasmiylashtiring.",
+      "PRICE_TO_CONFIRM": "Nostandart buyum narxini menejer tasdiqlaydi. Qo'ng'iroqdan keyingi to'lovni tanlang.",
+      "INVALID_ITEM": "Savatdagi mahsulotlar va miqdorni tekshiring.",
+      "LEAD_NOT_ACCEPTED": "So'rovni qabul qilib bo'lmadi. Iltimos, bizga qo'ng'iroq qiling.",
+      "MESSAGE_REQUIRED": "Sizni nima qiziqtirayotganini yozing.",
+      "TOO_MANY_MESSAGES": "Ketma-ket juda ko'p so'rov. Keyinroq urinib ko'ring yoki qo'ng'iroq qiling.",
+      "TOO_MANY_REQUESTS": "Juda ko‘p so‘rov. Bir necha daqiqa kuting."
     },
     "network": "Server bilan aloqa yo'q. Keyinroq urinib ko'ring.",
     "generic": "Nimadir xato ketdi. Qayta urinib ko'ring."
@@ -2629,7 +2778,8 @@
     "retry": "Qayta urinish",
     "loading": "Yuklanmoqda…",
     "series": "Seriya",
-    "close": "Yopish"
+    "close": "Yopish",
+    "mm": "mm"
   },
   "product": {
     "notFound": "Mahsulot topilmadi",
@@ -2687,7 +2837,16 @@
     "sampleNotice": "Namoyish interfeysi: sharhlarni serverda saqlash va moderatsiya qilish hali backend bilan ulanmagan.",
     "askQuestionBtn": "Menejerga savol berish",
     "selectedConfigSummary": "Tanlangan variant",
-    "buyNow": "Hozir sotib olish"
+    "buyNow": "Hozir sotib olish",
+    "outOfStock": "Mavjud emas",
+    "outOfStockNote": "Bu variant hozir omborda yo'q. So'rov yuboring yoki qo'ng'iroq qiling: menejer muddatni aytadi.",
+    "customSize": "O'z o'lchami",
+    "assembly": "Yig'ish bilan",
+    "assemblyOption": "Joyida yig'ib berish",
+    "productionTimeLabel": "Tayyorlash muddati",
+    "productionTimeValue": "{days} kun",
+    "weightLabel": "Og'irligi",
+    "weightValue": "{kg} kg"
   },
   "profile": {
     "welcome": "Xush kelibsiz, {name}",
@@ -3001,6 +3160,17 @@
       "phoneIncomplete": "Raqamni to‘liq kiriting",
       "passwordShort": "Kamida 6 ta belgi",
       "emailInvalid": "E-mailni tekshiring"
+    },
+    "backToSite": "Saytga qaytish"
+  },
+  "legal": {
+    "privacy": {
+      "title": "Maxfiylik siyosati",
+      "lead": "Manaku shaxsiy ma'lumotlaringizni qanday to'playdi, ishlatadi va himoya qiladi."
+    },
+    "terms": {
+      "title": "Ommaviy oferta va shartlar",
+      "lead": "Manaku mebellarini buyurtma qilish, to'lash va yetkazib berish shartlari."
     }
   }
 }

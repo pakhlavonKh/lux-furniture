@@ -1,7 +1,9 @@
 // src/lib/orders.ts — helpers shared by the account pages.
+import type { Language } from "@/contexts/LanguageContext";
 import type { Order, OrderItem } from "@/hooks/profileHooks";
 import { resolveMediaUrl } from "@/lib/api";
 import { addToCart } from "@/lib/cart";
+import { cleanSelection, selectionLabel } from "@/lib/productConfig";
 
 const KNOWN_STATUSES = ["created", "confirmed", "in_production", "ready", "shipped", "delivered", "cancelled"];
 
@@ -11,19 +13,19 @@ export function orderStatusKey(status?: string): string {
   return `orders.statuses.${KNOWN_STATUSES.includes(s) ? s : "created"}`;
 }
 
-/** Step of the 4-step timeline: received → confirmed → on the way → delivered (-1 = cancelled). */
+/** What the customer follows. Furniture is made first and only then sent. */
+export const ORDER_TIMELINE = ["created", "confirmed", "in_production", "shipped", "delivered"];
+
+/** Index in ORDER_TIMELINE, -1 for a cancelled order. "Ready" is the end of the production step. */
 export function orderTimelineStep(status?: string): number {
   const s = (status || "").toLowerCase();
   if (s === "cancelled") return -1;
-  if (s === "confirmed") return 1;
-  if (s === "in_production" || s === "ready" || s === "shipped") return 2;
-  if (s === "delivered") return 3;
-  return 0;
+  return Math.max(0, ORDER_TIMELINE.indexOf(s === "ready" ? "in_production" : s));
 }
 
 export function orderStatusTone(status?: string): "processing" | "on-way" | "delivered" | "cancelled" {
   const s = (status || "").toLowerCase();
-  if (s === "in_production" || s === "ready" || s === "shipped") return "on-way";
+  if (s === "shipped") return "on-way";
   if (s === "delivered") return "delivered";
   if (s === "cancelled") return "cancelled";
   return "processing";
@@ -36,6 +38,23 @@ export function orderItemImage(item?: OrderItem): string {
   const images = productOf(item)?.images || [];
   const image = images.find((i) => i.isPrimary) || images[0];
   return resolveMediaUrl(image?.url);
+}
+
+/** Size, material, chosen colour, own dimensions, comment. */
+export function orderItemLabel(item: OrderItem, language: Language): string {
+  const { size, material, color } = item.variantSnapshot || {};
+  const configuration = item.configuration;
+  const selection = cleanSelection(configuration?.selection);
+  return [
+    size?.replace(/\*/g, " × "),
+    material,
+    color,
+    selection
+      ? selectionLabel(selection, language)
+      : [configuration?.color, configuration?.customSize, configuration?.note].filter(Boolean).join(" · "),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function orderTitle(order?: Order): string {
@@ -66,8 +85,10 @@ export function addOrderToCart(order: Order): number {
         image: product?.images?.[0]?.url || "",
         variantSku: sku,
         size: item.variantSnapshot?.size,
-        color: item.variantSnapshot?.color,
         material: item.variantSnapshot?.material,
+        color: item.configuration?.color,
+        selection: cleanSelection(item.configuration?.selection),
+        assembly: item.assemblySelected,
       },
       item.quantity || 1
     );

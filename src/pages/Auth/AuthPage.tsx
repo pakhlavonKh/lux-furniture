@@ -12,7 +12,8 @@ import { readCart } from "@/lib/cart";
 import { apiErrorCode, apiErrorText } from "@/lib/apiErrors";
 import { hasSession, loginRequest, registerRequest, safeRedirect, saveSession } from "@/lib/auth";
 import { isCompletePhone, toE164 } from "@/lib/phone";
-import { SHOP_PHONE, SHOP_PHONE_LABEL, SITE_URL } from "@/lib/site";
+import { pageSeo } from "@/lib/seo";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "./auth.css";
 
@@ -144,11 +145,7 @@ export default function AuthPage() {
 
   return (
     <div className="cauth-page">
-      <SEO
-        title={isSignup ? t("auth.seoSignupTitle") : t("auth.seoLoginTitle")}
-        description={t("auth.seoDescription")}
-        url={`${SITE_URL}/${mode}`}
-      />
+      <SEO {...pageSeo(isSignup ? "/signup" : "/login", t)} />
 
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 16 }}
@@ -334,7 +331,7 @@ export default function AuthPage() {
         </div>
 
         <div className="cauth-back">
-          <Link to="/">← Back to website</Link>
+          <Link to="/">← {t("auth.backToSite")}</Link>
         </div>
       </motion.div>
     </div>

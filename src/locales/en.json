@@ -1820,7 +1820,8 @@
     "products": "products",
     "seo": {
       "title": "Furniture Catalogue | Manaku",
-      "description": "Manufacturer-direct office, executive, conference, and home furniture grouped by series."
+      "description": "Manufacturer-direct office, executive, conference, and home furniture grouped by series.",
+      "categoryDescription": "{name}: models, sizes and materials from the manufacturer Manaku. Delivery and assembly across Uzbekistan."
     },
     "allProducts": "All Products",
     "loadError": "We couldn't load the catalog. Check your internet connection and try again.",
@@ -2134,7 +2135,8 @@
     "nameLabel": "Your Name *",
     "submitSuccessTitle": "Request Sent",
     "submitSuccessDesc": "We have received your request and will contact you shortly by phone.",
-    "submitOfflineDesc": "The submission service is currently offline. Please call us directly at {phone}."
+    "submitOfflineDesc": "The submission service is currently offline. Please call us directly at {phone}.",
+    "phoneInvalid": "Check the phone number, for example +998 90 123 45 67"
   },
   "login": {
     "seo": {
@@ -2250,7 +2252,8 @@
     "loadFailedHint": "The server didn't respond. Try again or sign in again.",
     "emailOptional": "E-mail (optional)",
     "emailHint": "For receipts and order updates.",
-    "emailPlaceholder": "name@example.com"
+    "emailPlaceholder": "name@example.com",
+    "ordersFailed": "Couldn't load your orders"
   },
   "cart": {
     "seo": {
@@ -2270,8 +2273,9 @@
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
     "unavailable": "This item can't be ordered online right now",
-    "vatIncluded": "Including VAT 12%",
-    "removeUnavailable": "Remove unavailable items to continue"
+    "vatIncluded": "Including VAT {percent}%",
+    "removeUnavailable": "Remove unavailable items to continue",
+    "onlyLeft": "Only {count} left in stock. Reduce the quantity."
   },
   "checkout": {
     "title": "Checkout",
@@ -2320,7 +2324,11 @@
     "saved": "Done! The order is in your profile.",
     "toProfile": "Open profile",
     "itemsTitle": "Your order",
-    "total": "Total"
+    "total": "Total",
+    "promoPlaceholder": "Promo code",
+    "promoApply": "Apply",
+    "promoRemove": "Remove the promo code",
+    "promoNotCombined": "{code}: your items already have a larger discount, discounts do not add up."
   },
   "discounts": {
     "specialOffers": "Special Offers",
@@ -2329,7 +2337,7 @@
     "viewAll": "Show all",
     "viewDetails": "View Details",
     "off": "OFF",
-    "emptyNotice": "No active discounted offers are published right now. Active promotions appear here once prices and discounts are set, or call us for current offers.",
+    "emptyNotice": "There are no active offers right now. Call us for current terms.",
     "callForOffers": "Ask about offers"
   },
   "news": {
@@ -2450,7 +2458,7 @@
     "assembly": "Assembly",
     "assemblyAvailable": "Assembly Available",
     "assemblyPrice": "Assembly Price (UZS)",
-    "isFeatured": "Featured Product",
+    "isFeatured": "Featured: first in the catalogue",
     "variantImage": "Variant Image",
     "variants": "Variants",
     "addVariant": "Add Variant",
@@ -2488,7 +2496,140 @@
     "priceRequired": "Price must be greater than 0 for each variant",
     "duplicateSku": "Duplicate SKU found",
     "errorTitle": "Error",
-    "errorDesc": "An error occurred"
+    "errorDesc": "An error occurred",
+    "orders": "Orders",
+    "users": "Customers",
+    "telegram": "Telegram bot",
+    "leads": "Requests",
+    "ordersDesc": "Orders from the site: items, delivery and status",
+    "searchOrders": "Order number, name or phone",
+    "allStatuses": "All statuses",
+    "noOrders": "No orders yet",
+    "nothingFound": "Nothing found",
+    "unknownCustomer": "No name",
+    "guest": "no account",
+    "orderStatus": "Order status",
+    "paymentStatus": "Payment status",
+    "updateStatus": "Save status",
+    "customer": "Customer",
+    "paymentMethod": "Payment method",
+    "paymentManual": "after a manager's call",
+    "total": "Total",
+    "discount": "Discount",
+    "delivery": "Delivery",
+    "items": "Items",
+    "priceToConfirm": "Price to be confirmed",
+    "orderUpdated": "Order status updated",
+    "confirmCancelOrder": "Cancel order {number}? It cannot be reopened.",
+    "usersManagement": "Customers and access",
+    "usersDesc": "Registered customers and admin rights",
+    "searchUsers": "Name, phone or e-mail",
+    "allRoles": "All",
+    "admins": "Admins",
+    "you": "You",
+    "noContact": "No contact",
+    "ordersCount": "orders: {count}",
+    "joined": "since {date}",
+    "roleAdmin": "Admin",
+    "grantAdmin": "Make admin",
+    "revokeAdmin": "Revoke admin",
+    "cannotChangeSelf": "You cannot change your own role",
+    "confirmGrant": "Give “{name}” full access to the admin panel?",
+    "confirmRevoke": "Take admin access away from “{name}”?",
+    "accessGranted": "Access granted",
+    "accessRevoked": "Access revoked",
+    "resetPassword": "Reset password",
+    "confirmResetPassword": "Reset the password of “{name}”? The old one stops working on every device.",
+    "newPassword": "New password for “{name}”. Dictate it to the customer, it will not be shown again:",
+    "leadsManagement": "Requests from the site",
+    "leadsDesc": "Price requests, questions and showroom visits. Kept here even when Telegram did not answer.",
+    "searchLeads": "Name, phone or text",
+    "noLeads": "No requests yet",
+    "leadStatuses": {
+      "new": "New",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "notInTelegram": "Not delivered to Telegram",
+    "confirmDelete": "Delete “{name}”? This cannot be undone.",
+    "confirmClose": "Close without saving?",
+    "loadFailed": "Couldn't load the data",
+    "saveFailed": "Couldn't save",
+    "deleteFailed": "Couldn't delete",
+    "sessionExpired": "The session has expired, sign in again",
+    "loggedOut": "You have signed out",
+    "hidden": "Hidden",
+    "visible": "On the site",
+    "variantsCount": "variants: {count}",
+    "untitled": "Untitled",
+    "overview": "Overview of your store",
+    "recentProducts": "Recent products",
+    "recentProductsDesc": "Added last",
+    "totalVariants": "Total variants",
+    "totalStock": "Total stock",
+    "activeNews": "Published news",
+    "activeDiscounts": "Active discounts",
+    "ordersPending": "Orders (in progress)",
+    "paidRevenue": "Paid revenue",
+    "collectionsDesc": "Furniture series on the site: name, description, order",
+    "noCollections": "No collections yet",
+    "noDescription": "No description",
+    "collectionKey": "Address (Latin letters)",
+    "displayName": "Display name",
+    "collectionSaved": "Collection saved",
+    "collectionDeleted": "Collection deleted",
+    "collectionFieldsRequired": "Enter the address and the name of the collection",
+    "discountStates": {
+      "active": "Active",
+      "scheduled": "Not started yet",
+      "finished": "Finished",
+      "off": "Switched off"
+    },
+    "promoCodeOptional": "Promo code (optional)",
+    "startDate": "First day (optional)",
+    "endDate": "Last day (optional)",
+    "discountProducts": "Discounted products",
+    "selectedCount": "Selected: {count}",
+    "percentInvalid": "Enter a discount from 1 to 100%",
+    "discountTargetRequired": "Select products or enter a promo code",
+    "editNews": "Edit news",
+    "noVariants": "No variants yet",
+    "variantNumber": "Variant {number}",
+    "uploadFailed": "Upload failed",
+    "primary": "Primary",
+    "upload": "Upload",
+    "textIn": "Text in {language}",
+    "checkFields": "Check the fields",
+    "slugInvalid": "Product address: Latin letters, digits and hyphens only",
+    "ikpu": "IKPU (needed for online payment)",
+    "ikpuInvalid": "IKPU must be 15–17 digits",
+    "ikpuPlaceholder": "17 digits, e.g. 09401001001000000",
+    "packageNumber": "Package number",
+    "priceNegative": "The price cannot be negative (0 = price on request)",
+    "availability": "Availability",
+    "availabilityHint": "“In stock”: pieces are counted per variant, at zero the product cannot be ordered",
+    "collectionCreated": "Collection created",
+    "telegramDesc": "Connection, test notifications and the webhook",
+    "botStatus": "Bot status",
+    "refresh": "Refresh",
+    "sendTest": "Send a test",
+    "testSent": "Test message sent",
+    "testFailed": "The message was not sent",
+    "connection": "Connection",
+    "connected": "The bot answers",
+    "notConnected": "The bot does not answer",
+    "botToken": "Bot token",
+    "groupChat": "Notification group",
+    "webhookAddress": "Webhook address",
+    "isSet": "set",
+    "isNotSet": "not set",
+    "webhookSettings": "Webhook settings",
+    "setWebhook": "Connect",
+    "removeWebhook": "Remove the webhook",
+    "confirmRemoveWebhook": "Remove the webhook? The bot commands and buttons will stop working.",
+    "webhookSet": "Webhook connected",
+    "webhookRemoved": "Webhook removed",
+    "newsTitle": "Title"
   },
   "errors": {
     "notFound": "Page Not Found",
@@ -2515,7 +2656,15 @@
       "PASSWORD_LONG": "The password is too long.",
       "LOGIN_REQUIRED_FOR_ONLINE": "Online payment is available after signing in.",
       "TOO_MANY_ORDERS": "Too many orders in a row. Try later or give us a call.",
-      "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes."
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes.",
+      "INVALID_PROMO_CODE": "This promo code does not exist or has expired.",
+      "TOTAL_CHANGED": "The order total has changed. Check the new total and place the order again.",
+      "PRICE_TO_CONFIRM": "A manager confirms the price of custom items. Choose payment after the call.",
+      "INVALID_ITEM": "Check the items and quantities in your cart.",
+      "LEAD_NOT_ACCEPTED": "We couldn't accept the request. Please call us.",
+      "MESSAGE_REQUIRED": "Tell us what you are interested in.",
+      "TOO_MANY_MESSAGES": "Too many requests in a row. Try later or give us a call.",
+      "TOO_MANY_REQUESTS": "Too many requests. Please wait a few minutes."
     },
     "network": "No connection to the server. Please try again later.",
     "generic": "Something went wrong. Please try again."
@@ -2526,7 +2675,8 @@
     "retry": "Try again",
     "loading": "Loading…",
     "series": "Series",
-    "close": "Close"
+    "close": "Close",
+    "mm": "mm"
   },
   "product": {
     "notFound": "Product not found",
@@ -2584,7 +2734,16 @@
     "sampleNotice": "Frontend presentation demo: live review submission and server-side moderation are not connected to a backend in this build.",
     "askQuestionBtn": "Ask a Question",
     "selectedConfigSummary": "Selected configuration",
-    "buyNow": "Buy now"
+    "buyNow": "Buy now",
+    "outOfStock": "Out of stock",
+    "outOfStockNote": "This option is out of stock right now. Send a request or call us and a manager will tell you the date.",
+    "customSize": "Own size",
+    "assembly": "With assembly",
+    "assemblyOption": "On-site assembly",
+    "productionTimeLabel": "Production time",
+    "productionTimeValue": "{days} days",
+    "weightLabel": "Weight",
+    "weightValue": "{kg} kg"
   },
   "profile": {
     "welcome": "Welcome, {name}",
@@ -2898,6 +3057,17 @@
       "phoneIncomplete": "Enter the full number",
       "passwordShort": "At least 6 characters",
       "emailInvalid": "Check the e-mail"
+    },
+    "backToSite": "Back to the site"
+  },
+  "legal": {
+    "privacy": {
+      "title": "Privacy Policy",
+      "lead": "How Manaku collects, uses, and protects your personal information."
+    },
+    "terms": {
+      "title": "Terms & Public Offer",
+      "lead": "Terms of ordering, payment, and delivery for Manaku furniture."
     }
   }
 }

@@ -1,6 +1,9 @@
 // src/lib/format.ts
 import type { Language } from "@/contexts/LanguageContext";
 
+/** For dates: toLocaleDateString(DATE_LOCALES[language], …). */
+export const DATE_LOCALES: Record<Language, string> = { ru: "ru-RU", uz: "uz-UZ", en: "en-GB" };
+
 const CURRENCY: Record<Language, string> = {
   ru: "сум",
   uz: "so'm",

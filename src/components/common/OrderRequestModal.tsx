@@ -1,7 +1,8 @@
 // src/components/common/OrderRequestModal.tsx
-import { useEffect } from "react";
+import { useRef } from "react";
 import { X } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { useModalFocus } from "@/hooks/useModalFocus";
 import { OrderRequestForm } from "./OrderRequestForm";
 
 interface OrderRequestModalProps {
@@ -20,15 +21,8 @@ export function OrderRequestModal({
   contextSummary,
 }: OrderRequestModalProps) {
   const { t } = useLanguage();
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(isOpen, dialogRef, onClose);
 
   if (!isOpen) return null;
 
@@ -40,7 +34,7 @@ export function OrderRequestModal({
       aria-labelledby="order-request-modal-title"
       onClick={onClose}
     >
-      <div className="mk-modal" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="mk-modal" onClick={(e) => e.stopPropagation()}>
         <div className="mk-modal__head">
           <div>
             <h2 id="order-request-modal-title" className="mk-h3">

@@ -2,31 +2,26 @@
 
 import { useEffect, useState } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
-import { useQuery } from "@tanstack/react-query"
+import { useQueryClient } from "@tanstack/react-query"
 import { ShoppingCart, UserRound } from "lucide-react"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Layout } from "@/components/layout/Layout"
 import { useLanguage } from "@/contexts/useLanguageHook"
-import { apiFetch } from "@/lib/api"
-import { useUser } from "@/hooks/profileHooks"
-import AccountHero from "./components/AccountHero"
+import { clearSession } from "@/lib/auth"
+import { forgetCustomer, useOrders, useUser } from "@/hooks/profileHooks"
+import { useSeo } from "@/hooks/useSeo"
+import { pageSeo } from "@/lib/seo"
 import ProfileCard from "./components/ProfileCard"
 import OrdersList from "./components/OrdersList"
 import "./account.css"
 
 
-interface Order {
-  _id: string
-  orderNumber: string
-  orderStatus: string
-  grandTotal: number
-  createdAt: string
-}
-
 export default function AccountPage() {
   const { t } = useLanguage()
+  useSeo(pageSeo("/account", t))
   const navigate = useNavigate()
   const location = useLocation()
+  const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<"profile" | "orders">("profile")
   const token = localStorage.getItem("authToken")
 
@@ -36,20 +31,14 @@ export default function AccountPage() {
 
   useEffect(() => {
     const state = location.state as { tab?: string } | undefined
-    if (state?.tab === "profile") {
-      setActiveTab("profile")
+    if (state?.tab === "profile" || state?.tab === "orders") {
+      setActiveTab(state.tab)
     }
   }, [location])
 
   const { data: user, isLoading: userLoading, isFetching: userFetching, refetch: refetchUser } = useUser()
 
-  const { data: ordersData, isLoading: ordersLoading } = useQuery({
-    queryKey: ["orders"],
-    queryFn: () =>
-      apiFetch<{ success: boolean; orders: Order[] }>("/api/orders/my"),
-    enabled: !!token,
-    retry: false,
-  })
+  const { data: orders = [], isLoading: ordersLoading, isError: ordersFailed, refetch: refetchOrders } = useOrders()
 
   if (!token || userLoading || ordersLoading) {
     return (
@@ -61,15 +50,13 @@ export default function AccountPage() {
     )
   }
 
-  const orders = ordersData?.orders ?? []
-
   // The token is there but the profile did not load (API down, network error, server error).
   // A 401 clears the token in apiFetch and the effect above sends the user to /login; for anything
   // else show a real page with a way forward instead of rendering nothing (a blank white screen).
   if (!user) {
     const signInAgain = () => {
-      localStorage.removeItem("authToken")
-      localStorage.removeItem("user")
+      clearSession()
+      forgetCustomer(queryClient)
       navigate("/login", { replace: true })
     }
     return (
@@ -132,7 +119,7 @@ export default function AccountPage() {
             </TabsContent>
 
             <TabsContent value="orders" className="account-tab-content">
-              <OrdersList orders={orders} />
+              <OrdersList orders={orders} failed={ordersFailed} onRetry={() => refetchOrders()} />
             </TabsContent>
           </Tabs>
         </div>

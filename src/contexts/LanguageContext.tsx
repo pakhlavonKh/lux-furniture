@@ -1,15 +1,15 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { LanguageContext, type TranslateVars } from "./LanguageContextType";
 import { interpolate } from "@/lib/format";
-import { detectSystemLanguage, parseLanguage } from "@/lib/languageUrl";
+import { DEFAULT_LANGUAGE, detectSystemLanguage, parseLanguage } from "@/lib/languageUrl";
 import enTranslations from "@/locales/en.json";
 import ruTranslations from "@/locales/ru.json";
 import uzTranslations from "@/locales/uz.json";
 
 export type Language = "en" | "ru" | "uz";
 
-// Locales are plain nested dictionaries; their shapes differ slightly (keys still
-// missing in some languages fall back to the key itself).
+// Locales are plain nested dictionaries; their shapes differ slightly (a key missing in one
+// language is shown in Russian, never as "admin.orders").
 type TranslationsType = Record<string, unknown>;
 
 const translations: Record<Language, TranslationsType> = {
@@ -56,7 +56,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       // 3. Auto-detect from browser / OS system preferences
       return detectSystemLanguage();
     }
-    return "en";
+    return DEFAULT_LANGUAGE;
   });
 
   // Explicit user switch persists manual preference; auto-detected defaults stay dynamic
@@ -77,7 +77,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const t = useCallback(
     (key: string, vars?: TranslateVars): string => {
-      const text = getNestedTranslation(getTranslations(language), key, key);
+      const fallback = getNestedTranslation(getTranslations(DEFAULT_LANGUAGE), key, key);
+      const text = getNestedTranslation(getTranslations(language), key, fallback);
       return vars ? interpolate(text, vars) : text;
     },
     [language]

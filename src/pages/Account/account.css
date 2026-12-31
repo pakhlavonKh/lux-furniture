@@ -497,6 +497,13 @@ textarea.profile-form-input {
   transition: all 300ms ease;
 }
 
+/* The whole card opens the order. */
+a.order-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .order-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);

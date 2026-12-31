@@ -7,7 +7,8 @@ import { useLanguage } from "@/contexts/useLanguageHook";
 import { COMPANY_ADVANTAGES, PRODUCTION_CAPABILITIES } from "@/data/mockFrontendData";
 import { SITE_MEDIA } from "@/data/seriesMedia";
 import { localized } from "@/lib/catalog";
-import { SHOP_PHONE, SHOP_PHONE_LABEL, SITE_URL } from "@/lib/site";
+import { pageSeo } from "@/lib/seo";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import "./home.css";
 
 const About = () => {
@@ -33,11 +34,7 @@ const About = () => {
 
   return (
     <Layout>
-      <SEO
-        title={t("about.seo.title")}
-        description={t("about.seo.description")}
-        url={`${SITE_URL}/about`}
-      />
+      <SEO {...pageSeo("/about", t)} />
 
       <section className="mk-page-offset mk-container">
         <nav className="pbreadcrumb" aria-label="breadcrumb">

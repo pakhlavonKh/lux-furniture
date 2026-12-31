@@ -20,19 +20,6 @@ export type RoomUseCaseId =
   | "storage-archive"
   | "home-bedroom";
 
-export type ProductTypeId =
-  | "desks"
-  | "extensions"
-  | "pedestals"
-  | "conference"
-  | "cabinets"
-  | "wardrobes"
-  | "coffee-tables"
-  | "reception"
-  | "sets"
-  | "beds"
-  | "accessories";
-
 export interface AssortmentGroupConfig {
   id: AssortmentGroupId;
   name: LocalizedString;
@@ -50,12 +37,6 @@ export interface RoomUseCaseConfig {
   description: LocalizedString;
   assortmentIds?: AssortmentGroupId[];
   subcategoryIds?: string[];
-}
-
-export interface ProductTypeConfig {
-  id: ProductTypeId;
-  name: LocalizedString;
-  subcategoryIds: string[];
 }
 
 export interface LaminateSwatch {
@@ -322,65 +303,6 @@ export const ROOM_USE_CASES: RoomUseCaseConfig[] = [
   },
 ];
 
-/** Clean product-type grouping across series & catalogue. */
-export const PRODUCT_TYPE_GROUPS: ProductTypeConfig[] = [
-  {
-    id: "desks",
-    name: { ru: "Столы", uz: "Stollar", en: "Desks" },
-    subcategoryIds: ["office-desks", "home-desks"],
-  },
-  {
-    id: "extensions",
-    name: { ru: "Брифинг-приставки", uz: "Brifing-qo'shimchalar", en: "Desk Extensions" },
-    subcategoryIds: ["office-side-cabinets", "home-side-cabinets"],
-  },
-  {
-    id: "pedestals",
-    name: { ru: "Тумбы", uz: "Tumbalar", en: "Pedestals" },
-    subcategoryIds: ["office-mobile-cabinets", "office-credenzas"],
-  },
-  {
-    id: "conference",
-    name: { ru: "Переговорные столы", uz: "Muzokara stollari", en: "Conference Tables" },
-    subcategoryIds: ["office-conference-tables"],
-  },
-  {
-    id: "cabinets",
-    name: { ru: "Шкафы и стеллажи", uz: "Shkaflar va stellajlar", en: "Cabinets & Shelving" },
-    subcategoryIds: ["office-document-cabinets", "home-chests", "kitchen-document-cabinets"],
-  },
-  {
-    id: "wardrobes",
-    name: { ru: "Гардеробы", uz: "Kiyim shkaflari", en: "Wardrobes" },
-    subcategoryIds: ["office-wardrobes", "home-wardrobes"],
-  },
-  {
-    id: "coffee-tables",
-    name: { ru: "Журнальные столики", uz: "Jurnal stolchalari", en: "Coffee Tables" },
-    subcategoryIds: ["office-coffee-tables"],
-  },
-  {
-    id: "reception",
-    name: { ru: "Стойки ресепшн", uz: "Resepshn stoykalari", en: "Reception Counters" },
-    subcategoryIds: ["office-reception"],
-  },
-  {
-    id: "sets",
-    name: { ru: "Готовые комплекты", uz: "Tayyor to'plamlar", en: "Complete Sets" },
-    subcategoryIds: ["office-sets"],
-  },
-  {
-    id: "beds",
-    name: { ru: "Кровати", uz: "Karavotlar", en: "Beds" },
-    subcategoryIds: ["home-beds"],
-  },
-  {
-    id: "accessories",
-    name: { ru: "Аксессуары и экраны", uz: "Aksessuarlar va ekranlar", en: "Accessories & Screens" },
-    subcategoryIds: ["office-accessories", "office-screens", "home-accessories"],
-  },
-];
-
 /**
  * 5 core laminate finishes shown directly in the selector.
  * Additional ~200 laminate decors are available on request via the custom colour mode.
@@ -638,11 +560,6 @@ export function getAssortmentGroupForProduct(product: ProductData): AssortmentGr
     return "conference-reception";
   }
   return "staff-office";
-}
-
-export function getProductTypeForSubcategory(subcategoryId?: string): ProductTypeConfig | undefined {
-  if (!subcategoryId) return undefined;
-  return PRODUCT_TYPE_GROUPS.find((g) => g.subcategoryIds.includes(subcategoryId));
 }
 
 export function getAssortmentConfig(id: AssortmentGroupId): AssortmentGroupConfig {

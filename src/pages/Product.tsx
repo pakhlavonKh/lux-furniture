@@ -16,40 +16,52 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Layout } from "@/components/layout/Layout";
-import { SEO } from "@/components/SEO";
+import { NoIndex, SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useDiscounts, useProduct, useProducts } from "@/hooks/useCatalog";
+import { useSeries } from "@/hooks/useSeries";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { RecentlyViewedSection } from "@/components/catalog/RecentlyViewedSection";
 import { CatalogError } from "@/components/catalog/CatalogStates";
 import { OrderRequestModal } from "@/components/common/OrderRequestModal";
+import { QuantityInput } from "@/components/common/QuantityInput";
 import {
   PRIMARY_LAMINATE_SWATCHES,
   getAssortmentConfig,
   getAssortmentGroupForProduct,
-  getProductTypeForSubcategory,
   getSeriesProfile,
 } from "@/data/catalogueConfig";
 import { PRODUCT_REFERENCE_QA, SAMPLE_PRODUCT_REVIEWS } from "@/data/mockFrontendData";
-import { SHOP_PHONE, SHOP_PHONE_LABEL, SITE_URL } from "@/lib/site";
-import type { ProductData } from "@/lib/api";
+import { productMaterial, productSize, productSummary } from "@/lib/productSummary";
+import { productSeo } from "@/lib/seo";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
+import { resolveMediaUrl, type ProductData } from "@/lib/api";
 import {
   activeVariants,
   applyDiscount,
+  assemblyPriceOf,
   availabilityLabelKey,
   discountFor,
-  getCollectionMeta,
+  isInStock,
   isOrderableId,
   localized,
   productArticleSku,
   productGallery,
   productName,
   productSeries,
+  stockLeft,
   variantLabel,
   variantPrice,
 } from "@/lib/catalog";
 import { addToCart, MAX_QUANTITY } from "@/lib/cart";
+import {
+  cleanSelection,
+  colorLabel,
+  customSizeLabel,
+  millimetres,
+  type ColorMode,
+} from "@/lib/productConfig";
 import { recordProductView } from "@/lib/recentlyViewed";
 import { formatPrice } from "@/lib/format";
 import { typeOfSubcategory } from "@/data/furnitureTypes";
@@ -57,9 +69,21 @@ import { cn } from "@/lib/utils";
 import "@/components/catalog/catalog.css";
 import "./product-page.css";
 
-function Gallery({ product, name, seriesName }: { product: ProductData; name: string; seriesName: string }) {
+function Gallery({
+  product,
+  name,
+  seriesName,
+  variantPhoto,
+}: {
+  product: ProductData;
+  name: string;
+  seriesName: string;
+  /** Photo of the selected variant, if the shop uploaded one: it comes first. */
+  variantPhoto?: string;
+}) {
   const { t } = useLanguage();
-  const { urls: images, isFallback } = useMemo(() => productGallery(product), [product]);
+  const { urls, isFallback } = useMemo(() => productGallery(product), [product]);
+  const images = variantPhoto ? [variantPhoto, ...urls.filter((url) => url !== variantPhoto)] : urls;
   const [index, setIndex] = useState(0);
   const current = images[index] || images[0];
 
@@ -133,20 +157,25 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
 
   const name = productName(product, language);
   const seriesId = productSeries(product);
-  const seriesMeta = getCollectionMeta(seriesId);
-  const seriesName = seriesMeta ? t(seriesMeta.nameKey) : "";
+  const { seriesBySlug } = useSeries();
+  const seriesMeta = seriesBySlug(seriesId);
+  const seriesName = seriesMeta?.name ?? "";
   const seriesProfile = getSeriesProfile(seriesId);
   const assortment = getAssortmentConfig(getAssortmentGroupForProduct(product));
-  const productType = getProductTypeForSubcategory(product.subcategory);
+  const productType = typeOfSubcategory(product.subcategory);
+  const productTypeName = productType ? t(`furnitureTypes.${productType.id}`) : "";
 
   const variants = activeVariants(product);
   const [selectedSku, setSelectedSku] = useState(variants[0]?.sku);
   const [quantity, setQuantity] = useState(1);
   const selected = variants.find((v) => v.sku === selectedSku) || variants[0];
   const displaySku = productArticleSku(product, selected);
+  const soldOut = product.availability === "in_stock" && !isInStock(product, selected);
+  const maxQuantity = Math.max(1, Math.min(MAX_QUANTITY, stockLeft(product, selected)));
+  const assemblyPrice = assemblyPriceOf(product);
 
   // Colour & configuration state
-  const [colorMode, setColorMode] = useState<"single" | "combined" | "custom">("single");
+  const [colorMode, setColorMode] = useState<ColorMode>("single");
   const [primarySwatchId, setPrimarySwatchId] = useState(PRIMARY_LAMINATE_SWATCHES[1].id);
   const [secondarySwatchId, setSecondarySwatchId] = useState(PRIMARY_LAMINATE_SWATCHES[3].id);
   const [customColorNote, setCustomColorNote] = useState("");
@@ -155,6 +184,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
   const [customDepth, setCustomDepth] = useState("");
   const [customHeight, setCustomHeight] = useState("");
   const [customConfigNote, setCustomConfigNote] = useState("");
+  const [withAssembly, setWithAssembly] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [qaTab, setQaTab] = useState<"qa" | "reviews">("qa");
 
@@ -166,32 +196,26 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
   const onRequest = price <= 0;
   const discount = onRequest ? undefined : discountFor(product._id, discounts);
   const finalPrice = applyDiscount(price, discount?.percentage);
-  const canOrder = !onRequest && !offline && isOrderableId(product._id) && Boolean(selected);
+  const canOrder =
+    !onRequest && !offline && !soldOut && isOrderableId(product._id) && Boolean(selected);
 
-  const primarySwatch =
-    PRIMARY_LAMINATE_SWATCHES.find((s) => s.id === primarySwatchId) || PRIMARY_LAMINATE_SWATCHES[0];
-  const secondarySwatch =
-    PRIMARY_LAMINATE_SWATCHES.find((s) => s.id === secondarySwatchId) || PRIMARY_LAMINATE_SWATCHES[3];
-
-  const colorSummary = useMemo(() => {
-    if (colorMode === "custom") {
-      return customColorNote.trim()
-        ? `${t("product.customColorOption")}: ${customColorNote.trim()}`
-        : t("product.customColorOption");
-    }
-    const first = `${localized(primarySwatch.name, language)} (${primarySwatch.code})`;
-    if (colorMode === "combined") {
-      const second = `${localized(secondarySwatch.name, language)} (${secondarySwatch.code})`;
-      return `${t("product.colorModeCombined")}: ${first} + ${second}`;
-    }
-    return first;
-  }, [colorMode, customColorNote, primarySwatch, secondarySwatch, language, t]);
-
-  const customDimensionsSummary = useMemo(() => {
-    if (!customDimsEnabled) return "";
-    const dims = [customWidth, customDepth, customHeight].filter(Boolean).join(" × ");
-    return [dims ? `${dims} mm` : "", customConfigNote.trim()].filter(Boolean).join(" · ");
-  }, [customDimsEnabled, customWidth, customDepth, customHeight, customConfigNote]);
+  /** Everything chosen on this page: goes to the cart and with the order. */
+  const selection = cleanSelection({
+    colorMode,
+    primary: primarySwatchId,
+    secondary: secondarySwatchId,
+    customColor: customColorNote,
+    ...(customDimsEnabled && {
+      width: customWidth,
+      depth: customDepth,
+      height: customHeight,
+      note: customConfigNote,
+    }),
+  });
+  const colorSummary = colorLabel(selection, language);
+  const customDimensionsSummary = [customSizeLabel(selection, language), selection?.note]
+    .filter(Boolean)
+    .join(" · ");
 
   const fullRequestSummary = [
     `${name}${seriesName ? ` (${seriesName})` : ""}`,
@@ -203,29 +227,10 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
     .filter(Boolean)
     .join(" · ");
 
-  // Factual concise description (always informative even when backend description is empty)
-  const rawDescription = localized(product.description, language);
-  const materialText =
-    selected?.material ||
-    (seriesProfile ? localized(seriesProfile.materials, language) : "");
-  const sizeText = selected?.size
-    ? `${selected.size.replace(/\*/g, " × ")} мм`
-    : product.dimensions?.width
-      ? `${product.dimensions.width} × ${product.dimensions.depth || "—"} × ${product.dimensions.height || "—"}`
-      : "";
+  const materialText = productMaterial(product, selected, language);
+  const sizeText = productSize(product, selected, t);
   const warrantyMonths = product.warrantyMonths || seriesProfile?.warrantyMonths || 36;
-
-  const conciseSummary = useMemo(() => {
-    if (rawDescription) return rawDescription;
-    const parts = [
-      `${name}${seriesName ? ` (${t("common.series")} ${seriesName})` : ""}`,
-      productType ? localized(productType.name, language) : localized(assortment.name, language),
-      materialText ? `${t("product.materialLabel")}: ${materialText}` : "",
-      sizeText ? `${t("product.dimensionsLabel")}: ${sizeText}` : "",
-      seriesProfile ? `${t("seriesPage.configurations")}: ${seriesProfile.configurations.map((c) => localized(c, language)).join(", ")}` : "",
-    ].filter(Boolean);
-    return parts.join(". ") + ".";
-  }, [rawDescription, name, seriesName, t, productType, language, assortment, materialText, sizeText, seriesProfile]);
+  const summary = productSummary(product, selected, seriesName, t, language);
 
   const related = useMemo(() => {
     const all = catalog?.products || [];
@@ -250,11 +255,12 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
         price,
         image: product.images?.[0]?.url || "",
         variantSku: selected.sku,
-        size: customDimensionsSummary ? `${selected.size || ""} (${customDimensionsSummary})` : selected.size,
-        color: colorSummary,
+        size: selected.size,
         material: selected.material,
+        selection,
+        assembly: withAssembly && Boolean(product.assemblyAvailable),
       },
-      quantity
+      Math.min(quantity, maxQuantity)
     );
     setQuantity(1);
     return true;
@@ -276,11 +282,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
 
   return (
     <>
-      <SEO
-        title={`${name}${seriesName ? ` — ${seriesName}` : ""} | Manaku`}
-        description={conciseSummary}
-        url={`${SITE_URL}/product/${product.slug}`}
-      />
+      <SEO {...productSeo(product, seriesName, t, language)} />
 
       {/* 1. Breadcrumb navigation */}
       <nav className="pbreadcrumb" aria-label="breadcrumb">
@@ -299,7 +301,13 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
 
       <div className="pdetail">
         {/* 6. Image gallery */}
-        <Gallery key={product.slug} product={product} name={name} seriesName={seriesName} />
+        <Gallery
+          key={`${product.slug}:${selected?.image?.url ?? ""}`}
+          product={product}
+          name={name}
+          seriesName={seriesName}
+          variantPhoto={resolveMediaUrl(selected?.image?.url) || undefined}
+        />
 
         <div className="pinfo">
           {/* Series (like the brand link on MANN HOME) and product type */}
@@ -313,7 +321,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
               to={productType ? `/?type=${productType.id}#catalogue` : `/?group=${assortment.id}#catalogue`}
               className="pinfo__meta-link"
             >
-              {productType ? localized(productType.name, language) : localized(assortment.shortName, language)}
+              {productTypeName || localized(assortment.shortName, language)}
             </Link>
           </div>
 
@@ -344,7 +352,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
               <span className="pinfo__vat">
                 {[
                   !onRequest ? t("product.vatIncluded") : "",
-                  product.availability === "in_stock" ? t("product.inStock") : "",
+                  product.availability === "in_stock" ? t(availabilityLabelKey(product, selected)) : "",
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -358,7 +366,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
               <legend className="poptions__label">{t("product.options")}</legend>
               <div className="poptions__list">
                 {variants.map((v) => {
-                  const vPrice = variantPrice(product, v);
+                  const vPrice = applyDiscount(variantPrice(product, v), discount?.percentage);
                   return (
                     <label key={v.sku} className={cn("poption", v.sku === selected?.sku && "is-selected")}>
                       <input
@@ -480,9 +488,10 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                     <input
                       id="custom-w"
                       type="text"
+                      inputMode="numeric"
                       className="mk-input"
                       value={customWidth}
-                      onChange={(e) => setCustomWidth(e.target.value)}
+                      onChange={(e) => setCustomWidth(millimetres(e.target.value))}
                       placeholder="1800"
                     />
                   </div>
@@ -491,9 +500,10 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                     <input
                       id="custom-d"
                       type="text"
+                      inputMode="numeric"
                       className="mk-input"
                       value={customDepth}
-                      onChange={(e) => setCustomDepth(e.target.value)}
+                      onChange={(e) => setCustomDepth(millimetres(e.target.value))}
                       placeholder="900"
                     />
                   </div>
@@ -502,9 +512,10 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                     <input
                       id="custom-h"
                       type="text"
+                      inputMode="numeric"
                       className="mk-input"
                       value={customHeight}
-                      onChange={(e) => setCustomHeight(e.target.value)}
+                      onChange={(e) => setCustomHeight(millimetres(e.target.value))}
                       placeholder="750"
                     />
                   </div>
@@ -526,6 +537,20 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
             {(colorMode === "custom" || customDimsEnabled) && (
               <p className="pconfig-notice">{t("product.customImpactNotice")}</p>
             )}
+
+            {product.assemblyAvailable && canOrder && (
+              <label className="pcustom-check">
+                <input
+                  type="checkbox"
+                  checked={withAssembly}
+                  onChange={(e) => setWithAssembly(e.target.checked)}
+                />
+                <span>
+                  {t("product.assemblyOption")}
+                  {assemblyPrice > 0 ? `: +${formatPrice(assemblyPrice, language)}` : ""}
+                </span>
+              </label>
+            )}
           </div>
 
           {/* 12. Contact / Order Action */}
@@ -536,18 +561,23 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                   <div className="pqty" role="group" aria-label={t("product.quantity")}>
                     <button
                       type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      onClick={() => setQuantity((q) => Math.max(1, Math.min(q, maxQuantity) - 1))}
                       aria-label={t("cart.decrease")}
                       disabled={quantity <= 1}
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span aria-live="polite">{quantity}</span>
+                    <QuantityInput
+                      value={Math.min(quantity, maxQuantity)}
+                      max={maxQuantity}
+                      label={t("product.quantity")}
+                      onChange={setQuantity}
+                    />
                     <button
                       type="button"
-                      onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
+                      onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
                       aria-label={t("cart.increase")}
-                      disabled={quantity >= MAX_QUANTITY}
+                      disabled={quantity >= maxQuantity}
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -579,7 +609,11 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
             ) : (
               <div className="prequest">
                 <p className="prequest__note">
-                  {onRequest ? t("product.requestPriceNote") : t("product.orderOffline")}
+                  {onRequest
+                    ? t("product.requestPriceNote")
+                    : soldOut
+                      ? t("product.outOfStockNote")
+                      : t("product.orderOffline")}
                 </p>
                 <div className="prequest__actions">
                   <button
@@ -612,7 +646,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
             <details className="paccordion" open>
               <summary className="paccordion__head">{t("mh.product.description")}</summary>
               <div className="paccordion__body">
-                <p className="pinfo__short-desc">{conciseSummary}</p>
+                <p className="pinfo__short-desc">{summary}</p>
               </div>
             </details>
 
@@ -631,7 +665,17 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                 {sizeText && <SpecRow label={t("product.dimensionsLabel")}>{sizeText}</SpecRow>}
                 {materialText && <SpecRow label={t("product.materialLabel")}>{materialText}</SpecRow>}
                 <SpecRow label={t("product.edgeBandingLabel")}>{t("product.edgeBandingValue")}</SpecRow>
-                <SpecRow label={t("product.availabilityLabel")}>{t(availabilityLabelKey(product.availability))}</SpecRow>
+                <SpecRow label={t("product.availabilityLabel")}>{t(availabilityLabelKey(product, selected))}</SpecRow>
+                {Number(product.productionTimeDays) > 0 && (
+                  <SpecRow label={t("product.productionTimeLabel")}>
+                    {t("product.productionTimeValue", { days: Number(product.productionTimeDays) })}
+                  </SpecRow>
+                )}
+                {Number(product.weight) > 0 && (
+                  <SpecRow label={t("product.weightLabel")}>
+                    {t("product.weightValue", { kg: Number(product.weight) })}
+                  </SpecRow>
+                )}
                 <SpecRow label={t("product.selectedConfigSummary")}>
                   {colorSummary}
                   {customDimensionsSummary ? ` · ${customDimensionsSummary}` : ""}
@@ -770,6 +814,7 @@ const Product = () => {
           <CatalogError onRetry={() => refetch()} />
         ) : !data?.product ? (
           <div className="cstate">
+            <NoIndex />
             <h1 className="pinfo__title">{t("product.notFound")}</h1>
             <p className="cstate__text">{t("product.notFoundText")}</p>
             <Link to="/" className="mk-btn mk-btn--outline">

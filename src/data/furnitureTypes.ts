@@ -1,7 +1,8 @@
 // src/data/furnitureTypes.ts
-// Shopper-facing furniture types: the catalog menu and the catalog page group the
-// data subcategories (catalogStructure.ts) into these. "Desks" covers office and
-// home desks, etc. Every subcategory must belong to exactly one type (unit test).
+// Shopper-facing furniture types, one table for the whole site: the header menu, the filter and the
+// tiles of the catalog, series pages, product cards and the footer. They group the data
+// subcategories (catalogStructure.ts): "Desks" covers office and home desks, etc. Every
+// subcategory must belong to exactly one type (unit test). Names: `furnitureTypes.*` in locales.
 import accessories from "@/assets/types/accessories.webp";
 import coffeeTables from "@/assets/types/coffee-tables.webp";
 import conferenceTables from "@/assets/types/conference-tables.webp";
@@ -56,7 +57,16 @@ export const furnitureTypes: FurnitureType[] = [
   { id: "kitchen", subcategories: ["kitchen-document-cabinets"] },
 ];
 
-export const typeById = (id?: string | null) => furnitureTypes.find((t) => t.id === id);
+/** Types of the former second table: links with these ids may still be around. */
+const FORMER_IDS: Record<string, FurnitureTypeId> = {
+  extensions: "side-cabinets",
+  pedestals: "mobile-pedestals",
+  conference: "conference-tables",
+  cabinets: "document-cabinets",
+};
+
+export const typeById = (id?: string | null) =>
+  id ? furnitureTypes.find((t) => t.id === (FORMER_IDS[id] ?? id)) : undefined;
 
 export const typeOfSubcategory = (subcategory?: string | null) =>
   furnitureTypes.find((t) => subcategory && t.subcategories.includes(subcategory));

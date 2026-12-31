@@ -218,9 +218,13 @@
   cursor: not-allowed;
 }
 
-.pqty.pqty--small span {
-  min-width: 2.25rem;
+.pqty.pqty--small .pqty__input {
+  width: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
   text-align: center;
+  font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

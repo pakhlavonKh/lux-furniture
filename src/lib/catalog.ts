@@ -38,7 +38,7 @@ export function getCollectionMeta(slug?: string): CatalogCollection | undefined 
 
 export { categories, collections, subcategories };
 
-export function localized(value: Partial<LocalizedString> | string | undefined, language: Language): string {
+export function localized(value: Partial<LocalizedString> | string | null | undefined, language: Language): string {
   if (!value) return "";
   if (typeof value === "string") return value;
   return value[language] || value.ru || value.en || value.uz || "";
@@ -69,6 +69,10 @@ export function priceRange(product: ProductData): { min: number; max: number } {
   }
   return { min: Math.min(...prices), max: Math.max(...prices) };
 }
+
+/** Products marked "featured" in the admin panel go first, the rest keep the catalogue order. */
+export const featuredFirst = (products: ProductData[]): ProductData[] =>
+  [...products].sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
 
 export const isPriceOnRequest = (product: ProductData) => priceRange(product).min <= 0;
 
@@ -102,11 +106,31 @@ export function productArticleSku(product: ProductData, variant?: ProductVariant
   return product.slug.toUpperCase();
 }
 
-export function availabilityLabelKey(availability?: ProductData["availability"]): string {
-  if (availability === "in_stock") return "product.inStock";
-  if (availability === "preorder") return "product.preorder";
+/**
+ * Pieces left of a variant (or of the whole product). Infinity for everything made to order:
+ * only "in_stock" products are counted, exactly as checkout does it.
+ */
+export function stockLeft(product: ProductData, variant?: ProductVariantData | null): number {
+  if (product.availability !== "in_stock") return Infinity;
+  const variants = variant ? [variant] : activeVariants(product);
+  return variants.reduce((sum, v) => sum + Math.max(0, Number(v.stock) || 0), 0);
+}
+
+/** "In stock" is said only while there is something in stock. */
+export const isInStock = (product: ProductData, variant?: ProductVariantData | null) =>
+  product.availability === "in_stock" && stockLeft(product, variant) > 0;
+
+export function availabilityLabelKey(product: ProductData, variant?: ProductVariantData | null): string {
+  if (product.availability === "in_stock") {
+    return isInStock(product, variant) ? "product.inStock" : "product.outOfStock";
+  }
+  if (product.availability === "preorder") return "product.preorder";
   return "product.madeToOrder";
 }
+
+/** Price of the assembly service, or 0 when the product does not offer it. */
+export const assemblyPriceOf = (product?: ProductData) =>
+  product?.assemblyAvailable ? Math.max(0, Number(product.assemblyPrice) || 0) : 0;
 
 /** Best active discount for a product, matching how checkout prices the order. */
 export function discountFor(productId: string | undefined, discounts: Discount[]): Discount | undefined {

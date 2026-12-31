@@ -3,7 +3,14 @@
 // "why us", production and the brand-teal request band.
 // With any filter set (or on /category/:slug) the promo blocks hide and the page reads as a category page.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import {
   ArrowRight,
   Check,
@@ -35,10 +42,10 @@ import {
   ProductGridSkeleton,
 } from "@/components/catalog/CatalogStates";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { useDiscounts, useProducts } from "@/hooks/useCatalog";
+import { useDiscounts, useNews, useProducts } from "@/hooks/useCatalog";
+import { useSeries } from "@/hooks/useSeries";
 import {
   ASSORTMENT_GROUPS,
-  PRODUCT_TYPE_GROUPS,
   ROOM_USE_CASES,
   getAssortmentConfig,
   getAssortmentGroupForProduct,
@@ -49,41 +56,39 @@ import {
 import { PRODUCTION_CAPABILITIES } from "@/data/mockFrontendData";
 import { HERO_MEDIA, PRODUCT_TYPE_COVERS, ROOM_COVERS, SITE_MEDIA } from "@/data/seriesMedia";
 import { demoPhotoFor } from "@/data/demoProductPhotos";
-import { typeById } from "@/data/furnitureTypes";
-import {
-  collectionCover,
-  collections,
-  discountFor,
-  getCollectionMeta,
-  isPriceOnRequest,
-  localized,
-  productArticleSku,
-  productName,
-  productSeries,
-} from "@/lib/catalog";
-import { SHOP_PHONE, SHOP_PHONE_LABEL, SITE_URL } from "@/lib/site";
+import { furnitureTypes, typeById, type FurnitureType } from "@/data/furnitureTypes";
+import { categories, discountFor, isPriceOnRequest, localized, productSeries } from "@/lib/catalog";
+import { buildSearchIndex, searchProducts } from "@/lib/search";
+import { categorySeo, pageSeo } from "@/lib/seo";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import NotFound from "./NotFound";
 import "@/components/catalog/catalog.css";
 import "./catalog-page.css";
 
 const PAGE_SIZE = 24;
+/** Query parameters that narrow the catalogue. Without any of them "/" is the home page. */
+const FILTERS = ["type", "group", "room", "series", "discounted", "q"];
 type ViewMode = "series" | "all";
 
 /** Photo for a category tile: a clean product shot of that type, else the older type cover. */
 const TYPE_TILE_SERIES: Record<string, string> = {
   desks: "alto",
-  extensions: "genesis",
-  pedestals: "alto",
-  conference: "goliath",
-  cabinets: "alto",
+  "side-cabinets": "genesis",
+  "mobile-pedestals": "alto",
+  "conference-tables": "goliath",
+  "document-cabinets": "alto",
   wardrobes: "genesis",
   "coffee-tables": "alto",
   accessories: "genesis",
 };
 
-function typeTileImage(typeId: string, subcategoryIds: string[]): string | undefined {
-  return demoPhotoFor(subcategoryIds[0], TYPE_TILE_SERIES[typeId]) || PRODUCT_TYPE_COVERS[typeId];
+function typeTileImage({ id, subcategories }: FurnitureType): string | undefined {
+  return demoPhotoFor(subcategories[0], TYPE_TILE_SERIES[id]) || PRODUCT_TYPE_COVERS[id];
 }
+
+/** Category addresses that are neither a furniture type nor an assortment group. */
+const OTHER_CATEGORIES = new Set([...categories.map((c) => c.id), "storage", "components"]);
 
 const STATS = ["since", "series", "regions", "warranty"] as const;
 
@@ -98,75 +103,115 @@ export default function Catalog() {
   const { t, language } = useLanguage();
   const { slug: routeCategory } = useParams<{ slug?: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
+  const navigationType = useNavigationType();
   const { data, isLoading, isError, refetch, isFetching } = useProducts();
   const { discounts } = useDiscounts();
-  const [params, setParams] = useSearchParams();
+  // The news block sits above the grid and comes back when the filters are cleared. Loaded in
+  // advance, it does not push the grid off the screen at that moment.
+  useNews();
+  const { series: allSeries, seriesBySlug } = useSeries();
+  const [params] = useSearchParams();
   const typesRailRef = useRef<HTMLDivElement>(null);
   const seriesRailRef = useRef<HTMLDivElement>(null);
 
-  const assortmentParam = (params.get("group") || routeCategory || "") as AssortmentGroupId | "";
+  // /category/<…> is the address of a furniture type ("desks"), of an assortment group
+  // ("staff-office") or of one of the broad categories ("office"). A filter in the query wins.
+  const routeType = typeById(routeCategory);
+  const routeGroup = ASSORTMENT_GROUPS.find((g) => g.id === routeCategory)?.id;
+  const legacyCategoryFilter = routeCategory && !routeType && !routeGroup ? routeCategory : "";
+
+  const groupParam = params.get("group") || routeGroup;
+  const activeGroup = ASSORTMENT_GROUPS.find((g) => g.id === groupParam)?.id ?? "";
+  const activeType = typeById(params.get("type")) ?? routeType;
   const roomParam = (params.get("room") || "") as RoomUseCaseId | "";
-  const typeParam = params.get("type") || "";
   const seriesParam = params.get("series") || "";
   const discountedParam = params.get("discounted") === "1";
   const query = params.get("q") || "";
   const pages = Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1);
   const explicitView = params.get("view") as ViewMode | null;
 
-  const legacyCategoryFilter =
-    routeCategory && !ASSORTMENT_GROUPS.some((g) => g.id === routeCategory) ? routeCategory : "";
-  const activeGroup = ASSORTMENT_GROUPS.some((g) => g.id === assortmentParam) ? assortmentParam : "";
-
   const viewMode: ViewMode = explicitView === "series" ? "series" : "all";
 
   const [expandedSeries, setExpandedSeries] = useState<Record<string, boolean>>({});
   const products = useMemo(() => data?.products ?? [], [data]);
 
-  const scrollToCatalogue = () => {
-    window.requestAnimationFrame(() =>
-      document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth", block: "start" })
+  const scrollToCatalogue = () =>
+    document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  // The promo blocks above the grid come and go with the filters. The page scrolls only after the
+  // new step is on the screen: a scroll started earlier is cancelled when the page changes height.
+  const showCatalogueNext = useRef(false);
+  useEffect(() => {
+    if (!showCatalogueNext.current) return;
+    showCatalogueNext.current = false;
+    scrollToCatalogue();
+  }, [location.key]);
+
+  // Links like "/?discounted=1#catalogue" (header pills, footer) land on the grid. With "Back" the
+  // browser returns to where the shopper left off, so the page must not scroll on its own then.
+  const cameBack = navigationType === "POP" && location.key !== "default";
+  useEffect(() => {
+    if (location.hash === "#catalogue" && !cameBack) scrollToCatalogue();
+  }, [location.hash, location.search, cameBack]);
+
+  /** Same page, other parameters. A filter that sits in the path moves to the query. */
+  const goTo = (next: URLSearchParams, options: { replace: boolean }) => {
+    next.delete("lang");
+    next.set("lang", language);
+    navigate(
+      { pathname: legacyCategoryFilter ? location.pathname : "/", search: `?${next.toString()}` },
+      { ...options, preventScrollReset: true }
     );
   };
 
-  // Links like "/?discounted=1#catalogue" (header pills, footer) land on the grid.
-  useEffect(() => {
-    if (location.hash === "#catalogue") scrollToCatalogue();
-  }, [location.hash, location.search]);
-
-  const update = (changes: Record<string, string | null>, resetPage = true) => {
+  /**
+   * Choosing a filter is a step of its own in the browser history: "Back" undoes it instead of
+   * leaving the site.
+   */
+  const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
+    if (activeType) next.set("type", activeType.id);
+    if (activeGroup) next.set("group", activeGroup);
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    if (resetPage) next.delete("page");
-    next.delete("lang");
-    next.set("lang", language);
-    setParams(next, { replace: true, preventScrollReset: true });
+    next.delete("page");
+    // The promo blocks above the grid go away with the first filter and return with the last one:
+    // keep the grid in view instead of jumping over them.
+    showCatalogueNext.current = isLanding || !FILTERS.some((key) => next.has(key));
+    goTo(next, { replace: false });
   };
 
-  /** Filter from a promo block (tile, room) and bring the grid into view. */
-  const browse = (changes: Record<string, string | null>) => {
-    update(changes);
-    scrollToCatalogue();
+  /** View mode and "show more" refine the current step and add nothing to the history. */
+  const refine = (key: "view" | "page", value: string | null) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (activeType) next.set("type", activeType.id);
+    if (activeGroup) next.set("group", activeGroup);
+    goTo(next, { replace: true });
   };
 
   const clearAllFilters = () => {
-    const next = new URLSearchParams();
-    next.set("lang", language);
-    setParams(next, { replace: true, preventScrollReset: true });
+    showCatalogueNext.current = true;
+    navigate({ pathname: "/", search: `?lang=${language}` }, { preventScrollReset: true });
   };
 
   const activeRoomConfig = useMemo(() => ROOM_USE_CASES.find((r) => r.id === roomParam), [roomParam]);
-  const activeTypeConfig = useMemo(() => PRODUCT_TYPE_GROUPS.find((pt) => pt.id === typeParam), [typeParam]);
-  // The header catalog menu links to its own furniture types (src/data/furnitureTypes.ts),
-  // whose ids partly differ from the tiles above (e.g. "document-cabinets"): accept those too.
-  const menuType = useMemo(() => (activeTypeConfig ? undefined : typeById(typeParam)), [activeTypeConfig, typeParam]);
+
+  const searchIndex = useMemo(
+    () => buildSearchIndex(products, new Map(allSeries.map((s) => [s.id, s.name]))),
+    [products, allSeries]
+  );
+  const matching = useMemo(
+    () => (query.trim() ? searchProducts(searchIndex, query) : products),
+    [searchIndex, query, products]
+  );
 
   const filtered = useMemo(() => {
-    const needle = query.toLowerCase();
-
-    return products.filter((p) => {
+    return matching.filter((p) => {
       const pGroup = getAssortmentGroupForProduct(p);
       if (activeGroup && pGroup !== activeGroup) return false;
 
@@ -179,7 +224,7 @@ export default function Catalog() {
           ) {
             return false;
           }
-        } else if (legacyCategoryFilter === "accessories" || legacyCategoryFilter === "components") {
+        } else if (legacyCategoryFilter === "components") {
           if (
             p.subcategory !== "office-accessories" &&
             p.subcategory !== "office-screens" &&
@@ -198,32 +243,21 @@ export default function Catalog() {
         if (!inRoomGroup && !inRoomSub) return false;
       }
 
-      if (activeTypeConfig && !activeTypeConfig.subcategoryIds.includes(p.subcategory || "")) return false;
-      if (menuType && !menuType.subcategories.includes(p.subcategory || "")) return false;
+      if (activeType && !activeType.subcategories.includes(p.subcategory || "")) return false;
       if (seriesParam && !(p.collections || []).includes(seriesParam)) return false;
       if (discountedParam && (isPriceOnRequest(p) || !discountFor(p._id, discounts))) return false;
-
-      if (needle) {
-        const nameMatch = productName(p, language).toLowerCase().includes(needle);
-        const seriesMatch = (p.collections || []).some((c) => c.toLowerCase().includes(needle));
-        const skuMatch = productArticleSku(p).toLowerCase().includes(needle);
-        if (!nameMatch && !seriesMatch && !skuMatch) return false;
-      }
 
       return true;
     });
   }, [
-    products,
+    matching,
     activeGroup,
     legacyCategoryFilter,
     activeRoomConfig,
-    activeTypeConfig,
-    menuType,
+    activeType,
     seriesParam,
     discountedParam,
     discounts,
-    query,
-    language,
   ]);
 
   const countsBySeries = useMemo(() => {
@@ -234,15 +268,12 @@ export default function Catalog() {
     return map;
   }, [products]);
 
-  const seriesWithPhotos = useMemo(
-    () => collections.filter((c) => Boolean(collectionCover(c.slug))),
-    []
-  );
+  const seriesWithPhotos = useMemo(() => allSeries.filter((s) => Boolean(s.cover)), [allSeries]);
 
   const seriesOptions = useMemo(() => {
     const used = new Set(products.flatMap((p) => p.collections || []));
-    return collections.filter((c) => used.has(c.id));
-  }, [products]);
+    return allSeries.filter((s) => used.has(s.id));
+  }, [products, allSeries]);
 
   const groupedBySeries = useMemo(() => {
     const map = new Map<string, typeof filtered>();
@@ -253,54 +284,53 @@ export default function Catalog() {
       map.set(s, list);
     }
 
-    const orderMap = new Map(collections.map((c, idx) => [c.id, idx]));
+    const orderMap = new Map(allSeries.map((s, idx) => [s.id, idx]));
     return Array.from(map.entries())
       .map(([seriesId, items]) => {
-        const meta = seriesId === "standalone" ? undefined : getCollectionMeta(seriesId);
+        const meta = seriesBySlug(seriesId);
         const profile = seriesId === "standalone" ? undefined : getSeriesProfile(seriesId);
-        const cover = seriesId === "standalone" ? undefined : collectionCover(seriesId);
         return {
           seriesId,
           meta,
           profile,
-          cover,
+          cover: meta?.cover,
           items,
           order: orderMap.get(seriesId) ?? 9999,
         };
       })
       .sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || a.order - b.order);
-  }, [filtered]);
+  }, [filtered, allSeries, seriesBySlug]);
 
   const visible = filtered.slice(0, pages * PAGE_SIZE);
   const hasFilters = Boolean(
-    activeGroup || legacyCategoryFilter || roomParam || typeParam || seriesParam || discountedParam || query
+    activeGroup || legacyCategoryFilter || roomParam || activeType || seriesParam || discountedParam || query
   );
-  const isLanding = !hasFilters && !routeCategory;
+  const isLanding = !hasFilters;
   const currentAssortment = activeGroup ? getAssortmentConfig(activeGroup) : null;
 
-  const pageTitle = activeTypeConfig
-    ? localized(activeTypeConfig.name, language)
-    : menuType
-      ? t(`furnitureTypes.${menuType.id}`)
-      : activeRoomConfig
-        ? localized(activeRoomConfig.name, language)
-        : currentAssortment
-          ? localized(currentAssortment.name, language)
-          : discountedParam
-            ? t("discounts.discountedProducts")
-            : t("catalog.title");
+  const pageTitle = activeType
+    ? t(`furnitureTypes.${activeType.id}`)
+    : activeRoomConfig
+      ? localized(activeRoomConfig.name, language)
+      : currentAssortment
+        ? localized(currentAssortment.name, language)
+        : discountedParam
+          ? t("discounts.discountedProducts")
+          : t("catalog.title");
+
+  // A type or a group opened with a filter link is the same page as its own address: search
+  // engines get one canonical URL for it, not the home page.
+  const categoryId = activeType?.id || activeGroup || legacyCategoryFilter;
 
   const scrollRail = (ref: React.RefObject<HTMLDivElement>, dir: number) => {
     ref.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
   };
 
+  if (legacyCategoryFilter && !OTHER_CATEGORIES.has(legacyCategoryFilter)) return <NotFound />;
+
   return (
     <Layout>
-      <SEO
-        title={t("catalog.seo.title")}
-        description={t("catalog.seo.description")}
-        url={`${SITE_URL}${routeCategory ? `/category/${routeCategory}` : "/"}`}
-      />
+      <SEO {...(categoryId ? categorySeo(categoryId, t, language) : pageSeo("/", t))} />
 
       <div className="catalog-page">
         {isLanding && (
@@ -398,17 +428,17 @@ export default function Catalog() {
               </div>
 
               <div ref={typesRailRef} className="ik-type-rail" role="group" aria-label={t("catalog.productTypeLabel")}>
-                {PRODUCT_TYPE_GROUPS.map((pt) => (
+                {furnitureTypes.map((type) => (
                   <button
-                    key={pt.id}
+                    key={type.id}
                     type="button"
-                    className={cn("ik-type-tile", typeParam === pt.id && "is-active")}
-                    onClick={() => browse({ type: pt.id })}
+                    className="ik-type-tile"
+                    onClick={() => update({ type: type.id })}
                   >
                     <span className="ik-type-tile__img">
-                      <img src={typeTileImage(pt.id, pt.subcategoryIds)} alt="" loading="lazy" />
+                      <img src={typeTileImage(type)} alt="" loading="lazy" />
                     </span>
-                    <span className="ik-type-tile__label">{localized(pt.name, language)}</span>
+                    <span className="ik-type-tile__label">{t(`furnitureTypes.${type.id}`)}</span>
                   </button>
                 ))}
               </div>
@@ -430,7 +460,7 @@ export default function Catalog() {
                     key={room.id}
                     type="button"
                     className="mh-room"
-                    onClick={() => browse({ room: room.id })}
+                    onClick={() => update({ room: room.id })}
                   >
                     <img src={ROOM_COVERS[room.id]} alt="" loading="lazy" className="mh-room__img" />
                     <span className="mh-room__label">
@@ -480,12 +510,12 @@ export default function Catalog() {
 
               <div ref={seriesRailRef} className="ik-series-rail">
                 {seriesWithPhotos.map((c) => {
-                  const name = t(c.nameKey);
+                  const name = c.name;
                   const count = countsBySeries.get(c.id);
                   const profile = getSeriesProfile(c.id);
                   return (
                     <Link key={c.id} to={`/series/${c.slug}`} className="ik-series-tile">
-                      <ProductImage src={collectionCover(c.slug)} alt={name} label={name} className="ik-series-tile__img" />
+                      <ProductImage src={c.cover} alt={name} label={name} className="ik-series-tile__img" />
                       <span className="ik-series-tile__shade" aria-hidden="true" />
                       <span className="ik-series-tile__text">
                         <span className="ik-series-tile__name">{name}</span>
@@ -509,7 +539,7 @@ export default function Catalog() {
         {/* 5. Discounted products (always visible on the home page, empty state included) */}
         {isLanding && (
           <div className="mk-container">
-            <Discounts onShowAll={() => browse({ discounted: "1" })} />
+            <Discounts onShowAll={() => update({ discounted: "1" })} />
             <News />
           </div>
         )}
@@ -549,7 +579,7 @@ export default function Catalog() {
                 <button
                   type="button"
                   className={cn("catalog-view-btn", viewMode === "all" && "is-active")}
-                  onClick={() => update({ view: null }, false)}
+                  onClick={() => refine("view", null)}
                 >
                   <Grid size={14} aria-hidden="true" />
                   {t("catalog.viewAllModels")}
@@ -557,7 +587,7 @@ export default function Catalog() {
                 <button
                   type="button"
                   className={cn("catalog-view-btn", viewMode === "series" && "is-active")}
-                  onClick={() => update({ view: "series" }, false)}
+                  onClick={() => refine("view", "series")}
                 >
                   <Layers size={14} aria-hidden="true" />
                   {t("catalog.viewBySeries")}
@@ -598,20 +628,20 @@ export default function Catalog() {
                     <input
                       type="radio"
                       name="product-type"
-                      checked={!typeParam}
+                      checked={!activeType}
                       onChange={() => update({ type: null })}
                     />
                     <span>{t("catalog.allTypes")}</span>
                   </label>
-                  {PRODUCT_TYPE_GROUPS.map((pt) => (
-                    <label key={pt.id} className="mh-radio">
+                  {furnitureTypes.map((type) => (
+                    <label key={type.id} className="mh-radio">
                       <input
                         type="radio"
                         name="product-type"
-                        checked={typeParam === pt.id}
-                        onChange={() => update({ type: pt.id })}
+                        checked={activeType?.id === type.id}
+                        onChange={() => update({ type: type.id })}
                       />
-                      <span>{localized(pt.name, language)}</span>
+                      <span>{t(`furnitureTypes.${type.id}`)}</span>
                     </label>
                   ))}
                 </div>
@@ -626,7 +656,7 @@ export default function Catalog() {
                   ariaLabel={t("common.series")}
                   options={[
                     { value: "", label: t("catalog.all") },
-                    ...seriesOptions.map((c) => ({ value: c.id, label: t(c.nameKey) })),
+                    ...seriesOptions.map((c) => ({ value: c.id, label: c.name })),
                   ]}
                 />
               </div>
@@ -695,7 +725,7 @@ export default function Catalog() {
               ) : viewMode === "series" ? (
                 <div className={cn("ik-series-list", isFetching && "is-refreshing")}>
                   {groupedBySeries.map((group) => {
-                    const title = group.meta ? t(group.meta.nameKey) : t("footer.catalogSection.storage");
+                    const title = group.meta ? group.meta.name : t("footer.catalogSection.storage");
                     const categorySub = group.profile ? localized(group.profile.categoryLabel, language) : "";
                     const isExpanded = Boolean(expandedSeries[group.seriesId]);
                     const headItems = group.items.slice(0, 3);
@@ -790,7 +820,7 @@ export default function Catalog() {
                       <button
                         type="button"
                         className="mk-btn mk-btn--primary catalog-more__btn"
-                        onClick={() => update({ page: String(pages + 1) }, false)}
+                        onClick={() => refine("page", String(pages + 1))}
                       >
                         {t("catalog.showProducts")} ({visible.length} / {filtered.length})
                       </button>

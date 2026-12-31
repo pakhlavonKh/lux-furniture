@@ -1,4 +1,6 @@
 // src/lib/api.ts
+import type { OrderConfiguration } from "@/lib/productConfig";
+import { randomId } from "@/lib/utils";
 
 /**
  * Base URL of the backend.
@@ -42,14 +44,6 @@ export function resolveMediaUrl(url?: string | null): string {
   return url;
 }
 
-/** crypto.randomUUID exists only in secure contexts (not on http://192.168.x.x). */
-function randomId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-}
-
 /* ===========================
    API FETCH
 =========================== */
@@ -88,6 +82,12 @@ export async function apiFetch<T = unknown>(
     ? await response.json().catch(() => null)
     : null;
 
+  if (data === null && response.status < 500) {
+    // A page instead of JSON means that the request reached the static host and not the API, i.e.
+    // VITE_API_URL / the /api proxy is not configured. For the shop it is the same as "no server".
+    throw new ApiError("Unexpected response from server", 0);
+  }
+
   if (!response.ok) {
     if (response.status === 401) {
       localStorage.removeItem("authToken");
@@ -101,12 +101,6 @@ export async function apiFetch<T = unknown>(
       response.status,
       data?.code
     );
-  }
-
-  if (data === null) {
-    // A 200 with HTML usually means the request hit the static host (SPA fallback)
-    // instead of the API, i.e. VITE_API_URL / the /api proxy is not configured.
-    throw new ApiError("Unexpected response from server", 0);
   }
 
   return data as T;
@@ -189,7 +183,7 @@ export async function deleteNews(id: string): Promise<void> {
 export interface Discount {
   _id?: string;
   id?: string;
-  code?: string;
+  code?: string | null;
   title: LocalizedString;
   description: LocalizedString;
   percentage: number;
@@ -200,8 +194,8 @@ export interface Discount {
     alt?: string;
   };
   isActive: boolean;
-  startDate?: string;
-  endDate?: string;
+  startDate?: string | null;
+  endDate?: string | null;
   order?: number;
 }
 
@@ -277,16 +271,18 @@ export interface ProductVariantData {
   price: number;
   stock: number;
   isActive?: boolean;
+  /** Photo of this variant; shown when it is selected on the product page. */
+  image?: ProductImage | null;
 }
 
 export interface ProductData {
   _id?: string;
   name: LocalizedString;
   slug: string;
-  description?: LocalizedString;
-  shortDescription?: LocalizedString;
+  description?: LocalizedString | null;
+  shortDescription?: LocalizedString | null;
   category: string;
-  subcategory?: string;
+  subcategory?: string | null;
   collections?: string[];
   ikpu: string;
   packageNumber: string;
@@ -295,12 +291,13 @@ export interface ProductData {
   availability?: "in_stock" | "preorder" | "made_to_order";
   images: ProductImage[];
   variants: ProductVariantData[];
-  materials?: { frame?: string; upholstery?: string; legs?: string };
-  dimensions?: { width?: number; height?: number; depth?: number };
-  weight?: number;
+  materials?: { frame?: string; upholstery?: string; legs?: string } | null;
+  /** Centimetres. */
+  dimensions?: { width?: number; height?: number; depth?: number } | null;
+  weight?: number | null;
   shippingClass?: string;
-  productionTimeDays?: number;
-  warrantyMonths?: number;
+  productionTimeDays?: number | null;
+  warrantyMonths?: number | null;
   assemblyAvailable?: boolean;
   assemblyPrice?: number;
   assemblyTimeDays?: number;
@@ -462,7 +459,11 @@ export interface OrderItem {
     sku?: string;
     color?: string;
     size?: string;
+    material?: string;
   };
+  configuration?: OrderConfiguration;
+  /** Why the price is lower than in the catalogue; `code` is set for a promo code. */
+  discountSnapshot?: { percentage: number; code?: string | null };
   quantity?: number;
   assemblySelected?: boolean;
   assemblyPriceSnapshot?: number;
@@ -479,6 +480,7 @@ export interface Order {
   orderStatus?: string;
   paymentStatus?: string;
   paymentMethod?: string;
+  discountAmount?: number;
   grandTotal?: number;
   createdAt?: string;
   updatedAt?: string;
@@ -527,6 +529,46 @@ export async function updateOrderStatus(
 }
 
 /* ===========================
+   REQUESTS (site forms)
+=========================== */
+
+export interface LeadInput {
+  name: string;
+  phone: string;
+  email?: string;
+  subject: string;
+  message: string;
+}
+
+export type LeadStatus = "new" | "in_progress" | "done";
+
+export interface Lead extends LeadInput {
+  _id: string;
+  status: LeadStatus;
+  /** Empty when Telegram did not get the notification: the panel is the only place to see it. */
+  notifiedAt?: string | null;
+  createdAt: string;
+}
+
+/** Resolves only when the shop really has the request. */
+export async function createLead(lead: LeadInput): Promise<void> {
+  await apiFetch("/api/leads", { method: "POST", body: JSON.stringify(lead) });
+}
+
+export async function getLeads(): Promise<Lead[]> {
+  const response = await apiFetch<{ success: boolean; data: Lead[] }>("/api/leads");
+  return response.data || [];
+}
+
+export async function updateLeadStatus(id: string, status: LeadStatus): Promise<Lead> {
+  const response = await apiFetch<{ success: boolean; data: Lead }>(
+    `/api/leads/${encodeURIComponent(id)}`,
+    { method: "PATCH", body: JSON.stringify({ status }) }
+  );
+  return response.data;
+}
+
+/* ===========================
    USERS ADMIN API
 =========================== */
 
@@ -549,6 +591,15 @@ export async function getAllUsers(): Promise<AdminUser[]> {
   return response.data || [];
 }
 
+/** Sets a new password and returns it once, for the manager to dictate over the phone. */
+export async function resetUserPassword(id: string): Promise<string> {
+  const response = await apiFetch<{ success: boolean; data: { password: string } }>(
+    `/api/users/${encodeURIComponent(id)}/reset-password`,
+    { method: "POST" }
+  );
+  return response.data.password;
+}
+
 export async function updateUserRole(id: string, is_admin: boolean): Promise<AdminUser> {
   const response = await apiFetch<{ success: boolean; data: AdminUser }>(
     `/api/users/${encodeURIComponent(id)}/role`,
@@ -568,6 +619,8 @@ export interface CheckoutItemInput {
   productId: string;
   variantSku: string;
   quantity: number;
+  assemblySelected?: boolean;
+  configuration?: OrderConfiguration;
 }
 
 /** "manual" = the order is confirmed by a manager, no online payment. */
@@ -590,6 +643,8 @@ export async function createOrder(input: {
   paymentMethod: PaymentMethod;
   comment?: string;
   promoCode?: string;
+  /** The total the customer has seen; the order is refused if it is no longer the same. */
+  expectedTotal?: number;
 }): Promise<{ order: Order; claimToken?: string }> {
   const response = await apiFetch<{ success: boolean; order: Order; claimToken?: string }>(
     "/api/checkout",
@@ -601,21 +656,27 @@ export async function createOrder(input: {
   return { order: response.order, claimToken: response.claimToken };
 }
 
-export interface PromoValidation {
-  code: string;
-  percentage: number;
-  productIds: string[];
-  title?: LocalizedString;
+/** What the order will cost. Counted by the server with the same rules as the order itself. */
+export interface CheckoutQuote {
+  subtotal: number;
+  assemblyTotal: number;
+  discountAmount: number;
+  vatAmount: number;
+  grandTotal: number;
+  /** Some lines have own dimensions or a special decor: the manager confirms the price. */
+  priceToConfirm: boolean;
+  /** `applied` is false when the products already have a larger discount (they do not add up). */
+  promo: { code: string; percentage: number; applied: boolean } | null;
 }
 
-export async function validatePromoCode(code: string): Promise<PromoValidation> {
-  const response = await apiFetch<{ success: boolean; data: PromoValidation }>(
-    "/api/discounts/validate",
-    {
-      method: "POST",
-      body: JSON.stringify({ code }),
-    }
-  );
+export async function getCheckoutQuote(input: {
+  items: CheckoutItemInput[];
+  promoCode?: string;
+}): Promise<CheckoutQuote> {
+  const response = await apiFetch<{ success: boolean; data: CheckoutQuote }>("/api/checkout/quote", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
   return response.data;
 }
 

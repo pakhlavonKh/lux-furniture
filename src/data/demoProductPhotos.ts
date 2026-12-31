@@ -87,6 +87,6 @@ export function demoProductPhotos(product: DemoPhotoTarget, count = 4): string[]
 
 /** One representative photo per subcategory (e.g. for category tiles). */
 export function demoPhotoFor(subcategory: string, series?: string): string | undefined {
-  const pool = POOLS[subcategory] || [];
+  const pool = POOLS[subcategory] || POOLS[POOL_ALIASES[subcategory] || ""] || [];
   return (series && pool.find((p) => p.series === series)?.url) || pool[0]?.url;
 }

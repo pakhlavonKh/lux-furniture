@@ -3,9 +3,10 @@
 // to the API, which re-prices everything from the database.
 import { useSyncExternalStore } from "react";
 import type { LocalizedString } from "@/lib/api";
+import { cleanSelection, type ProductSelection } from "@/lib/productConfig";
 
 export interface CartItem {
-  /** `${productId}:${variantSku}` */
+  /** Product, variant and everything chosen on top of it: see cartLineId. */
   id: string;
   productId: string;
   slug: string;
@@ -17,9 +18,14 @@ export interface CartItem {
   image: string;
   quantity: number;
   variantSku: string;
+  /** Properties of the catalogue variant. */
   color?: string;
   size?: string;
   material?: string;
+  /** Chosen decor, own dimensions, comment. */
+  selection?: ProductSelection;
+  /** Assembly by the shop, for products that offer it. */
+  assembly?: boolean;
 }
 
 const STORAGE_KEY = "cart";
@@ -27,6 +33,18 @@ const CHANGE_EVENT = "cartUpdated";
 export const MAX_QUANTITY = 99;
 
 let cache: { raw: string | null; items: CartItem[] } = { raw: null, items: [] };
+
+/** A white desk and a wenge desk are two lines; the same desk in the same colour is one. */
+function cartLineId(item: Pick<CartItem, "productId" | "variantSku" | "selection" | "assembly">): string {
+  return [
+    item.productId,
+    item.variantSku,
+    item.selection && JSON.stringify(item.selection),
+    item.assembly && "assembly",
+  ]
+    .filter(Boolean)
+    .join(":");
+}
 
 function parse(raw: string | null): CartItem[] {
   if (!raw) return [];
@@ -41,6 +59,8 @@ function parse(raw: string | null): CartItem[] {
         variantSku: String(i.variantSku || String(i.id).split(":")[1] || ""),
         quantity: Math.min(MAX_QUANTITY, Math.floor(Number(i.quantity))),
         price: Number(i.price) || 0,
+        selection: cleanSelection(i.selection),
+        assembly: i.assembly === true || undefined,
       }));
   } catch {
     return [];
@@ -68,8 +88,9 @@ function writeCart(items: CartItem[]) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export function addToCart(item: Omit<CartItem, "id" | "quantity">, quantity = 1) {
-  const id = `${item.productId}:${item.variantSku}`;
+export function addToCart(input: Omit<CartItem, "id" | "quantity">, quantity = 1) {
+  const item = { ...input, selection: cleanSelection(input.selection), assembly: input.assembly || undefined };
+  const id = cartLineId(item);
   const items = readCart();
   const existing = items.find((i) => i.id === id);
   const next = existing
@@ -89,8 +110,8 @@ export function setCartQuantity(id: string, quantity: number) {
   writeCart(items.map((i) => (i.id === id ? { ...i, quantity: Math.min(MAX_QUANTITY, quantity) } : i)));
 }
 
-export function removeFromCart(id: string) {
-  writeCart(readCart().filter((i) => i.id !== id));
+export function removeFromCart(...ids: string[]) {
+  writeCart(readCart().filter((i) => !ids.includes(i.id)));
 }
 
 export function clearCart() {

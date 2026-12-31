@@ -4,12 +4,23 @@
 export const UZ_PREFIX = "+998";
 const NATIONAL_LENGTH = 9;
 
-/** Accepts Uzbek numbers in common spellings: +998 90 123-45-67, 998901234567, 90 123 45 67. */
+/**
+ * Accepts Uzbek numbers in common spellings: +998 90 123-45-67, 998901234567, 90 123 45 67.
+ * Operator and area codes never start with 0. Same rule as on the server (utils/phone.js).
+ */
 export function normalizeUzPhone(input: string): string | null {
   const digits = input.replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("998")) return `+${digits}`;
-  if (digits.length === 9) return `+998${digits}`;
-  return null;
+  const national = digits.length === 12 && digits.startsWith("998") ? digits.slice(3) : digits;
+  return /^[1-9]\d{8}$/.test(national) ? `${UZ_PREFIX}${national}` : null;
+}
+
+/** A number the shop can call back: an Uzbek one, or a foreign one typed with "+". */
+export function normalizeContactPhone(input: string): string | null {
+  const uz = normalizeUzPhone(input);
+  if (uz) return uz;
+  const digits = input.replace(/\D/g, "");
+  const isForeign = /^\s*\+/.test(input) && !digits.startsWith("998");
+  return isForeign && /^[1-9]\d{9,14}$/.test(digits) ? `+${digits}` : null;
 }
 
 /** The national digits (at most 9) from whatever was typed, pasted or autofilled. */

@@ -5,12 +5,11 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import type { Discount, ProductData } from "@/lib/api";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { getProductTypeForSubcategory } from "@/data/catalogueConfig";
+import { useSeries } from "@/hooks/useSeries";
 import {
   applyDiscount,
   discountFor,
-  getCollectionMeta,
-  localized,
+  isInStock,
   priceRange,
   primaryImage,
   productName,
@@ -30,15 +29,15 @@ interface ProductCardProps {
 export function ProductCard({ product, discounts = [], priority }: ProductCardProps) {
   const { t, language } = useLanguage();
   const name = productName(product, language);
-  const seriesMeta = getCollectionMeta(productSeries(product));
-  const seriesName = seriesMeta ? t(seriesMeta.nameKey) : "";
-  const productType = getProductTypeForSubcategory(product.subcategory || "");
+  const { seriesBySlug } = useSeries();
+  const seriesName = seriesBySlug(productSeries(product))?.name ?? "";
+  const productType = typeOfSubcategory(product.subcategory);
 
   const { min, max } = priceRange(product);
   const discount = min > 0 ? discountFor(product._id, discounts) : undefined;
   const finalPrice = applyDiscount(min, discount?.percentage);
   const priceLabel = formatPrice(finalPrice, language);
-  const isInStock = product.availability === "in_stock";
+  const inStock = isInStock(product);
 
   return (
     <Link to={`/product/${product.slug}`} className="pcard">
@@ -48,12 +47,12 @@ export function ProductCard({ product, discounts = [], priority }: ProductCardPr
           alt={name}
           label={seriesName}
           priority={priority}
-          icon={typeOfSubcategory(product.subcategory)?.id}
+          icon={productType?.id}
         />
-        {(discount || isInStock) && (
+        {(discount || inStock) && (
           <div className="pcard__badges">
             {discount && <span className="pcard__badge">−{discount.percentage}%</span>}
-            {isInStock && <span className="pcard__badge pcard__badge--stock">{t("product.inStock")}</span>}
+            {inStock && <span className="pcard__badge pcard__badge--stock">{t("product.inStock")}</span>}
           </div>
         )}
       </div>
@@ -65,7 +64,7 @@ export function ProductCard({ product, discounts = [], priority }: ProductCardPr
         </div>
 
         <div className="pcard__foot">
-          {productType && <p className="pcard__type">{localized(productType.name, language)}</p>}
+          {productType && <p className="pcard__type">{t(`furnitureTypes.${productType.id}`)}</p>}
           <div className="pcard__price-row">
             <p className="pcard__price">
               {min <= 0 ? (

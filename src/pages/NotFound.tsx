@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
+import { NoIndex } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 
 const NotFound = () => {
@@ -13,6 +14,7 @@ const NotFound = () => {
 
   return (
     <Layout>
+      <NoIndex />
       <section className="mk-page-offset mk-container" style={{ textAlign: "center", paddingTop: "9rem", paddingBottom: "6rem" }}>
         <h1 className="mk-h1" style={{ marginBottom: "0.75rem" }}>{t("errors.notFound")}</h1>
         <p className="mk-lead" style={{ margin: "0 auto 1.5rem" }}>{t("errors.notFoundDesc")}</p>

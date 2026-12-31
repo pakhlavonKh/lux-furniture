@@ -4,28 +4,29 @@
 // so a repeat order is: "Buy" on the product → "Place order".
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, MessageSquarePlus, ShoppingBag } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { useCartLines } from "@/hooks/useCartLines";
+import { toOrderItem, useCartLines } from "@/hooks/useCartLines";
 import { useUser } from "@/hooks/profileHooks";
+import { useSeo } from "@/hooks/useSeo";
 import {
   ApiError,
   createOrder,
+  getCheckoutQuote,
   getOnlinePaymentMethods,
   startOnlinePayment,
-  validatePromoCode,
   type Order,
   type PaymentMethod,
-  type PromoValidation,
 } from "@/lib/api";
 import { apiErrorCode, apiErrorText } from "@/lib/apiErrors";
 import { loginRequest, registerRequest, saveSession } from "@/lib/auth";
-import { clearCart } from "@/lib/cart";
+import { removeFromCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { displayPhone, isCompletePhone, nationalDigits, toE164 } from "@/lib/phone";
+import { pageSeo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import "./checkout.css";
 
@@ -68,6 +69,7 @@ interface Placed {
 
 export default function CheckoutPage() {
   const { t, language } = useLanguage();
+  useSeo(pageSeo("/checkout", t));
   const queryClient = useQueryClient();
   const [token, setToken] = useState(() => localStorage.getItem("authToken"));
   const { lines, total, live, isLoading: cartLoading } = useCartLines();
@@ -90,7 +92,7 @@ export default function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [promoInput, setPromoInput] = useState("");
-  const [appliedPromo, setAppliedPromo] = useState<PromoValidation | null>(null);
+  const [promoCode, setPromoCode] = useState<string | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [promoChecking, setPromoChecking] = useState(false);
   const prefilled = useRef(false);
@@ -114,18 +116,24 @@ export default function CheckoutPage() {
 
   const orderable = lines.filter((l) => l.available);
   const isGuest = !token;
-  const canPayOnline = !isGuest && onlineMethods.length > 0;
+  const items = orderable.map(toOrderItem);
 
-  const promoDiscountAmount = appliedPromo
-    ? orderable.reduce((sum, l) => {
-        const applies =
-          appliedPromo.productIds.length === 0 ||
-          appliedPromo.productIds.includes(l.item.productId);
-        if (!applies) return sum;
-        return sum + Math.round((l.unitPrice * appliedPromo.percentage) / 100) * l.item.quantity;
-      }, 0)
-    : 0;
-  const finalTotal = Math.max(0, total - promoDiscountAmount);
+  // The total comes from the server, counted by the same rules as the order itself. Until the
+  // answer arrives (or if it does not) the page shows the sum of the cart.
+  const quoteKey = (code: string | null) => ["checkout-quote", items, code] as const;
+  const { data: quote, isPlaceholderData: quoteIsOld } = useQuery({
+    queryKey: quoteKey(promoCode),
+    queryFn: () => getCheckoutQuote({ items, ...(promoCode ? { promoCode } : {}) }),
+    enabled: live && items.length > 0 && !placed,
+    placeholderData: keepPreviousData,
+    retry: 1,
+  });
+  const finalTotal = quote?.grandTotal ?? total;
+  const appliedPromo = promoCode ? quote?.promo : null;
+
+  // An unconfirmed price cannot be charged: such an order goes through the manager first.
+  const priceToConfirm = orderable.some((l) => l.priceToConfirm);
+  const canPayOnline = !isGuest && onlineMethods.length > 0 && !priceToConfirm;
 
   const handleApplyPromo = async () => {
     const code = promoInput.trim().toUpperCase();
@@ -133,15 +141,23 @@ export default function CheckoutPage() {
     setPromoError(null);
     setPromoChecking(true);
     try {
-      const res = await validatePromoCode(code);
-      setAppliedPromo(res);
-      setPromoInput(res.code);
+      const priced = await getCheckoutQuote({ items, promoCode: code });
+      const accepted = priced.promo?.code ?? code;
+      queryClient.setQueryData(quoteKey(accepted), priced);
+      setPromoCode(accepted);
+      setPromoInput(accepted);
     } catch (err) {
-      setAppliedPromo(null);
-      setPromoError(err instanceof Error ? err.message : "Invalid promo code");
+      setPromoCode(null);
+      setPromoError(apiErrorText(err, t));
     } finally {
       setPromoChecking(false);
     }
+  };
+
+  const removePromo = () => {
+    setPromoCode(null);
+    setPromoInput("");
+    setPromoError(null);
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -162,50 +178,59 @@ export default function CheckoutPage() {
     setProcessing(true);
     try {
       const { order, claimToken } = await createOrder({
-        items: orderable.map((l) => ({
-          productId: l.item.productId,
-          variantSku: l.item.variantSku,
-          quantity: l.item.quantity,
-        })),
+        items,
         contact,
         paymentMethod,
         comment: comment.trim(),
-        ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
+        ...(promoCode ? { promoCode } : {}),
+        ...(quote && !quoteIsOld ? { expectedTotal: quote.grandTotal } : {}),
       });
-      clearCart();
+
+      // The order exists from here on. If the payment page does not open, the customer still gets
+      // the "thank you" screen: the manager calls and arranges the payment.
+      const paymentUrl =
+        paymentMethod !== "manual" && order._id
+          ? await startOnlinePayment({
+              orderId: order._id,
+              method: paymentMethod,
+              returnUrl: `${window.location.origin}/profile/orders/${order._id}`,
+              phone: contact.phone,
+            }).catch((err) => {
+              console.warn("Online payment did not start", err);
+              return undefined;
+            })
+          : undefined;
+
+      // Lines that could not be ordered (sold out, no price) stay in the cart.
+      removeFromCart(...orderable.map((l) => l.item.id));
+      queryClient.invalidateQueries({ queryKey: ["catalog"] });
       if (isGuest) {
         localStorage.setItem(GUEST_CONTACT_KEY, JSON.stringify(contact));
       } else {
         queryClient.invalidateQueries({ queryKey: ["me"] });
         queryClient.invalidateQueries({ queryKey: ["orders"] });
       }
-
-      if (paymentMethod !== "manual" && order._id) {
-        const url = await startOnlinePayment({
-          orderId: order._id,
-          method: paymentMethod,
-          returnUrl: `${window.location.origin}/profile/orders/${order._id}`,
-          phone: contact.phone,
-        });
-        if (url) {
-          window.location.href = url;
-          return;
-        }
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+        return;
       }
       setPlaced({ order, claimToken, contact, guest: isGuest });
       window.scrollTo({ top: 0 });
     } catch (error) {
       // An expired session was cleared by apiFetch: the next attempt goes through as a guest.
       if (error instanceof ApiError && error.status === 401) setToken(localStorage.getItem("authToken"));
+      const code = apiErrorCode(error);
+      if (code === "INVALID_PROMO_CODE") removePromo();
+      // Prices, discounts or stock changed while the page was open: show the current ones.
+      if (error instanceof ApiError && (error.status === 409 || code === "INVALID_PROMO_CODE")) {
+        queryClient.invalidateQueries({ queryKey: ["checkout-quote"] });
+        queryClient.invalidateQueries({ queryKey: ["catalog"] });
+      }
       setFormError(apiErrorText(error, t));
     } finally {
       setProcessing(false);
     }
   };
-
-  if (!token) {
-    return <Navigate to="/signup?redirect=%2Fcheckout" replace />;
-  }
 
   if (placed) {
     return (
@@ -215,6 +240,10 @@ export default function CheckoutPage() {
         </section>
       </Layout>
     );
+  }
+
+  if (!token) {
+    return <Navigate to="/signup?redirect=%2Fcheckout" replace />;
   }
 
   const loading = cartLoading || (Boolean(token) && userLoading);
@@ -388,7 +417,7 @@ export default function CheckoutPage() {
                       <p className="co-item__name">{l.name}</p>
                       {l.label && <p className="co-item__meta">{l.label}</p>}
                     </div>
-                    <p className="co-item__price">{formatPrice(l.unitPrice * l.item.quantity, language)}</p>
+                    <p className="co-item__price">{formatPrice(l.lineTotal, language)}</p>
                   </li>
                 ))}
               </ul>
@@ -397,24 +426,22 @@ export default function CheckoutPage() {
                   <input
                     type="text"
                     className="co-input"
-                    placeholder="Promo code"
+                    placeholder={t("checkout.promoPlaceholder")}
+                    aria-label={t("checkout.promoPlaceholder")}
                     value={promoInput}
-                    disabled={Boolean(appliedPromo) || promoChecking}
+                    disabled={Boolean(promoCode) || promoChecking}
                     onChange={(e) => {
                       setPromoInput(e.target.value.toUpperCase());
                       if (promoError) setPromoError(null);
                     }}
                     style={{ flex: 1, minWidth: 0 }}
                   />
-                  {appliedPromo ? (
+                  {promoCode ? (
                     <button
                       type="button"
                       className="mk-btn"
-                      onClick={() => {
-                        setAppliedPromo(null);
-                        setPromoInput("");
-                        setPromoError(null);
-                      }}
+                      aria-label={t("checkout.promoRemove")}
+                      onClick={removePromo}
                     >
                       ×
                     </button>
@@ -425,7 +452,7 @@ export default function CheckoutPage() {
                       disabled={!promoInput.trim() || promoChecking}
                       onClick={handleApplyPromo}
                     >
-                      {promoChecking ? "..." : "Apply"}
+                      {promoChecking ? "..." : t("checkout.promoApply")}
                     </button>
                   )}
                 </div>
@@ -436,7 +463,9 @@ export default function CheckoutPage() {
                 )}
                 {appliedPromo && (
                   <p style={{ fontSize: "0.82rem", color: "var(--mk-primary)", marginTop: "0.35rem" }}>
-                    {appliedPromo.code} (−{appliedPromo.percentage}%)
+                    {appliedPromo.applied
+                      ? `${appliedPromo.code} (−${appliedPromo.percentage}%)`
+                      : t("checkout.promoNotCombined", { code: appliedPromo.code })}
                   </p>
                 )}
               </div>
@@ -445,6 +474,11 @@ export default function CheckoutPage() {
                 <strong>{formatPrice(finalTotal, language)}</strong>
               </div>
 
+              {priceToConfirm && (
+                <p className="co-item__meta" style={{ marginBottom: "0.9rem" }}>
+                  {t("product.customImpactNotice")}
+                </p>
+              )}
               {formError && <p className="co-alert co-alert--summary">{formError}</p>}
 
               <button

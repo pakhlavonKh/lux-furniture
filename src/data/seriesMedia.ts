@@ -100,10 +100,10 @@ export const SERIES_COVERS: Record<string, string> = {
 /** Representative product-type thumbnails for the top category strip. */
 export const PRODUCT_TYPE_COVERS: Record<string, string> = {
   desks: altoDesk,
-  extensions: artVisionExtension,
-  pedestals: altoPedestal,
-  conference: altoConference,
-  cabinets: altoCabinet,
+  "side-cabinets": artVisionExtension,
+  "mobile-pedestals": altoPedestal,
+  "conference-tables": altoConference,
+  "document-cabinets": altoCabinet,
   wardrobes: genesisCabinet,
   "coffee-tables": altoCoffee,
   reception: negoziatoreModule,

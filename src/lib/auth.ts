@@ -44,6 +44,11 @@ export function saveSession(token: string, user: SessionUser) {
   localStorage.setItem("user", JSON.stringify(user));
 }
 
+/** Signs out on this device. */
+export function clearSession() {
+  for (const key of ["authToken", "user", "adminUser"]) localStorage.removeItem(key);
+}
+
 export function hasSession(): boolean {
   try {
     return Boolean(localStorage.getItem("authToken"));

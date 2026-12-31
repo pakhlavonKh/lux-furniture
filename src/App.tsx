@@ -34,9 +34,14 @@ function RootLayout() {
   return (
     <>
       <LanguageUrlSync />
-      {/* Key positions by URL: the default key is "default" on every full page load, so a fresh
-          visit would inherit the scroll position of whatever page this tab loaded last. */}
-      <ScrollRestoration getKey={(location) => location.pathname + location.search} />
+      {/* The position belongs to a step in the history: "Back" returns to it, while a link to the
+          same page (the logo) opens it from the top. A full page load always has the key "default",
+          so there the address tells one page from another. */}
+      <ScrollRestoration
+        getKey={(location) =>
+          location.key === "default" ? `load:${location.pathname}${location.search}` : location.key
+        }
+      />
       <Outlet />
     </>
   );

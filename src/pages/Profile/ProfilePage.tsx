@@ -10,14 +10,15 @@ import { Layout } from "@/components/layout/Layout";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { SHOP_PHONE } from "@/lib/site";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { useSeo } from "@/hooks/useSeo";
 import { useToast } from "@/hooks/use-toast";
 import { useOrders, useUpdateProfile, useUser, type MeUser, type Order } from "@/hooks/profileHooks";
 import { addOrderToCart, orderItemImage, orderStatusKey, orderStatusTone, orderTitle } from "@/lib/orders";
+import { DATE_LOCALES } from "@/lib/format";
 import { normalizeUzPhone } from "@/lib/phone";
+import { pageSeo } from "@/lib/seo";
 import "@/components/catalog/catalog.css";
 import "./profile.css";
-
-const DATE_LOCALES = { ru: "ru-RU", uz: "uz-UZ", en: "en-GB" } as const;
 
 function useFormatDate() {
   const { language } = useLanguage();
@@ -58,8 +59,9 @@ function OrderThumb({ order, className }: { order: Order; className: string }) {
   );
 }
 
-function LastOrderCard({ order, onView, onAgain, onCatalog }: {
+function LastOrderCard({ order, failed, onView, onAgain, onCatalog }: {
   order?: Order;
+  failed: boolean;
   onView: (id: string) => void;
   onAgain: (order: Order) => void;
   onCatalog: () => void;
@@ -72,7 +74,7 @@ function LastOrderCard({ order, onView, onAgain, onCatalog }: {
       <p className="profile-last-order-title">{t("profile.myOrders")}</p>
       {!order ? (
         <>
-          <p className="profile-info-sub">{t("profile.noOrders")}</p>
+          <p className="profile-info-sub">{t(failed ? "account.ordersFailed" : "profile.noOrders")}</p>
           <Button className="profile-last-order-btn" onClick={onCatalog}>
             {t("profile.goToCatalog")}
           </Button>
@@ -286,10 +288,11 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useLanguage();
+  useSeo(pageSeo("/profile", t));
   const { toast } = useToast();
   const token = localStorage.getItem("authToken");
   const { data: user, isLoading: userLoading, error: userError } = useUser();
-  const { data: orders = [], isLoading: ordersLoading } = useOrders();
+  const { data: orders = [], isLoading: ordersLoading, isError: ordersFailed } = useOrders();
 
   useEffect(() => {
     if (!token) navigate("/login", { replace: true });
@@ -395,6 +398,7 @@ export default function ProfilePage() {
 
             <LastOrderCard
               order={orders[0]}
+              failed={ordersFailed}
               onView={(id) => navigate(`/profile/orders/${id}`)}
               onAgain={orderAgain}
               onCatalog={() => navigate("/")}

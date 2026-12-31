@@ -2,22 +2,25 @@
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
-import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useCartLines } from "@/hooks/useCartLines";
+import { useSeo } from "@/hooks/useSeo";
 import { ProductImage } from "@/components/catalog/ProductImage";
-import { MAX_QUANTITY, useCart } from "@/lib/cart";
+import { QuantityInput } from "@/components/common/QuantityInput";
+import { useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { pageSeo } from "@/lib/seo";
 import "@/components/catalog/catalog.css";
 import "./cart-page.css";
 
 export default function Cart() {
   const { t, language } = useLanguage();
+  useSeo(pageSeo("/cart", t));
   const navigate = useNavigate();
   const { setQuantity, remove } = useCart();
-  const { lines, total, isLoading, live } = useCartLines();
+  const { lines, total, vat, isLoading, live } = useCartLines();
   const hasUnavailable = lines.some((l) => !l.available);
-  const vat = Math.round(total * (12 / 112));
+  const vatRates = [...new Set(lines.map((l) => l.vatPercent))].sort((a, b) => a - b).join("/");
 
   if (lines.length === 0) {
     return (
@@ -37,11 +40,6 @@ export default function Cart() {
 
   return (
     <Layout>
-      <SEO
-        title={t("cart.seo.title")}
-        description={t("cart.seo.description")}
-        url="https://lux-furniture-demo.netlify.app/cart"
-      />
       <section className="cart-page container-luxury">
         <h1 className="cart-page__title">{t("cart.title")}</h1>
 
@@ -65,7 +63,8 @@ export default function Cart() {
                     </p>
                   ) : (
                     <p className="cart-line__warning">
-                      <AlertCircle className="w-4 h-4" aria-hidden="true" /> {t("cart.unavailable")}
+                      <AlertCircle className="w-4 h-4" aria-hidden="true" />{" "}
+                      {line.onlyLeft ? t("cart.onlyLeft", { count: line.onlyLeft }) : t("cart.unavailable")}
                     </p>
                   )}
 
@@ -78,11 +77,16 @@ export default function Cart() {
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span>{line.item.quantity}</span>
+                      <QuantityInput
+                        value={line.item.quantity}
+                        max={line.maxQuantity}
+                        label={t("product.quantity")}
+                        onChange={(quantity) => setQuantity(line.item.id, quantity)}
+                      />
                       <button
                         type="button"
                         onClick={() => setQuantity(line.item.id, line.item.quantity + 1)}
-                        disabled={line.item.quantity >= MAX_QUANTITY}
+                        disabled={line.item.quantity >= line.maxQuantity}
                         aria-label={t("cart.increase")}
                       >
                         <Plus className="w-4 h-4" />
@@ -93,7 +97,7 @@ export default function Cart() {
 
                 <div className="cart-line__aside">
                   {line.available ? (
-                    <p className="cart-line__total">{formatPrice(line.unitPrice * line.item.quantity, language)}</p>
+                    <p className="cart-line__total">{formatPrice(line.lineTotal, language)}</p>
                   ) : (
                     <span />
                   )}
@@ -117,8 +121,11 @@ export default function Cart() {
               <span>{isLoading ? "…" : formatPrice(total, language)}</span>
             </div>
             <p className="cart-summary__vat">
-              {t("cart.vatIncluded")}: {formatPrice(vat, language)}
+              {t("cart.vatIncluded", { percent: vatRates })}: {formatPrice(vat, language)}
             </p>
+            {lines.some((l) => l.available && l.priceToConfirm) && (
+              <p className="cart-summary__vat">{t("product.customImpactNotice")}</p>
+            )}
 
             {!live && !isLoading && <p className="cart-summary__warning">{t("product.orderOffline")}</p>}
             {hasUnavailable && live && <p className="cart-summary__warning">{t("cart.removeUnavailable")}</p>}

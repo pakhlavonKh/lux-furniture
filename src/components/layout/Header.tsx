@@ -7,6 +7,7 @@ import { Menu, X, User, ShoppingBag, Phone, ChevronDown, ChevronRight, Search, M
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useCart } from "@/lib/cart";
+import { lockPageScroll } from "@/lib/scrollLock";
 import { SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import manakuLogo from "@/assets/manaku_logo.png";
 import { CatalogMegaMenu } from "./CatalogMegaMenu";
@@ -81,17 +82,7 @@ export function Header() {
     setMegaOpen(false);
   }, [location.pathname, location.search]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      document.body.style.overflow = "";
-      return;
-    }
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [isOpen]);
+  useEffect(() => (isOpen ? lockPageScroll() : undefined), [isOpen]);
 
   const isActive = (href: string, match: string[]) => {
     if (href === "/") return location.pathname === "/" || location.pathname.startsWith("/category/");
@@ -107,7 +98,11 @@ export function Header() {
     next.delete("page");
     next.delete("lang");
     next.set("lang", language);
-    navigate({ pathname: "/", search: `?${next.toString()}`, hash: "catalogue" });
+    // The results of the same query are usually on the screen already (search as you type).
+    navigate(
+      { pathname: "/", search: `?${next.toString()}`, hash: "catalogue" },
+      { replace: location.pathname === "/" && q === urlQuery }
+    );
     setIsOpen(false);
   };
 
@@ -121,7 +116,8 @@ export function Header() {
       next.delete("page");
       next.delete("lang");
       next.set("lang", language);
-      navigate({ pathname: "/", search: `?${next.toString()}` }, { replace: true });
+      // The first letters open the results as a new step, further typing only refines it.
+      navigate({ pathname: "/", search: `?${next.toString()}` }, { replace: Boolean(urlQuery) });
     }, 250);
     return () => clearTimeout(id);
   }, [query, urlQuery, location.pathname, location.search, language, navigate]);

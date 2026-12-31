@@ -6,7 +6,7 @@ import { SEO } from "@/components/SEO";
 import { OrderRequestForm } from "@/components/common/OrderRequestForm";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { SITE_MEDIA } from "@/data/seriesMedia";
-import { SITE_URL } from "@/lib/site";
+import { pageSeo } from "@/lib/seo";
 import "./home.css";
 
 export default function Corporate() {
@@ -14,11 +14,7 @@ export default function Corporate() {
 
   return (
     <Layout>
-      <SEO
-        title={t("corporatePage.seoTitle")}
-        description={t("corporatePage.seoDesc")}
-        url={`${SITE_URL}/corporate`}
-      />
+      <SEO {...pageSeo("/corporate", t)} />
 
       <section className="mk-page-offset mk-container">
         <nav className="pbreadcrumb" aria-label="breadcrumb">

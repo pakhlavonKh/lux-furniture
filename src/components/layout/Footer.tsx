@@ -5,15 +5,20 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import { SUPPORTED_PAYMENT_METHODS } from "@/data/mockFrontendData";
-import { PRODUCT_TYPE_GROUPS, ROOM_USE_CASES } from "@/data/catalogueConfig";
-import { collectionCover, collections, localized } from "@/lib/catalog";
+import { ROOM_USE_CASES } from "@/data/catalogueConfig";
+import { furnitureTypes, type FurnitureTypeId } from "@/data/furnitureTypes";
+import { useSeries } from "@/hooks/useSeries";
+import { localized } from "@/lib/catalog";
 import { BrandGlyph } from "@/components/brand/BrandMark";
 import manakuLogoWhite from "@/assets/manaku_logo_white.png";
 
-const FOOTER_SERIES = collections.filter((c) => Boolean(collectionCover(c.slug))).slice(0, 7);
+/** The smallest types (a handful of products each) are left to the catalog menu. */
+const MENU_ONLY: FurnitureTypeId[] = ["partitions", "accessories", "chests", "kitchen"];
+const FOOTER_TYPES = furnitureTypes.filter((type) => !MENU_ONLY.includes(type.id));
 
 export function Footer() {
   const { t, language } = useLanguage();
+  const { series } = useSeries();
 
   return (
     <footer className="mk-footer">
@@ -23,9 +28,9 @@ export function Footer() {
           <div className="mk-footer__col">
             <h3>{t("footer.catalogSection.title")}</h3>
             <ul>
-              {PRODUCT_TYPE_GROUPS.map((pt) => (
-                <li key={pt.id}>
-                  <Link to={`/?type=${pt.id}#catalogue`}>{localized(pt.name, language)}</Link>
+              {FOOTER_TYPES.map((type) => (
+                <li key={type.id}>
+                  <Link to={`/?type=${type.id}#catalogue`}>{t(`furnitureTypes.${type.id}`)}</Link>
                 </li>
               ))}
             </ul>
@@ -45,11 +50,14 @@ export function Footer() {
           <div className="mk-footer__col">
             <h3>{t("navigation.series")}</h3>
             <ul>
-              {FOOTER_SERIES.map((c) => (
-                <li key={c.id}>
-                  <Link to={`/series/${c.slug}`}>{t(c.nameKey)}</Link>
-                </li>
-              ))}
+              {series
+                .filter((s) => s.cover)
+                .slice(0, 7)
+                .map((s) => (
+                  <li key={s.id}>
+                    <Link to={`/series/${s.slug}`}>{s.name}</Link>
+                  </li>
+                ))}
               <li>
                 <Link to="/series">{t("footer.catalogSection.allSeries")}</Link>
               </li>

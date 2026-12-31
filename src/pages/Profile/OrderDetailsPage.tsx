@@ -5,17 +5,24 @@ import { Layout } from "@/components/layout/Layout";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useOrder, type Order } from "@/hooks/profileHooks";
-import { formatPrice } from "@/lib/format";
-import { addOrderToCart, orderItemImage, orderStatusKey, orderTimelineStep } from "@/lib/orders";
+import { useSeo } from "@/hooks/useSeo";
+import { DATE_LOCALES, formatPrice } from "@/lib/format";
+import {
+  addOrderToCart,
+  ORDER_TIMELINE,
+  orderItemImage,
+  orderItemLabel,
+  orderStatusKey,
+  orderTimelineStep,
+} from "@/lib/orders";
+import { pageSeo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import "@/components/catalog/catalog.css";
 import "../cart-page.css";
 import "./order-details.css";
 
-const DATE_LOCALES = { ru: "ru-RU", uz: "uz-UZ", en: "en-GB" } as const;
 const PAYMENT_NAMES: Record<string, string> = { payme: "Payme", click: "Click", uzum: "Uzum" };
-const TIMELINE = ["created", "confirmed", "shipped", "delivered"];
 
 function Timeline({ order }: { order: Order }) {
   const { t } = useLanguage();
@@ -27,12 +34,13 @@ function Timeline({ order }: { order: Order }) {
 
   return (
     <ol className="order-timeline">
-      {TIMELINE.map((status, idx) => (
+      {ORDER_TIMELINE.map((status, idx) => (
         <li key={status} className={cn(idx < current && "is-done", idx === current && "is-current")}>
           <span className="order-timeline__dot" aria-hidden="true">
             {idx <= current ? <Check className="w-4 h-4" /> : idx + 1}
           </span>
-          <span>{t(`orders.statuses.${status}`)}</span>
+          {/* The current step is called by the exact status: "Ready" at the end of production. */}
+          <span>{t(idx === current ? orderStatusKey(order.orderStatus) : `orders.statuses.${status}`)}</span>
         </li>
       ))}
     </ol>
@@ -43,6 +51,7 @@ export default function OrderDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, language } = useLanguage();
+  useSeo(pageSeo("/profile", t));
   const { data: order, isLoading, error } = useOrder(id);
 
   if (isLoading) {
@@ -114,9 +123,9 @@ export default function OrderDetailsPage() {
                   </div>
                   <div className="order-items__info">
                     <p className="order-items__name">{item.nameSnapshot}</p>
-                    {item.variantSnapshot?.size && (
+                    {(orderItemLabel(item, language) || item.assemblySelected) && (
                       <p className="checkout-muted">
-                        {[item.variantSnapshot.size.replace(/\*/g, " × "), item.variantSnapshot.material]
+                        {[orderItemLabel(item, language), item.assemblySelected && t("product.assembly")]
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
