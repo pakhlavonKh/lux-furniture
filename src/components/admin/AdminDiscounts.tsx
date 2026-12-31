@@ -1,12 +1,20 @@
 import { Plus, Edit2, Trash2, Percent } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import type { Discount } from "@/lib/api";
+import { discountState, shopDate } from "@/lib/discounts";
+
+const STATE_BADGE = {
+  active: "admin-badge-green",
+  scheduled: "admin-badge-yellow",
+  finished: "admin-badge-red",
+  off: "admin-badge-red",
+} as const;
 
 interface AdminDiscountsProps {
   discounts: Discount[];
   onAdd: () => void;
   onEdit: (discount: Discount) => void;
-  onDelete: (id: string) => void;
+  onDelete: (discount: Discount) => void;
 }
 
 export function AdminDiscounts({
@@ -21,7 +29,7 @@ export function AdminDiscounts({
     <div>
       <div className="admin-page-header">
         <h2 className="admin-page-title">{t("admin.discountsManagement")}</h2>
-        <p className="admin-page-desc">Manage discount campaigns and codes</p>
+        <p className="admin-page-desc">{t("admin.discountsDesc")}</p>
       </div>
 
       <div className="admin-card">
@@ -39,7 +47,7 @@ export function AdminDiscounts({
           {discounts.length === 0 ? (
             <div className="admin-empty">
               <Percent size={48} />
-              <p>No discounts yet</p>
+              <p>{t("admin.noDiscounts")}</p>
               <button className="admin-btn admin-btn-primary" onClick={onAdd}>
                 <Plus size={16} />
                 {t("admin.addDiscount")}
@@ -50,7 +58,7 @@ export function AdminDiscounts({
               <div key={d._id} className="admin-list-item">
                 <div className="admin-list-item-info">
                   <p className="admin-list-item-title">
-                    {d.title?.[language] || d.title?.en || d.title?.ru || `${d.percentage}% Discount`}
+                    {d.title?.[language] || d.title?.en || d.title?.ru || `−${d.percentage}%`}
                     {d.code && (
                       <span className="admin-badge admin-badge-yellow" style={{ marginLeft: 8 }}>
                         {d.code}
@@ -61,7 +69,7 @@ export function AdminDiscounts({
                     {d.description?.[language] || d.description?.en || d.description?.ru || ""}
                     {(d.startDate || d.endDate) && (
                       <span style={{ marginLeft: 8, opacity: 0.75 }}>
-                        ({d.startDate ? d.startDate.slice(0, 10) : "…"} → {d.endDate ? d.endDate.slice(0, 10) : "∞"})
+                        ({shopDate(d.startDate) || "…"} → {shopDate(d.endDate) || "∞"})
                       </span>
                     )}
                   </p>
@@ -69,13 +77,11 @@ export function AdminDiscounts({
 
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span className="admin-badge admin-badge-blue">
-                    {d.percentage}% OFF
+                    −{d.percentage}%
                   </span>
-                  {d.isActive ? (
-                    <span className="admin-badge admin-badge-green">Active</span>
-                  ) : (
-                    <span className="admin-badge admin-badge-red">Inactive</span>
-                  )}
+                  <span className={`admin-badge ${STATE_BADGE[discountState(d)]}`}>
+                    {t(`admin.discountStates.${discountState(d)}`)}
+                  </span>
                 </div>
 
                 <div className="admin-list-item-actions">
@@ -88,7 +94,7 @@ export function AdminDiscounts({
                   </button>
                   <button
                     className="admin-btn admin-btn-sm admin-btn-danger"
-                    onClick={() => onDelete(d._id || "")}
+                    onClick={() => onDelete(d)}
                   >
                     <Trash2 size={14} />
                     {t("admin.delete")}

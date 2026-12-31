@@ -5,6 +5,7 @@ import {
   Warehouse,
   Layers,
   FileText,
+  Inbox,
   Newspaper,
   Percent,
   Users,
@@ -14,26 +15,29 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 
-export type AdminTab = "dashboard" | "products" | "inventory" | "collections" | "orders" | "news" | "discounts" | "users" | "telegram";
+export type AdminTab = "dashboard" | "products" | "inventory" | "collections" | "orders" | "leads" | "news" | "discounts" | "users" | "telegram";
 
 interface AdminLayoutProps {
   activeTab: AdminTab;
   onTabChange: (tab: AdminTab) => void;
   userEmail: string;
   onLogout: () => void;
+  /** Numbers next to the menu items: what is waiting there. */
+  counters?: Partial<Record<AdminTab, number>>;
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: { id: AdminTab; labelKey: string; fallbackLabel?: string; icon: React.ReactNode }[] = [
+const NAV_ITEMS: { id: AdminTab; labelKey: string; icon: React.ReactNode }[] = [
   { id: "dashboard", labelKey: "admin.dashboard", icon: <LayoutDashboard /> },
   { id: "products", labelKey: "admin.products", icon: <Package /> },
   { id: "inventory", labelKey: "admin.inventory", icon: <Warehouse /> },
   { id: "collections", labelKey: "admin.collections", icon: <Layers /> },
   { id: "orders", labelKey: "admin.orders", icon: <FileText /> },
+  { id: "leads", labelKey: "admin.leads", icon: <Inbox /> },
   { id: "news", labelKey: "admin.news", icon: <Newspaper /> },
   { id: "discounts", labelKey: "admin.discounts", icon: <Percent /> },
-  { id: "users", labelKey: "admin.users", fallbackLabel: "Users", icon: <Users /> },
-  { id: "telegram", labelKey: "admin.telegram", fallbackLabel: "Telegram Bot", icon: <Bot /> },
+  { id: "users", labelKey: "admin.users", icon: <Users /> },
+  { id: "telegram", labelKey: "admin.telegram", icon: <Bot /> },
 ];
 
 export function AdminLayout({
@@ -41,6 +45,7 @@ export function AdminLayout({
   onTabChange,
   userEmail,
   onLogout,
+  counters,
   children,
 }: AdminLayoutProps) {
   const { t } = useLanguage();
@@ -86,7 +91,8 @@ export function AdminLayout({
               }}
             >
               {item.icon}
-              {t(item.labelKey) !== item.labelKey ? t(item.labelKey) : (item.fallbackLabel || item.labelKey)}
+              {t(item.labelKey)}
+              {counters?.[item.id] ? ` (${counters[item.id]})` : ""}
             </button>
           ))}
         </nav>

@@ -1,4 +1,5 @@
 import { useState, memo } from "react";
+import { useLanguage } from "@/contexts/useLanguageHook";
 import type { LocalizedString } from "@/lib/api";
 
 const LANGS = ["en", "ru", "uz"] as const;
@@ -28,6 +29,7 @@ export const MultiLangInput = memo(function MultiLangInput({
   rows = 3,
   placeholder,
 }: MultiLangInputProps) {
+  const { t } = useLanguage();
   const [activeLang, setActiveLang] =
     useState<(typeof LANGS)[number]>("en");
 
@@ -71,7 +73,7 @@ export const MultiLangInput = memo(function MultiLangInput({
           placeholder={
             placeholder
               ? `${placeholder} (${LANG_LABELS[activeLang]})`
-              : `Enter in ${LANG_LABELS[activeLang]}`
+              : t("admin.textIn", { language: LANG_LABELS[activeLang] })
           }
         />
       ) : (
@@ -83,7 +85,7 @@ export const MultiLangInput = memo(function MultiLangInput({
           placeholder={
             placeholder
               ? `${placeholder} (${LANG_LABELS[activeLang]})`
-              : `Enter in ${LANG_LABELS[activeLang]}`
+              : t("admin.textIn", { language: LANG_LABELS[activeLang] })
           }
         />
       )}

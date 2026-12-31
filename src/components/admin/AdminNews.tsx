@@ -6,7 +6,7 @@ interface AdminNewsProps {
   newsList: News[];
   onAdd: () => void;
   onEdit: (item: News) => void;
-  onDelete: (id: string) => void;
+  onDelete: (item: News) => void;
 }
 
 export function AdminNews({ newsList, onAdd, onEdit, onDelete }: AdminNewsProps) {
@@ -16,7 +16,7 @@ export function AdminNews({ newsList, onAdd, onEdit, onDelete }: AdminNewsProps)
     <div>
       <div className="admin-page-header">
         <h2 className="admin-page-title">{t("admin.newsManagement")}</h2>
-        <p className="admin-page-desc">Manage news and blog posts</p>
+        <p className="admin-page-desc">{t("admin.newsDesc")}</p>
       </div>
 
       <div className="admin-card">
@@ -34,7 +34,7 @@ export function AdminNews({ newsList, onAdd, onEdit, onDelete }: AdminNewsProps)
           {newsList.length === 0 ? (
             <div className="admin-empty">
               <Newspaper size={48} />
-              <p>No news items yet</p>
+              <p>{t("admin.noNews")}</p>
               <button className="admin-btn admin-btn-primary" onClick={onAdd}>
                 <Plus size={16} />
                 {t("admin.addNews")}
@@ -54,9 +54,9 @@ export function AdminNews({ newsList, onAdd, onEdit, onDelete }: AdminNewsProps)
 
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   {item.isActive ? (
-                    <span className="admin-badge admin-badge-green">Active</span>
+                    <span className="admin-badge admin-badge-green">{t("admin.visible")}</span>
                   ) : (
-                    <span className="admin-badge admin-badge-red">Inactive</span>
+                    <span className="admin-badge admin-badge-red">{t("admin.hidden")}</span>
                   )}
                 </div>
 
@@ -70,7 +70,7 @@ export function AdminNews({ newsList, onAdd, onEdit, onDelete }: AdminNewsProps)
                   </button>
                   <button
                     className="admin-btn admin-btn-sm admin-btn-danger"
-                    onClick={() => onDelete(item._id || "")}
+                    onClick={() => onDelete(item)}
                   >
                     <Trash2 size={14} />
                     {t("admin.delete")}

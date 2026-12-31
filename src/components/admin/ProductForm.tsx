@@ -18,6 +18,7 @@ import {
   createCollection,
 } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { randomId } from "@/lib/utils";
 
 interface ProductFormProps {
   productId?: string | null;
@@ -25,8 +26,11 @@ interface ProductFormProps {
   onSaved: () => void;
 }
 
-const inputCls =
-  "w-full px-4 py-2 border border-border bg-transparent text-sm rounded focus:border-foreground focus:outline-none transition-colors";
+const AVAILABILITY = [
+  ["made_to_order", "product.madeToOrder"],
+  ["in_stock", "product.inStock"],
+  ["preorder", "product.preorder"],
+] as const;
 
 // Same structure as the storefront filters (src/data/catalogStructure.ts).
 const CATEGORIES = [...catalogCategories].sort((a, b) => a.displayOrder - b.displayOrder).map((c) => c.id);
@@ -64,6 +68,9 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
   const [packageNumber, setPackageNumber] = useState("");
   const [basePrice, setBasePrice] = useState(0);
   const [vatPercent, setVatPercent] = useState(12);
+  // A furniture factory makes most items to order; pieces are counted only for "in stock".
+  const [availability, setAvailability] =
+    useState<NonNullable<ProductData["availability"]>>("made_to_order");
   const [images, setImages] = useState<ProductImage[]>([]);
   const [variants, setVariants] = useState<VariantRow[]>([]);
 
@@ -139,12 +146,12 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
         setPackageNumber(p.packageNumber || "");
         setBasePrice(p.basePrice);
         setVatPercent(p.vatPercent ?? 12);
+        setAvailability(p.availability || "in_stock");
         setImages(p.images || []);
         setVariants(
           (p.variants || []).map((v) => ({
             ...v,
-            _tempId: crypto.randomUUID(),
-            _image: null,
+            _tempId: randomId(),
           })),
         );
         setMaterialFrame(p.materials?.frame || "");
@@ -164,8 +171,8 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
       .catch((err) => {
         if (!cancelled) {
           toast({
-            title: "Error",
-            description: err.message || "Failed to load product",
+            title: t("admin.loadFailed"),
+            description: err.message,
             variant: "destructive",
           });
         }
@@ -177,37 +184,40 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new language must not reload the form
   }, [productId, toast]);
 
   const validate = useCallback((): FormErrors => {
     const errs: FormErrors = {};
-    if (!name.en.trim()) errs.name_en = "Name (EN) is required";
-    if (!name.ru.trim()) errs.name_ru = "Name (RU) is required";
-    if (!name.uz.trim()) errs.name_uz = "Name (UZ) is required";
-    if (!slug.trim()) errs.slug = "Slug is required";
-    if (!category) errs.category = "Category is required";
+    if (!name.en.trim() || !name.ru.trim() || !name.uz.trim()) errs.name = t("admin.nameRequired");
+    if (!slug.trim()) errs.slug = t("admin.slugRequired");
+    // It becomes a part of the address: /product/<slug>.
+    else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/i.test(slug.trim())) errs.slug = t("admin.slugInvalid");
+    if (!category) errs.category = t("admin.categoryRequired");
     // IKPU, package number, photos and price may be filled later: a product without a
     // price is shown as "price on request", and without IKPU it cannot be paid online.
-    if (ikpu.trim() && !/^\d{15,17}$/.test(ikpu.trim())) errs.ikpu = "IKPU must be 15–17 digits";
-    if (basePrice < 0) errs.basePrice = "Price cannot be negative (0 = price on request)";
+    if (ikpu.trim() && !/^\d{15,17}$/.test(ikpu.trim())) errs.ikpu = t("admin.ikpuInvalid");
+    if (basePrice < 0) errs.basePrice = t("admin.priceNegative");
 
     // Validate variants only if user added any
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i];
       if (!v.sku.trim())
-        errs[`variant_${i}_sku`] = `Variant #${i + 1}: SKU is required`;
+        errs[`variant_${i}_sku`] = `${t("admin.variantNumber", { number: i + 1 })}: ${t("admin.skuRequired")}`;
       if (v.price < 0)
-        errs[`variant_${i}_price`] = `Variant #${i + 1}: Price cannot be negative (0 = base price)`;
+        errs[`variant_${i}_price`] = `${t("admin.variantNumber", { number: i + 1 })}: ${t("admin.priceNegative")}`;
     }
 
     // Check duplicate SKUs
     const skus = variants.map((v) => v.sku.trim()).filter(Boolean);
     const dupes = skus.filter((s, i) => skus.indexOf(s) !== i);
-    if (dupes.length > 0) errs.variants_dup = `Duplicate SKU: ${dupes[0]}`;
+    if (dupes.length > 0) errs.variants_dup = `${t("admin.duplicateSku")}: ${dupes[0]}`;
 
     return errs;
-  }, [name, slug, category, ikpu, basePrice, variants]);
+  }, [name, slug, category, ikpu, basePrice, variants, t]);
 
+  // An empty field is sent as null, not left out: the server keeps what it is not told about, and
+  // a description or a collection once saved could never be removed.
   const buildPayload = useCallback((): Omit<ProductData, "_id"> => {
     const trimLocalized = (v: LocalizedString): LocalizedString => ({
       en: v.en.trim(),
@@ -219,19 +229,16 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
     return {
       name: trimLocalized(name),
       slug: slug.trim(),
-      description: hasLocalized(description)
-        ? trimLocalized(description)
-        : undefined,
-      shortDescription: hasLocalized(shortDescription)
-        ? trimLocalized(shortDescription)
-        : undefined,
+      description: hasLocalized(description) ? trimLocalized(description) : null,
+      shortDescription: hasLocalized(shortDescription) ? trimLocalized(shortDescription) : null,
       category,
-      subcategory: subcategory.trim() || undefined,
-      collections: collections.length > 0 ? collections : undefined,
+      subcategory: subcategory.trim() || null,
+      collections,
       ikpu: ikpu.trim(),
       packageNumber: packageNumber.trim(),
       basePrice,
       vatPercent,
+      availability,
       images,
       variants: variants.length > 0
         ? variants.map((v) => ({
@@ -242,6 +249,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
             price: v.price,
             stock: v.stock,
             isActive: v.isActive !== false,
+            image: v.image?.url ? v.image : undefined,
           }))
         : [{
             sku: slug.trim() || "default",
@@ -256,7 +264,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
               upholstery: materialUpholstery || undefined,
               legs: materialLegs || undefined,
             }
-          : undefined,
+          : null,
       dimensions:
         dimWidth || dimHeight || dimDepth
           ? {
@@ -264,12 +272,12 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
               height: dimHeight || undefined,
               depth: dimDepth || undefined,
             }
-          : undefined,
-      weight: weight || undefined,
-      productionTimeDays: productionTimeDays || undefined,
-      warrantyMonths: warrantyMonths || undefined,
+          : null,
+      weight: weight || null,
+      productionTimeDays: productionTimeDays || null,
+      warrantyMonths: warrantyMonths || null,
       assemblyAvailable,
-      assemblyPrice: assemblyAvailable ? assemblyPrice : undefined,
+      assemblyPrice: assemblyAvailable ? assemblyPrice : 0,
       isFeatured,
       isActive,
     };
@@ -285,6 +293,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
     packageNumber,
     basePrice,
     vatPercent,
+    availability,
     images,
     variants,
     materialFrame,
@@ -317,21 +326,20 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
       setCollections([...collections, newCollection.name]);
       setNewCollectionName("");
       toast({
-        title: "Success",
-        description: "Collection created successfully",
+        title: t("admin.collectionCreated"),
       });
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : "Failed to create collection";
+        error instanceof Error ? error.message : undefined;
       toast({
-        title: "Error",
+        title: t("admin.saveFailed"),
         description: message,
         variant: "destructive",
       });
     } finally {
       setCreatingCollection(false);
     }
-  }, [newCollectionName, collectionsData, collections, toast]);
+  }, [newCollectionName, collectionsData, collections, toast, t]);
 
   const handleSubmit = useCallback(async () => {
     const errs = validate();
@@ -339,7 +347,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
     if (Object.keys(errs).length > 0) {
       const missing = Object.values(errs).join("; ");
       toast({
-        title: "Missing required fields",
+        title: t("admin.checkFields"),
         description: missing,
         variant: "destructive",
       });
@@ -351,28 +359,21 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
       const payload = buildPayload();
       if (isEditing && productId) {
         await updateApiProduct(productId, payload);
-        toast({
-          title: "Success",
-          description: "Product updated successfully",
-        });
+        toast({ title: t("admin.productUpdated") });
       } else {
         await createApiProduct(payload);
-        toast({
-          title: "Success",
-          description: "Product created successfully",
-        });
+        toast({ title: t("admin.productCreated") });
       }
       onSaved();
       onClose();
     } catch (err: unknown) {
       console.error("Save failed:", err);
-      const message =
-        err instanceof Error ? err.message : "Failed to save product";
-      toast({ title: "Error", description: message, variant: "destructive" });
+      const message = err instanceof Error ? err.message : undefined;
+      toast({ title: t("admin.saveFailed"), description: message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
-  }, [validate, buildPayload, isEditing, productId, toast, onSaved, onClose]);
+  }, [validate, buildPayload, isEditing, productId, toast, onSaved, onClose, t]);
 
   if (loadingProduct) {
     return (
@@ -381,11 +382,6 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
       </div>
     );
   }
-
-  const fieldError = (key: string) =>
-    errors[key] ? (
-      <p className="text-xs text-red-500 mt-1">{errors[key]}</p>
-    ) : null;
 
   return (
     <motion.div className="product-form">
@@ -424,19 +420,23 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
             <MultiLangInput
               value={name}
               onChange={setName}
-              label="Name"
+              label={t("admin.name")}
               required
             />
             {errors.name && <p className="product-error">{errors.name}</p>}
           </div>
 
           <div className="product-field">
-            <label>Slug</label>
+            <label>{t("admin.slug")}</label>
             <input
               value={slug}
-              onChange={(e) => setSlug(e.target.value)}
+              onChange={(e) => {
+                setSlug(e.target.value);
+                setSlugManual(true);
+              }}
               className="product-input"
             />
+            {errors.slug && <p className="product-error">{errors.slug}</p>}
           </div>
         </div>
 
@@ -462,7 +462,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
           </div>
 
           <div className="product-field">
-            <label>Subcategory</label>
+            <label>{t("admin.subcategory")}</label>
             <select
               value={subcategory}
               onChange={(e) => setSubcategory(e.target.value)}
@@ -482,11 +482,11 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
 
         <div className="product-grid product-grid-2">
           <div className="product-field">
-            <label>IKPU (needed for online payment)</label>
+            <label>{t("admin.ikpu")}</label>
             <input
               value={ikpu}
               onChange={(e) => setIkpu(e.target.value)}
-              placeholder="17 digits, e.g. 09401001001000000"
+              placeholder={t("admin.ikpuPlaceholder")}
               inputMode="numeric"
               className="product-input"
             />
@@ -494,11 +494,11 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
           </div>
 
           <div className="product-field">
-            <label>Package Number</label>
+            <label>{t("admin.packageNumber")}</label>
             <input
               value={packageNumber}
               onChange={(e) => setPackageNumber(e.target.value)}
-              placeholder="e.g., PKG-001"
+              placeholder="PKG-001"
               className="product-input"
             />
             {errors.packageNumber && <p className="product-error">{errors.packageNumber}</p>}
@@ -513,7 +513,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
         <MultiLangInput
           value={shortDescription}
           onChange={setShortDescription}
-          label="Short Description"
+          label={t("admin.shortDescription")}
           multiline
           rows={2}
         />
@@ -533,7 +533,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
 
         <div className="product-grid product-grid-2">
           <div className="product-field">
-            <label>Base Price</label>
+            <label>{t("admin.basePrice")}</label>
             <input
               type="number"
               min="0"
@@ -545,7 +545,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
           </div>
 
           <div className="product-field">
-            <label>VAT Percent (%)</label>
+            <label>{t("admin.vatPercent")}</label>
             <input
               type="number"
               min="0"
@@ -554,6 +554,22 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
               onChange={(e) => setVatPercent(Number(e.target.value))}
               className="product-input"
             />
+          </div>
+
+          <div className="product-field">
+            <label>{t("admin.availability")}</label>
+            <select
+              value={availability}
+              onChange={(e) => setAvailability(e.target.value as typeof availability)}
+              className="product-input"
+              title={t("admin.availabilityHint")}
+            >
+              {AVAILABILITY.map(([value, key]) => (
+                <option key={value} value={value}>
+                  {t(key)}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </section>
@@ -619,31 +635,28 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
 
         <div className="product-grid product-grid-3">
           <div className="product-field">
-            <label>Frame Material</label>
+            <label>{t("admin.materialFrame")}</label>
             <input
               value={materialFrame}
               onChange={(e) => setMaterialFrame(e.target.value)}
-              placeholder="e.g., Oak, Walnut"
               className="product-input"
             />
           </div>
 
           <div className="product-field">
-            <label>Upholstery</label>
+            <label>{t("admin.materialUpholstery")}</label>
             <input
               value={materialUpholstery}
               onChange={(e) => setMaterialUpholstery(e.target.value)}
-              placeholder="e.g., Linen, Leather"
               className="product-input"
             />
           </div>
 
           <div className="product-field">
-            <label>Legs Material</label>
+            <label>{t("admin.materialLegs")}</label>
             <input
               value={materialLegs}
               onChange={(e) => setMaterialLegs(e.target.value)}
-              placeholder="e.g., Metal, Wood"
               className="product-input"
             />
           </div>
@@ -651,7 +664,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
 
         <div className="product-grid product-grid-4">
           <div className="product-field">
-            <label>Width (cm)</label>
+            <label>{t("admin.width")}</label>
             <input
               type="number"
               min="0"
@@ -665,7 +678,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
           </div>
 
           <div className="product-field">
-            <label>Height (cm)</label>
+            <label>{t("admin.height")}</label>
             <input
               type="number"
               min="0"
@@ -679,7 +692,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
           </div>
 
           <div className="product-field">
-            <label>Depth (cm)</label>
+            <label>{t("admin.depth")}</label>
             <input
               type="number"
               min="0"
@@ -693,7 +706,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
           </div>
 
           <div className="product-field">
-            <label>Weight (kg)</label>
+            <label>{t("admin.weight")}</label>
             <input
               type="number"
               min="0"
@@ -714,7 +727,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
 
         <div className="product-grid product-grid-3">
           <div className="product-field">
-            <label>Production Time (days)</label>
+            <label>{t("admin.productionTime")}</label>
             <input
               type="number"
               min="0"
@@ -727,7 +740,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
           </div>
 
           <div className="product-field">
-            <label>Warranty (months)</label>
+            <label>{t("admin.warranty")}</label>
             <input
               type="number"
               min="0"
@@ -740,7 +753,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
           </div>
 
           <div className="product-field">
-            <label>Assembly Price</label>
+            <label>{t("admin.assemblyPrice")}</label>
             <input
               type="number"
               min="0"
@@ -760,7 +773,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
               checked={assemblyAvailable}
               onChange={(e) => setAssemblyAvailable(e.target.checked)}
             />
-            <span>Assembly Available</span>
+            <span>{t("admin.assemblyAvailable")}</span>
           </label>
         </div>
       </section>
@@ -776,7 +789,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
             />
-            <span>Active</span>
+            <span>{t("admin.isActive")}</span>
           </label>
 
           <label className="product-checkbox">
@@ -785,7 +798,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
               checked={isFeatured}
               onChange={(e) => setIsFeatured(e.target.checked)}
             />
-            <span>Featured</span>
+            <span>{t("admin.isFeatured")}</span>
           </label>
         </div>
       </section>
@@ -810,6 +823,7 @@ export function ProductForm({ productId, onClose, onSaved }: ProductFormProps) {
       <div className="product-footer">
         <button
           onClick={handleSubmit}
+          disabled={saving}
           className="product-btn product-btn-primary"
         >
           {t("admin.save")}

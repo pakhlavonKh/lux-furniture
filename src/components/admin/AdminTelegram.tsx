@@ -7,10 +7,12 @@ import {
   removeTelegramWebhook,
   type TelegramStatus,
 } from "@/lib/api";
+import { useLanguage } from "@/contexts/useLanguageHook";
 import { useToast } from "@/hooks/use-toast";
 
 export function AdminTelegram() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [status, setStatus] = useState<TelegramStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -23,14 +25,14 @@ export function AdminTelegram() {
       setStatus(data);
     } catch (err) {
       toast({
-        title: "Error",
-        description: err instanceof Error ? err.message : "Failed to load Telegram status",
+        title: t("admin.loadFailed"),
+        description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [toast, t]);
 
   useEffect(() => {
     loadStatus();
@@ -39,12 +41,12 @@ export function AdminTelegram() {
   const handleTestMessage = async () => {
     setBusy("test");
     try {
-      const res = await sendTelegramTestMessage();
-      toast({ title: "Success", description: res.message || "Test message sent" });
+      await sendTelegramTestMessage();
+      toast({ title: t("admin.testSent") });
     } catch (err) {
       toast({
-        title: "Error",
-        description: err instanceof Error ? err.message : "Failed to send test message",
+        title: t("admin.testFailed"),
+        description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
     } finally {
@@ -57,13 +59,13 @@ export function AdminTelegram() {
     if (!webhookUrl.trim()) return;
     setBusy("setup");
     try {
-      const res = await setupTelegramWebhook(webhookUrl.trim(), false);
-      toast({ title: "Success", description: res.message || "Webhook configured" });
+      await setupTelegramWebhook(webhookUrl.trim(), false);
+      toast({ title: t("admin.webhookSet") });
       await loadStatus();
     } catch (err) {
       toast({
-        title: "Error",
-        description: err instanceof Error ? err.message : "Failed to set webhook",
+        title: t("admin.saveFailed"),
+        description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
     } finally {
@@ -72,15 +74,16 @@ export function AdminTelegram() {
   };
 
   const handleRemoveWebhook = async () => {
+    if (!window.confirm(t("admin.confirmRemoveWebhook"))) return;
     setBusy("remove");
     try {
-      const res = await removeTelegramWebhook();
-      toast({ title: "Success", description: res.message || "Webhook removed" });
+      await removeTelegramWebhook();
+      toast({ title: t("admin.webhookRemoved") });
       await loadStatus();
     } catch (err) {
       toast({
-        title: "Error",
-        description: err instanceof Error ? err.message : "Failed to remove webhook",
+        title: t("admin.deleteFailed"),
+        description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
     } finally {
@@ -88,16 +91,19 @@ export function AdminTelegram() {
     }
   };
 
+  // The API answers "***configured***" or "not set" instead of the value itself.
+  const isSet = (value: string) => t(value === "not set" ? "admin.isNotSet" : "admin.isSet");
+
   return (
     <div>
       <div className="admin-page-header">
-        <h2 className="admin-page-title">Telegram Bot</h2>
-        <p className="admin-page-desc">Monitor bot connection, test notifications, and manage webhook</p>
+        <h2 className="admin-page-title">{t("admin.telegram")}</h2>
+        <p className="admin-page-desc">{t("admin.telegramDesc")}</p>
       </div>
 
       <div className="admin-card">
         <div className="admin-card-header">
-          <h3 className="admin-card-title">Bot Status</h3>
+          <h3 className="admin-card-title">{t("admin.botStatus")}</h3>
           <div style={{ display: "flex", gap: 8 }}>
             <button
               type="button"
@@ -106,7 +112,7 @@ export function AdminTelegram() {
               disabled={loading}
             >
               {loading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-              Refresh
+              {t("admin.refresh")}
             </button>
             <button
               type="button"
@@ -115,7 +121,7 @@ export function AdminTelegram() {
               disabled={busy !== null || !status?.configured}
             >
               {busy === "test" ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-              Send Test Message
+              {t("admin.sendTest")}
             </button>
           </div>
         </div>
@@ -124,7 +130,7 @@ export function AdminTelegram() {
           {loading ? (
             <div className="admin-empty">
               <Loader2 size={32} className="animate-spin" />
-              <p>Checking Telegram connection...</p>
+              <p>{t("admin.loading")}</p>
             </div>
           ) : status ? (
             <div style={{ display: "grid", gap: 10, fontSize: 14 }}>
@@ -134,8 +140,8 @@ export function AdminTelegram() {
                 ) : (
                   <AlertCircle size={18} color="#dc2626" />
                 )}
-                <strong>Connection:</strong>
-                <span>{status.connection_test?.message || "Unknown"}</span>
+                <strong>{t("admin.connection")}:</strong>
+                <span>{t(status.connection_test?.success ? "admin.connected" : "admin.notConnected")}</span>
                 {status.connection_test?.bot?.username && (
                   <span className="admin-badge admin-badge-blue">
                     @{status.connection_test.bot.username}
@@ -143,24 +149,24 @@ export function AdminTelegram() {
                 )}
               </div>
               <p>
-                <strong>Bot Token:</strong> {status.bot_token}
+                <strong>{t("admin.botToken")}:</strong> {isSet(status.bot_token)}
               </p>
               <p>
-                <strong>Group Chat ID:</strong> {status.group_chat_id}
+                <strong>{t("admin.groupChat")}:</strong> {isSet(status.group_chat_id)}
               </p>
               <p>
-                <strong>Webhook Env:</strong> {status.webhook_url}
+                <strong>{t("admin.webhookAddress")}:</strong> {isSet(status.webhook_url)}
               </p>
             </div>
           ) : (
-            <p>Unable to load status.</p>
+            <p>{t("admin.loadFailed")}</p>
           )}
         </div>
       </div>
 
       <div className="admin-card" style={{ marginTop: 20 }}>
         <div className="admin-card-header">
-          <h3 className="admin-card-title">Webhook Configuration</h3>
+          <h3 className="admin-card-title">{t("admin.webhookSettings")}</h3>
           <button
             type="button"
             className="admin-btn admin-btn-sm admin-btn-danger"
@@ -168,7 +174,7 @@ export function AdminTelegram() {
             disabled={busy !== null}
           >
             {busy === "remove" ? <Loader2 size={14} className="animate-spin" /> : <Unlink size={14} />}
-            Remove Webhook
+            {t("admin.removeWebhook")}
           </button>
         </div>
         <div className="admin-card-body">
@@ -188,7 +194,7 @@ export function AdminTelegram() {
               disabled={busy !== null || !webhookUrl.trim()}
             >
               {busy === "setup" ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
-              Set Webhook
+              {t("admin.setWebhook")}
             </button>
           </form>
         </div>

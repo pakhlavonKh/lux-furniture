@@ -1,6 +1,8 @@
 import { useState, useCallback, memo } from "react";
 import { Upload, X, Loader2 } from "lucide-react";
+import { useLanguage } from "@/contexts/useLanguageHook";
 import { resolveMediaUrl, uploadImages, type ProductImage } from "@/lib/api";
+import { randomId } from "@/lib/utils";
 
 interface ImageUploaderProps {
   images: ProductImage[];
@@ -21,8 +23,9 @@ function ImageUploaderInner({
   images,
   onChange,
   multiple = true,
-  label = "Images",
+  label,
 }: ImageUploaderProps) {
+  const { t } = useLanguage();
   const [pending, setPending] = useState<PendingImage[]>([]);
 
   const handleFiles = useCallback(async (fileList: FileList) => {
@@ -32,7 +35,7 @@ function ImageUploaderInner({
     const toUpload = multiple ? files : [files[files.length - 1]];
 
     const newPending: PendingImage[] = toUpload.map((file) => ({
-      id: crypto.randomUUID(),
+      id: randomId(),
       preview: URL.createObjectURL(file),
       file,
       uploading: true,
@@ -57,7 +60,7 @@ function ImageUploaderInner({
       );
     } catch (error) {
       const errorMsg =
-        error instanceof Error ? error.message : "Upload failed";
+        error instanceof Error ? error.message : t("admin.uploadFailed");
 
       setPending((prev) =>
         prev.map((p) =>
@@ -67,7 +70,7 @@ function ImageUploaderInner({
         )
       );
     }
-  }, [images, onChange, multiple]);
+  }, [images, onChange, multiple, t]);
 
   const removeImage = useCallback((index: number) => {
     const next = images.filter((_, i) => i !== index);
@@ -95,7 +98,7 @@ function ImageUploaderInner({
 
   return (
     <div className="image-uploader">
-      <label className="image-uploader-label">{label}</label>
+      <label className="image-uploader-label">{label ?? t("admin.images")}</label>
 
       <div className="image-grid">
         {/* Uploaded */}
@@ -120,6 +123,7 @@ function ImageUploaderInner({
             <div className="image-overlay">
               {multiple && (
                 <button
+                  type="button"
                   onClick={() => setPrimary(i)}
                   className="image-btn image-btn-primary"
                 >
@@ -128,6 +132,7 @@ function ImageUploaderInner({
               )}
 
               <button
+                type="button"
                 onClick={() => removeImage(i)}
                 className="image-btn image-btn-danger"
               >
@@ -136,7 +141,7 @@ function ImageUploaderInner({
             </div>
 
             {img.isPrimary && (
-              <span className="image-primary-badge">Primary</span>
+              <span className="image-primary-badge">{t("admin.primary")}</span>
             )}
           </div>
         ))}
@@ -150,7 +155,7 @@ function ImageUploaderInner({
               {p.uploading ? (
                 <Loader2 size={20} />
               ) : (
-                <button onClick={() => removePending(p.id)}>
+                <button type="button" onClick={() => removePending(p.id)}>
                   {p.error} ✕
                 </button>
               )}
@@ -162,7 +167,7 @@ function ImageUploaderInner({
         {(multiple || images.length === 0) && (
           <label className="image-upload">
             <Upload size={18} />
-            <span className="image-upload-text">Upload</span>
+            <span className="image-upload-text">{t("admin.upload")}</span>
 
             <input
               type="file"

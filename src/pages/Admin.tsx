@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, LogIn, X, Loader2 } from "lucide-react";
+import { useSeo } from "@/hooks/useSeo";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import {
@@ -14,6 +15,8 @@ import {
   Collection,
   Order,
   AdminUser,
+  Lead,
+  LeadStatus,
   getAllNews,
   createNews,
   updateNews,
@@ -30,6 +33,9 @@ import {
   updateOrderStatus,
   getAllUsers,
   updateUserRole,
+  resetUserPassword,
+  getLeads,
+  updateLeadStatus,
   getApiProducts,
   deleteApiProduct,
   updateVariantStock,
@@ -43,10 +49,14 @@ import { AdminProducts } from "@/components/admin/AdminProducts";
 import { AdminInventory } from "@/components/admin/AdminInventory";
 import { AdminCollections } from "@/components/admin/AdminCollections";
 import { AdminOrders } from "@/components/admin/AdminOrders";
+import { AdminLeads } from "@/components/admin/AdminLeads";
 import { AdminNews } from "@/components/admin/AdminNews";
 import { AdminDiscounts } from "@/components/admin/AdminDiscounts";
 import { AdminUsers } from "@/components/admin/AdminUsers";
 import { AdminTelegram } from "@/components/admin/AdminTelegram";
+import { clearSession } from "@/lib/auth";
+import { shopDate } from "@/lib/discounts";
+import { pageSeo } from "@/lib/seo";
 import "./admin/admin.css";
 
 interface User {
@@ -56,11 +66,46 @@ interface User {
 }
 
 const emptyLocalized = (): LocalizedString => ({ en: "", ru: "", uz: "" });
+const emptyImage = () => ({ url: "", public_id: "", alt: "" });
+
+const emptyNews = (): Partial<NewsType> => ({
+  title: emptyLocalized(),
+  description: emptyLocalized(),
+  content: emptyLocalized(),
+  image: emptyImage(),
+  isActive: true,
+  order: 0,
+});
+
+const emptyDiscount = (): Partial<DiscountType> => ({
+  title: emptyLocalized(),
+  description: emptyLocalized(),
+  code: "",
+  percentage: 0,
+  startDate: "",
+  endDate: "",
+  image: emptyImage(),
+  isActive: true,
+  order: 0,
+});
+
+const emptyCollection = (): Partial<Collection> => ({
+  name: "",
+  displayName: "",
+  description: "",
+  order: 0,
+  isActive: true,
+});
+
+/** Name of a record in a confirmation: what exactly is about to disappear. */
+const titleOf = (value: LocalizedString | string | undefined, fallback = "") =>
+  typeof value === "string" ? value : value?.ru || value?.uz || value?.en || fallback;
 
 const Admin = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t, language } = useLanguage();
+  useSeo(pageSeo("/admin", t));
   const API_BASE = API_URL;
 
   // Auth state
@@ -94,41 +139,21 @@ const Admin = () => {
   const [newsList, setNewsList] = useState<NewsType[]>([]);
   const [showNewsForm, setShowNewsForm] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsType | null>(null);
-  const [newsFormData, setNewsFormData] = useState<Partial<NewsType>>({
-    title: emptyLocalized(),
-    description: emptyLocalized(),
-    content: emptyLocalized(),
-    image: { url: "", public_id: "", alt: "" },
-    isActive: true,
-    order: 0,
-  });
+  const [newsFormData, setNewsFormData] = useState<Partial<NewsType>>(emptyNews);
   const [newsLoading, setNewsLoading] = useState(false);
 
   // Discounts
   const [discounts, setDiscounts] = useState<DiscountType[]>([]);
   const [showDiscountForm, setShowDiscountForm] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState<DiscountType | null>(null);
-  const [discountFormData, setDiscountFormData] = useState<Partial<DiscountType>>({
-    title: emptyLocalized(),
-    description: emptyLocalized(),
-    percentage: 0,
-    image: { url: "", public_id: "", alt: "" },
-    isActive: true,
-    order: 0,
-  });
+  const [discountFormData, setDiscountFormData] = useState<Partial<DiscountType>>(emptyDiscount);
   const [selectedProductsForDiscount, setSelectedProductsForDiscount] = useState<string[]>([]);
 
   // Collections
   const [collections, setCollections] = useState<Collection[]>([]);
   const [showCollectionForm, setShowCollectionForm] = useState(false);
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
-  const [collectionFormData, setCollectionFormData] = useState<Partial<Collection>>({
-    name: "",
-    displayName: "",
-    description: "",
-    order: 0,
-    isActive: true,
-  });
+  const [collectionFormData, setCollectionFormData] = useState<Partial<Collection>>(emptyCollection);
   const [collectionsLoading, setCollectionsLoading] = useState(false);
 
   // Orders
@@ -137,10 +162,31 @@ const Admin = () => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
+  // Requests from the site
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [leadsLoading, setLeadsLoading] = useState(false);
+  const [updatingLeadId, setUpdatingLeadId] = useState<string | null>(null);
+
   // Users
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [usersLoading, setUsersLoading] = useState(false);
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
+
+  // Loaders run from effects. They read the translation through a ref: switching the language must
+  // not load everything again.
+  const tRef = useRef(t);
+  tRef.current = t;
+  const loadFailed = useCallback(() => {
+    toast({ title: tRef.current("admin.loadFailed"), variant: "destructive" });
+  }, [toast]);
+
+  const showError = (title: string, error: unknown) =>
+    toast({
+      title,
+      description: error instanceof Error ? error.message : undefined,
+      variant: "destructive",
+      duration: 5000,
+    });
 
   // === Data loading ===
 
@@ -154,15 +200,11 @@ const Admin = () => {
       ).sort();
       setInventoryCategories(categories);
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to load products from database",
-        variant: "destructive",
-      });
+      loadFailed();
     } finally {
       setDbProductsLoading(false);
     }
-  }, [toast]);
+  }, [loadFailed]);
 
   const loadNewsAndDiscounts = useCallback(async () => {
     try {
@@ -173,13 +215,9 @@ const Admin = () => {
       setNewsList(newsData);
       setDiscounts(discountsData);
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to load news and discounts",
-        variant: "destructive",
-      });
+      loadFailed();
     }
-  }, [toast]);
+  }, [loadFailed]);
 
   const loadCollections = useCallback(async () => {
     setCollectionsLoading(true);
@@ -187,15 +225,11 @@ const Admin = () => {
       const data = await getAllCollections(false);
       setCollections(data);
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to load collections",
-        variant: "destructive",
-      });
+      loadFailed();
     } finally {
       setCollectionsLoading(false);
     }
-  }, [toast]);
+  }, [loadFailed]);
 
   const loadOrders = useCallback(async () => {
     setOrdersLoading(true);
@@ -203,15 +237,11 @@ const Admin = () => {
       const data = await getAllOrders();
       setOrders(data);
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to load orders",
-        variant: "destructive",
-      });
+      loadFailed();
     } finally {
       setOrdersLoading(false);
     }
-  }, [toast]);
+  }, [loadFailed]);
 
   const loadUsers = useCallback(async () => {
     setUsersLoading(true);
@@ -219,20 +249,35 @@ const Admin = () => {
       const data = await getAllUsers();
       setUsers(data);
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to load users",
-        variant: "destructive",
-      });
+      loadFailed();
     } finally {
       setUsersLoading(false);
     }
-  }, [toast]);
+  }, [loadFailed]);
+
+  const loadLeads = useCallback(async () => {
+    setLeadsLoading(true);
+    try {
+      setLeads(await getLeads());
+    } catch {
+      loadFailed();
+    } finally {
+      setLeadsLoading(false);
+    }
+  }, [loadFailed]);
 
   const handleUpdateOrderStatus = async (
     orderId: string,
     payload: { orderStatus?: string; paymentStatus?: string }
   ) => {
+    const order = orders.find((o) => o._id === orderId);
+    if (
+      payload.orderStatus === "cancelled" &&
+      order?.orderStatus !== "cancelled" &&
+      !window.confirm(t("admin.confirmCancelOrder", { number: order?.orderNumber || orderId }))
+    ) {
+      return;
+    }
     setUpdatingOrderId(orderId);
     try {
       const updated = await updateOrderStatus(orderId, payload);
@@ -241,39 +286,62 @@ const Admin = () => {
       if (payload.orderStatus === "cancelled") {
         loadDbProducts();
       }
-      toast({ title: "Success", description: "Order status updated", duration: 3000 });
+      toast({ title: t("admin.orderUpdated"), duration: 3000 });
     } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to update order status",
-        variant: "destructive",
-      });
+      showError(t("admin.saveFailed"), error);
     } finally {
       setUpdatingOrderId(null);
+    }
+  };
+
+  const handleLeadStatus = async (lead: Lead, status: LeadStatus) => {
+    setUpdatingLeadId(lead._id);
+    try {
+      const updated = await updateLeadStatus(lead._id, status);
+      setLeads((prev) => prev.map((l) => (l._id === lead._id ? updated : l)));
+    } catch (error) {
+      showError(t("admin.saveFailed"), error);
+    } finally {
+      setUpdatingLeadId(null);
+    }
+  };
+
+  const customerName = (target: AdminUser) =>
+    target.name || target.phone || target.email || t("admin.unknownCustomer");
+
+  const handleResetPassword = async (target: AdminUser) => {
+    const uid = target._id || target.id;
+    const name = customerName(target);
+    if (!uid || !window.confirm(t("admin.confirmResetPassword", { name }))) return;
+    setUpdatingUserId(uid);
+    try {
+      const password = await resetUserPassword(uid);
+      // A prompt keeps the password on the screen until it is read out, and it can be copied.
+      window.prompt(t("admin.newPassword", { name }), password);
+    } catch (error) {
+      showError(t("admin.saveFailed"), error);
+    } finally {
+      setUpdatingUserId(null);
     }
   };
 
   const handleToggleAdmin = async (target: AdminUser) => {
     const uid = target._id || target.id;
     if (!uid) return;
-    const nextIsAdmin = !Boolean(target.is_admin || target.role === "admin");
+    const nextIsAdmin = !(target.is_admin || target.role === "admin");
+    const question = t(nextIsAdmin ? "admin.confirmGrant" : "admin.confirmRevoke", {
+      name: customerName(target),
+    });
+    if (!window.confirm(question)) return;
     setUpdatingUserId(uid);
     try {
       const updated = await updateUserRole(uid, nextIsAdmin);
       setUsers((prev) =>
         prev.map((u) => ((u._id || u.id) === uid ? { ...u, ...updated } : u))
       );
-      toast({
-        title: "Success",
-        description: nextIsAdmin ? "Admin access granted" : "Admin access revoked",
-        duration: 3000,
-      });
+      toast({ title: t(nextIsAdmin ? "admin.accessGranted" : "admin.accessRevoked"), duration: 3000 });
     } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to update user role",
-        variant: "destructive",
-      });
+      showError(t("admin.saveFailed"), error);
     } finally {
       setUpdatingUserId(null);
     }
@@ -315,7 +383,7 @@ const Admin = () => {
     const savedUser = localStorage.getItem("adminUser");
     if (savedUser) {
       try {
-        const parsedUser = JSON.parse(savedUser);
+        JSON.parse(savedUser);
         // Verify token with backend before setting user
         verifyAdminToken();
         // Don't return - let verification complete
@@ -352,15 +420,24 @@ const Admin = () => {
       loadDbProducts();
       loadCollections();
       loadOrders();
+      loadLeads();
       loadUsers();
     }
-  }, [user, loadNewsAndDiscounts, loadDbProducts, loadCollections, loadOrders, loadUsers]);
+  }, [user, loadNewsAndDiscounts, loadDbProducts, loadCollections, loadOrders, loadLeads, loadUsers]);
+
+  // Orders, requests and customers arrive while the panel is open: opening the tab brings new ones.
+  const openTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    if (tab === "orders") loadOrders();
+    if (tab === "leads") loadLeads();
+    if (tab === "users") loadUsers();
+  };
 
   // Listen for unauthorized errors from API
   useEffect(() => {
     const handleUnauthorized = () => {
       setUser(null);
-      toast({ title: "Session expired", description: "Please log in again.", variant: "destructive" });
+      toast({ title: tRef.current("admin.sessionExpired"), variant: "destructive" });
     };
 
     window.addEventListener("unauthorized", handleUnauthorized);
@@ -383,14 +460,13 @@ const Admin = () => {
           password: formData.password,
         }),
       });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Login failed");
+      if (response.status === 401) throw new Error(t("admin.invalidCredentials"));
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data) {
+        // An HTML page instead of an answer: the site is not connected to its server.
+        throw new Error(data?.message || t("errors.network"));
       }
-      const data = await response.json();
-      if (!data.user?.is_admin) {
-        throw new Error("You do not have admin access.");
-      }
+      if (!data.user?.is_admin) throw new Error(t("admin.adminAccess"));
       const userData: User = {
         email: formData.email,
         id: data.user?.id || data.userId,
@@ -399,22 +475,19 @@ const Admin = () => {
       localStorage.setItem("adminUser", JSON.stringify(userData));
       localStorage.setItem("authToken", data.token);
       setUser(userData);
-      toast({ title: "Welcome back!", description: "You have successfully logged in.", duration: 4000 });
+      toast({ title: t("admin.loginSuccess"), duration: 4000 });
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "An error occurred";
-      toast({ title: "Error", description: errorMessage, variant: "destructive", duration: 5000 });
+      showError(t("admin.errorTitle"), error instanceof TypeError ? new Error(t("errors.network")) : error);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("adminUser");
-    localStorage.removeItem("user");
-    localStorage.removeItem("authToken");
+    clearSession();
     setUser(null);
     setFormData({ email: "", password: "" });
-    toast({ title: "Logged out", description: "You have been logged out successfully." });
+    toast({ title: t("admin.loggedOut") });
     navigate("/");
   };
 
@@ -423,40 +496,82 @@ const Admin = () => {
   const handleSaveDbItemStock = async (productId: string, sku: string, newStock: string) => {
     const parsed = Number.parseInt(newStock, 10);
     if (!Number.isFinite(parsed) || parsed < 0) {
-      toast({ title: "Invalid stock", description: "Stock must be a non-negative integer.", variant: "destructive" });
+      toast({ title: t("admin.stockMustBeNonNegative"), variant: "destructive" });
       return;
     }
     setSavingStockId(`${productId}-${sku}`);
     try {
       await updateVariantStock(productId, sku, parsed);
       await loadDbProducts();
-      toast({ title: "Success", description: "Stock updated successfully", duration: 3000 });
+      // From now on the field follows the database again (orders change the stock too).
+      setStockInputs((prev) =>
+        Object.fromEntries(Object.entries(prev).filter(([key]) => key !== `${productId}-${sku}`))
+      );
+      toast({ title: t("admin.successUpdateDesc"), duration: 3000 });
     } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to update stock",
-        variant: "destructive",
-      });
+      showError(t("admin.failedUpdateStock"), error);
     } finally {
       setSavingStockId(null);
     }
   };
 
-  const handleDeleteProduct = async (id: string) => {
+  const confirmDelete = (name: string) =>
+    window.confirm(t("admin.confirmDelete", { name: name || t("admin.untitled") }));
+
+  const handleDeleteProduct = async (product: ProductData) => {
+    const id = product._id;
+    if (!id || !confirmDelete(titleOf(product.name, product.slug))) return;
     setDeletingProductId(id);
     try {
       await deleteApiProduct(id);
       await loadDbProducts();
-      toast({ title: "Success", description: "Product deleted successfully" });
+      toast({ title: t("admin.productDeleted") });
     } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to delete product",
-        variant: "destructive",
-      });
+      showError(t("admin.deleteFailed"), error);
     } finally {
       setDeletingProductId(null);
     }
+  };
+
+  // A form always opens clean. Otherwise "Add" after an unfinished edit would silently overwrite the
+  // record that was being edited.
+  const openNewsForm = (item: NewsType | null) => {
+    setEditingNews(item);
+    setNewsFormData(item ?? emptyNews());
+    setShowNewsForm(true);
+  };
+  const closeNewsForm = () => {
+    setShowNewsForm(false);
+    setEditingNews(null);
+    setNewsFormData(emptyNews());
+  };
+
+  const openCollectionForm = (item: Collection | null) => {
+    setEditingCollection(item);
+    setCollectionFormData(item ?? emptyCollection());
+    setShowCollectionForm(true);
+  };
+  const closeCollectionForm = () => {
+    setShowCollectionForm(false);
+    setEditingCollection(null);
+    setCollectionFormData(emptyCollection());
+  };
+
+  const closeDiscountForm = () => {
+    setShowDiscountForm(false);
+    setEditingDiscount(null);
+    setSelectedProductsForDiscount([]);
+    setDiscountFormData(emptyDiscount());
+  };
+
+  const closeProductForm = () => {
+    setShowProductForm(false);
+    setEditingProductId(null);
+  };
+
+  /** A click beside the form: nothing typed is lost without a question. */
+  const closeOnBackdrop = (close: () => void) => (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget && window.confirm(t("admin.confirmClose"))) close();
   };
 
   const handleSaveNews = async (e: React.FormEvent) => {
@@ -465,82 +580,85 @@ const Admin = () => {
       !newsFormData.title?.en || !newsFormData.title?.ru || !newsFormData.title?.uz ||
       !newsFormData.description?.en || !newsFormData.description?.ru || !newsFormData.description?.uz
     ) {
-      toast({ title: "Error", description: "Title and description are required in all 3 languages", variant: "destructive" });
+      toast({ title: t("admin.titleAndDescRequired"), variant: "destructive" });
       return;
     }
     setNewsLoading(true);
     try {
       if (editingNews?._id) {
         await updateNews(editingNews._id, newsFormData as NewsType);
-        toast({ title: "Success", description: "News updated successfully", duration: 3000 });
+        toast({ title: t("admin.newsUpdated"), duration: 3000 });
       } else {
         await createNews(newsFormData as NewsType);
-        toast({ title: "Success", description: "News created successfully", duration: 3000 });
+        toast({ title: t("admin.newCreated"), duration: 3000 });
       }
-      setShowNewsForm(false);
-      setEditingNews(null);
-      setNewsFormData({ title: emptyLocalized(), description: emptyLocalized(), content: emptyLocalized(), image: { url: "", public_id: "", alt: "" }, isActive: true, order: 0 });
+      closeNewsForm();
       await loadNewsAndDiscounts();
     } catch (error) {
-      toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to save news", variant: "destructive" });
+      showError(t("admin.saveFailed"), error);
     } finally {
       setNewsLoading(false);
     }
   };
 
-  const handleDeleteNews = async (id: string) => {
+  const handleDeleteNews = async (item: NewsType) => {
+    if (!item._id || !confirmDelete(titleOf(item.title))) return;
     try {
-      await deleteNews(id);
+      await deleteNews(item._id);
       await loadNewsAndDiscounts();
-      toast({ title: "Success", description: "News deleted successfully", duration: 3000 });
+      toast({ title: t("admin.newsDeleted"), duration: 3000 });
     } catch (error) {
-      toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to delete news", variant: "destructive" });
+      showError(t("admin.deleteFailed"), error);
     }
   };
 
-  const handleEditNews = (item: NewsType) => {
-    setEditingNews(item);
-    setNewsFormData(item);
-    setShowNewsForm(true);
+  const handleDeleteCollection = async (item: Collection) => {
+    if (!item._id || !confirmDelete(item.displayName || item.name)) return;
+    try {
+      await deleteCollection(item._id);
+      await loadCollections();
+      toast({ title: t("admin.collectionDeleted"), duration: 3000 });
+    } catch (error) {
+      showError(t("admin.deleteFailed"), error);
+    }
   };
 
   const handleSaveDiscount = async (e: React.FormEvent) => {
     e.preventDefault();
     if ((discountFormData.percentage || 0) <= 0 || (discountFormData.percentage || 0) > 100) {
-      toast({ title: "Error", description: "Please enter a valid percentage (1-100)", variant: "destructive" });
+      toast({ title: t("admin.percentInvalid"), variant: "destructive" });
       return;
     }
     const cleanCode = (discountFormData.code || "").trim().toUpperCase();
     if (!cleanCode && selectedProductsForDiscount.length === 0) {
-      toast({ title: "Error", description: "Select at least one product or enter a promo code", variant: "destructive" });
+      toast({ title: t("admin.discountTargetRequired"), variant: "destructive" });
       return;
     }
     setNewsLoading(true);
     try {
       const discountData = {
-        title: discountFormData.title || { en: "", ru: "", uz: "" },
-        description: discountFormData.description || { en: "", ru: "", uz: "" },
-        code: cleanCode || undefined,
+        title: discountFormData.title || emptyLocalized(),
+        description: discountFormData.description || emptyLocalized(),
+        // null, not undefined: an erased code or date must be erased on the server too.
+        code: cleanCode || null,
         percentage: discountFormData.percentage || 0,
         productIds: selectedProductsForDiscount,
-        startDate: discountFormData.startDate || undefined,
-        endDate: discountFormData.endDate || undefined,
+        startDate: discountFormData.startDate || null,
+        endDate: discountFormData.endDate || null,
         isActive: discountFormData.isActive ?? true,
         image: discountFormData.image,
       };
       if (editingDiscount?._id) {
         await updateDiscount(editingDiscount._id, discountData as DiscountType);
-        toast({ title: "Success", description: "Discount updated successfully", duration: 3000 });
+        toast({ title: t("admin.discountUpdated"), duration: 3000 });
       } else {
         await createDiscount(discountData as DiscountType);
-        toast({ title: "Success", description: "Discount created successfully", duration: 3000 });
+        toast({ title: t("admin.discountCreated"), duration: 3000 });
       }
-      setShowDiscountForm(false);
-      setEditingDiscount(null);
-      setSelectedProductsForDiscount([]);
-      setDiscountFormData({ title: emptyLocalized(), description: emptyLocalized(), code: "", percentage: 0, startDate: "", endDate: "", image: { url: "", public_id: "", alt: "" }, isActive: true, order: 0, productIds: [] });
+      closeDiscountForm();
       await loadNewsAndDiscounts();
-    } catch (error) {      console.error("❌ Error saving discount:", error);      toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to save discount", variant: "destructive" });
+    } catch (error) {
+      showError(t("admin.saveFailed"), error);
     } finally {
       setNewsLoading(false);
     }
@@ -553,8 +671,8 @@ const Admin = () => {
       description: discount.description || emptyLocalized(),
       code: discount.code || "",
       percentage: discount.percentage,
-      startDate: discount.startDate ? discount.startDate.slice(0, 10) : "",
-      endDate: discount.endDate ? discount.endDate.slice(0, 10) : "",
+      startDate: shopDate(discount.startDate),
+      endDate: shopDate(discount.endDate),
       isActive: discount.isActive,
       image: discount.image,
       productIds: discount.productIds,
@@ -563,13 +681,15 @@ const Admin = () => {
     setShowDiscountForm(true);
   };
 
-  const handleDeleteDiscount = async (id: string) => {
+  const handleDeleteDiscount = async (discount: DiscountType) => {
+    const name = titleOf(discount.title) || discount.code || `−${discount.percentage}%`;
+    if (!discount._id || !confirmDelete(name)) return;
     try {
-      await deleteDiscount(id);
+      await deleteDiscount(discount._id);
       await loadNewsAndDiscounts();
-      toast({ title: "Success", description: "Discount deleted successfully", duration: 3000 });
+      toast({ title: t("admin.discountDeleted"), duration: 3000 });
     } catch (error) {
-      toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to delete discount", variant: "destructive" });
+      showError(t("admin.deleteFailed"), error);
     }
   };
 
@@ -589,14 +709,15 @@ const Admin = () => {
     return (
       <AdminLayout
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={openTab}
         userEmail={user.email}
         onLogout={handleLogout}
+        counters={{ leads: leads.filter((l) => l.status === "new").length }}
       >
         {activeTab === "dashboard" && (
           <AdminDashboard
             dbProducts={dbProducts}
-            catalogCount={dbProducts.length}
+            catalogCount={dbProducts.filter((p) => p.isActive !== false).length}
             newsList={newsList}
             discounts={discounts}
             orders={orders}
@@ -640,8 +761,8 @@ const Admin = () => {
         {activeTab === "news" && (
           <AdminNews
             newsList={newsList}
-            onAdd={() => setShowNewsForm(true)}
-            onEdit={handleEditNews}
+            onAdd={() => openNewsForm(null)}
+            onEdit={openNewsForm}
             onDelete={handleDeleteNews}
           />
         )}
@@ -649,7 +770,10 @@ const Admin = () => {
         {activeTab === "discounts" && (
           <AdminDiscounts
             discounts={discounts}
-            onAdd={() => setShowDiscountForm(true)}
+            onAdd={() => {
+              closeDiscountForm();
+              setShowDiscountForm(true);
+            }}
             onEdit={handleEditDiscount}
             onDelete={handleDeleteDiscount}
           />
@@ -659,32 +783,16 @@ const Admin = () => {
           <AdminCollections
             collections={collections}
             loading={collectionsLoading}
-            onAdd={() => {
-              setEditingCollection(null);
-              setCollectionFormData({ name: "", displayName: "", description: "", order: 0, isActive: true });
-              setShowCollectionForm(true);
-            }}
-            onEdit={(item) => {
-              setEditingCollection(item);
-              setCollectionFormData(item);
-              setShowCollectionForm(true);
-            }}
-            onDelete={async (id) => {
-              try {
-                await deleteCollection(id);
-                await loadCollections();
-                toast({ title: "Success", description: "Collection deleted successfully", duration: 3000 });
-              } catch (error) {
-                toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to delete collection", variant: "destructive" });
-              }
-            }}
+            onAdd={() => openCollectionForm(null)}
+            onEdit={openCollectionForm}
+            onDelete={handleDeleteCollection}
           />
         )}
 
         {activeTab === "orders" && (
           <AdminOrders
             orders={orders}
-            loading={ordersLoading}
+            loading={ordersLoading && orders.length === 0}
             selectedOrder={selectedOrder}
             updatingOrderId={updatingOrderId}
             onSelectOrder={(order) => setSelectedOrder(order)}
@@ -692,13 +800,23 @@ const Admin = () => {
           />
         )}
 
+        {activeTab === "leads" && (
+          <AdminLeads
+            leads={leads}
+            loading={leadsLoading && leads.length === 0}
+            updatingId={updatingLeadId}
+            onStatusChange={handleLeadStatus}
+          />
+        )}
+
         {activeTab === "users" && (
           <AdminUsers
             users={users}
-            loading={usersLoading}
+            loading={usersLoading && users.length === 0}
             currentUserId={user.id}
             updatingUserId={updatingUserId}
             onToggleAdmin={handleToggleAdmin}
+            onResetPassword={handleResetPassword}
           />
         )}
 
@@ -706,16 +824,16 @@ const Admin = () => {
 
         {/* Product Form Modal */}
         {showProductForm && (
-          <div className="modal-overlay" onClick={() => setShowProductForm(false)}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-overlay" onClick={closeOnBackdrop(closeProductForm)}>
+            <div className="modal-content">
               <div className="modal-header">
                 <h2 className="modal-title">
                   {editingProductId
-                    ? t("admin.edit") + " " + t("admin.products")
+                    ? t("admin.editProduct")
                     : t("admin.addProduct")}
                 </h2>
                 <button
-                  onClick={() => { setShowProductForm(false); setEditingProductId(null); }}
+                  onClick={closeProductForm}
                   className="modal-close"
                 >
                   <X size={20} />
@@ -724,8 +842,8 @@ const Admin = () => {
               <div className="modal-body">
                 <ProductForm
                   productId={editingProductId || undefined}
-                  onSaved={() => { setShowProductForm(false); setEditingProductId(null); loadDbProducts(); }}
-                  onClose={() => { setShowProductForm(false); setEditingProductId(null); }}
+                  onSaved={() => { closeProductForm(); loadDbProducts(); }}
+                  onClose={closeProductForm}
                 />
               </div>
             </div>
@@ -734,18 +852,16 @@ const Admin = () => {
 
         {/* Collection Form Modal */}
         {showCollectionForm && (
-          <div className="modal-overlay" onClick={() => setShowCollectionForm(false)}>
-            <div className="modal-content modal-medium" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-overlay" onClick={closeOnBackdrop(closeCollectionForm)}>
+            <div className="modal-content modal-medium">
               <div className="modal-header">
                 <h2 className="modal-title">
-                  {editingCollection ? t("admin.edit") + " " + t("admin.collections") : t("admin.addCollection")}
+                  {editingCollection
+                    ? `${t("admin.edit")}: ${editingCollection.displayName || editingCollection.name}`
+                    : t("admin.newCollection")}
                 </h2>
                 <button
-                  onClick={() => {
-                    setShowCollectionForm(false);
-                    setEditingCollection(null);
-                    setCollectionFormData({ name: "", displayName: "", description: "", order: 0, isActive: true });
-                  }}
+                  onClick={closeCollectionForm}
                   className="modal-close"
                 >
                   <X size={20} />
@@ -756,28 +872,25 @@ const Admin = () => {
                   onSubmit={async (e) => {
                     e.preventDefault();
                     if (!collectionFormData.name || !collectionFormData.displayName) {
-                      toast({ title: "Error", description: "Collection name and display name are required.", variant: "destructive" });
+                      toast({ title: t("admin.collectionFieldsRequired"), variant: "destructive" });
                       return;
                     }
                     try {
                       if (editingCollection?._id) {
                         await updateCollection(editingCollection._id, collectionFormData as Partial<Collection>);
-                        toast({ title: "Success", description: "Collection updated successfully", duration: 3000 });
                       } else {
                         await createCollection(collectionFormData as Omit<Collection, "_id" | "createdAt" | "updatedAt">);
-                        toast({ title: "Success", description: "Collection created successfully", duration: 3000 });
                       }
-                      setShowCollectionForm(false);
-                      setEditingCollection(null);
-                      setCollectionFormData({ name: "", displayName: "", description: "", order: 0, isActive: true });
+                      toast({ title: t("admin.collectionSaved"), duration: 3000 });
+                      closeCollectionForm();
                       await loadCollections();
                     } catch (error) {
-                      toast({ title: "Error", description: error instanceof Error ? error.message : "Failed to save collection", variant: "destructive" });
+                      showError(t("admin.saveFailed"), error);
                     }
                   }}
                 >
                   <div>
-                    <label className="admin-label">Name</label>
+                    <label className="admin-label">{t("admin.collectionKey")}</label>
                     <input
                       type="text"
                       value={collectionFormData.name || ""}
@@ -787,7 +900,7 @@ const Admin = () => {
                     />
                   </div>
                   <div>
-                    <label className="admin-label">Display Name</label>
+                    <label className="admin-label">{t("admin.displayName")}</label>
                     <input
                       type="text"
                       value={collectionFormData.displayName || ""}
@@ -797,7 +910,7 @@ const Admin = () => {
                     />
                   </div>
                   <div>
-                    <label className="admin-label">Description</label>
+                    <label className="admin-label">{t("admin.descriptions")}</label>
                     <textarea
                       value={collectionFormData.description || ""}
                       onChange={(e) => setCollectionFormData({ ...collectionFormData, description: e.target.value })}
@@ -807,7 +920,7 @@ const Admin = () => {
                   </div>
                   <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                     <div style={{ flex: 1, minWidth: 160 }}>
-                      <label className="admin-label">Order</label>
+                      <label className="admin-label">{t("admin.order")}</label>
                       <input
                         type="number"
                         value={collectionFormData.order ?? 0}
@@ -822,7 +935,7 @@ const Admin = () => {
                         id="collectionActive"
                         onChange={(e) => setCollectionFormData({ ...collectionFormData, isActive: e.target.checked })}
                       />
-                      <label htmlFor="collectionActive">Active</label>
+                      <label htmlFor="collectionActive">{t("admin.visible")}</label>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
@@ -832,11 +945,7 @@ const Admin = () => {
                     <button
                       type="button"
                       className="admin-btn"
-                      onClick={() => {
-                        setShowCollectionForm(false);
-                        setEditingCollection(null);
-                        setCollectionFormData({ name: "", displayName: "", description: "", order: 0, isActive: true });
-                      }}
+                      onClick={closeCollectionForm}
                     >
                       {t("admin.cancel")}
                     </button>
@@ -849,18 +958,14 @@ const Admin = () => {
 
         {/* News Form Modal */}
         {showNewsForm && (
-          <div className="modal-overlay" onClick={() => setShowNewsForm(false)}>
-            <div className="modal-content modal-medium" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-overlay" onClick={closeOnBackdrop(closeNewsForm)}>
+            <div className="modal-content modal-medium">
               <div className="modal-header">
                 <h2 className="modal-title">
-                  {editingNews ? "Edit News" : "Add News"}
+                  {t(editingNews ? "admin.editNews" : "admin.addNews")}
                 </h2>
                 <button
-                  onClick={() => {
-                    setShowNewsForm(false);
-                    setEditingNews(null);
-                    setNewsFormData({ title: emptyLocalized(), description: emptyLocalized(), content: emptyLocalized(), image: { url: "", public_id: "", alt: "" }, isActive: true, order: 0 });
-                  }}
+                  onClick={closeNewsForm}
                   className="modal-close"
                 >
                   <X size={20} />
@@ -869,15 +974,16 @@ const Admin = () => {
               <div className="modal-body">
                 <form onSubmit={handleSaveNews}>
                   <MultiLangInput
-                    label={t("admin.title")}
+                    label={t("admin.newsTitle")}
                     value={newsFormData.title || emptyLocalized()}
                     onChange={(value) => setNewsFormData({ ...newsFormData, title: value })}
                     required
                   />
                   <MultiLangInput
-                    label={t("admin.description")}
+                    label={t("admin.shortDescription")}
                     value={newsFormData.description || emptyLocalized()}
                     onChange={(value) => setNewsFormData({ ...newsFormData, description: value })}
+                    required
                     multiline
                     rows={3}
                   />
@@ -911,11 +1017,7 @@ const Admin = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setShowNewsForm(false);
-                        setEditingNews(null);
-                        setNewsFormData({ title: emptyLocalized(), description: emptyLocalized(), content: emptyLocalized(), image: { url: "", public_id: "", alt: "" }, isActive: true, order: 0 });
-                      }}
+                      onClick={closeNewsForm}
                       className="admin-btn"
                     >
                       {t("admin.cancel")}
@@ -929,21 +1031,16 @@ const Admin = () => {
 
         {/* Discount Form Modal */}
         {showDiscountForm && (
-          <div className="modal-overlay" onClick={() => setShowDiscountForm(false)}>
-            <div className="modal-content modal-medium" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-overlay" onClick={closeOnBackdrop(closeDiscountForm)}>
+            <div className="modal-content modal-medium">
               <div className="modal-header">
                 <h2 className="modal-title">
                   {editingDiscount
-                    ? t("admin.edit") + " " + t("admin.discounts")
+                    ? `${t("admin.edit")}: −${editingDiscount.percentage}%`
                     : t("admin.addDiscount")}
                 </h2>
                 <button
-                  onClick={() => {
-                    setShowDiscountForm(false);
-                    setEditingDiscount(null);
-                    setSelectedProductsForDiscount([]);
-                    setDiscountFormData({ percentage: 0, isActive: true });
-                  }}
+                  onClick={closeDiscountForm}
                   className="modal-close"
                 >
                   <X size={20} />
@@ -952,15 +1049,15 @@ const Admin = () => {
               <div className="modal-body">
                 <form onSubmit={handleSaveDiscount}>
                   <MultiLangInput
-                    label="Title"
+                    label={t("admin.name")}
                     value={discountFormData.title || emptyLocalized()}
                     onChange={(title) => setDiscountFormData({ ...discountFormData, title })}
                   />
                   <MultiLangInput
-                    label="Description"
+                    label={t("admin.shortDescription")}
                     value={discountFormData.description || emptyLocalized()}
                     onChange={(description) => setDiscountFormData({ ...discountFormData, description })}
-                    type="textarea"
+                    multiline
                   />
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                     <div>
@@ -974,27 +1071,27 @@ const Admin = () => {
                         value={discountFormData.percentage ?? 0}
                         onChange={(e) => setDiscountFormData({ ...discountFormData, percentage: Number(e.target.value) })}
                         className="admin-input"
-                        placeholder="e.g., 15"
+                        placeholder="15"
                         required
                       />
                     </div>
                     <div>
                       <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
-                        Promo Code (optional)
+                        {t("admin.promoCodeOptional")}
                       </label>
                       <input
                         type="text"
                         value={discountFormData.code || ""}
                         onChange={(e) => setDiscountFormData({ ...discountFormData, code: e.target.value.toUpperCase() })}
                         className="admin-input"
-                        placeholder="e.g., OFFICE15"
+                        placeholder="OFFICE15"
                       />
                     </div>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                     <div>
                       <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
-                        Start Date (optional)
+                        {t("admin.startDate")}
                       </label>
                       <input
                         type="date"
@@ -1005,7 +1102,7 @@ const Admin = () => {
                     </div>
                     <div>
                       <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
-                        End Date (optional)
+                        {t("admin.endDate")}
                       </label>
                       <input
                         type="date"
@@ -1017,7 +1114,7 @@ const Admin = () => {
                   </div>
                   <div>
                     <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5a6a7a", marginBottom: 8 }}>
-                      Select Products
+                      {t("admin.discountProducts")}
                     </label>
                     <div style={{ 
                       border: "1px solid #ddd", 
@@ -1027,7 +1124,7 @@ const Admin = () => {
                       padding: "8px"
                     }}>
                       {dbProducts.length === 0 ? (
-                        <p style={{ fontSize: 13, color: "#999", margin: 0 }}>No products available</p>
+                        <p style={{ fontSize: 13, color: "#999", margin: 0 }}>{t("admin.noProducts")}</p>
                       ) : (
                         dbProducts.map((product) => (
                           <label
@@ -1055,9 +1152,8 @@ const Admin = () => {
                               style={{ width: 14, height: 14, accentColor: "#13789a" }}
                             />
                             <span>
-                              {typeof product.name === "string"
-                                ? product.name
-                                : product.name?.[language as keyof LocalizedString] || "Unnamed Product"}
+                              {(typeof product.name === "string" ? product.name : product.name?.[language]) ||
+                                product.slug}
                             </span>
                           </label>
                         ))
@@ -1065,7 +1161,7 @@ const Admin = () => {
                     </div>
                     {selectedProductsForDiscount.length > 0 && (
                       <p style={{ fontSize: 12, color: "#666", marginTop: 6 }}>
-                        {selectedProductsForDiscount.length} product(s) selected
+                        {t("admin.selectedCount", { count: selectedProductsForDiscount.length })}
                       </p>
                     )}
                   </div>
@@ -1092,12 +1188,7 @@ const Admin = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setShowDiscountForm(false);
-                        setEditingDiscount(null);
-                        setSelectedProductsForDiscount([]);
-                        setDiscountFormData({ percentage: 0, isActive: true });
-                      }}
+                      onClick={closeDiscountForm}
                       className="admin-btn"
                     >
                       {t("admin.cancel")}
@@ -1178,7 +1269,7 @@ const Admin = () => {
         </div>
 
         <div className="admin-auth-back">
-          <a href="/">← Back to website</a>
+          <a href="/">← {t("auth.backToSite")}</a>
         </div>
       </motion.div>
     </div>

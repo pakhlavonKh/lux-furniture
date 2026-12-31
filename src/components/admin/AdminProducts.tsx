@@ -2,6 +2,8 @@ import { useState, useMemo } from "react";
 import { Plus, Edit2, Trash2, Loader2, Package, Search } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { resolveMediaUrl, type ProductData } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
+import { categoryLabel } from "./categoryLabel";
 
 interface AdminProductsProps {
   products: ProductData[];
@@ -9,7 +11,7 @@ interface AdminProductsProps {
   deletingId: string | null;
   onAdd: () => void;
   onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
+  onDelete: (product: ProductData) => void;
 }
 
 export function AdminProducts({
@@ -70,7 +72,7 @@ export function AdminProducts({
               <Search size={16} />
               <input
                 type="text"
-                placeholder={t("admin.searchProducts") || "Search name, slug, SKU..."}
+                placeholder={t("admin.searchProducts")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="inventory-search-input"
@@ -81,10 +83,10 @@ export function AdminProducts({
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="inventory-filter-select"
             >
-              <option value="all">{t("admin.allCategories") || "All categories"}</option>
+              <option value="all">{t("admin.allCategories")}</option>
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat}
+                  {categoryLabel(t, cat)}
                 </option>
               ))}
             </select>
@@ -93,9 +95,9 @@ export function AdminProducts({
               onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
               className="inventory-filter-select"
             >
-              <option value="all">All</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="all">{t("admin.allRoles")}</option>
+              <option value="active">{t("admin.visible")}</option>
+              <option value="inactive">{t("admin.hidden")}</option>
             </select>
             <button className="admin-btn admin-btn-primary" onClick={onAdd}>
               <Plus size={16} />
@@ -108,12 +110,12 @@ export function AdminProducts({
           {loading ? (
             <div className="admin-empty">
               <Loader2 size={24} className="animate-spin" style={{ margin: "0 auto" }} />
-              <p style={{ marginTop: 12 }}>Loading products...</p>
+              <p style={{ marginTop: 12 }}>{t("admin.loading")}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="admin-empty">
               <Package size={48} />
-              <p>{products.length === 0 ? "No products yet. Add your first product." : "No products match your filter."}</p>
+              <p>{t(products.length === 0 ? "admin.noProductsDesc" : "admin.nothingFound")}</p>
               {products.length === 0 && (
                 <button className="admin-btn admin-btn-primary" onClick={onAdd}>
                   <Plus size={16} />
@@ -142,22 +144,25 @@ export function AdminProducts({
                       {product.name?.[language] || product.name?.en}
                     </p>
                     <p className="admin-product-meta">
-                      {product.category} · {product.variants?.length || 0} variants
+                      {categoryLabel(t, product.category)} ·{" "}
+                      {t("admin.variantsCount", { count: product.variants?.length || 0 })}
                       {product.isActive === false && (
                         <span className="admin-badge admin-badge-red" style={{ marginLeft: 8 }}>
-                          Inactive
+                          {t("admin.hidden")}
                         </span>
                       )}
                       {product.isFeatured && (
                         <span className="admin-badge admin-badge-yellow" style={{ marginLeft: 8 }}>
-                          Featured
+                          {t("admin.featured")}
                         </span>
                       )}
                     </p>
                   </div>
 
                   <span className="admin-product-price">
-                    {product.basePrice?.toLocaleString()} UZS
+                    {product.basePrice > 0
+                      ? formatPrice(product.basePrice, language)
+                      : t("common.priceOnRequest")}
                   </span>
 
                   <div className="admin-product-actions">
@@ -170,7 +175,7 @@ export function AdminProducts({
                     </button>
                     <button
                       className="admin-btn admin-btn-sm admin-btn-danger"
-                      onClick={() => onDelete(product._id!)}
+                      onClick={() => onDelete(product)}
                       disabled={deletingId === product._id}
                     >
                       {deletingId === product._id ? (

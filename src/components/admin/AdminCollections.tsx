@@ -7,7 +7,7 @@ interface AdminCollectionsProps {
   loading?: boolean;
   onAdd: () => void;
   onEdit: (item: Collection) => void;
-  onDelete: (id: string) => void;
+  onDelete: (item: Collection) => void;
 }
 
 export function AdminCollections({
@@ -23,7 +23,7 @@ export function AdminCollections({
     <div>
       <div className="admin-page-header">
         <h2 className="admin-page-title">{t("admin.collectionsManagement")}</h2>
-        <p className="admin-page-desc">Manage collection groups and categories</p>
+        <p className="admin-page-desc">{t("admin.collectionsDesc")}</p>
       </div>
 
       <div className="admin-card">
@@ -41,12 +41,12 @@ export function AdminCollections({
           {loading ? (
             <div className="admin-empty">
               <Layers size={48} />
-              <p>Loading collections...</p>
+              <p>{t("admin.loading")}</p>
             </div>
           ) : collections.length === 0 ? (
             <div className="admin-empty">
               <Layers size={48} />
-              <p>No collections yet</p>
+              <p>{t("admin.noCollections")}</p>
               <button className="admin-btn admin-btn-primary" onClick={onAdd}>
                 <Plus size={16} />
                 {t("admin.addCollection")}
@@ -60,14 +60,14 @@ export function AdminCollections({
                     {item.displayName || item.name}
                   </p>
                   <p className="admin-list-item-desc">
-                    {item.description || "No description"}
+                    {item.description || t("admin.noDescription")}
                   </p>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   {item.isActive ? (
-                    <span className="admin-badge admin-badge-green">Active</span>
+                    <span className="admin-badge admin-badge-green">{t("admin.visible")}</span>
                   ) : (
-                    <span className="admin-badge admin-badge-red">Inactive</span>
+                    <span className="admin-badge admin-badge-red">{t("admin.hidden")}</span>
                   )}
                 </div>
                 <div className="admin-list-item-actions">
@@ -80,7 +80,7 @@ export function AdminCollections({
                   </button>
                   <button
                     className="admin-btn admin-btn-sm admin-btn-danger"
-                    onClick={() => onDelete(item._id || "")}
+                    onClick={() => onDelete(item)}
                   >
                     <Trash2 size={14} />
                     {t("admin.delete")}

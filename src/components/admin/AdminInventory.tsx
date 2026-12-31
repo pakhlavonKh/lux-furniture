@@ -1,6 +1,7 @@
 import { Search, Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { resolveMediaUrl, type ProductData } from "@/lib/api";
+import { categoryLabel } from "./categoryLabel";
 
 interface AdminInventoryProps {
   products: ProductData[];
@@ -70,7 +71,7 @@ export function AdminInventory({
               <option value="all">{t("admin.allCategories")}</option>
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat}
+                  {categoryLabel(t, cat)}
                 </option>
               ))}
             </select>
@@ -105,7 +106,7 @@ export function AdminInventory({
                       {product.name?.[language] || product.name?.en || product.name?.ru}
                     </h4>
                     <p className="inventory-item-meta">
-                      {product.category} · {t("admin.sku")}:{" "}
+                      {categoryLabel(t, product.category)} · {t("admin.sku")}:{" "}
                       {product.variants?.[0]?.sku}
                     </p>
                   </div>
@@ -163,7 +164,7 @@ export function AdminInventory({
                             `${product._id}-${variant.sku}` ? (
                               <Loader2 size={14} className="animate-spin" />
                             ) : (
-                              "Save"
+                              t("admin.save")
                             )}
                           </button>
                         </div>
@@ -176,7 +177,7 @@ export function AdminInventory({
 
             {filtered.length === 0 && (
               <div className="inventory-empty">
-                <p>{t("admin.noProducts")}</p>
+                <p>{t(products.length === 0 ? "admin.noProducts" : "admin.nothingFound")}</p>
               </div>
             )}
           </div>

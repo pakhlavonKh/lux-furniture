@@ -1,6 +1,9 @@
 import { Package, Newspaper, Percent, Warehouse, FileText, DollarSign } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import type { ProductData, News, Discount, Order } from "@/lib/api";
+import { resolveMediaUrl, type ProductData, type News, type Discount, type Order } from "@/lib/api";
+import { discountState } from "@/lib/discounts";
+import { formatPrice } from "@/lib/format";
+import { categoryLabel } from "./categoryLabel";
 
 interface AdminDashboardProps {
   dbProducts: ProductData[];
@@ -36,6 +39,11 @@ export function AdminDashboard({
   );
   const totalRevenue = paidOrders.reduce((sum, o) => sum + (o.grandTotal || 0), 0);
 
+  // The list comes in catalogue order; "recent" means added last.
+  const recentProducts = [...dbProducts]
+    .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
+    .slice(0, 5);
+
   const stats = [
     {
       label: t("admin.dbProducts"),
@@ -67,7 +75,7 @@ export function AdminDashboard({
     <div>
       <div className="admin-page-header">
         <h2 className="admin-page-title">{t("admin.dashboard")}</h2>
-        <p className="admin-page-desc">Overview of your store</p>
+        <p className="admin-page-desc">{t("admin.overview")}</p>
       </div>
 
       <div className="admin-stats-grid">
@@ -86,16 +94,16 @@ export function AdminDashboard({
       <div className="admin-card">
         <div className="admin-card-header">
           <div>
-            <h3 className="admin-card-title">Recent Products</h3>
-            <p className="admin-card-desc">Latest items added to the store</p>
+            <h3 className="admin-card-title">{t("admin.recentProducts")}</h3>
+            <p className="admin-card-desc">{t("admin.recentProductsDesc")}</p>
           </div>
         </div>
         <div className="admin-card-body no-pad">
-          {dbProducts.slice(0, 5).map((product) => (
+          {recentProducts.map((product) => (
             <div key={product._id} className="admin-product-row">
               {product.images?.[0]?.url ? (
                 <img
-                  src={product.images[0].url}
+                  src={resolveMediaUrl(product.images[0].url)}
                   alt=""
                   className="admin-product-thumb"
                 />
@@ -106,20 +114,21 @@ export function AdminDashboard({
               )}
               <div className="admin-product-info">
                 <p className="admin-product-name">
-                  {product.name?.[language] || product.name?.en || product.name?.ru || "Untitled"}
+                  {product.name?.[language] || product.name?.en || product.name?.ru || t("admin.untitled")}
                 </p>
                 <p className="admin-product-meta">
-                  {product.category} · {product.variants?.length || 0} variants
+                  {categoryLabel(t, product.category)} ·{" "}
+                  {t("admin.variantsCount", { count: product.variants?.length || 0 })}
                 </p>
               </div>
               <span className="admin-product-price">
-                {product.basePrice?.toLocaleString()} UZS
+                {product.basePrice > 0 ? formatPrice(product.basePrice, language) : t("common.priceOnRequest")}
               </span>
             </div>
           ))}
           {dbProducts.length === 0 && (
             <div className="admin-empty">
-              <p>No products yet</p>
+              <p>{t("admin.noProducts")}</p>
             </div>
           )}
         </div>
@@ -128,30 +137,30 @@ export function AdminDashboard({
       {/* Quick stats row */}
       <div className="admin-stats-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
         <div className="admin-stat-card">
-          <p className="admin-stat-label">Total Variants</p>
+          <p className="admin-stat-label">{t("admin.totalVariants")}</p>
           <p className="admin-stat-value">{totalVariants}</p>
         </div>
         <div className="admin-stat-card">
-          <p className="admin-stat-label">Total Stock</p>
+          <p className="admin-stat-label">{t("admin.totalStock")}</p>
           <p className="admin-stat-value">{totalStock}</p>
         </div>
         <div className="admin-stat-card">
-          <p className="admin-stat-label">Active News</p>
+          <p className="admin-stat-label">{t("admin.activeNews")}</p>
           <p className="admin-stat-value">
             {newsList.filter((n) => n.isActive).length}
           </p>
         </div>
         <div className="admin-stat-card">
-          <p className="admin-stat-label">Active Discounts</p>
+          <p className="admin-stat-label">{t("admin.activeDiscounts")}</p>
           <p className="admin-stat-value">
-            {discounts.filter((d) => d.isActive).length}
+            {discounts.filter((d) => discountState(d) === "active").length}
           </p>
         </div>
         <div className="admin-stat-card">
           <div className="admin-stat-icon blue">
             <FileText />
           </div>
-          <p className="admin-stat-label">Orders (Pending)</p>
+          <p className="admin-stat-label">{t("admin.ordersPending")}</p>
           <p className="admin-stat-value">
             {orders.length} ({pendingOrders.length})
           </p>
@@ -160,9 +169,9 @@ export function AdminDashboard({
           <div className="admin-stat-icon green">
             <DollarSign />
           </div>
-          <p className="admin-stat-label">Paid Revenue</p>
+          <p className="admin-stat-label">{t("admin.paidRevenue")}</p>
           <p className="admin-stat-value">
-            {totalRevenue.toLocaleString()} UZS
+            {formatPrice(totalRevenue, language)}
           </p>
         </div>
       </div>

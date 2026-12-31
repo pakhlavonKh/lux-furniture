@@ -1,11 +1,12 @@
 import { memo, useCallback } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { useLanguage } from "@/contexts/useLanguageHook";
 import { ImageUploader } from "./ImageUploader";
 import type { ProductVariantData, ProductImage } from "@/lib/api";
+import { randomId } from "@/lib/utils";
 
 interface VariantRow extends ProductVariantData {
   _tempId?: string;
-  _image?: ProductImage | null;
 }
 
 interface VariantEditorProps {
@@ -25,9 +26,10 @@ function VariantRowEditor({
   onUpdate: (index: number, patch: Partial<VariantRow>) => void;
   onRemove: (index: number) => void;
 }) {
+  const { t } = useLanguage();
   const handleImageChange = useCallback(
     (images: ProductImage[]) => {
-      onUpdate(index, { _image: images[0] || null });
+      onUpdate(index, { image: images[0] || null });
     },
     [index, onUpdate]
   );
@@ -35,7 +37,7 @@ function VariantRowEditor({
   return (
     <div className="variant-row">
       <div className="variant-row-header">
-        <span className="variant-title">Variant #{index + 1}</span>
+        <span className="variant-title">{t("admin.variantNumber", { number: index + 1 })}</span>
 
         <button
           type="button"
@@ -48,7 +50,7 @@ function VariantRowEditor({
 
       <div className="variant-grid">
         <div className="variant-field">
-          <label>SKU *</label>
+          <label>{t("admin.sku")} *</label>
           <input
             value={variant.sku}
             onChange={(e) =>
@@ -59,7 +61,7 @@ function VariantRowEditor({
         </div>
 
         <div className="variant-field">
-          <label>Color</label>
+          <label>{t("admin.color")}</label>
           <input
             value={variant.color || ""}
             onChange={(e) =>
@@ -70,7 +72,7 @@ function VariantRowEditor({
         </div>
 
         <div className="variant-field">
-          <label>Size</label>
+          <label>{t("admin.size")}</label>
           <input
             value={variant.size || ""}
             onChange={(e) =>
@@ -81,7 +83,7 @@ function VariantRowEditor({
         </div>
 
         <div className="variant-field">
-          <label>Material</label>
+          <label>{t("admin.material")}</label>
           <input
             value={variant.material || ""}
             onChange={(e) =>
@@ -92,7 +94,7 @@ function VariantRowEditor({
         </div>
 
         <div className="variant-field">
-          <label>Price *</label>
+          <label>{t("admin.price")} *</label>
           <input
             type="number"
             value={variant.price}
@@ -106,7 +108,7 @@ function VariantRowEditor({
         </div>
 
         <div className="variant-field">
-          <label>Stock</label>
+          <label>{t("admin.stock")}</label>
           <input
             type="number"
             value={variant.stock}
@@ -122,10 +124,10 @@ function VariantRowEditor({
 
       <div className="variant-bottom">
         <ImageUploader
-          images={variant._image ? [variant._image] : []}
+          images={variant.image ? [variant.image] : []}
           onChange={handleImageChange}
           multiple={false}
-          label="Variant Image"
+          label={t("admin.variantImage")}
         />
 
         <label className="variant-checkbox">
@@ -138,7 +140,7 @@ function VariantRowEditor({
               })
             }
           />
-          Active
+          {t("admin.active")}
         </label>
       </div>
     </div>
@@ -152,6 +154,7 @@ function VariantEditorInner({
   onChange,
   basePrice,
 }: VariantEditorProps) {
+  const { t } = useLanguage();
   const handleUpdate = useCallback(
     (index: number, patch: Partial<VariantRow>) => {
       const next = variants.map((v, i) =>
@@ -171,7 +174,7 @@ function VariantEditorInner({
 
   const handleAdd = useCallback(() => {
     const newVariant: VariantRow = {
-      _tempId: crypto.randomUUID(),
+      _tempId: randomId(),
       sku: "",
       color: "",
       size: "",
@@ -179,7 +182,6 @@ function VariantEditorInner({
       price: basePrice,
       stock: 0,
       isActive: true,
-      _image: null,
     };
 
     onChange([...variants, newVariant]);
@@ -189,23 +191,24 @@ function VariantEditorInner({
     <div className="variant-editor">
       <div className="variant-header">
         <label className="variant-label">
-          Variants ({variants.length})
+          {t("admin.variants")} ({variants.length})
         </label>
 
         <button
+          type="button"
           onClick={handleAdd}
           className="variant-add-btn"
         >
           <Plus size={14} />
-          Add Variant
+          {t("admin.addVariant")}
         </button>
       </div>
 
       {variants.length === 0 ? (
         <div className="variant-empty">
-          <p>No variants yet</p>
-          <button className="admin-btn" onClick={handleAdd}>
-            Add your first variant
+          <p>{t("admin.noVariants")}</p>
+          <button type="button" className="admin-btn" onClick={handleAdd}>
+            {t("admin.addVariant")}
           </button>
         </div>
       ) : (
