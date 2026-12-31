@@ -86,7 +86,7 @@ export const checkout = async (req, res, next) => {
   try {
     const body = req.body || {};
     const user = req.user_id ? await User.findById(req.user_id) : null;
-    if (!user) throw new HttpError(401, "Sign in to place an order", "LOGIN_REQUIRED");
+    if (req.user_id && !user) throw new HttpError(404, "User not found");
 
     const contact = resolveContact(user, body.contact);
 

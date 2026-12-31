@@ -31,7 +31,7 @@ Node.js 20+, Express, PostgreSQL (Prisma, схема — `prisma/schema.prisma`)
 | `GET/PUT /api/users/me` | пользователь | профиль: имя, телефон, адрес |
 | `POST /api/users/:id/reset-password` | админ | новый пароль покупателю; показывается один раз |
 | `POST /api/checkout/quote` | все | итог без оформления: `{ items, promoCode }` → сумма, скидка, НДС, действует ли промокод |
-| `POST /api/checkout` | пользователь | оформить заказ: `{ items: [{ productId, variantSku, quantity, configuration, assemblySelected }], contact, promoCode, expectedTotal }` |
+| `POST /api/checkout` | все | оформить заказ: `{ items: [{ productId, variantSku, quantity, configuration, assemblySelected }], contact, promoCode, expectedTotal }` |
 | `GET /api/orders/my`, `/api/orders/:id` | пользователь | свои заказы |
 | `GET /api/orders` | админ | все заказы |
 | `GET /api/payments/methods` | все | включённые онлайн-оплаты (сейчас пусто) |

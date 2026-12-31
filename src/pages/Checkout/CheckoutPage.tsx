@@ -3,7 +3,7 @@
 // Signed-in customers (and returning guests, from localStorage) get the form prefilled,
 // so a repeat order is: "Buy" on the product → "Place order".
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, MessageSquarePlus, ShoppingBag } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
@@ -240,10 +240,6 @@ export default function CheckoutPage() {
         </section>
       </Layout>
     );
-  }
-
-  if (!token) {
-    return <Navigate to="/signup?redirect=%2Fcheckout" replace />;
   }
 
   const loading = cartLoading || (Boolean(token) && userLoading);
