@@ -1,953 +1,561 @@
-// src/pages/Catalog.tsx — storefront home (/): a bento hero built on the brand teal, key facts,
-// category tiles, rooms, series, discounts, then the catalogue (sidebar filters + card grid),
-// "why us", production and the brand-teal request band.
-// With any filter set (or on /category/:slug) the promo blocks hide and the page reads as a category page.
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useNavigationType,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  CreditCard,
-  Factory,
-  Grid,
-  Layers,
-  Phone,
-  ShieldCheck,
-  Truck,
-  X,
-} from "lucide-react";
-import { Layout } from "@/components/layout/Layout";
-import { BrandGlyph } from "@/components/brand/BrandMark";
-import { SEO } from "@/components/SEO";
-import { CustomSelect } from "@/components/common/CustomSelect";
-import { Discounts } from "@/components/home/Discounts";
-import { News } from "@/components/home/News";
-import { ProductCard } from "@/components/catalog/ProductCard";
-import { ProductImage } from "@/components/catalog/ProductImage";
+// src/pages/Catalog.tsx — the catalogue (/catalog, /category/<type or group>): a place the customer
+// measures, types of furniture, and the models in one scale. Everything chosen is in the address.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { X } from "lucide-react";
+import { toast } from "sonner";
+import { CatalogEmpty, CatalogError, ProductGridSkeleton } from "@/components/catalog/CatalogStates";
+import { ModelGrid } from "@/components/catalog/ModelGrid";
 import { RecentlyViewedSection } from "@/components/catalog/RecentlyViewedSection";
-import { OrderRequestForm } from "@/components/common/OrderRequestForm";
-import {
-  CatalogEmpty,
-  CatalogError,
-  ProductGridSkeleton,
-} from "@/components/catalog/CatalogStates";
+import { TypeBar } from "@/components/catalog/TypeBar";
+import { WallTool } from "@/components/catalog/WallTool";
+import { CustomSelect } from "@/components/common/CustomSelect";
+import { OrderRequestModal } from "@/components/common/OrderRequestModal";
+import { Layout } from "@/components/layout/Layout";
+import { DecorPicker } from "@/components/scene/DecorPicker";
+import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { useDiscounts, useNews, useProducts } from "@/hooks/useCatalog";
-import { useSeries } from "@/hooks/useSeries";
 import {
   ASSORTMENT_GROUPS,
-  ROOM_USE_CASES,
-  getAssortmentConfig,
   getAssortmentGroupForProduct,
-  getSeriesProfile,
-  type AssortmentGroupId,
-  type RoomUseCaseId,
+  ROOM_USE_CASES,
 } from "@/data/catalogueConfig";
-import { PRODUCTION_CAPABILITIES } from "@/data/mockFrontendData";
-import { HERO_MEDIA, PRODUCT_TYPE_COVERS, ROOM_COVERS, SITE_MEDIA } from "@/data/seriesMedia";
-import { demoPhotoFor } from "@/data/demoProductPhotos";
 import { furnitureTypes, typeById, type FurnitureType } from "@/data/furnitureTypes";
-import { categories, discountFor, isPriceOnRequest, localized, productSeries } from "@/lib/catalog";
+import { useDiscounts, useProducts } from "@/hooks/useCatalog";
+import { useElementWidth } from "@/hooks/useElementWidth";
+import { useSeries } from "@/hooks/useSeries";
+import type { ProductData } from "@/lib/api";
+import { CABINET_KINDS, cabinetKind, type CabinetKind } from "@/lib/cabinetKinds";
+import {
+  activeVariants,
+  categories,
+  discountFor,
+  isPriceOnRequest,
+  localized,
+  nameWithSeries,
+  productName,
+  productSeries,
+} from "@/lib/catalog";
+import { addToCart } from "@/lib/cart";
+import { CATALOG_PATH, catalogHref, type CatalogFilters } from "@/lib/catalogUrl";
+import { useDecor } from "@/lib/decor";
+import { gridScale } from "@/lib/gridScale";
+import { requestItem } from "@/lib/requestItem";
 import { buildSearchIndex, searchProducts } from "@/lib/search";
 import { categorySeo, pageSeo } from "@/lib/seo";
-import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { dimensionsOf, shotOf } from "@/lib/shots";
+import { WALL_LIMITS, type WallPiece, type WallSize } from "@/lib/wall";
 import NotFound from "./NotFound";
-import "@/components/catalog/catalog.css";
 import "./catalog-page.css";
 
 const PAGE_SIZE = 24;
-/** Query parameters that narrow the catalogue. Without any of them "/" is the home page. */
-const FILTERS = ["type", "group", "room", "series", "discounted", "q"];
-type ViewMode = "series" | "all";
+const SERIES_ON_PAGE = 6;
+const MODELS_OF_SERIES = 8;
+/** The type tried on in the whole catalogue, and the series shown first. */
+const SHOWN_FIRST = "document-cabinets";
+const SERIES_SHOWN_FIRST = "alto";
 
-/** Photo for a category tile: a clean product shot of that type, else the older type cover. */
-const TYPE_TILE_SERIES: Record<string, string> = {
-  desks: "alto",
-  "side-cabinets": "genesis",
-  "mobile-pedestals": "alto",
-  "conference-tables": "goliath",
-  "document-cabinets": "alto",
-  wardrobes: "genesis",
-  "coffee-tables": "alto",
-  accessories: "genesis",
-};
+/** Addresses that are neither a type of furniture nor an assortment group. */
+const OTHER_CATEGORIES = new Set([...categories.map((c) => c.id), "storage", "components"]);
+const STORAGE = ["office-document-cabinets", "office-wardrobes", "office-credenzas"];
+const COMPONENTS = ["office-accessories", "office-screens", "home-accessories"];
 
-function typeTileImage({ id, subcategories }: FurnitureType): string | undefined {
-  return demoPhotoFor(subcategories[0], TYPE_TILE_SERIES[id]) || PRODUCT_TYPE_COVERS[id];
+function inOtherCategory(product: ProductData, category: string): boolean {
+  if (category === "storage") return STORAGE.includes(product.subcategory ?? "");
+  if (category === "components") return COMPONENTS.includes(product.subcategory ?? "");
+  return product.category === category;
 }
 
-/** Category addresses that are neither a furniture type nor an assortment group. */
-const OTHER_CATEGORIES = new Set([...categories.map((c) => c.id), "storage", "components"]);
+/** Every size of a model that has a picture, ready to be put against the wall. */
+function piecesOf(product: ProductData): WallPiece[] {
+  const seen = new Set<string>();
+  return activeVariants(product).flatMap((variant) => {
+    const size = variant.size ?? "";
+    const box = dimensionsOf(product, size);
+    if (!box || seen.has(size) || !shotOf(product.slug, size)) return [];
+    seen.add(size);
+    return [{ slug: product.slug, sku: variant.sku, size, ...box }];
+  });
+}
 
-const STATS = ["since", "series", "regions", "warranty"] as const;
-
-const WHY_US = [
-  { key: "production", Icon: Factory },
-  { key: "warranty", Icon: ShieldCheck },
-  { key: "payment", Icon: CreditCard },
-  { key: "delivery", Icon: Truck },
-] as const;
+/** A number of the address within its limits. */
+function sizeParam(value: string | null, [min, max]: readonly [number, number]): number | undefined {
+  const n = Number(value);
+  return value && Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : undefined;
+}
 
 export default function Catalog() {
   const { t, language } = useLanguage();
   const { slug: routeCategory } = useParams<{ slug?: string }>();
   const location = useLocation();
   const navigate = useNavigate();
-  const navigationType = useNavigationType();
-  const { data, isLoading, isError, refetch, isFetching } = useProducts();
-  const { discounts } = useDiscounts();
-  // The news block sits above the grid and comes back when the filters are cleared. Loaded in
-  // advance, it does not push the grid off the screen at that moment.
-  useNews();
-  const { series: allSeries, seriesBySlug } = useSeries();
   const [params] = useSearchParams();
-  const typesRailRef = useRef<HTMLDivElement>(null);
-  const seriesRailRef = useRef<HTMLDivElement>(null);
+  const { data, isLoading, isError, refetch } = useProducts();
+  const { discounts } = useDiscounts();
+  const { series: allSeries, seriesBySlug } = useSeries();
+  const decor = useDecor();
+  const [askOwn, setAskOwn] = useState(false);
 
-  // /category/<…> is the address of a furniture type ("desks"), of an assortment group
-  // ("staff-office") or of one of the broad categories ("office"). A filter in the query wins.
+  // ---------- what is asked for in the address ----------
   const routeType = typeById(routeCategory);
   const routeGroup = ASSORTMENT_GROUPS.find((g) => g.id === routeCategory)?.id;
-  const legacyCategoryFilter = routeCategory && !routeType && !routeGroup ? routeCategory : "";
+  const otherCategory = routeCategory && !routeType && !routeGroup ? routeCategory : "";
 
-  const groupParam = params.get("group") || routeGroup;
-  const activeGroup = ASSORTMENT_GROUPS.find((g) => g.id === groupParam)?.id ?? "";
-  const activeType = typeById(params.get("type")) ?? routeType;
-  const roomParam = (params.get("room") || "") as RoomUseCaseId | "";
-  const seriesParam = params.get("series") || "";
-  const discountedParam = params.get("discounted") === "1";
-  const query = params.get("q") || "";
+  const type = typeById(params.get("type")) ?? routeType;
+  const group = ASSORTMENT_GROUPS.find((g) => g.id === (params.get("group") || routeGroup));
+  const room = ROOM_USE_CASES.find((r) => r.id === params.get("room"));
+  const seriesId = params.get("series") || "";
+  const discounted = params.get("discounted") === "1";
+  const query = params.get("q")?.trim() || "";
+  const bySeries = params.get("view") === "series";
+  const kind = type?.id === "document-cabinets" ? CABINET_KINDS.find((k) => k === params.get("kind")) : undefined;
   const pages = Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1);
-  const explicitView = params.get("view") as ViewMode | null;
 
-  const viewMode: ViewMode = explicitView === "series" ? "series" : "all";
+  const filters: CatalogFilters = {
+    type: type?.id,
+    group: group?.id,
+    room: room?.id,
+    series: seriesId,
+    discounted,
+    q: query,
+  };
+  const hasFilters = Boolean(type || group || otherCategory || room || seriesId || discounted || query || kind);
 
-  const [expandedSeries, setExpandedSeries] = useState<Record<string, boolean>>({});
-  const products = useMemo(() => data?.products ?? [], [data]);
-
-  const scrollToCatalogue = () =>
-    document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth", block: "start" });
-
-  // The promo blocks above the grid come and go with the filters. The page scrolls only after the
-  // new step is on the screen: a scroll started earlier is cancelled when the page changes height.
-  const showCatalogueNext = useRef(false);
-  useEffect(() => {
-    if (!showCatalogueNext.current) return;
-    showCatalogueNext.current = false;
-    scrollToCatalogue();
+  // The page above the list changes with the filters. The list stays where it was on the screen.
+  const list = useRef<HTMLElement>(null);
+  const listTop = useRef<number | null>(null);
+  const holdList = () => {
+    listTop.current = list.current?.getBoundingClientRect().top ?? null;
+  };
+  useLayoutEffect(() => {
+    if (listTop.current === null || !list.current) return;
+    const shift = list.current.getBoundingClientRect().top - listTop.current;
+    listTop.current = null;
+    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" as ScrollBehavior });
   }, [location.key]);
 
-  // Links like "/?discounted=1#catalogue" (header pills, footer) land on the grid. With "Back" the
-  // browser returns to where the shopper left off, so the page must not scroll on its own then.
-  const cameBack = navigationType === "POP" && location.key !== "default";
-  useEffect(() => {
-    if (location.hash === "#catalogue" && !cameBack) scrollToCatalogue();
-  }, [location.hash, location.search, cameBack]);
-
-  /** Same page, other parameters. A filter that sits in the path moves to the query. */
-  const goTo = (next: URLSearchParams, options: { replace: boolean }) => {
-    next.delete("lang");
+  /** The place of the customer and the grouping go along to the next step. */
+  const kept = (href: string, changes: Record<string, string | null> = {}) => {
+    const [pathname, search = ""] = href.split("?");
+    const next = new URLSearchParams(search);
+    const keep = { w: params.get("w"), h: params.get("h"), view: params.get("view"), ...changes };
+    for (const [key, value] of Object.entries(keep)) if (value) next.set(key, value);
     next.set("lang", language);
-    navigate(
-      { pathname: legacyCategoryFilter ? location.pathname : "/", search: `?${next.toString()}` },
-      { ...options, preventScrollReset: true }
-    );
+    return `${pathname}?${next.toString()}`;
   };
 
-  /**
-   * Choosing a filter is a step of its own in the browser history: "Back" undoes it instead of
-   * leaving the site.
-   */
-  const update = (changes: Record<string, string | null>) => {
-    const next = new URLSearchParams(params);
-    if (activeType) next.set("type", activeType.id);
-    if (activeGroup) next.set("group", activeGroup);
+  /** Choosing a filter is a step of its own in the history: "Back" undoes it. */
+  const choose = (changes: CatalogFilters, other?: Record<string, string | null>) => {
+    holdList();
+    const next = { ...filters, ...changes };
+    const href = catalogHref(next);
+    const sameKind = changes.type === undefined && kind ? { kind } : {};
+    const pathname = otherCategory && !next.type && !next.group ? href.replace(CATALOG_PATH, location.pathname) : href;
+    navigate(kept(pathname, { ...sameKind, ...other }), { preventScrollReset: true });
+  };
+
+  /** "Show more", grouping and the size of the place refine the step and add nothing to the history. */
+  const refine = (changes: Record<string, string | null>) => {
+    const next = new URLSearchParams(location.search);
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    next.delete("page");
-    // The promo blocks above the grid go away with the first filter and return with the last one:
-    // keep the grid in view instead of jumping over them.
-    showCatalogueNext.current = isLanding || !FILTERS.some((key) => next.has(key));
-    goTo(next, { replace: false });
+    next.delete("lang");
+    next.set("lang", language);
+    navigate({ pathname: location.pathname, search: `?${next.toString()}` }, { replace: true, preventScrollReset: true });
   };
 
-  /** View mode and "show more" refine the current step and add nothing to the history. */
-  const refine = (key: "view" | "page", value: string | null) => {
-    const next = new URLSearchParams(params);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    if (activeType) next.set("type", activeType.id);
-    if (activeGroup) next.set("group", activeGroup);
-    goTo(next, { replace: true });
+  const clearAll = () => {
+    holdList();
+    navigate(kept(CATALOG_PATH), { preventScrollReset: true });
   };
 
-  const clearAllFilters = () => {
-    showCatalogueNext.current = true;
-    navigate({ pathname: "/", search: `?lang=${language}` }, { preventScrollReset: true });
-  };
-
-  const activeRoomConfig = useMemo(() => ROOM_USE_CASES.find((r) => r.id === roomParam), [roomParam]);
-
+  // ---------- the list ----------
+  const products = useMemo(() => data?.products ?? [], [data]);
   const searchIndex = useMemo(
     () => buildSearchIndex(products, new Map(allSeries.map((s) => [s.id, s.name]))),
     [products, allSeries]
   );
-  const matching = useMemo(
-    () => (query.trim() ? searchProducts(searchIndex, query) : products),
-    [searchIndex, query, products]
-  );
 
-  const filtered = useMemo(() => {
-    return matching.filter((p) => {
-      const pGroup = getAssortmentGroupForProduct(p);
-      if (activeGroup && pGroup !== activeGroup) return false;
-
-      if (legacyCategoryFilter) {
-        if (legacyCategoryFilter === "storage") {
-          if (
-            p.subcategory !== "office-document-cabinets" &&
-            p.subcategory !== "office-wardrobes" &&
-            p.subcategory !== "office-credenzas"
-          ) {
-            return false;
-          }
-        } else if (legacyCategoryFilter === "components") {
-          if (
-            p.subcategory !== "office-accessories" &&
-            p.subcategory !== "office-screens" &&
-            p.subcategory !== "home-accessories"
-          ) {
-            return false;
-          }
-        } else if (p.category !== legacyCategoryFilter && pGroup !== legacyCategoryFilter) {
-          return false;
-        }
+  /** Everything but the type and the kind: the bar of types counts within it. */
+  const withoutType = useMemo(() => {
+    const found = query ? searchProducts(searchIndex, query) : products;
+    return found.filter((p) => {
+      const productGroup = getAssortmentGroupForProduct(p);
+      if (group && productGroup !== group.id) return false;
+      if (otherCategory && !inOtherCategory(p, otherCategory)) return false;
+      if (
+        room &&
+        !room.assortmentIds?.includes(productGroup) &&
+        !room.subcategoryIds?.includes(p.subcategory || "")
+      ) {
+        return false;
       }
-
-      if (activeRoomConfig) {
-        const inRoomGroup = activeRoomConfig.assortmentIds?.includes(pGroup);
-        const inRoomSub = activeRoomConfig.subcategoryIds?.includes(p.subcategory || "");
-        if (!inRoomGroup && !inRoomSub) return false;
-      }
-
-      if (activeType && !activeType.subcategories.includes(p.subcategory || "")) return false;
-      if (seriesParam && !(p.collections || []).includes(seriesParam)) return false;
-      if (discountedParam && (isPriceOnRequest(p) || !discountFor(p._id, discounts))) return false;
-
+      if (seriesId && !(p.collections || []).includes(seriesId)) return false;
+      if (discounted && (isPriceOnRequest(p) || !discountFor(p._id, discounts))) return false;
       return true;
     });
-  }, [
-    matching,
-    activeGroup,
-    legacyCategoryFilter,
-    activeRoomConfig,
-    activeType,
-    seriesParam,
-    discountedParam,
-    discounts,
-  ]);
+  }, [products, searchIndex, query, group, otherCategory, room, seriesId, discounted, discounts]);
 
-  const countsBySeries = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const p of products) {
-      for (const s of p.collections ?? []) map.set(s, (map.get(s) || 0) + 1);
-    }
-    return map;
-  }, [products]);
+  const ofType = useMemo(
+    () => (type ? withoutType.filter((p) => type.subcategories.includes(p.subcategory || "")) : withoutType),
+    [withoutType, type]
+  );
+  const filtered = useMemo(() => (kind ? ofType.filter((p) => cabinetKind(p) === kind) : ofType), [ofType, kind]);
 
-  const seriesWithPhotos = useMemo(() => allSeries.filter((s) => Boolean(s.cover)), [allSeries]);
+  const kinds = useMemo(() => {
+    if (type?.id !== "document-cabinets") return [];
+    const present = new Set(ofType.map(cabinetKind));
+    return CABINET_KINDS.filter((k) => present.has(k));
+  }, [type, ofType]);
+
+  const typeBar = useMemo(
+    () =>
+      furnitureTypes
+        .map((item) => ({
+          id: item.id,
+          count: withoutType.filter((p) => item.subcategories.includes(p.subcategory || "")).length,
+        }))
+        .filter((item) => item.count > 0 || item.id === type?.id || !data),
+    [withoutType, type, data]
+  );
 
   const seriesOptions = useMemo(() => {
-    const used = new Set(products.flatMap((p) => p.collections || []));
+    const used = new Set(
+      products
+        .filter((p) => !type || type.subcategories.includes(p.subcategory || ""))
+        .flatMap((p) => p.collections || [])
+    );
+    if (seriesId) used.add(seriesId);
     return allSeries.filter((s) => used.has(s.id));
-  }, [products, allSeries]);
+  }, [products, allSeries, type, seriesId]);
 
-  const groupedBySeries = useMemo(() => {
-    const map = new Map<string, typeof filtered>();
+  const seriesGroups = useMemo(() => {
+    if (!bySeries) return [];
+    const map = new Map<string, ProductData[]>();
     for (const p of filtered) {
-      const s = productSeries(p) || "standalone";
-      const list = map.get(s) || [];
-      list.push(p);
-      map.set(s, list);
+      const id = productSeries(p) ?? "";
+      map.set(id, [...(map.get(id) ?? []), p]);
     }
+    const order = new Map(allSeries.map((s, i) => [s.id, i]));
+    return [...map.entries()].sort(([a], [b]) => (order.get(a) ?? 999) - (order.get(b) ?? 999));
+  }, [bySeries, filtered, allSeries]);
 
-    const orderMap = new Map(allSeries.map((s, idx) => [s.id, idx]));
-    return Array.from(map.entries())
-      .map(([seriesId, items]) => {
-        const meta = seriesBySlug(seriesId);
-        const profile = seriesId === "standalone" ? undefined : getSeriesProfile(seriesId);
-        return {
-          seriesId,
-          meta,
-          profile,
-          cover: meta?.cover,
-          items,
-          order: orderMap.get(seriesId) ?? 9999,
-        };
-      })
-      .sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || a.order - b.order);
-  }, [filtered, allSeries, seriesBySlug]);
+  // ---------- the place ----------
+  const triedOn: FurnitureType | undefined =
+    query || discounted || room || otherCategory || (group && !type) ? undefined : (type ?? typeById(SHOWN_FIRST));
+  const place = triedOn?.place;
 
-  const visible = filtered.slice(0, pages * PAGE_SIZE);
-  const hasFilters = Boolean(
-    activeGroup || legacyCategoryFilter || roomParam || activeType || seriesParam || discountedParam || query
-  );
-  const isLanding = !hasFilters;
-  const currentAssortment = activeGroup ? getAssortmentConfig(activeGroup) : null;
+  const givenWidth = sizeParam(params.get("w"), WALL_LIMITS.width);
+  const givenHeight = sizeParam(params.get("h"), WALL_LIMITS.height);
+  const [typed, setTyped] = useState<WallSize | null>(null);
+  const wall: WallSize = typed ?? {
+    width: givenWidth ?? place?.width ?? 3000,
+    height: givenHeight ?? place?.height ?? 2100,
+  };
+  const measured = Boolean(place && (typed || givenWidth || givenHeight));
 
-  const pageTitle = activeType
-    ? t(`furnitureTypes.${activeType.id}`)
-    : activeRoomConfig
-      ? localized(activeRoomConfig.name, language)
-      : currentAssortment
-        ? localized(currentAssortment.name, language)
-        : discountedParam
-          ? t("discounts.discountedProducts")
-          : t("catalog.title");
+  // The drawing follows the hand at once, the address a moment later.
+  useEffect(() => {
+    if (!typed) return;
+    const timer = setTimeout(() => {
+      refine({ w: String(typed.width), h: place?.repeat ? String(typed.height) : params.get("h") });
+      setTyped(null);
+    }, 500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new size starts the timer again
+  }, [typed]);
 
-  // A type or a group opened with a filter link is the same page as its own address: search
-  // engines get one canonical URL for it, not the home page.
-  const categoryId = activeType?.id || activeGroup || legacyCategoryFilter;
+  const pieces = useMemo(() => {
+    if (!triedOn) return [];
+    const candidates = products.filter((p) => triedOn.subcategories.includes(p.subcategory || ""));
+    const chosen = seriesId ? candidates.filter((p) => p.collections?.includes(seriesId)) : [];
+    if (chosen.length > 0) return chosen.flatMap(piecesOf);
+    if (!triedOn.place?.repeat) return candidates.flatMap(piecesOf);
+    // Cabinets in a row belong together: one series.
+    const count = new Map<string, number>();
+    for (const p of candidates) {
+      const id = productSeries(p) ?? "";
+      count.set(id, (count.get(id) ?? 0) + 1);
+    }
+    const best = count.has(SERIES_SHOWN_FIRST)
+      ? SERIES_SHOWN_FIRST
+      : [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    return candidates.filter((p) => (productSeries(p) ?? "") === best).flatMap(piecesOf);
+  }, [products, triedOn, seriesId]);
 
-  const scrollRail = (ref: React.RefObject<HTMLDivElement>, dir: number) => {
-    ref.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
+  const productBySlug = useMemo(() => new Map(products.map((p) => [p.slug, p])), [products]);
+  const titleOf = (product?: ProductData) =>
+    product ? nameWithSeries(productName(product, language), seriesBySlug(productSeries(product))?.name ?? "") : "";
+
+  const addRow = (row: WallPiece[]) => {
+    const count = new Map<string, { piece: WallPiece; quantity: number }>();
+    for (const piece of row) {
+      const key = `${piece.slug}|${piece.sku}`;
+      count.set(key, { piece, quantity: (count.get(key)?.quantity ?? 0) + 1 });
+    }
+    for (const { piece, quantity } of count.values()) {
+      const product = productBySlug.get(piece.slug);
+      const variant = product && activeVariants(product).find((v) => v.sku === piece.sku);
+      if (product && variant) {
+        addToCart(requestItem(product, variant, language, { selection: decor.selection }), quantity);
+      }
+    }
+    toast.success(t("card.added"), { action: { label: t("card.openRequest"), onClick: () => navigate("/cart") } });
   };
 
-  if (legacyCategoryFilter && !OTHER_CATEGORIES.has(legacyCategoryFilter)) return <NotFound />;
+  /** Too wide or too tall for the measured place in every size it is made in. */
+  const misfit = (product: ProductData): string | undefined => {
+    if (!measured) return undefined;
+    const sizes = piecesOf(product);
+    if (sizes.length === 0) return undefined;
+    const wide = Math.min(...sizes.map((s) => s.width)) - wall.width;
+    if (wide > 0) return t("wall.tooWide", { mm: wide });
+    const tall = place?.repeat ? Math.min(...sizes.map((s) => s.height)) - wall.height : 0;
+    return tall > 0 ? t("wall.tooTall", { mm: tall }) : undefined;
+  };
+
+  // ---------- titles ----------
+  const typeName = type ? t(`furnitureTypes.${type.id}`) : "";
+  const title = query
+    ? t("catalog.searchTitle", { query })
+    : typeName ||
+      (room && localized(room.name, language)) ||
+      (group && localized(group.name, language)) ||
+      (discounted ? t("discounts.discountedProducts") : t("catalog.title"));
+  const lead = query
+    ? undefined
+    : (!type && room && localized(room.description, language)) ||
+      (!type && group && localized(group.description, language)) ||
+      undefined;
+  const categoryId = type?.id || group?.id || otherCategory;
+
+  const [grid, gridWidth] = useElementWidth<HTMLDivElement>(1200);
+  const commonScale = useMemo(
+    () => (bySeries ? gridScale(filtered, gridWidth).scale : undefined),
+    [bySeries, filtered, gridWidth]
+  );
+
+  if (otherCategory && !OTHER_CATEGORIES.has(otherCategory)) return <NotFound />;
+
+  const crumbs = (
+    <nav className="mk-crumbs" aria-label={t("breadcrumb.label")}>
+      <Link to="/">{t("breadcrumb.home")}</Link>
+      {hasFilters ? <Link to={CATALOG_PATH}>{t("breadcrumb.catalog")}</Link> : <span>{t("breadcrumb.catalog")}</span>}
+      {hasFilters && !query && <span aria-current="page">{title}</span>}
+    </nav>
+  );
+
+  const chips = [
+    query && { key: "q", label: `«${query}»`, clear: { q: null } },
+    group && type && { key: "group", label: localized(group.shortName, language), clear: { group: null } },
+    discounted && { key: "discounted", label: t("discounts.discountedProducts"), clear: { discounted: false } },
+  ].filter(Boolean) as { key: string; label: string; clear: CatalogFilters }[];
+
+  // A button for the last few models is not worth a tap.
+  const shown = filtered.length - pages * PAGE_SIZE <= 4 ? filtered.length : pages * PAGE_SIZE;
+  const shownSeries = pages * SERIES_ON_PAGE;
 
   return (
     <Layout>
-      <SEO {...(categoryId ? categorySeo(categoryId, t, language) : pageSeo("/", t))} />
+      <SEO {...(categoryId ? categorySeo(categoryId, t, language) : pageSeo("/catalog", t))} />
 
-      <div className="catalog-page">
-        {isLanding && (
-          <>
-            {/* 1. Bento hero: a large photo banner, the brand-teal tile with the logo glyph and the series tile */}
-            <section className="mk-container mh-hero">
-              <Link to="/?room=executive-cabinet#catalogue" className="mh-hero__card mh-hero__card--main">
-                <img src={HERO_MEDIA.executive} alt="" className="mh-hero__img" />
-                <div className="mh-hero__content">
-                  <span className="mh-hero__eyebrow">{t("mh.hero.eyebrow")}</span>
-                  <h2 className="mh-hero__title">{t("mh.hero.a.title")}</h2>
-                  <p className="mh-hero__text">{t("mh.hero.a.text")}</p>
-                  <span className="mh-hero__cta">
-                    {t("mh.hero.a.cta")} <ArrowRight size={17} aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
-
-              <a
-                href="#catalogue"
-                className="mh-hero__card mh-hero__card--brand"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToCatalogue();
-                }}
-              >
-                <BrandGlyph className="mh-hero__glyph" />
-                <div className="mh-hero__content">
-                  <span className="mh-hero__eyebrow">{t("mh.hero.eyebrowB")}</span>
-                  <h2 className="mh-hero__title mh-hero__title--sm">{t("mh.hero.b.title")}</h2>
-                  <p className="mh-hero__text">{t("mh.hero.b.text")}</p>
-                  <span className="mh-hero__link">
-                    {t("mh.hero.b.cta")}
-                    <span className="mh-hero__go" aria-hidden="true">
-                      <ArrowRight size={16} />
-                    </span>
-                  </span>
-                </div>
-              </a>
-
-              <Link to="/series" className="mh-hero__card mh-hero__card--photo">
-                <img src={HERO_MEDIA.openSpace} alt="" className="mh-hero__img" />
-                <div className="mh-hero__content">
-                  <h3 className="mh-hero__title mh-hero__title--sm">{t("mh.heroC.title")}</h3>
-                  <p className="mh-hero__text">{t("mh.heroC.text")}</p>
-                  <span className="mh-hero__link">
-                    {t("mh.heroC.cta")}
-                    <span className="mh-hero__go" aria-hidden="true">
-                      <ArrowRight size={16} />
-                    </span>
-                  </span>
-                </div>
-              </Link>
-            </section>
-
-            {/* Key facts */}
-            <section className="mk-container mh-stats">
-              <dl className="mh-stats__grid">
-                {STATS.map((key) => (
-                  <div key={key} className="mh-stats__item">
-                    <dt className="mh-stats__label">{t(`mh.stats.${key}.label`)}</dt>
-                    <dd className="mh-stats__value">{t(`mh.stats.${key}.value`)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            {/* 2. Category tiles */}
-            <section className="mk-container ik-shelf" aria-labelledby="types-heading">
-              <div className="ik-shelf__head">
-                <div className="ik-shelf__heading">
-                  <p className="mk-kicker">{t("mh.kicker.types")}</p>
-                  <h2 id="types-heading" className="ik-shelf__title">
-                    {t("catalog.productTypeLabel")}
-                  </h2>
-                </div>
-                <div className="ik-rail-arrows">
-                  <button
-                    type="button"
-                    className="ik-arrow-btn"
-                    onClick={() => scrollRail(typesRailRef, -1)}
-                    aria-label={t("mh.rail.prev")}
-                  >
-                    <ChevronLeft size={18} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className="ik-arrow-btn"
-                    onClick={() => scrollRail(typesRailRef, 1)}
-                    aria-label={t("mh.rail.next")}
-                  >
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                </div>
+      <section className="mk-scene">
+        {place && (pieces.length > 0 || isLoading) ? (
+          <WallTool
+            head={
+              <div className="catalog__title">
+                {crumbs}
+                <h1 className="mk-h1">{type ? title : t("wall.title")}</h1>
+                <p className="mk-lead">{t(place.repeat ? "wall.lead" : "wall.leadOne")}</p>
               </div>
-
-              <div ref={typesRailRef} className="ik-type-rail" role="group" aria-label={t("catalog.productTypeLabel")}>
-                {furnitureTypes.map((type) => (
-                  <button
-                    key={type.id}
-                    type="button"
-                    className="ik-type-tile"
-                    onClick={() => update({ type: type.id })}
-                  >
-                    <span className="ik-type-tile__img">
-                      <img src={typeTileImage(type)} alt="" loading="lazy" />
-                    </span>
-                    <span className="ik-type-tile__label">{t(`furnitureTypes.${type.id}`)}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* 3. Rooms */}
-            <section className="mk-container ik-shelf" aria-labelledby="rooms-heading">
-              <div className="ik-shelf__head">
-                <div className="ik-shelf__heading">
-                  <p className="mk-kicker">{t("mh.kicker.rooms")}</p>
-                  <h2 id="rooms-heading" className="ik-shelf__title">
-                    {t("mh.rooms.title")}
-                  </h2>
-                </div>
-              </div>
-              <div className="mh-rooms">
-                {ROOM_USE_CASES.map((room) => (
-                  <button
-                    key={room.id}
-                    type="button"
-                    className="mh-room"
-                    onClick={() => update({ room: room.id })}
-                  >
-                    <img src={ROOM_COVERS[room.id]} alt="" loading="lazy" className="mh-room__img" />
-                    <span className="mh-room__label">
-                      {localized(room.name, language)}
-                      <span className="mh-room__go" aria-hidden="true">
-                        <ArrowRight size={15} />
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* 4. Series as promo cards */}
-            <section className="mk-container ik-shelf" aria-labelledby="series-shelf-heading">
-              <div className="ik-shelf__head">
-                <div className="ik-shelf__heading">
-                  <p className="mk-kicker">{t("mh.kicker.series")}</p>
-                  <div className="ik-shelf__title-row">
-                    <h2 id="series-shelf-heading" className="ik-shelf__title">
-                      {t("navigation.series")}
-                    </h2>
-                    <Link to="/series" className="ik-shelf__action">
-                      {t("home.sections.allSeriesLink")} <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-                <div className="ik-rail-arrows">
-                  <button
-                    type="button"
-                    className="ik-arrow-btn"
-                    onClick={() => scrollRail(seriesRailRef, -1)}
-                    aria-label={t("mh.rail.prev")}
-                  >
-                    <ChevronLeft size={18} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className="ik-arrow-btn"
-                    onClick={() => scrollRail(seriesRailRef, 1)}
-                    aria-label={t("mh.rail.next")}
-                  >
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-
-              <div ref={seriesRailRef} className="ik-series-rail">
-                {seriesWithPhotos.map((c) => {
-                  const name = c.name;
-                  const count = countsBySeries.get(c.id);
-                  const profile = getSeriesProfile(c.id);
-                  return (
-                    <Link key={c.id} to={`/series/${c.slug}`} className="ik-series-tile">
-                      <ProductImage src={c.cover} alt={name} label={name} className="ik-series-tile__img" />
-                      <span className="ik-series-tile__shade" aria-hidden="true" />
-                      <span className="ik-series-tile__text">
-                        <span className="ik-series-tile__name">{name}</span>
-                        {profile && (
-                          <span className="ik-series-tile__sub">{localized(profile.categoryLabel, language)}</span>
-                        )}
-                      </span>
-                      {count !== undefined && (
-                        <span className="ik-series-tile__count">
-                          {t("collections.productsCount", { count })}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          </>
-        )}
-
-        {/* 5. Discounted products (always visible on the home page, empty state included) */}
-        {isLanding && (
-          <div className="mk-container">
-            <Discounts onShowAll={() => update({ discounted: "1" })} />
-            <News />
+            }
+            size={wall}
+            onChange={setTyped}
+            pieces={pieces}
+            loading={isLoading}
+            drawn={place.drawn}
+            exact={place.exact}
+            repeat={place.repeat}
+            noun={place.noun}
+            nameOf={(piece) => titleOf(productBySlug.get(piece.slug))}
+            onAdd={addRow}
+            onAskOwn={() => setAskOwn(true)}
+          />
+        ) : (
+          <div className="mk-container mk-band__inner">
+            <div className="catalog__title">
+              {crumbs}
+              <h1 className="mk-h1">{title}</h1>
+              {lead && <p className="mk-lead">{lead}</p>}
+            </div>
+            <DecorPicker />
           </div>
         )}
+      </section>
 
-        {/* 6. Catalogue: sidebar filters + grid */}
-        <section id="catalogue" className="mk-container ik-products-section">
-          {!isLanding && (
-            <nav className="pbreadcrumb" aria-label="breadcrumb">
-              <Link to="/">{t("breadcrumb.home")}</Link>
-              <ChevronRight size={13} aria-hidden="true" />
-              <button type="button" className="pbreadcrumb__btn" onClick={clearAllFilters}>
-                {t("breadcrumb.catalog")}
+      <TypeBar
+        items={typeBar.map((item) => ({
+          ...item,
+          href: kept(catalogHref({ ...filters, type: item.id })),
+        }))}
+        active={type?.id}
+        allHref={kept(catalogHref({ ...filters, type: null }))}
+        onPick={holdList}
+      />
+
+      <section ref={list} id="catalogue" className="mk-container catalog">
+        <header className="catalog__head">
+          <h2 className="mk-h2 catalog__heading">
+            {typeName || t("catalog.allModels")}{" "}
+            {!isLoading && !isError && <span className="mk-num catalog__count">{filtered.length}</span>}
+          </h2>
+          <div className="catalog__filters">
+            <CustomSelect
+              value={seriesId}
+              onChange={(value) => choose({ series: value || null })}
+              ariaLabel={t("common.series")}
+              className={seriesId ? "is-chosen" : undefined}
+              options={[
+                { value: "", label: t("catalog.anySeries"), short: t("common.series") },
+                ...seriesOptions.map((s) => ({ value: s.id, label: s.name })),
+              ]}
+            />
+            <CustomSelect
+              value={room?.id ?? ""}
+              onChange={(value) => choose({ room: value || null })}
+              ariaLabel={t("catalog.roomLabel")}
+              className={room ? "is-chosen" : undefined}
+              options={[
+                { value: "", label: t("catalog.anyRoom"), short: t("home.roomLabel") },
+                ...ROOM_USE_CASES.map((r) => ({ value: r.id, label: localized(r.name, language) })),
+              ]}
+            />
+            <button
+              type="button"
+              className="mk-chip"
+              aria-pressed={bySeries}
+              onClick={() => refine({ view: bySeries ? null : "series", page: null })}
+            >
+              {t("catalog.viewBySeries")}
+            </button>
+          </div>
+        </header>
+
+        {(kinds.length > 1 || chips.length > 0 || hasFilters) && (
+          <div className="mk-chips catalog__chips">
+            {kinds.length > 1 && (
+              <div className="mk-chips" role="group" aria-label={t("catalog.kindLabel")}>
+                {[undefined, ...kinds].map((k?: CabinetKind) => (
+                  <button
+                    key={k ?? "all"}
+                    type="button"
+                    className="mk-chip"
+                    aria-pressed={kind === k}
+                    onClick={() => choose({}, { kind: k ?? null })}
+                  >
+                    {t(`catalog.kinds.${k ?? "all"}`)}
+                  </button>
+                ))}
+              </div>
+            )}
+            {chips.map((chip) => (
+              <button key={chip.key} type="button" className="mk-chip is-active" onClick={() => choose(chip.clear)}>
+                {chip.label}
+                <X size={18} aria-hidden="true" />
+                <span className="mk-visually-hidden">{t("catalog.removeFilter")}</span>
               </button>
-              {pageTitle !== t("catalog.title") && (
-                <>
-                  <ChevronRight size={13} aria-hidden="true" />
-                  <span>{pageTitle}</span>
-                </>
-              )}
-            </nav>
-          )}
-
-          <header className="catalog-page__head">
-            <div className="ik-shelf__heading">
-              {isLanding && <p className="mk-kicker">{t("mh.kicker.catalogue")}</p>}
-              <h1 className="catalog-page__title">{pageTitle}</h1>
-            </div>
-
-            <div className="catalog-page__controls-right">
-              {!isLoading && !isError && (
-                <span className="catalog-page__count">
-                  {t("catalog.productsCount", { count: filtered.length })}
-                </span>
-              )}
-
-              <div className="catalog-view-switch" role="group" aria-label={t("mh.viewMode")}>
-                <button
-                  type="button"
-                  className={cn("catalog-view-btn", viewMode === "all" && "is-active")}
-                  onClick={() => refine("view", null)}
-                >
-                  <Grid size={14} aria-hidden="true" />
-                  {t("catalog.viewAllModels")}
-                </button>
-                <button
-                  type="button"
-                  className={cn("catalog-view-btn", viewMode === "series" && "is-active")}
-                  onClick={() => refine("view", "series")}
-                >
-                  <Layers size={14} aria-hidden="true" />
-                  {t("catalog.viewBySeries")}
-                </button>
-              </div>
-            </div>
-          </header>
-
-          <div className="mh-catalog">
-            <aside className="mh-filters" aria-label={t("catalog.assortmentLabel")}>
-              <div className="mh-filter">
-                <p className="mh-filter__title">{t("mh.filters.purpose")}</p>
-                <div className="chips mh-filter__options" role="group" aria-label={t("catalog.assortmentLabel")}>
-                  <button
-                    type="button"
-                    className={cn("chip", !activeGroup && !legacyCategoryFilter && "chip--active")}
-                    onClick={() => update({ group: null })}
-                  >
-                    {t("catalog.all")}
-                  </button>
-                  {ASSORTMENT_GROUPS.map((group) => (
-                    <button
-                      key={group.id}
-                      type="button"
-                      className={cn("chip", activeGroup === group.id && "chip--active")}
-                      onClick={() => update({ group: activeGroup === group.id ? null : group.id })}
-                    >
-                      {localized(group.shortName, language)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mh-filter mh-filter--types">
-                <p className="mh-filter__title">{t("catalog.productTypeLabel")}</p>
-                <div className="mh-radios">
-                  <label className="mh-radio">
-                    <input
-                      type="radio"
-                      name="product-type"
-                      checked={!activeType}
-                      onChange={() => update({ type: null })}
-                    />
-                    <span>{t("catalog.allTypes")}</span>
-                  </label>
-                  {furnitureTypes.map((type) => (
-                    <label key={type.id} className="mh-radio">
-                      <input
-                        type="radio"
-                        name="product-type"
-                        checked={activeType?.id === type.id}
-                        onChange={() => update({ type: type.id })}
-                      />
-                      <span>{t(`furnitureTypes.${type.id}`)}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mh-filter">
-                <p className="mh-filter__title">{t("common.series")}</p>
-                <CustomSelect
-                  variant="pill"
-                  value={seriesParam}
-                  onChange={(val) => update({ series: val || null })}
-                  ariaLabel={t("common.series")}
-                  options={[
-                    { value: "", label: t("catalog.all") },
-                    ...seriesOptions.map((c) => ({ value: c.id, label: c.name })),
-                  ]}
-                />
-              </div>
-
-              <div className="mh-filter">
-                <p className="mh-filter__title">{t("mh.rooms.short")}</p>
-                <CustomSelect
-                  variant="pill"
-                  value={roomParam}
-                  onChange={(val) => update({ room: val || null })}
-                  ariaLabel={t("catalog.roomLabel")}
-                  options={[
-                    { value: "", label: t("catalog.allRooms") },
-                    ...ROOM_USE_CASES.map((room) => ({
-                      value: room.id,
-                      label: localized(room.name, language),
-                    })),
-                  ]}
-                />
-              </div>
-
-              {(discountedParam || query || hasFilters) && (
-                <div className="mh-filter mh-filter--active">
-                  {discountedParam && (
-                    <button
-                      type="button"
-                      className="chip chip--active"
-                      onClick={() => update({ discounted: null })}
-                      title={t("catalog.clearFilters")}
-                    >
-                      {t("discounts.discountedProducts")} <X size={13} aria-hidden="true" />
-                    </button>
-                  )}
-                  {query && (
-                    <button
-                      type="button"
-                      className="chip chip--active"
-                      onClick={() => update({ q: null })}
-                      title={t("catalog.clearFilters")}
-                    >
-                      {query} <X size={13} aria-hidden="true" />
-                    </button>
-                  )}
-                  {hasFilters && (
-                    <button type="button" className="catalog-reset" onClick={clearAllFilters}>
-                      {t("catalog.clearFilters")}
-                    </button>
-                  )}
-                </div>
-              )}
-            </aside>
-
-            <div className="mh-catalog__main">
-              {isLoading ? (
-                <ProductGridSkeleton />
-              ) : isError ? (
-                <CatalogError onRetry={() => refetch()} />
-              ) : filtered.length === 0 ? (
-                <CatalogEmpty>
-                  {hasFilters && (
-                    <button type="button" className="btn-ghost-luxury" onClick={clearAllFilters}>
-                      {t("catalog.clearFilters")}
-                    </button>
-                  )}
-                </CatalogEmpty>
-              ) : viewMode === "series" ? (
-                <div className={cn("ik-series-list", isFetching && "is-refreshing")}>
-                  {groupedBySeries.map((group) => {
-                    const title = group.meta ? group.meta.name : t("footer.catalogSection.storage");
-                    const categorySub = group.profile ? localized(group.profile.categoryLabel, language) : "";
-                    const isExpanded = Boolean(expandedSeries[group.seriesId]);
-                    const headItems = group.items.slice(0, 3);
-                    const extraItems = group.items.slice(3);
-
-                    return (
-                      <section key={group.seriesId} className="ik-series-section">
-                        <div className="ik-series-head">
-                          <div>
-                            <h2 className="ik-series-title">{title}</h2>
-                            <p className="ik-series-meta">
-                              {categorySub ? `${categorySub} · ` : ""}
-                              {t("collections.productsCount", { count: group.items.length })}
-                            </p>
-                          </div>
-
-                          {group.meta && (
-                            <Link to={`/series/${group.meta.slug}`} className="ik-series-link">
-                              <span>{t("catalog.openSeries")}</span>
-                              <ArrowRight size={15} aria-hidden="true" />
-                            </Link>
-                          )}
-                        </div>
-
-                        <div className="pgrid">
-                          {headItems.map((product) => (
-                            <ProductCard
-                              key={product._id || product.slug}
-                              product={product}
-                              discounts={discounts}
-                            />
-                          ))}
-                        </div>
-
-                        {extraItems.length > 0 && (
-                          <>
-                            <div
-                              className={cn("ik-expand-wrap", isExpanded && "is-open")}
-                              aria-hidden={!isExpanded}
-                            >
-                              <div className="ik-expand-wrap__inner">
-                                <div className="pgrid ik-expand-grid">
-                                  {extraItems.map((product) => (
-                                    <ProductCard
-                                      key={product._id || product.slug}
-                                      product={product}
-                                      discounts={discounts}
-                                    />
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="ik-series-more">
-                              <button
-                                type="button"
-                                className={cn("btn-ghost-luxury ik-expand-btn", isExpanded && "is-expanded")}
-                                aria-expanded={isExpanded}
-                                onClick={() =>
-                                  setExpandedSeries((prev) => ({
-                                    ...prev,
-                                    [group.seriesId]: !isExpanded,
-                                  }))
-                                }
-                              >
-                                <span>
-                                  {isExpanded
-                                    ? t("seriesPage.collapse")
-                                    : t("catalog.expandMoreModels", { count: group.items.length })}
-                                </span>
-                                <ChevronDown size={15} className="ik-expand-btn__icon" aria-hidden="true" />
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </section>
-                    );
-                  })}
-                </div>
-              ) : (
-                <>
-                  <div className={cn("pgrid", isFetching && "is-refreshing")}>
-                    {visible.map((product, index) => (
-                      <div key={product._id || product.slug} className="ik-card-reveal">
-                        <ProductCard product={product} discounts={discounts} priority={index < 6} />
-                      </div>
-                    ))}
-                  </div>
-
-                  {visible.length < filtered.length && (
-                    <div className="catalog-more">
-                      <button
-                        type="button"
-                        className="mk-btn mk-btn--primary catalog-more__btn"
-                        onClick={() => refine("page", String(pages + 1))}
-                      >
-                        {t("catalog.showProducts")} ({visible.length} / {filtered.length})
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
+            ))}
+            {(seriesId || room || chips.length > 0) && (
+              <button type="button" className="mk-link catalog__reset" onClick={clearAll}>
+                {t("catalog.clearFilters")}
+              </button>
+            )}
           </div>
-        </section>
-      </div>
+        )}
+
+        <div ref={grid}>
+          {isLoading ? (
+            <ProductGridSkeleton />
+          ) : isError ? (
+            <CatalogError onRetry={() => refetch()} />
+          ) : filtered.length === 0 ? (
+            <CatalogEmpty>
+              {hasFilters && (
+                <button type="button" className="mk-btn mk-btn--outline" onClick={clearAll}>
+                  {t("catalog.clearFilters")}
+                </button>
+              )}
+            </CatalogEmpty>
+          ) : bySeries ? (
+            seriesGroups.slice(0, shownSeries).map(([id, items]) => {
+              const meta = seriesBySlug(id);
+              return (
+                <section key={id || "none"} className="catalog__series">
+                  <div className="catalog__series-head">
+                    <h3 className="mk-h2 mk-h2--small">{meta?.name ?? t("catalog.withoutSeries")}</h3>
+                    {meta && (
+                      <Link to={`/series/${meta.slug}`} className="mk-link">
+                        {t("catalog.openSeries")}
+                      </Link>
+                    )}
+                  </div>
+                  <ModelGrid
+                    products={items}
+                    shown={MODELS_OF_SERIES}
+                    discounts={discounts}
+                    misfit={misfit}
+                    scale={commonScale}
+                  />
+                  {meta && items.length > MODELS_OF_SERIES && (
+                    <button
+                      type="button"
+                      className="mk-btn mk-btn--outline mk-btn--small"
+                      onClick={() => choose({ series: id }, { view: null })}
+                    >
+                      {t("catalog.expandMoreModels", { count: items.length })}
+                    </button>
+                  )}
+                </section>
+              );
+            })
+          ) : (
+            <ModelGrid products={filtered} shown={shown} discounts={discounts} misfit={misfit} />
+          )}
+        </div>
+
+        {!isLoading && !isError && (bySeries ? seriesGroups.length > shownSeries : filtered.length > shown) && (
+          <div className="catalog__more">
+            <button
+              type="button"
+              className="mk-btn mk-btn--outline"
+              onClick={() => refine({ page: String(pages + 1) })}
+            >
+              {bySeries
+                ? t("catalog.showMoreSeries")
+                : t("catalog.showMore", { count: Math.min(PAGE_SIZE, filtered.length - shown) })}
+            </button>
+          </div>
+        )}
+      </section>
 
       <RecentlyViewedSection />
 
-      {/* 7. Why choose us */}
-      <section className="mk-container mh-why" aria-labelledby="why-heading">
-        <div className="ik-shelf__heading mh-why__head">
-          <p className="mk-kicker">{t("mh.kicker.why")}</p>
-          <h2 id="why-heading" className="ik-shelf__title">
-            {t("mh.why.title")}
-          </h2>
-        </div>
-        <div className="mh-why__grid">
-          {WHY_US.map(({ key, Icon }) => (
-            <div key={key} className="mh-why__card">
-              <span className="mh-why__icon" aria-hidden="true">
-                <Icon size={22} />
-              </span>
-              <h3 className="mh-why__title">{t(`mh.why.${key}.title`)}</h3>
-              <p className="mh-why__text">{t(`mh.why.${key}.text`)}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 8. Production, delivery, corporate and showrooms */}
-      <section className="ik-info-band">
-        <div className="mk-container">
-          <div className="ik-factory">
-            <div className="ik-factory__media">
-              <img src={SITE_MEDIA.factory} alt={t("home.sections.productionTitle")} loading="lazy" />
-            </div>
-
-            <div className="ik-factory__body">
-              <h2 className="mk-h2">{t("home.sections.productionTitle")}</h2>
-              <p className="mk-lead">{t("home.sections.productionSubtitle")}</p>
-
-              <ul className="ik-factory__list">
-                {PRODUCTION_CAPABILITIES.map((cap) => (
-                  <li key={cap.id}>
-                    <Check size={16} aria-hidden="true" />
-                    <div>
-                      <strong>{localized(cap.title, language)}</strong>
-                      <span> — {localized(cap.description, language)}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-
-              <div>
-                <Link to="/about" className="mk-btn mk-btn--primary">
-                  {t("navigation.about")}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="ik-summary-cols">
-            <div className="ik-summary-col">
-              <h3>{t("home.sections.deliveryRegionsTitle")}</h3>
-              <p>{t("mh.deliveryText")}</p>
-              <Link to="/delivery" className="ik-summary-col__link">
-                {t("navigation.delivery")} <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="ik-summary-col">
-              <h3>{t("home.sections.corporateTitle")}</h3>
-              <p>{t("home.sections.corporateText")}</p>
-              <Link to="/corporate" className="ik-summary-col__link">
-                {t("navigation.corporate")} <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="ik-summary-col">
-              <h3>{t("home.sections.showroomsTitle")}</h3>
-              <p>{t("footer.contacts.showroomsNote")}</p>
-              <div className="ik-summary-col__links">
-                <Link to="/projects" className="ik-summary-col__link">
-                  {t("home.sections.projectsTitle")} <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <a href={`tel:${SHOP_PHONE}`} className="ik-summary-col__link">
-                  <Phone size={14} aria-hidden="true" /> {SHOP_PHONE_LABEL}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. Request form on the brand-teal band */}
-      <section className="mk-container mh-request-wrap" aria-labelledby="request-heading">
-        <div className="mh-request">
-          <BrandGlyph className="mh-request__glyph" />
-          <div className="mh-request__intro">
-            <p className="mk-kicker mh-request__kicker">{t("mh.kicker.request")}</p>
-            <h2 id="request-heading" className="mk-h2">
-              {t("home.sections.contactTitle")}
-            </h2>
-            <p className="mh-request__lead">{t("home.sections.contactSubtitle")}</p>
-            <a href={`tel:${SHOP_PHONE}`} className="mh-request__phone">
-              <span className="mh-request__phone-icon" aria-hidden="true">
-                <Phone size={18} />
-              </span>
-              <span>{SHOP_PHONE_LABEL}</span>
-            </a>
-            <p className="mh-request__hours">
-              {t("contact.hoursWeekdays")} · {t("contact.hoursSaturday")}
-            </p>
-          </div>
-
-          <div className="mk-card mh-request__form">
-            <OrderRequestForm />
-          </div>
-        </div>
-      </section>
+      <OrderRequestModal
+        isOpen={askOwn}
+        onClose={() => setAskOwn(false)}
+        contextSummary={[
+          t("wall.ownContext", { what: triedOn ? t(`furnitureTypes.${triedOn.id}`) : "" }),
+          seriesId && `${t("common.series")} ${seriesBySlug(seriesId)?.name ?? seriesId}`,
+          place?.repeat
+            ? t("wall.placeSize", { width: wall.width, height: wall.height })
+            : t("wall.placeWidth", { width: wall.width }),
+          t(`decor.${decor.id}`),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      />
     </Layout>
   );
 }

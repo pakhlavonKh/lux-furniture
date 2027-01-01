@@ -1,67 +1,50 @@
-// src/components/layout/CatalogMegaMenu.tsx
-// Panel under the header that opens when the pointer (or keyboard focus) is on
-// "Catalog": furniture types with a photo, name and product count.
+// src/components/layout/CatalogMegaMenu.tsx — opens under the header from "Catalogue": all types of
+// furniture as small models in one scale.
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { TypePicture } from "@/components/catalog/TypePicture";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { useCountLabel, useFurnitureTypes } from "@/hooks/useFurnitureTypes";
-import { TypeCard } from "@/components/catalog/TypeCard";
-import "./mega-menu.css";
+import { useFurnitureTypes } from "@/hooks/useFurnitureTypes";
+import { usePlural } from "@/hooks/usePlural";
+import { CATALOG_PATH, catalogHref } from "@/lib/catalogUrl";
 
 interface CatalogMegaMenuProps {
-  open: boolean;
   onClose: () => void;
   onPointerEnter: () => void;
-  onPointerLeave: () => void;
 }
 
-export function CatalogMegaMenu({ open, onClose, onPointerEnter, onPointerLeave }: CatalogMegaMenuProps) {
+export function CatalogMegaMenu({ onClose, onPointerEnter }: CatalogMegaMenuProps) {
   const { t } = useLanguage();
-  const countLabel = useCountLabel();
-  // Products are only requested once the menu has been opened.
-  const { types, total, seriesCount, isLoading } = useFurnitureTypes(open);
-
-  if (!open) return null;
+  const plural = usePlural();
+  const { types, isLoading } = useFurnitureTypes();
 
   return (
-    <div
-      id="catalog-mega-menu"
-      className="mega"
-      onMouseEnter={onPointerEnter}
-      onMouseLeave={onPointerLeave}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
-    >
+    <div id="catalog-menu" className="mega" onMouseEnter={onPointerEnter}>
       <div className="mk-container">
-        <div className="mega__grid">
+        <ul className="mega__grid">
           {types.map((type) => (
-            <TypeCard
-              key={type.id}
-              variant="mega"
-              to={`/?type=${type.id}`}
-              name={t(`furnitureTypes.${type.id}`)}
-              countLabel={isLoading ? undefined : countLabel(type.count)}
-              image={type.image}
-              icon={type.id}
-              onClick={onClose}
-            />
+            <li key={type.id}>
+              <Link to={catalogHref({ type: type.id })} className="mega__type" onClick={onClose}>
+                <span className="mega__pic">
+                  <TypePicture type={type.id} scale={0.031} />
+                </span>
+                <span>
+                  {t(`furnitureTypes.${type.id}`)}
+                  {!isLoading && <span className="mega__count">{plural("home.models", type.count)}</span>}
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
-
+        </ul>
         <div className="mega__footer">
-          <p className="mega__summary">
-            {!isLoading &&
-              total > 0 &&
-              t("megaMenu.summary", { products: countLabel(total), series: seriesCount })}
-          </p>
-          <div className="mega__actions">
-            <Link to="/series" className="mega__link" onClick={onClose}>
-              {t("megaMenu.allCollections")}
-            </Link>
-            <Link to="/" className="mega__cta" onClick={onClose}>
-              {t("megaMenu.goToCatalog")}
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
+          <Link to={CATALOG_PATH} className="mk-link" onClick={onClose}>
+            {t("nav.wholeCatalog")}
+          </Link>
+          <Link to="/series" className="mk-link" onClick={onClose}>
+            {t("nav.allSeries")}
+          </Link>
+          <Link to={catalogHref({ discounted: true })} className="mk-link" onClick={onClose}>
+            {t("discounts.discountedProducts")}
+          </Link>
         </div>
       </div>
     </div>

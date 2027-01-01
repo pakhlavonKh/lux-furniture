@@ -1,0 +1,386 @@
+/* src/styles/base.css — typefaces, colours, spacing and plain text of the whole site.
+   Rules of the design: src/styles/README.md */
+
+@import "@fontsource-variable/onest/index.css";
+
+/* Science Gothic sets only sizes and article numbers. The file holds digits, capitals and signs
+   (the full typeface is four times heavier); licence: src/assets/fonts/science-gothic-LICENSE.txt */
+@font-face {
+  font-family: "Science Gothic Variable";
+  src: url("../assets/fonts/science-gothic-numbers.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 200%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* What is on the screen until Onest has loaded: a typeface of the device made as wide and as high,
+   so that the lines do not move when it is replaced. */
+@font-face {
+  font-family: "Onest Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  font-weight: 400 500;
+  size-adjust: 103%;
+  ascent-override: 94.2%;
+  descent-override: 29.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Onest Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Medium");
+  font-weight: 600 900;
+  size-adjust: 98.3%;
+  ascent-override: 98.7%;
+  descent-override: 31%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --mk-text: "Onest Variable", "Onest Fallback", "Segoe UI", system-ui, sans-serif;
+  --mk-numbers: "Science Gothic Variable", "Arial Narrow", sans-serif;
+
+  /* The page */
+  --mk-ground: #f3f4f2;
+  --mk-paper: #ffffff;
+  --mk-ink: #0e2c36;
+  --mk-ink-2: #40565f;
+  --mk-line: #d5dbda;
+  --mk-line-2: #c9d2d2;
+  --mk-field-line: #a9b6ba;
+
+  /* The brand */
+  --mk-teal: #13789a;
+  --mk-teal-dark: #0f6582;
+  --mk-red: #a92c3a;
+  --mk-green: #1b6e4c;
+
+  /* The scene behind the furniture: the decor chooses it (lib/decor.ts sets data-decor) */
+  --mk-scene: #13789a;
+  --mk-scene-ink: #ffffff;
+  --mk-scene-soft: rgba(255, 255, 255, 0.16);
+  --mk-scene-shade: rgba(0, 0, 0, 0.1);
+  --mk-scene-hatch: rgba(255, 255, 255, 0.55);
+  --mk-scene-hover: var(--mk-ink);
+
+  --mk-gutter: 20px;
+  --mk-radius: 12px;
+  --mk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+:root[data-decor="aw"] {
+  --mk-scene: #e9a923;
+}
+:root[data-decor="wh"] {
+  --mk-scene: #a92c3a;
+}
+:root[data-decor="sw"] {
+  --mk-scene: #0e2c36;
+  --mk-scene-hover: var(--mk-teal);
+}
+:root[data-decor="oo"] {
+  --mk-scene: #bfdde4;
+}
+:root[data-decor="aw"],
+:root[data-decor="oo"] {
+  --mk-scene-ink: #0e2c36;
+  --mk-scene-soft: rgba(14, 44, 54, 0.12);
+  --mk-scene-shade: rgba(14, 44, 54, 0.08);
+  --mk-scene-hatch: rgba(14, 44, 54, 0.5);
+  --mk-scene-hover: var(--mk-teal);
+}
+
+@media (min-width: 600px) {
+  :root {
+    --mk-gutter: clamp(32px, 3.9vw, 72px);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mk-ground);
+  color: var(--mk-ink);
+  font-family: var(--mk-text);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+/* :where() adds no weight: the admin panel takes these rules back (pages/admin/admin.css). */
+:where(h1, h2, h3, h4, b, strong, dt) {
+  font-weight: 600;
+}
+
+:where(img, svg) {
+  display: block;
+}
+
+:where(img) {
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+:where(button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:where(button):where(:disabled) {
+  cursor: not-allowed;
+}
+
+:where(table) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Seen on every colour of the site: a light line next to a dark one. */
+:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--mk-ink);
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+::selection {
+  background: var(--mk-ink);
+  color: #ffffff;
+}
+
+/* ---------- Text ---------- */
+.mk-num {
+  font-family: var(--mk-numbers);
+  font-stretch: 90%;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.mk-h1,
+.mk-h2,
+.mk-h3 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.mk-h1 {
+  font-size: clamp(2.5rem, 1.35rem + 4.2vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.mk-h2 {
+  font-size: clamp(2.125rem, 1.4rem + 2.75vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.mk-h2--small {
+  font-size: clamp(1.75rem, 1.4rem + 1.35vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.mk-h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.mk-lead {
+  max-width: 46rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.mk-muted {
+  color: var(--mk-ink-2);
+}
+
+.mk-small {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* A link among text: the underline is the brand teal. */
+.mk-link {
+  position: relative;
+  border-bottom: 2px solid var(--mk-teal);
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.mk-link:hover {
+  color: var(--mk-teal);
+}
+
+/* The line of text is 25 px high, a finger needs 44. */
+.mk-link::after,
+.mk-tap::after {
+  content: "";
+  position: absolute;
+  inset: -11px -8px;
+}
+
+.mk-tap {
+  position: relative;
+}
+
+.mk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Page ---------- */
+.mk-page {
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.mk-page__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.mk-container {
+  padding-inline: var(--mk-gutter);
+}
+
+.mk-section {
+  padding-block: clamp(56px, 6.6vw, 104px);
+}
+
+.mk-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  margin-bottom: clamp(24px, 2.6vw, 40px);
+}
+
+.mk-section__aside {
+  flex: 0 1 430px;
+  color: var(--mk-ink-2);
+}
+
+.mk-stack {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.mk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* A coloured band under the header: the title of the page. */
+.mk-band {
+  background: var(--mk-scene);
+  color: var(--mk-scene-ink);
+  transition: background-color 0.55s, color 0.3s;
+}
+
+.mk-band__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding-block: clamp(28px, 3vw, 44px) clamp(32px, 3.6vw, 56px);
+}
+
+.mk-band__title {
+  display: grid;
+  gap: 22px;
+  flex: 1 1 560px;
+  max-width: 900px;
+}
+
+.mk-band__text {
+  flex: 0 1 460px;
+  font-size: 1.125rem;
+  line-height: 1.42;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

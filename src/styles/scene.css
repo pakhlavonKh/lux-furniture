@@ -1,0 +1,320 @@
+/* src/styles/scene.css — furniture in one scale and everything that measures it. */
+
+.mk-scene {
+  position: relative;
+  background: var(--mk-scene);
+  color: var(--mk-scene-ink);
+  transition: background-color 0.55s, color 0.3s;
+}
+
+/* ---------- A model at a given scale (components/scene/ShotImage.tsx) ---------- */
+.shot {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+.shot__picture {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- A number as wide as the furniture (components/scene/BigNumber.tsx) ---------- */
+.bignum {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.bignum__digits {
+  display: block;
+  font-family: var(--mk-numbers);
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.bignum--vertical .bignum__turn {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+/* Lines of a drawing: the dimension line and the ends of what it measures. */
+.dimline {
+  position: absolute;
+  pointer-events: none;
+}
+
+.dimline--across {
+  border-top: 2px solid currentColor;
+}
+
+.dimline--up {
+  border-left: 2px solid currentColor;
+}
+
+/* ---------- The knob that pulls the size ---------- */
+.grip {
+  position: absolute;
+  height: 64px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.grip::-webkit-slider-runnable-track {
+  height: 64px;
+  background: none;
+}
+
+.grip::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  background: url("../assets/scene/grip.svg") center / 64px no-repeat;
+  cursor: ew-resize;
+}
+
+.grip::-moz-range-track {
+  background: none;
+}
+
+.grip::-moz-range-thumb {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  background: url("../assets/scene/grip.svg") center / 64px no-repeat;
+}
+
+.grip:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.grip:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+  box-shadow: 0 0 0 5px var(--mk-ink);
+}
+
+.grip:focus-visible::-moz-range-thumb {
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+  box-shadow: 0 0 0 5px var(--mk-ink);
+}
+
+/* ---------- Decors ---------- */
+.decors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.decors__item {
+  display: block;
+  border-radius: 50%;
+}
+
+.decors__swatch {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--mk-scene-hatch);
+  transition: box-shadow 0.2s;
+}
+
+.decors__item[aria-pressed="true"] .decors__swatch {
+  box-shadow: 0 0 0 3px var(--mk-scene), 0 0 0 6px var(--mk-scene-ink);
+}
+
+/* On the light ground of a page */
+.decors--ground {
+  gap: 14px;
+}
+
+.decors--ground .decors__swatch {
+  width: 56px;
+  height: 56px;
+  box-shadow: 0 0 0 1px rgba(14, 44, 54, 0.25);
+}
+
+.decors--ground .decors__item[aria-pressed="true"] .decors__swatch {
+  box-shadow: 0 0 0 3px var(--mk-ground), 0 0 0 6px var(--mk-ink);
+}
+
+@media (max-width: 350px) {
+  .decors,
+  .decors--ground {
+    gap: 6px;
+  }
+  .decors__swatch,
+  .decors--ground .decors__swatch {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* With names */
+.decors--labelled .decors__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 18px 0 8px;
+  border: 2px solid var(--mk-line-2);
+  border-radius: 24px;
+  font-weight: 500;
+}
+
+.decors--labelled .decors__item[aria-pressed="true"] {
+  border-color: var(--mk-ink);
+  background: var(--mk-paper);
+}
+
+.decors--labelled .decors__swatch,
+.decors__swatch--small,
+.decors--labelled .decors__item[aria-pressed="true"] .decors__swatch {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  box-shadow: inset 0 0 0 1px rgba(14, 44, 54, 0.18);
+}
+
+/* On a phone the names would take five lines */
+@media (max-width: 700px) {
+  .decors--labelled .decors__item {
+    padding: 0 6px;
+  }
+  .decors--labelled .decors__name {
+    display: none;
+  }
+}
+
+/* ---------- A long row that is scrolled sideways ---------- */
+.rail {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9db0b6 transparent;
+}
+
+.rail:focus-visible {
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 5px var(--mk-ink);
+}
+
+/* Models of one series on a common floor with metre marks */
+.lineup {
+  position: relative;
+  margin-inline: var(--mk-gutter);
+}
+
+.lineup__floor {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px solid var(--mk-ink);
+}
+
+.lineup__elephant {
+  position: absolute;
+  left: 0;
+  color: var(--mk-teal);
+}
+
+.lineup__mark {
+  position: absolute;
+  height: 26px;
+  border-left: 2px solid var(--mk-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lineup__mark > span {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+}
+
+.lineup__piece {
+  position: absolute;
+  display: block;
+}
+
+.lineup__dim {
+  position: absolute;
+  color: var(--mk-teal-dark);
+  font-size: 0.9375rem;
+  line-height: 24px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.lineup__dim--width {
+  inset-inline: 0;
+  bottom: 100%;
+  margin-bottom: 4px;
+  border-bottom: 2px solid var(--mk-teal);
+  text-align: center;
+}
+
+.lineup__dim--height {
+  inset-block: 0;
+  left: 100%;
+  margin-left: 6px;
+  padding-left: 6px;
+  border-left: 2px solid var(--mk-teal);
+  display: flex;
+  align-items: center;
+}
+
+.lineup__piece:hover .lineup__dim,
+.lineup__piece:focus-visible .lineup__dim {
+  opacity: 1;
+}
+
+.lineup__caption {
+  position: absolute;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--mk-ink-2);
+}
+
+.lineup__caption .mk-num {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  color: var(--mk-ink);
+}
+
+@media (max-width: 700px) {
+  .rail {
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Names of decors are written like in a sentence: "венге + дуб" */
+.decors__name::first-letter,
+.wall__decor::first-letter {
+  text-transform: uppercase;
+}
+
+.decors__name {
+  display: inline-block;
+}

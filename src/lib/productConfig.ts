@@ -104,11 +104,18 @@ export function customSizeLabel(selection: ProductSelection | undefined, languag
   return given.map(([key, label]) => `${translate(language, label)}: ${selection[key]}`).join(", ");
 }
 
-/** Everything chosen in one line, for the cart and the checkout summary. */
-export function selectionLabel(selection: ProductSelection | undefined, language: Language): string {
+/**
+ * Everything chosen in one line, for the cart and the checkout summary.
+ * @param color another name of the colour: short ones are in the locales ("венге + дуб")
+ */
+export function selectionLabel(
+  selection: ProductSelection | undefined,
+  language: Language,
+  color = colorLabel(selection, language)
+): string {
   const size = customSizeLabel(selection, language);
   return [
-    colorLabel(selection, language),
+    color,
     size && `${translate(language, "product.customSize")}: ${size}`,
     selection?.note,
   ]

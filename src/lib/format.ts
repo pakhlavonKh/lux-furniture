@@ -15,7 +15,8 @@ const numberFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }
 
 /** 4500000 → "4 500 000 сум" / "4 500 000 so'm" / "4 500 000 UZS" */
 export function formatPrice(amount: number, language: Language): string {
-  return `${numberFormat.format(Math.round(amount || 0))} ${CURRENCY[language] ?? CURRENCY.en}`;
+  // The amount and the currency stay on one line.
+  return `${numberFormat.format(Math.round(amount || 0))}\u00a0${CURRENCY[language] ?? CURRENCY.en}`;
 }
 
 /** Replaces {name} placeholders: interpolate("от {price}", { price: "1" }) → "от 1". */

@@ -1,0 +1,42 @@
+/* src/components/common/request-form.css */
+
+.request-sent {
+  overflow: hidden;
+  padding: 36px 32px 0;
+  border-radius: 20px;
+  background: var(--mk-teal);
+  color: #ffffff;
+}
+
+.request-sent p {
+  margin-top: 14px;
+  font-size: 1.125rem;
+}
+
+.request-sent img {
+  width: min(380px, 100%);
+  margin: 34px 0 -26px;
+}
+
+.request-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 4px 0 20px;
+  border-radius: var(--mk-radius);
+  background: var(--mk-line);
+  overflow-wrap: anywhere;
+}
+
+.request-file__remove {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+
+.request-context {
+  margin-bottom: 20px;
+  color: var(--mk-ink-2);
+}

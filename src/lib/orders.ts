@@ -1,8 +1,8 @@
 // src/lib/orders.ts — helpers shared by the account pages.
 import type { Language } from "@/contexts/LanguageContext";
 import type { Order, OrderItem } from "@/hooks/profileHooks";
-import { resolveMediaUrl } from "@/lib/api";
 import { addToCart } from "@/lib/cart";
+import { decorOfSelection } from "@/lib/decor";
 import { cleanSelection, selectionLabel } from "@/lib/productConfig";
 
 const KNOWN_STATUSES = ["created", "confirmed", "in_production", "ready", "shipped", "delivered", "cancelled"];
@@ -34,10 +34,14 @@ export function orderStatusTone(status?: string): "processing" | "on-way" | "del
 const productOf = (item?: OrderItem) =>
   item && typeof item.product === "object" && item.product ? item.product : undefined;
 
-export function orderItemImage(item?: OrderItem): string {
-  const images = productOf(item)?.images || [];
-  const image = images.find((i) => i.isPrimary) || images[0];
-  return resolveMediaUrl(image?.url);
+/** What components/catalog/ProductPicture.tsx needs to show the item in the ordered decor. */
+export function orderItemPicture(item: OrderItem) {
+  const product = productOf(item);
+  return {
+    product: { slug: product?.slug ?? "", images: product?.images, subcategory: undefined },
+    size: item.variantSnapshot?.size,
+    decor: decorOfSelection(cleanSelection(item.configuration?.selection))?.id,
+  };
 }
 
 /** Size, material, chosen colour, own dimensions, comment. */

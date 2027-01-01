@@ -1,3 +1,87 @@
+/* src/pages/admin/admin.css — the admin panel. It keeps its own look and its own typefaces:
+   the first rules take back what styles/base.css sets for the shop. :where() adds no weight,
+   so any class below is stronger. */
+
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/montserrat/700.css";
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+
+html:has(.admin-layout, .admin-auth-page) {
+  font-size: clamp(16px, 0.35vw + 10.5px, 19px);
+}
+
+html:has(.admin-layout, .admin-auth-page),
+html:has(.admin-layout, .admin-auth-page) body {
+  overflow-x: clip;
+}
+
+:where(.admin-layout, .admin-auth-page) {
+  color: #121212;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: normal;
+}
+
+:where(.admin-layout, .admin-auth-page) :where(*) {
+  margin: 0;
+  padding: 0;
+}
+
+/* Headings stay in Manrope, whatever typeface the block around them has. */
+:where(.admin-layout, .admin-auth-page) :is(h1, h2, h3, h4) {
+  font-family: "Manrope", system-ui, sans-serif;
+}
+
+:where(.admin-layout, .admin-auth-page) :where(h1, h2, h3, h4) {
+  letter-spacing: -0.01em;
+}
+
+:where(.admin-layout, .admin-auth-page) :where(b, strong) {
+  font-weight: bolder;
+}
+
+:where(.admin-layout, .admin-auth-page) :where(button, input, select, textarea) {
+  font: revert;
+  letter-spacing: revert;
+  color: revert;
+}
+
+:where(.admin-layout, .admin-auth-page) :where(button) {
+  border: revert;
+  background: revert;
+  cursor: revert;
+}
+
+:where(.admin-layout, .admin-auth-page) :where(img, svg) {
+  display: revert;
+  max-width: none;
+}
+
+:where(.admin-layout, .admin-auth-page) :where(table) {
+  border-collapse: revert;
+  border-spacing: revert;
+}
+
+:where(.admin-layout, .admin-auth-page) :focus-visible {
+  outline: revert;
+  outline-offset: revert;
+  box-shadow: revert;
+}
+
+:where(.admin-layout, .admin-auth-page) :is(input, select, textarea):focus {
+  outline: none;
+}
+
+:where(.admin-layout, .admin-auth-page) :where(input)::placeholder {
+  color: currentColor;
+  opacity: 0.7;
+}
+
 /* ===== ADMIN LAYOUT WITH SIDEBAR ===== */
 
 .admin-layout {
@@ -796,6 +880,50 @@
   flex-shrink: 0;
 }
 
+/* What the customer sent with a request: models of the calculation and files. */
+
+.lead-items {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #1a2332;
+}
+
+.lead-items a {
+  color: #13789a;
+  font-weight: 500;
+}
+
+.lead-items a:hover {
+  text-decoration: underline;
+}
+
+.lead-items b {
+  margin-left: 8px;
+}
+
+.lead-items__details {
+  display: block;
+  font-size: 13px;
+  color: #5a6a7a;
+  overflow-wrap: anywhere;
+}
+
+.lead-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lead-files__name {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* An order is a list item that can be pressed. */
 
 .admin-order-row {
@@ -1226,6 +1354,8 @@
 .variant-label {
   font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: #1a2332;
 }
 

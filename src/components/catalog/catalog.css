@@ -1,627 +1,191 @@
-/* src/components/catalog/catalog.css — product grid, cards and catalog states */
+/* src/components/catalog/catalog.css — cards of models, pictures of products, messages of a list. */
 
-/* ---------- grid: 2 columns on phones, 3–4 on wider screens ---------- */
-.pgrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.625rem;
-}
-
-@media (min-width: 640px) {
-  .pgrid {
-    gap: 1rem;
-  }
-}
-
-/* From laptops up the grid adds columns as space appears: 3–4 beside the filters on a laptop,
-   5 on a 1920 monitor, more on wider screens — cards keep their size instead of ballooning. */
-@media (min-width: 1024px) {
-  .pgrid {
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: 1.25rem;
-  }
-}
-
-/* ---------- product card ---------- */
-.pcard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-  height: 100%;
-  padding: 0.75rem;
-  background: #ffffff;
-  border: 1px solid var(--mk-border);
-  border-radius: var(--mk-radius-lg);
-  color: var(--mk-ink);
-  text-decoration: none;
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.35s var(--mk-ease),
-    transform 0.35s var(--mk-ease);
-}
-
-@media (min-width: 1024px) {
-  .pcard {
-    padding: 1rem;
-    gap: 1.15rem;
-  }
-}
-
-@media (hover: hover) {
-  .pcard:hover {
-    border-color: transparent;
-    box-shadow: var(--mk-shadow-md), 0 0 0 1px rgba(19, 120, 154, 0.16);
-    transform: translateY(-3px);
-  }
-}
-
-.pcard:focus-visible {
-  outline: none;
-  box-shadow: var(--mk-ring);
-}
-
-.pcard__media {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--mk-radius-md);
-  background: #ffffff;
-  overflow: hidden;
-}
-
-.pcard__media .pimage {
-  width: 100%;
-  height: 100%;
-}
-
-.pcard__media img.pimage {
-  object-fit: contain;
-  padding: 0.25rem;
-  transition: transform 0.6s var(--mk-ease);
-}
-
-.pcard:hover .pcard__media img.pimage {
-  transform: scale(1.05);
-}
-
-.pcard__badges {
-  position: absolute;
-  top: 0.25rem;
-  left: 0.25rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.4rem;
-  pointer-events: none;
-}
-
-.pcard__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 999px;
-  background: var(--mk-accent);
-  color: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-.pcard__badge--stock {
-  width: auto;
-  height: auto;
-  padding: 0.3rem 0.65rem;
-  background: var(--mk-brand-soft);
-  color: var(--mk-brand-dark);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.pcard__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding: 0 0.25rem 0.25rem;
-}
-
-.pcard__head {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.pcard__series {
-  font-size: 0.6875rem;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mk-brand);
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 1024px) {
-  .pcard__series {
-    font-size: 0.75rem;
-  }
-}
-
-.pcard__title {
-  font-size: 0.9375rem;
-  line-height: 1.3;
-  font-weight: 600 !important;
-  letter-spacing: -0.005em !important;
-  color: var(--mk-ink);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 1024px) {
-  .pcard__title {
-    font-size: 1.0625rem;
-  }
-}
-
-.pcard__foot {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--mk-border);
-}
-
-.pcard__type {
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--mk-ink-soft);
-}
-
-@media (min-width: 1024px) {
-  .pcard__type {
-    font-size: 0.8125rem;
-  }
-}
-
-.pcard__price-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.pcard__price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.6rem;
-  min-width: 0;
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: var(--mk-ink);
-}
-
-@media (min-width: 1024px) {
-  .pcard__price {
-    font-size: 1.125rem;
-  }
-}
-
-.pcard__price--request {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--mk-ink-muted);
-}
-
-@media (min-width: 1024px) {
-  .pcard__price--request {
-    font-size: 0.875rem;
-  }
-}
-
-.pcard__price--old {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--mk-ink-soft);
-}
-
-@media (min-width: 1024px) {
-  .pcard__price--old {
-    font-size: 0.875rem;
-  }
-}
-
-/* arrow disc echoing the round logo mark; fills with the brand teal on hover */
-.pcard__go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 2.125rem;
-  height: 2.125rem;
-  border-radius: 999px;
-  background: var(--mk-brand-tint);
-  color: var(--mk-brand);
-  transition: background-color 0.25s ease, color 0.25s ease, transform 0.35s var(--mk-ease);
-}
-
-/* two-up phone grid: the price needs the whole width, and touch has no hover to reward */
-@media (max-width: 639.98px) {
-  .pcard__go {
-    display: none;
-  }
-}
-
-.pcard:hover .pcard__go {
-  background: var(--mk-brand);
-  color: #ffffff;
-  transform: rotate(45deg);
-}
-
-/* ---------- image + placeholder ---------- */
-.pimage {
+.product-photo {
   display: block;
-}
-
-.pimage--placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  background: var(--mk-brand-tint);
-  color: var(--mk-brand);
-  text-align: center;
-  padding: 1rem;
-}
-
-.pimage__mark {
-  width: 2.75rem;
-  height: 2.75rem;
-  color: rgba(19, 120, 154, 0.35);
-}
-
-.pimage__label {
-  font-family: "Manrope", sans-serif;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.8;
-  overflow-wrap: anywhere;
-}
-
-/* ---------- skeleton ---------- */
-.skeleton {
-  background: linear-gradient(90deg, #f5f1eb 25%, #faf8f5 37%, #f5f1eb 63%);
-  background-size: 400% 100%;
-  animation: skeleton-shimmer 1.4s ease infinite;
-}
-
-.skeleton--line {
-  height: 0.8rem;
-  border-radius: 0.25rem;
-  margin-top: 0.4rem;
-}
-
-.pcard--skeleton {
-  pointer-events: none;
-}
-
-@keyframes skeleton-shimmer {
-  0% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0 50%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-  }
-}
-
-/* ---------- empty / error states ---------- */
-.cstate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: 3rem 1rem;
-  text-align: center;
-  color: var(--mk-ink-muted);
-}
-
-/* the state icon sits in a soft brand disc, echoing the round logo */
-.cstate__icon {
-  box-sizing: content-box;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 1.1rem;
-  border-radius: 999px;
-  background: var(--mk-brand-tint);
-  color: var(--mk-brand);
-}
-
-.cstate__text {
-  max-width: 28rem;
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.cstate__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
-/* Outline button for light backgrounds */
-.cstate .btn-outline-luxury,
-.btn-ghost-luxury {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1.4rem;
-  border: 1px solid var(--mk-primary);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--mk-primary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.cstate .btn-outline-luxury:hover,
-.btn-ghost-luxury:hover {
-  background: var(--mk-primary);
-  color: #fff;
-}
-
-.btn-luxury[disabled],
-.btn-ghost-luxury[disabled] {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* ---------- horizontal scroller (showcase rows) ---------- */
-.hscroll {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(12rem, 72%);
-  gap: 0.85rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 0.5rem;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-
-@media (min-width: 640px) {
-  .hscroll {
-    grid-auto-columns: minmax(14rem, 42%);
-    gap: 1.15rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .hscroll {
-    grid-auto-columns: minmax(15rem, 23.5%);
-  }
-}
-
-.hscroll__item {
-  scroll-snap-align: start;
-  min-width: 0;
-}
-
-.hscroll__item--wide {
-  grid-column: span 1;
-}
-
-.hscroll:has(.hscroll__item--wide) {
-  grid-auto-columns: minmax(16rem, 85%);
-}
-
-@media (min-width: 768px) {
-  .hscroll:has(.hscroll__item--wide) {
-    grid-auto-columns: minmax(18rem, 32%);
-  }
-}
-
-/* ---------- breadcrumb (product, series, catalog pages) ---------- */
-.pbreadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.55rem;
-  margin-bottom: 1.25rem;
-  font-size: 0.8125rem;
-  color: var(--mk-ink-muted);
-}
-
-.pbreadcrumb a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.pbreadcrumb a:hover {
-  color: var(--mk-primary);
-}
-
-/* ---------- furniture-type tiles (catalog menu, catalog page) ---------- */
-.tcard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  min-width: 0;
-  padding: 0.75rem 0.6rem 0.85rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 1rem;
-  background: #fff;
-  color: hsl(var(--foreground));
-  text-align: center;
-  text-decoration: none;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
-}
-
-.tcard:hover {
-  border-color: hsl(var(--primary) / 0.55);
-  box-shadow: 0 12px 28px -18px hsl(var(--primary) / 0.5);
-  transform: translateY(-2px);
-}
-
-.tcard:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 2px;
-}
-
-.tcard.is-active {
-  border-color: hsl(var(--primary));
-  box-shadow: 0 0 0 1px hsl(var(--primary));
-}
-
-.tcard__media {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 4.5rem;
-}
-
-.tcard__media img {
-  max-width: 100%;
-  max-height: 100%;
   object-fit: contain;
+  object-position: 50% 100%;
 }
 
-.tcard__icon {
-  width: 4.25rem;
-  height: auto;
-  color: hsl(var(--primary));
-  opacity: 0.75;
+.product-drawing {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: var(--mk-ink-2);
 }
 
-.tcard__name {
-  font-size: 0.8125rem;
+.product-drawing svg {
+  width: min(180px, 80%);
+  max-height: 100%;
+}
+
+/* ---------- Grid ---------- */
+.models {
+  display: grid;
+  align-items: end;
+  gap: 40px 0;
+}
+
+.model {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.model__stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 2px solid var(--mk-ink);
+}
+
+.model__stage > .shot {
+  transition: transform 0.25s var(--mk-ease);
+}
+
+.model__stage:hover > .shot {
+  transform: translateY(-5px);
+}
+
+/* Does not fit the place given by the customer */
+.model__stage.is-misfit > .shot {
+  opacity: 0.38;
+}
+
+.model__badges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.model__caption {
+  container: caption / inline-size;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 118px;
+  padding: 14px 24px 0 0;
+}
+
+.model__text {
+  min-width: 0;
+}
+
+/* In a narrow column only the name stands beside the button: the size and the price need the width. */
+@container caption (max-width: 200px) {
+  .model__name {
+    min-height: 44px;
+    padding-right: 50px;
+  }
+  .model__caption .mk-round {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+  }
+}
+
+.model__name {
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.25;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-.tcard__count {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  margin-top: auto;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  background: hsl(var(--primary) / 0.08);
-  color: hsl(var(--primary));
-  font-size: 0.75rem;
-  font-weight: 600;
+.model__name a:hover {
+  color: var(--mk-teal);
+}
+
+.model__size {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--mk-ink-2);
+}
+
+.model__size .mk-num {
+  font-weight: 500;
+  color: var(--mk-ink);
   white-space: nowrap;
 }
 
-.tcard__chevron {
-  width: 0.9rem;
-  height: 0.9rem;
+.model__note {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  color: var(--mk-ink-2);
 }
 
-/* Large tile in the header catalog menu (reference: image on white, bold name, count pill). */
-.tcard--mega {
-  gap: 0.6rem;
-  padding: 1rem 0.75rem 1rem;
-  border-radius: 1.1rem;
+.model__note b {
+  color: var(--mk-ink);
 }
 
-.tcard--mega .tcard__media {
-  height: 7.5rem;
+.model__note s {
+  margin-left: 8px;
 }
 
-.tcard--mega .tcard__icon {
-  width: 6rem;
+.model__note.is-misfit {
+  color: var(--mk-red);
 }
 
-.tcard--mega .tcard__name {
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.tcard--mega .tcard__count {
-  font-size: 0.8125rem;
-  padding: 0.25rem 0.7rem;
-}
-
-/* Catalog page: one scrollable row on phones, a grid on wide screens. */
-.tgrid {
-  position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 7.5rem;
-  gap: 0.6rem;
-  overflow-x: auto;
-  margin: 0 -1rem 1rem;
-  padding: 0.25rem 1rem 0.5rem;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.tgrid::-webkit-scrollbar {
-  display: none;
-}
-
-.tgrid > * {
-  scroll-snap-align: start;
-}
-
-@media (min-width: 1024px) {
-  .tgrid {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    grid-auto-columns: auto;
-    overflow: visible;
-    margin: 0 0 1.25rem;
-    padding: 0;
+@media (max-width: 700px) {
+  .models {
+    gap: 32px 0;
+  }
+  .model__caption {
+    padding-right: 12px;
+    gap: 6px;
+  }
+  .model__name {
+    font-size: 1rem;
+  }
+  .model__caption .mk-round {
+    width: 44px;
+    height: 44px;
   }
 }
 
-/* Product photo placeholder: the type's line drawing instead of a monogram. */
-.pimage__type {
-  width: 58%;
-  max-width: 9rem;
-  height: auto;
-  color: hsl(var(--primary));
-  opacity: 0.55;
+/* Names of different length do not move the floor: pictures and captions are rows of the grid. */
+@supports (grid-template-rows: subgrid) {
+  .models {
+    row-gap: 0;
+  }
+  .model {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .model__stage {
+    align-self: end;
+  }
+  .model__caption {
+    padding-bottom: 40px;
+  }
+}
+
+.model--loading .model__stage {
+  align-items: stretch;
+  padding: 24px 28px 0 0;
+}
+
+.model--loading .skeleton {
+  flex: 1;
+  border-radius: 8px 8px 0 0;
+}
+
+.model--loading .skeleton--line {
+  flex: none;
+  height: 16px;
+  margin-top: 8px;
+  border-radius: 8px;
+}
+
+.recent {
+  padding-block: 24px clamp(56px, 6vw, 88px);
+}
+
+.recent .mk-section__head {
+  align-items: baseline;
+  margin-bottom: 0;
 }

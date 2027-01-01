@@ -1,349 +1,274 @@
-// src/components/layout/Header.tsx — brand-teal top bar (contacts, series and offers links),
-// then a frosted white bar with logo, menu, rounded search, phone, language switcher, account and cart.
-// Hovering or focusing "Catalog" on desktop opens the furniture-type panel (CatalogMegaMenu).
-import { useState, useEffect, useRef, useCallback } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, User, ShoppingBag, Phone, ChevronDown, ChevronRight, Search, Mail, Clock } from "lucide-react";
-import { cn } from "@/lib/utils";
+// src/components/layout/Header.tsx — lies on the coloured scene of the page. It goes away while the
+// page is read downwards and comes back with the first move up.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, Phone, Search as SearchIcon, User, X } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { useModalFocus } from "@/hooks/useModalFocus";
 import { useCart } from "@/lib/cart";
-import { lockPageScroll } from "@/lib/scrollLock";
-import { SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
-import manakuLogo from "@/assets/manaku_logo.png";
+import { CATALOG_PATH } from "@/lib/catalogUrl";
+import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import { CatalogMegaMenu } from "./CatalogMegaMenu";
+import { Search } from "./Search";
 
-const MAIN_MENU = [
-  { key: "navigation.catalog", href: "/", match: [] as string[] },
-  { key: "navigation.series", href: "/series", match: ["/series", "/collections"] },
-  { key: "navigation.projects", href: "/projects", match: ["/projects"] },
-  { key: "navigation.about", href: "/about", match: ["/about", "/production"] },
+interface NavItem {
+  key: string;
+  href: string;
+  /** Other addresses of the same section. */
+  match: string[];
+}
+
+const MAIN: NavItem[] = [
+  { key: "nav.catalog", href: CATALOG_PATH, match: ["/category/", "/product/"] },
+  { key: "nav.series", href: "/series", match: ["/series", "/collections"] },
+  { key: "nav.rooms", href: "/rooms", match: ["/rooms"] },
+  { key: "nav.production", href: "/about", match: ["/about", "/production"] },
+  { key: "nav.business", href: "/corporate", match: ["/corporate", "/b2b"] },
 ];
 
-const MOBILE_NAV = [
-  ...MAIN_MENU,
-  { key: "navigation.corporate", href: "/corporate", match: ["/corporate", "/b2b"] },
-  { key: "navigation.delivery", href: "/delivery", match: ["/delivery", "/payment", "/warranty"] },
-  { key: "navigation.contact", href: "/contact", match: ["/contact"] },
+const MORE: NavItem[] = [
+  { key: "nav.delivery", href: "/delivery", match: ["/delivery", "/payment", "/warranty"] },
+  { key: "nav.contact", href: "/contact", match: ["/contact"] },
 ];
+
+/** True while the page is scrolled down. */
+function useScrolledDown() {
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setDown(y > last && y > 180);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return down;
+}
 
 export function Header() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { t } = useLanguage();
   const location = useLocation();
-  const navigate = useNavigate();
-  const { language, setLanguage, t } = useLanguage();
-  const { count: cartCount } = useCart();
+  const { count } = useCart();
+  const scrolledDown = useScrolledDown();
+  const [panel, setPanel] = useState<"catalog" | "search" | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const searchButton = useRef<HTMLButtonElement>(null);
 
-  // Catalog menu (desktop): opens on hover/focus of "Catalog" and closes with a short delay,
-  // so the pointer can travel from the link into the panel.
-  const [megaOpen, setMegaOpen] = useState(false);
+  // The types open on hover and focus, and close with a short delay, so that the pointer can travel
+  // from the word into the panel.
   const closeTimer = useRef<number>();
-  const openMega = useCallback(() => {
+  const openCatalog = useCallback(() => {
     window.clearTimeout(closeTimer.current);
-    setMegaOpen(true);
+    setPanel("catalog");
   }, []);
-  const closeMegaSoon = useCallback(() => {
+  const closeSoon = useCallback(() => {
     window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setMegaOpen(false), 160);
+    closeTimer.current = window.setTimeout(() => setPanel((p) => (p === "catalog" ? null : p)), 160);
   }, []);
-  const closeMega = useCallback(() => {
+  const close = useCallback(() => {
     window.clearTimeout(closeTimer.current);
-    setMegaOpen(false);
+    setPanel(null);
   }, []);
-
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
-    if (!megaOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeMega();
+    if (!panel) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (panel === "search") searchButton.current?.focus();
+      close();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [megaOpen, closeMega]);
+  }, [panel, close]);
 
-  const urlQuery =
-    location.pathname === "/" ? new URLSearchParams(location.search).get("q") || "" : "";
-  const [query, setQuery] = useState(urlQuery);
-  useEffect(() => setQuery(urlQuery), [urlQuery]);
+  useEffect(() => setIsLoggedIn(Boolean(localStorage.getItem("authToken"))), [location.pathname]);
 
   useEffect(() => {
-    setIsLoggedIn(Boolean(localStorage.getItem("authToken")));
+    setMenuOpen(false);
+    setPanel(null);
   }, [location.pathname]);
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 24);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const isActive = ({ href, match }: NavItem) =>
+    location.pathname === href || match.some((prefix) => location.pathname.startsWith(prefix));
+  const account = isLoggedIn ? "/account" : "/login";
 
-  useEffect(() => {
-    setIsOpen(false);
-    setMegaOpen(false);
-  }, [location.pathname, location.search]);
+  return (
+    <>
+      <header
+        className={cn("mk-header", scrolledDown && !panel && !menuOpen && "is-hidden")}
+        onMouseLeave={closeSoon}
+      >
+        <div className="mk-container mk-header__bar">
+          <Link to="/" aria-label={t("nav.home")} className="mk-tap">
+            <span className="mk-logo" />
+          </Link>
 
-  useEffect(() => (isOpen ? lockPageScroll() : undefined), [isOpen]);
+          <nav className="mk-header__menu" aria-label={t("nav.label")}>
+            {MAIN.map((item) => {
+              const isCatalog = item.href === CATALOG_PATH;
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  className={cn("mk-header__link", isActive(item) && "is-active")}
+                  onClick={close}
+                  onMouseEnter={isCatalog ? openCatalog : closeSoon}
+                  onFocus={isCatalog ? openCatalog : close}
+                  {...(isCatalog && { "aria-expanded": panel === "catalog", "aria-controls": "catalog-menu" })}
+                >
+                  {t(item.key)}
+                </Link>
+              );
+            })}
+          </nav>
 
-  const isActive = (href: string, match: string[]) => {
-    if (href === "/") return location.pathname === "/" || location.pathname.startsWith("/category/");
-    return location.pathname === href || match.some((prefix) => location.pathname.startsWith(prefix));
-  };
+          <div className="mk-header__side" onMouseEnter={closeSoon}>
+            <a href={`tel:${SHOP_PHONE}`} className="mk-header__phone">
+              {SHOP_PHONE_LABEL}
+            </a>
+            <LanguageSwitch />
+            <div className="mk-header__icons">
+              <button
+                ref={searchButton}
+                type="button"
+                className="mk-header__icon mk-header__icon--search"
+                aria-label={t("header.search")}
+                aria-expanded={panel === "search"}
+                onClick={() => setPanel(panel === "search" ? null : "search")}
+              >
+                {panel === "search" ? <X size={24} aria-hidden="true" /> : <SearchIcon size={23} aria-hidden="true" />}
+              </button>
+              <a
+                href={`tel:${SHOP_PHONE}`}
+                className="mk-header__icon mk-header__call"
+                aria-label={`${t("header.callNow")} ${SHOP_PHONE_LABEL}`}
+              >
+                <Phone size={22} aria-hidden="true" />
+              </a>
+              <Link to={account} className="mk-header__icon mk-header__account" aria-label={t("header.account")}>
+                <User size={24} aria-hidden="true" />
+              </Link>
+            </div>
+            <Link to="/cart" className="mk-header__request">
+              {t("nav.request")}
+              {count > 0 && <span className="mk-num">{count}</span>}
+            </Link>
+            <button
+              type="button"
+              className="mk-header__icon mk-header__burger"
+              aria-label={t("header.openMenu")}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu size={28} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
 
-  const submitSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = query.trim();
-    const next = new URLSearchParams(location.pathname === "/" ? location.search : "");
-    if (q) next.set("q", q);
-    else next.delete("q");
-    next.delete("page");
-    next.delete("lang");
-    next.set("lang", language);
-    // The results of the same query are usually on the screen already (search as you type).
-    navigate(
-      { pathname: "/", search: `?${next.toString()}`, hash: "catalogue" },
-      { replace: location.pathname === "/" && q === urlQuery }
-    );
-    setIsOpen(false);
-  };
+        {panel === "catalog" && <CatalogMegaMenu onClose={close} onPointerEnter={openCatalog} />}
+        {panel === "search" && (
+          <div className="mk-search">
+            <div className="mk-container">
+              <Search id="header-search" autoFocus onDone={close} />
+            </div>
+          </div>
+        )}
+      </header>
 
-  useEffect(() => {
-    if (location.pathname !== "/") return;
-    const id = setTimeout(() => {
-      if (query.trim() === urlQuery) return;
-      const next = new URLSearchParams(location.search);
-      if (query.trim()) next.set("q", query.trim());
-      else next.delete("q");
-      next.delete("page");
-      next.delete("lang");
-      next.set("lang", language);
-      // The first letters open the results as a new step, further typing only refines it.
-      navigate({ pathname: "/", search: `?${next.toString()}` }, { replace: Boolean(urlQuery) });
-    }, 250);
-    return () => clearTimeout(id);
-  }, [query, urlQuery, location.pathname, location.search, language, navigate]);
-
-  const clearHeaderSearch = () => {
-    setQuery("");
-    if (location.pathname === "/") {
-      const next = new URLSearchParams(location.search);
-      next.delete("q");
-      next.delete("page");
-      next.delete("lang");
-      next.set("lang", language);
-      navigate({ pathname: "/", search: `?${next.toString()}` }, { replace: true });
-    }
-  };
-
-  const searchForm = (idSuffix: string) => (
-    <form className="mk-header__search" role="search" onSubmit={submitSearch}>
-      <Search size={20} aria-hidden="true" className="mk-header__search-icon" />
-      <input
-        id={`header-search-${idSuffix}`}
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={t("mh.header.searchShort")}
-        aria-label={t("header.search")}
-      />
-      {query && (
-        <button
-          type="button"
-          className="mk-header__search-clear"
-          onClick={clearHeaderSearch}
-          aria-label={t("common.close")}
-        >
-          <X size={15} aria-hidden="true" />
-        </button>
+      {menuOpen && (
+        <PhoneMenu account={account} isActive={isActive} onClose={() => setMenuOpen(false)} />
       )}
-    </form>
+    </>
   );
+}
 
-  const langSwitch = (
-    <div className="mk-lang-switch" role="group" aria-label={t("mh.language")}>
+function LanguageSwitch() {
+  const { language, setLanguage, t } = useLanguage();
+  return (
+    <div className="mk-lang" role="group" aria-label={t("header.language")}>
       {(["ru", "uz", "en"] as const).map((lang) => (
         <button
           key={lang}
           type="button"
+          className="mk-lang__item"
+          aria-pressed={language === lang}
           onClick={() => setLanguage(lang)}
-          className={cn("mk-lang-btn", language === lang && "is-active")}
         >
-          {lang === "ru" ? "РУ" : lang.toUpperCase()}
+          <span>{lang === "ru" ? "РУ" : lang.toUpperCase()}</span>
         </button>
       ))}
     </div>
   );
+}
+
+interface PhoneMenuProps {
+  account: string;
+  isActive: (item: NavItem) => boolean;
+  onClose: () => void;
+}
+
+function PhoneMenu({ account, isActive, onClose }: PhoneMenuProps) {
+  const { t } = useLanguage();
+  const ref = useRef<HTMLDivElement>(null);
+  useModalFocus(true, ref, onClose);
+
+  // A wide window (a turned tablet) has the menu in the header.
+  useEffect(() => {
+    const wide = window.matchMedia?.("(min-width: 1121px)");
+    const onChange = () => wide?.matches && onClose();
+    wide?.addEventListener?.("change", onChange);
+    return () => wide?.removeEventListener?.("change", onChange);
+  }, [onClose]);
 
   return (
-    <header
-      className={cn("mk-header", isScrolled && "mk-header--scrolled")}
-      onMouseLeave={closeMegaSoon}
-    >
-      <div className="mk-topbar">
-        <div className="mk-container mk-topbar__inner">
-          <div className="mk-topbar__contacts">
-            <a href={`tel:${SHOP_PHONE}`}>
-              <Phone size={15} aria-hidden="true" />
-              <span>{SHOP_PHONE_LABEL}</span>
-            </a>
-            <a href={`mailto:${SHOP_EMAIL}`}>
-              <Mail size={15} aria-hidden="true" />
-              <span>{SHOP_EMAIL}</span>
-            </a>
-            <span className="mk-topbar__item">
-              <Clock size={15} aria-hidden="true" />
-              {t("mh.hoursShort")}
-            </span>
-          </div>
-          <div className="mk-topbar__pills">
-            <Link to="/series" className="mk-pill mk-pill--ghost">
-              {t("breadcrumb.series")}
+    <div ref={ref} className="mk-drawer" role="dialog" aria-modal="true" aria-label={t("nav.label")}>
+      <div className="mk-container mk-drawer__top">
+        <Link to="/" aria-label={t("nav.home")} className="mk-tap" onClick={onClose}>
+          <span className="mk-logo" />
+        </Link>
+        <button type="button" className="mk-header__icon" aria-label={t("header.closeMenu")} onClick={onClose}>
+          <X size={28} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="mk-container">
+        <Search id="menu-search" onDone={onClose} />
+        <nav className="mk-drawer__links" aria-label={t("nav.label")}>
+          {MAIN.map((item) => (
+            <Link
+              key={item.href}
+              to={item.href}
+              className={cn("mk-drawer__link", isActive(item) && "is-active")}
+              onClick={onClose}
+            >
+              <span>{t(item.key)}</span>
             </Link>
-            <Link to="/?discounted=1#catalogue" className="mk-pill mk-pill--light">
-              <span className="mk-pill__dot" aria-hidden="true" />
-              {t("discounts.discountedProducts")}
+          ))}
+        </nav>
+        <div className="mk-drawer__more">
+          {MORE.map((item) => (
+            <Link key={item.href} to={item.href} onClick={onClose}>
+              {t(item.key)}
             </Link>
-          </div>
+          ))}
+          <Link to={account} onClick={onClose}>
+            {t("header.account")}
+          </Link>
         </div>
       </div>
 
-      <nav className="mk-container mk-header__bar" aria-label={t("navigation.catalog")}>
-        <Link to="/" className="mk-header__logo" aria-label="Manaku">
-          <img src={manakuLogo} alt="Manaku" />
-        </Link>
-
-        <div className="mk-header__menu">
-          {MAIN_MENU.map((item) => {
-            const isCatalog = item.href === "/";
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                onMouseEnter={isCatalog ? openMega : closeMega}
-                onFocus={isCatalog ? openMega : undefined}
-                {...(isCatalog && {
-                  "aria-haspopup": "true" as const,
-                  "aria-expanded": megaOpen,
-                  "aria-controls": "catalog-mega-menu",
-                })}
-                className={cn(
-                  "mk-header__menu-link",
-                  isCatalog && "mk-header__menu-link--catalog",
-                  isActive(item.href, item.match) && "is-active",
-                )}
-              >
-                {t(item.key)}
-                {isCatalog && <ChevronDown size={14} aria-hidden="true" className="mk-header__menu-chevron" />}
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="mk-header__nav" onMouseEnter={closeMega}>
-          {searchForm("desktop")}
-        </div>
-
-        <div className="mk-header__actions">
-          <a href={`tel:${SHOP_PHONE}`} className="mk-header__phone">
-            <span className="mk-header__phone-icon" aria-hidden="true">
-              <Phone size={15} />
-            </span>
-            {SHOP_PHONE_LABEL}
-          </a>
-
-          {langSwitch}
-
-          <Link
-            to={isLoggedIn ? "/account" : "/login"}
-            className="mk-header__icon-btn"
-            title={t("header.account")}
-            aria-label={t("header.account")}
-          >
-            <User size={21} />
-          </Link>
-
-          <Link
-            to="/cart"
-            className="mk-header__icon-btn"
-            title={t("header.cart")}
-            aria-label={t("header.cart")}
-          >
-            <ShoppingBag size={21} />
-            {cartCount > 0 && <span className="mk-header__badge">{cartCount}</span>}
-          </Link>
-        </div>
-
-        <div className="mk-header__mobile-controls">
-          <a
-            href={`tel:${SHOP_PHONE}`}
-            className="mk-header__icon-btn"
-            aria-label={`${t("header.callNow")} ${SHOP_PHONE_LABEL}`}
-          >
-            <Phone size={20} />
-          </a>
-
-          <Link to="/cart" className="mk-header__icon-btn" aria-label={t("header.cart")}>
-            <ShoppingBag size={20} />
-            {cartCount > 0 && <span className="mk-header__badge">{cartCount}</span>}
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setIsOpen((v) => !v)}
-            aria-label={isOpen ? t("header.closeMenu") : t("header.openMenu")}
-            aria-expanded={isOpen}
-            className="mk-burger"
-          >
-            {isOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </nav>
-
-      <CatalogMegaMenu
-        open={megaOpen}
-        onClose={closeMega}
-        onPointerEnter={openMega}
-        onPointerLeave={closeMegaSoon}
-      />
-
-      {isOpen && (
-        <div className="mk-mobile-drawer">
-          {searchForm("mobile")}
-
-          <div className="mk-mobile-drawer__links">
-            {MOBILE_NAV.map((item) => (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={cn("mk-mobile-drawer__link", isActive(item.href, item.match) && "is-active")}
-                onClick={() => setIsOpen(false)}
-              >
-                <span>{t(item.key)}</span>
-                <ChevronRight size={18} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-
-          <div className="mk-mobile-drawer__footer">
-            <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--primary mk-mobile-drawer__call">
-              <Phone size={16} aria-hidden="true" />
-              {SHOP_PHONE_LABEL}
-            </a>
-
-            <div className="mk-mobile-drawer__row">
-              {langSwitch}
-
-              <Link
-                to={isLoggedIn ? "/account" : "/login"}
-                className="mk-btn mk-btn--subtle"
-                onClick={() => setIsOpen(false)}
-              >
-                <User size={16} aria-hidden="true" />
-                {t("header.account")}
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
-    </header>
+      <div className="mk-container mk-drawer__bottom">
+        <a href={`tel:${SHOP_PHONE}`} className="mk-drawer__phone">
+          {SHOP_PHONE_LABEL}
+        </a>
+        <LanguageSwitch />
+      </div>
+    </div>
   );
 }

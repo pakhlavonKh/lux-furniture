@@ -9,12 +9,6 @@ import {
   subcategories,
   type CatalogCollection,
 } from "@/data/catalogStructure";
-import {
-  getFallbackProductImages,
-  getSeriesCover,
-  getSeriesGallery,
-} from "@/data/seriesMedia";
-import { demoProductPhotos } from "@/data/demoProductPhotos";
 
 /** Where the product list came from: the API, or the bundled catalog when the API is down. */
 export type CatalogSource = "api" | "static";
@@ -23,14 +17,6 @@ export type CatalogSource = "api" | "static";
 export const STATIC_ID_PREFIX = "static:";
 
 export const isOrderableId = (id?: string) => Boolean(id) && !id!.startsWith(STATIC_ID_PREFIX);
-
-export function collectionCover(slug?: string): string | undefined {
-  return getSeriesCover(slug);
-}
-
-export function collectionGallery(slug?: string): string[] {
-  return getSeriesGallery(slug);
-}
 
 export function getCollectionMeta(slug?: string): CatalogCollection | undefined {
   return collections.find((c) => c.slug === slug || c.id === slug);
@@ -46,6 +32,18 @@ export function localized(value: Partial<LocalizedString> | string | null | unde
 
 export function productName(product: ProductData, language: Language): string {
   return localized(product.name, language) || product.slug;
+}
+
+/** "Шкаф офисный (ниша, 2 двери)" + "ALTO" → "Шкаф офисный ALTO (ниша, 2 двери)" */
+export function nameWithSeries(name: string, seriesName: string): string {
+  if (!seriesName || name.toLowerCase().includes(seriesName.toLowerCase())) return name;
+  const details = name.search(/\s*\(/);
+  return details > 0 ? `${name.slice(0, details)} ${seriesName}${name.slice(details)}` : `${name} ${seriesName}`;
+}
+
+/** Sizes of a product without repeats: the same size in another material is not another size. */
+export function productSizes(product: ProductData): string[] {
+  return [...new Set(activeVariants(product).map((v) => v.size || ""))].filter(Boolean);
 }
 
 export function activeVariants(product: ProductData): ProductVariantData[] {
@@ -76,24 +74,12 @@ export const featuredFirst = (products: ProductData[]): ProductData[] =>
 
 export const isPriceOnRequest = (product: ProductData) => priceRange(product).min <= 0;
 
-export function primaryImage(product: ProductData): string {
-  const image = product.images?.find((img) => img.isPrimary) || product.images?.[0];
-  const resolved = resolveMediaUrl(image?.url);
-  if (resolved) return resolved;
-
-  // No photo in the database yet: a temporary demo photo of the same series/type.
-  const demo = demoProductPhotos(product, 1)[0];
-  return demo || getFallbackProductImages(productSeries(product), product.subcategory)[0] || "";
-}
-
-export function productGallery(product: ProductData): { urls: string[]; isFallback: boolean } {
-  const uploaded = (product.images || []).map((img) => resolveMediaUrl(img.url)).filter(Boolean);
-  if (uploaded.length > 0) {
-    return { urls: uploaded, isFallback: false };
-  }
-  const demo = demoProductPhotos(product, 4);
-  const fallback = demo.length > 0 ? demo : getFallbackProductImages(productSeries(product), product.subcategory);
-  return { urls: fallback, isFallback: fallback.length > 0 };
+/** Photos the shop uploaded with the product, the main one first. */
+export function uploadedPhotos(product: { images?: { url: string; isPrimary?: boolean }[] }): string[] {
+  const images = product.images ?? [];
+  const main = images.find((img) => img.isPrimary) ?? images[0];
+  const urls = [main, ...images.filter((img) => img !== main)].map((img) => resolveMediaUrl(img?.url));
+  return [...new Set(urls.filter(Boolean))];
 }
 
 /** Series (collection) the product belongs to, e.g. "alto". */

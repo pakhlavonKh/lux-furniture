@@ -11,17 +11,19 @@ import {
   UZBEKISTAN_DELIVERY_REGIONS,
   CONFIRMED_SHOWROOMS,
   SUPPORTED_PAYMENT_METHODS,
-} from "@/data/mockFrontendData";
+} from "@/data/companyInfo";
 import {
   applyDiscount,
   categoriesWithProducts,
   discountFor,
   isOrderableId,
   isPriceOnRequest,
+  nameWithSeries,
   priceRange,
   productArticleSku,
-  productGallery,
+  productSizes,
   subcategoriesWithProducts,
+  uploadedPhotos,
   variantLabel,
 } from "@/lib/catalog";
 import { clearRecentlyViewed, readRecentlyViewed, recordProductView } from "@/lib/recentlyViewed";
@@ -167,7 +169,7 @@ describe("manufacturer catalogue config and client feedback rules", () => {
     }
   });
 
-  it("provides ~5 main laminate swatches, ArtVision profile, and fallback gallery when API photos are missing", () => {
+  it("provides ~5 main laminate swatches, ArtVision profile and the article number", () => {
     expect(PRIMARY_LAMINATE_SWATCHES).toHaveLength(5);
     expect(getSeriesProfile("art-vision")?.warrantyMonths).toBe(36);
     const sample = product({
@@ -177,8 +179,26 @@ describe("manufacturer catalogue config and client feedback rules", () => {
       variants: [{ sku: "OFF-AVS-TBL-L16-16516575", price: 0, stock: 0 }],
     });
     expect(productArticleSku(sample)).toBe("OFF-AVS-TBL-L16-16516575");
-    expect(productGallery(sample).urls.length).toBeGreaterThan(0);
-    expect(productGallery(sample).isFallback).toBe(true);
+    // Only photos of the shop itself: nothing is shown in their place.
+    expect(uploadedPhotos(sample)).toEqual([]);
+  });
+
+  it("puts the series into the name before the details, and only once", () => {
+    expect(nameWithSeries("Шкаф офисный (ниша, 2 двери)", "ALTO")).toBe("Шкаф офисный ALTO (ниша, 2 двери)");
+    expect(nameWithSeries("Стол офисный", "ALTO")).toBe("Стол офисный ALTO");
+    expect(nameWithSeries("Стол Alto", "ALTO")).toBe("Стол Alto");
+    expect(nameWithSeries("Стол", "")).toBe("Стол");
+  });
+
+  it("lists photos from the main one and sizes without repeats", () => {
+    const photos = [
+      { url: "https://x.uz/1.webp", public_id: "1" },
+      { url: "https://x.uz/2.webp", public_id: "2", isPrimary: true },
+      { url: "https://x.uz/1.webp", public_id: "1" },
+    ];
+    expect(uploadedPhotos({ images: photos })).toEqual(["https://x.uz/2.webp", "https://x.uz/1.webp"]);
+    const variants = ["1600*900*750", "1600*900*750", "1800*900*750"].map((size, i) => ({ sku: String(i), size, price: 0, stock: 0 }));
+    expect(productSizes(product({ variants }))).toEqual(["1600*900*750", "1800*900*750"]);
   });
 
   it("lists Uzbekistan regions (12 regions + Tashkent + Karakalpakstan), 3 payment methods, and only confirmed showrooms", () => {

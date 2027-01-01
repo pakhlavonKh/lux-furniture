@@ -1,6 +1,6 @@
-// src/pages/Delivery.tsx — Uzbekistan regional delivery, payment methods, confirmed showrooms & warranty.
+// src/pages/Delivery.tsx — delivery regions, ways to pay, showrooms and the guarantee.
 import { Link } from "react-router-dom";
-import { MapPin, Phone, ShieldCheck, Truck, Wallet } from "lucide-react";
+import { PageHead } from "@/components/common/PageHead";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
@@ -8,10 +8,10 @@ import {
   CONFIRMED_SHOWROOMS,
   SUPPORTED_PAYMENT_METHODS,
   UZBEKISTAN_DELIVERY_REGIONS,
-} from "@/data/mockFrontendData";
+} from "@/data/companyInfo";
 import { localized } from "@/lib/catalog";
 import { pageSeo } from "@/lib/seo";
-import "./home.css";
+import "./info.css";
 
 export default function Delivery() {
   const { t, language } = useLanguage();
@@ -19,95 +19,63 @@ export default function Delivery() {
   return (
     <Layout>
       <SEO {...pageSeo("/delivery", t)} />
+      <PageHead title={t("deliveryPage.title")} crumb={t("nav.delivery")} text={t("deliveryPage.subtitle")} />
 
-      <section className="mk-page-offset mk-container">
-        <nav className="pbreadcrumb" aria-label="breadcrumb">
-          <Link to="/">{t("breadcrumb.catalog")}</Link>
-          <span aria-hidden="true">/</span>
-          <span>{t("navigation.delivery")}</span>
-        </nav>
-
-        <header className="mk-section__head">
-          <h1 className="mk-h1">{t("deliveryPage.title")}</h1>
-          <p className="mk-lead">{t("deliveryPage.subtitle")}</p>
-        </header>
-
-        <div className="mk-logistics-grid" style={{ marginBottom: "2rem" }}>
-          {/* Delivery Regions */}
-          <section className="mk-card">
-            <h2 className="mk-h3" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <Truck size={20} style={{ color: "var(--mk-primary)" }} aria-hidden="true" />
-              {t("home.sections.deliveryRegionsTitle")}
-            </h2>
-            <div className="mk-region-list">
-              {UZBEKISTAN_DELIVERY_REGIONS.map((region) => (
-                <span key={region.id} className="mk-region-pill">
-                  {localized(region.name, language)}
-                </span>
-              ))}
-            </div>
-          </section>
-
-          {/* Payment */}
-          <section id="payment" className="mk-card" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <h2 className="mk-h3" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <Wallet size={20} style={{ color: "var(--mk-primary)" }} aria-hidden="true" />
-              {t("home.sections.paymentTitle")}
-            </h2>
-            {SUPPORTED_PAYMENT_METHODS.map((method) => (
-              <div key={method.id} className="mk-pay-card">
-                <h4>{localized(method.title, language)}</h4>
-                <p>{localized(method.description, language)}</p>
-              </div>
-            ))}
-          </section>
-        </div>
-
-        {/* Confirmed Showrooms (Samarkand & Fergana ONLY) */}
-        <section id="showrooms" className="mk-card" style={{ marginBottom: "2rem" }}>
-          <h2 className="mk-h3" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-            <MapPin size={20} style={{ color: "var(--mk-primary)" }} aria-hidden="true" />
-            {t("home.sections.showroomsTitle")}
-          </h2>
-          <div className="mk-grid mk-grid--2">
-            {CONFIRMED_SHOWROOMS.map((sr) => (
-              <div key={sr.id} className="mk-pay-card">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-                  <h3 className="mk-h3">{localized(sr.city, language)}</h3>
-                  <span className="mk-badge mk-badge--teal">{localized(sr.role, language)}</span>
-                </div>
-                <p style={{ marginTop: "0.4rem" }}>{localized(sr.address, language)}</p>
-                <p style={{ marginTop: "0.3rem" }}>{localized(sr.hours, language)}</p>
-                <p style={{ marginTop: "0.5rem" }}>
-                  <a
-                    href={`tel:${sr.phone}`}
-                    style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontWeight: 700, color: "var(--mk-primary)" }}
-                  >
-                    <Phone size={14} aria-hidden="true" />
-                    {sr.phoneLabel}
-                  </a>
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Warranty */}
-        <section id="warranty" className="mk-feature-panel mk-feature-panel--accent">
-          <h2 className="mk-h3" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <ShieldCheck size={22} style={{ color: "var(--mk-primary)" }} aria-hidden="true" />
-            {t("deliveryPage.warrantyTitle")}
-          </h2>
-          <p className="mk-lead" style={{ fontSize: "0.95rem" }}>
-            {t("deliveryPage.warrantyDesc")}
-          </p>
+      <div className="mk-container info">
+        <section id="delivery" className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("deliveryPage.regionsTitle")}</h2>
           <div>
-            <Link to="/contact" className="mk-btn mk-btn--primary">
-              {t("navigation.contact")}
-            </Link>
+            <p className="info__text">{t("deliveryPage.regionsText")}</p>
+            <ul className="info__words" style={{ marginTop: 20 }}>
+              {UZBEKISTAN_DELIVERY_REGIONS.map((region) => (
+                <li key={region.id}>{localized(region.name, language)}</li>
+              ))}
+            </ul>
           </div>
         </section>
-      </section>
+
+        <section id="payment" className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("deliveryPage.paymentTitle")}</h2>
+          <dl className="info__list">
+            {SUPPORTED_PAYMENT_METHODS.map((method) => (
+              <div key={method.id}>
+                <dt className="mk-h3">{localized(method.title, language)}</dt>
+                <dd>{localized(method.description, language)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section id="showrooms" className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("footer.showrooms")}</h2>
+          <dl className="info__list info__list--two">
+            {CONFIRMED_SHOWROOMS.map((room) => (
+              <div key={room.id}>
+                <dt className="mk-h3">{localized(room.city, language)}</dt>
+                <dd>{localized(room.address, language)}</dd>
+                <dd>{localized(room.hours, language)}</dd>
+                <dd>
+                  <a href={`tel:${room.phone}`} className="mk-link" style={{ color: "var(--mk-ink)" }}>
+                    {room.phoneLabel}
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section id="warranty" className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("deliveryPage.warrantyTitle")}</h2>
+          <div>
+            <p className="info__text">{t("deliveryPage.warrantyDesc")}</p>
+            <p style={{ marginTop: 20 }}>
+              <Link to="/contact" className="mk-link">
+                {t("nav.contact")}
+              </Link>
+            </p>
+          </div>
+        </section>
+      </div>
     </Layout>
   );
 }

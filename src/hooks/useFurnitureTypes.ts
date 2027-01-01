@@ -1,9 +1,7 @@
 // src/hooks/useFurnitureTypes.ts
-import { useCallback, useMemo } from "react";
-import { useLanguage } from "@/contexts/useLanguageHook";
+import { useMemo } from "react";
 import { useProducts } from "@/hooks/useCatalog";
 import { furnitureTypes, type FurnitureType } from "@/data/furnitureTypes";
-import { pluralCategory } from "@/lib/format";
 
 export interface FurnitureTypeWithCount extends FurnitureType {
   count: number;
@@ -26,13 +24,4 @@ export function useFurnitureTypes(enabled = true) {
     const series = new Set(list.flatMap((p) => p.collections ?? []));
     return { types, total: list.length, seriesCount: series.size, isLoading: query.isLoading };
   }, [products, query.isLoading]);
-}
-
-/** "61 товар" / "5 товаров" / "61 ta mahsulot" / "61 products". */
-export function useCountLabel() {
-  const { t, language } = useLanguage();
-  return useCallback(
-    (count: number) => t(`catalog.countProducts.${pluralCategory(count, language)}`, { count }),
-    [t, language]
-  );
 }

@@ -1,0 +1,5 @@
+/* src/styles/index.css — styles of the whole site. Styles of one page are next to the page. */
+@import "./base.css";
+@import "./ui.css";
+@import "./scene.css";
+@import "./layout.css";

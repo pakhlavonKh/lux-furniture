@@ -35,11 +35,12 @@ export const MAX_QUANTITY = 99;
 let cache: { raw: string | null; items: CartItem[] } = { raw: null, items: [] };
 
 /** A white desk and a wenge desk are two lines; the same desk in the same colour is one. */
-function cartLineId(item: Pick<CartItem, "productId" | "variantSku" | "selection" | "assembly">): string {
+export function cartLineId(item: Pick<CartItem, "productId" | "variantSku" | "selection" | "assembly">): string {
+  const selection = cleanSelection(item.selection);
   return [
     item.productId,
     item.variantSku,
-    item.selection && JSON.stringify(item.selection),
+    selection && JSON.stringify(selection),
     item.assembly && "assembly",
   ]
     .filter(Boolean)

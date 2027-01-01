@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import type { OrderConfiguration } from "@/lib/productConfig";
 
@@ -105,28 +105,5 @@ export function useOrder(id?: string) {
     },
     enabled: !!token && !!id,
     retry: false,
-  });
-}
-
-export type UpdateProfilePayload = {
-  fullAddress: string;
-  phone?: string;
-};
-
-export function useUpdateProfile() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (payload: UpdateProfilePayload) =>
-      apiFetch("/api/users/me", {
-        method: "PUT",
-        body: JSON.stringify({
-          address: payload.fullAddress,
-          ...(payload.phone !== undefined && { phone: payload.phone }),
-        }),
-      }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
-    },
   });
 }

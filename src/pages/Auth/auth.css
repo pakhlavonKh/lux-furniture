@@ -1,297 +1,80 @@
-/* Customer auth page — matches Admin login card style and fits in a single non-scrolling viewport. */
+/* src/pages/Auth/auth.css — sign-in and sign-up. */
 
-.cauth-page {
-  height: 100dvh;
-  overflow: hidden;
+.auth {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f8f9fb;
-  padding: 16px;
-  font-family: var(--font-sans, "Montserrat", Inter, system-ui, sans-serif);
-  color: #1a2332;
+  flex-wrap: wrap;
+  min-height: min(700px, calc(100vh - 88px));
 }
 
-.cauth-wrapper {
-  width: 100%;
-  max-width: 420px;
-}
-
-.cauth-logo {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.cauth-logo h1 {
-  font-size: 22px;
-  letter-spacing: 0.12em;
-  font-weight: 600;
-  color: #13789a;
-  margin: 0;
-}
-
-.cauth-logo p {
-  font-size: 13px;
-  color: #8896a6;
-  margin: 4px 0 0;
-}
-
-.cauth-card {
-  background: #fff;
-  border: 1px solid #e8ecf1;
-  border-radius: 16px;
-  padding: 26px 28px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-}
-
-.cauth-title {
-  font-size: 19px;
-  font-weight: 600;
-  text-align: center;
-  margin: 0 0 20px;
-  color: #1a2332;
-}
-
-.cauth-field {
-  margin-bottom: 14px;
-}
-
-.cauth-field__head {
+.auth__scene {
+  flex: 1 1 480px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 24px var(--mk-gutter) 56px;
 }
 
-.cauth-field__head label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #5a6a7a;
-}
-
-.cauth-inline-link {
-  background: none;
-  border: none;
-  padding: 0;
-  color: #13789a;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.cauth-inline-link:hover {
-  text-decoration: underline;
-}
-
-.cauth-input,
-.cauth-password input {
-  width: 100%;
-  padding: 11px 14px;
-  border: 1px solid #e0e5eb;
-  border-radius: 10px;
-  background: #fff;
-  color: #1a2332;
-  font-size: 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  box-sizing: border-box;
-}
-
-.cauth-input:focus,
-.cauth-password input:focus {
-  outline: none;
-  border-color: #13789a;
-  box-shadow: 0 0 0 3px rgba(19, 120, 154, 0.08);
-}
-
-.cauth-input--phone {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-}
-
-.cauth-input--phone:focus-within {
-  border-color: #13789a;
-  box-shadow: 0 0 0 3px rgba(19, 120, 154, 0.08);
-}
-
-.cauth-input--phone .mk-phone__prefix {
-  color: #5a6a7a;
-  font-weight: 600;
-  font-size: 14px;
-  padding-right: 10px;
-  border-right: 1px solid #e0e5eb;
-}
-
-.cauth-input--phone input {
-  flex: 1;
+.auth__panel {
+  flex: 1 1 480px;
+  max-width: 100%;
   min-width: 0;
-  border: none;
-  background: transparent;
-  padding: 11px 0;
-  font-size: 14px;
-  color: #1a2332;
-  outline: none;
+  padding: clamp(36px, 5vw, 80px) var(--mk-gutter) clamp(56px, 6vw, 96px);
 }
 
-.cauth-password {
+.auth__panel .mk-form {
+  max-width: 520px;
+}
+
+.auth__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.auth__label label {
+  font-weight: 600;
+}
+
+.auth__label .mk-link {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.auth__password {
   position: relative;
 }
 
-.cauth-password input {
-  padding-right: 42px;
+.auth__password .mk-input {
+  padding-right: 64px;
 }
 
-.cauth-eye {
+.auth__eye {
   position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #8896a6;
-  padding: 4px;
-  display: flex;
-  transition: color 0.2s;
-}
-
-.cauth-eye:hover {
-  color: #1a2332;
-}
-
-.cauth-field.has-error .cauth-input,
-.cauth-field.has-error .cauth-password input {
-  border-color: #dc2626;
-}
-
-.cauth-field__error {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: #dc2626;
-}
-
-.cauth-note {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #f0f7fa;
-  font-size: 12.5px;
-  color: #334155;
-  line-height: 1.45;
-}
-
-.cauth-note__phone {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #13789a;
-  font-weight: 600;
-}
-
-.cauth-alert {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.cauth-alert__action {
-  background: none;
-  border: none;
-  color: #13789a;
-  font-weight: 600;
-  font-size: 12.5px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.cauth-submit {
-  width: 100%;
-  padding: 12px;
-  border-radius: 10px;
-  border: none;
-  background: #13789a;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
+  right: 6px;
+  top: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 6px;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
 }
 
-.cauth-submit:hover {
-  background: #0f6580;
-  box-shadow: 0 4px 12px rgba(19, 120, 154, 0.25);
+.auth__phone {
+  font-weight: 600;
+  color: var(--mk-ink);
+  white-space: nowrap;
 }
 
-.cauth-submit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.auth__switch {
+  margin-top: 28px;
 }
 
-.cauth-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: cauth-spin 0.7s linear infinite;
-}
-
-@keyframes cauth-spin {
-  to {
-    transform: rotate(360deg);
+@media (max-width: 1000px) {
+  .auth__scene {
+    flex-basis: 100%;
+    padding-block: 20px 36px;
   }
-}
-
-.cauth-switch {
-  text-align: center;
-  margin-top: 16px;
-}
-
-.cauth-switch button {
-  background: none;
-  border: none;
-  color: #13789a;
-  font-size: 13px;
-  cursor: pointer;
-  font-weight: 500;
-}
-
-.cauth-switch button:hover {
-  text-decoration: underline;
-}
-
-.cauth-back {
-  text-align: center;
-  margin-top: 16px;
-}
-
-.cauth-back a {
-  font-size: 13px;
-  color: #8896a6;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.cauth-back a:hover {
-  color: #13789a;
 }

@@ -37,6 +37,7 @@ describe("pages for search engines and link previews", () => {
     expect(page("/category/desks").title).toBe("Столы | Manaku");
     expect(page("/series/ueclid").title).toMatch(/^EUCLID — /);
     expect(page("/warranty").url).toBe(page("/delivery").url);
+    expect(page("/").title).not.toBe(page("/catalog").title);
   });
 
   it("writes the head tags of the page into index.html", () => {
@@ -61,8 +62,8 @@ describe("pages for search engines and link previews", () => {
       expect(renderPage(template, page(path)), path).toContain('<meta name="robots" content="noindex" />');
     }
     const sitemap = renderSitemap(pages);
-    for (const path of ["/cart", "/admin", "/warranty", "/catalog"]) expect(sitemap).not.toContain(`uz${path}<`);
-    for (const path of ["/", "/series", "/category/beds", "/series/alto"]) expect(sitemap).toContain(`uz${path}<`);
+    for (const path of ["/cart", "/admin", "/warranty", "/projects", "/profile"]) expect(sitemap).not.toContain(`uz${path}<`);
+    for (const path of ["/", "/catalog", "/rooms", "/series", "/category/beds", "/series/alto"]) expect(sitemap).toContain(`uz${path}<`);
   });
 
   it("does not call the home page the canonical address of an unknown one", () => {

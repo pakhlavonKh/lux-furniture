@@ -44,9 +44,12 @@ export function saveSession(token: string, user: SessionUser) {
   localStorage.setItem("user", JSON.stringify(user));
 }
 
-/** Signs out on this device. */
+/** Name, phone and address of the last guest order: they fill in the next one. */
+export const GUEST_CONTACT_KEY = "checkoutContact";
+
+/** Signs out on this device. The next person must not see the contacts of this one. */
 export function clearSession() {
-  for (const key of ["authToken", "user", "adminUser"]) localStorage.removeItem(key);
+  for (const key of ["authToken", "user", "adminUser", GUEST_CONTACT_KEY]) localStorage.removeItem(key);
 }
 
 export function hasSession(): boolean {

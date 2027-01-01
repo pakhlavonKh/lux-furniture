@@ -532,12 +532,32 @@ export async function updateOrderStatus(
    REQUESTS (site forms)
 =========================== */
 
+/** A model of the calculation, in words: the manager reads it as it is. */
+export interface LeadItem {
+  name: string;
+  slug?: string;
+  sku?: string;
+  size?: string;
+  material?: string;
+  color?: string;
+  note?: string;
+  quantity: number;
+}
+
 export interface LeadInput {
   name: string;
   phone: string;
   email?: string;
   subject: string;
   message: string;
+  items?: LeadItem[];
+}
+
+/** A file sent with a request; opened by the administrator with getLeadFile. */
+export interface LeadFile {
+  id: string;
+  name: string;
+  size: number;
 }
 
 export type LeadStatus = "new" | "in_progress" | "done";
@@ -545,14 +565,22 @@ export type LeadStatus = "new" | "in_progress" | "done";
 export interface Lead extends LeadInput {
   _id: string;
   status: LeadStatus;
+  files?: LeadFile[] | null;
   /** Empty when Telegram did not get the notification: the panel is the only place to see it. */
   notifiedAt?: string | null;
   createdAt: string;
 }
 
 /** Resolves only when the shop really has the request. */
-export async function createLead(lead: LeadInput): Promise<void> {
-  await apiFetch("/api/leads", { method: "POST", body: JSON.stringify(lead) });
+export async function createLead(lead: LeadInput, files: File[] = []): Promise<void> {
+  if (files.length === 0) {
+    await apiFetch("/api/leads", { method: "POST", body: JSON.stringify(lead) });
+    return;
+  }
+  const form = new FormData();
+  form.append("payload", JSON.stringify(lead));
+  for (const file of files) form.append("files", file, file.name);
+  await apiFetch("/api/leads", { method: "POST", body: form });
 }
 
 export async function getLeads(): Promise<Lead[]> {
@@ -566,6 +594,23 @@ export async function updateLeadStatus(id: string, status: LeadStatus): Promise<
     { method: "PATCH", body: JSON.stringify({ status }) }
   );
   return response.data;
+}
+
+/**
+ * A file sent with a request. The server gives it only to an administrator and only as a download,
+ * so it is fetched with the sign-in token and cannot be a plain link.
+ */
+export async function getLeadFile(leadId: string, fileId: string): Promise<Blob> {
+  const token = localStorage.getItem("authToken");
+  const response = await fetch(
+    `${API_URL}/api/leads/${encodeURIComponent(leadId)}/files/${encodeURIComponent(fileId)}`,
+    { credentials: "include", headers: token ? { Authorization: `Bearer ${token}` } : {} }
+  ).catch(() => {
+    throw new ApiError("Server is unreachable", 0);
+  });
+  const isPage = (response.headers.get("content-type") || "").includes("text/html");
+  if (!response.ok || isPage) throw new ApiError("File not found", response.ok ? 0 : response.status);
+  return response.blob();
 }
 
 /* ===========================

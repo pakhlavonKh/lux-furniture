@@ -1,460 +1,293 @@
-// src/pages/CollectionDetail.tsx — dedicated furniture series page with type navigation,
-// collapsible sections, price list view, specs, configurations, and related series.
+// src/pages/CollectionDetail.tsx — one series: all of its models on one floor, then the list with
+// prices, the facts and similar series.
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ChevronDown, Grid, List, Phone } from "lucide-react";
-import { Layout } from "@/components/layout/Layout";
-import { NoIndex, SEO } from "@/components/SEO";
-import { useLanguage } from "@/contexts/useLanguageHook";
-import { useDiscounts, useProducts } from "@/hooks/useCatalog";
-import { useSeries } from "@/hooks/useSeries";
-import { ProductCard } from "@/components/catalog/ProductCard";
-import { ProductImage } from "@/components/catalog/ProductImage";
 import { CatalogEmpty, CatalogError, ProductGridSkeleton } from "@/components/catalog/CatalogStates";
+import { Lineup } from "@/components/catalog/Lineup";
+import { ModelGrid } from "@/components/catalog/ModelGrid";
 import { OrderRequestModal } from "@/components/common/OrderRequestModal";
-import { getAssortmentConfig, getSeriesProfile } from "@/data/catalogueConfig";
+import { PageHead } from "@/components/common/PageHead";
+import { ScrollArea } from "@/components/common/ScrollArea";
+import { Layout } from "@/components/layout/Layout";
+import { DecorPicker } from "@/components/scene/DecorPicker";
+import { NoIndex, SEO } from "@/components/SEO";
+import { SeriesCard } from "@/components/series/SeriesCard";
+import { useLanguage } from "@/contexts/useLanguageHook";
+import { getSeriesProfile } from "@/data/catalogueConfig";
 import { furnitureTypes, typeById, typeOfSubcategory } from "@/data/furnitureTypes";
+import { useDiscounts, useProducts } from "@/hooks/useCatalog";
+import { usePlural } from "@/hooks/usePlural";
+import { useSeries } from "@/hooks/useSeries";
+import { useSeriesColumns } from "@/hooks/useSeriesColumns";
 import {
+  activeVariants,
   applyDiscount,
-  availabilityLabelKey,
   discountFor,
   localized,
   priceRange,
   productArticleSku,
   productName,
+  productSizes,
 } from "@/lib/catalog";
+import { catalogHref } from "@/lib/catalogUrl";
+import { useDecor } from "@/lib/decor";
 import { formatPrice } from "@/lib/format";
+import { lineupOf } from "@/lib/lineup";
 import { seriesSeo } from "@/lib/seo";
-import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
-import { cn } from "@/lib/utils";
-import "@/components/catalog/catalog.css";
-import "./collections-page.css";
+import { dimensionsOf } from "@/lib/shots";
+import "@/components/series/series.css";
 
-function CollapsibleSection({
-  id,
-  title,
-  defaultOpen = true,
-  children,
-}: {
-  id: string;
-  title: string;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const { t } = useLanguage();
-
-  return (
-    <section id={id} className="mk-collapsible">
-      <button
-        type="button"
-        className="mk-collapsible__trigger"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-      >
-        <span>{title}</span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.8rem", color: "var(--mk-primary)" }}>
-          {open ? t("seriesPage.collapse") : t("seriesPage.expand")}
-          <ChevronDown size={18} className="mk-collapsible__chevron" aria-hidden="true" />
-        </span>
-      </button>
-      <div className={cn("mk-collapsible__panel", open && "is-open")} aria-hidden={!open}>
-        <div className="mk-collapsible__panel-inner">
-          <div className="mk-collapsible__body">{children}</div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const CollectionDetail = () => {
+export default function CollectionDetail() {
   const { slug } = useParams();
   const { t, language } = useLanguage();
+  const plural = usePlural();
+  const decor = useDecor();
   const { data, isLoading, isError, refetch } = useProducts();
   const { discounts } = useDiscounts();
+  const { series: allSeries, seriesBySlug, isLoading: seriesLoading } = useSeries();
+  const [typeId, setTypeId] = useState("");
+  const [asTable, setAsTable] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const { ref, columns, room } = useSeriesColumns();
 
-  const [selectedType, setSelectedType] = useState<string>("");
-  const [displayMode, setDisplayMode] = useState<"cards" | "table">("cards");
-  const [galleryIndex, setGalleryIndex] = useState(0);
-  const [quoteOpen, setQuoteOpen] = useState(false);
-
-  const { seriesBySlug, isLoading: seriesLoading } = useSeries();
-  const collection = seriesBySlug(slug);
+  const series = seriesBySlug(slug);
   const products = useMemo(
-    () => (data?.products ?? []).filter((p) => collection && (p.collections || []).includes(collection.id)),
-    [data, collection]
+    () => (data?.products ?? []).filter((p) => series && p.collections?.includes(series.id)),
+    [data, series]
+  );
+  const pieces = useMemo(() => lineupOf(products, 40), [products]);
+  const types = useMemo(
+    () =>
+      furnitureTypes
+        .map((type) => ({
+          id: type.id,
+          count: products.filter((p) => type.subcategories.includes(p.subcategory || "")).length,
+        }))
+        .filter((type) => type.count > 0),
+    [products]
   );
 
-  const productTypesInSeries = useMemo(() => {
-    return furnitureTypes
-      .map((type) => ({
-        id: type.id,
-        name: t(`furnitureTypes.${type.id}`),
-        count: products.filter((p) => type.subcategories.includes(p.subcategory || "")).length,
-      }))
-      .filter((type) => type.count > 0);
-  }, [products, t]);
-
-  const filteredProducts = useMemo(() => {
-    if (!selectedType) return products;
-    const type = typeById(selectedType);
-    if (!type) return products;
-    return products.filter((p) => type.subcategories.includes(p.subcategory || ""));
-  }, [products, selectedType]);
-
-  if (!collection && seriesLoading) {
+  if (!series) {
     return (
       <Layout>
-        <section className="collections-page mk-container">
-          <ProductGridSkeleton />
-        </section>
+        {seriesLoading ? (
+          <section className="mk-container series-list">
+            <ProductGridSkeleton />
+          </section>
+        ) : (
+          <>
+            <NoIndex />
+            <PageHead title={t("collections.notFound")} path={[{ label: t("nav.series"), href: "/series" }]}>
+              <p>
+                <Link to="/series" className="mk-btn mk-btn--scene">
+                  {t("collections.backToCollections")}
+                </Link>
+              </p>
+            </PageHead>
+          </>
+        )}
       </Layout>
     );
   }
 
-  if (!collection) {
-    return (
-      <Layout>
-        <NoIndex />
-        <section className="collections-page mk-container">
-          <div className="cstate">
-            <h1 className="collections-page__title">{t("collections.notFound")}</h1>
-            <Link to="/series" className="mk-btn mk-btn--outline">
-              {t("collections.backToCollections")}
-            </Link>
-          </div>
-        </section>
-      </Layout>
-    );
-  }
-
-  const name = collection.name;
-  const profile = getSeriesProfile(collection.slug);
-  const assortment = profile ? getAssortmentConfig(profile.assortmentId) : undefined;
-  const intro = collection.description || (profile ? localized(profile.intro, language) : "");
-  const { gallery } = collection;
-  const activeHeroImage = gallery[galleryIndex] || collection.cover;
-
-  const relatedSeries = (profile?.relatedSlugs || [])
-    .map((relSlug) => seriesBySlug(relSlug))
-    .filter((c): c is NonNullable<typeof c> => Boolean(c));
+  const type = typeById(typeId);
+  const shown = type ? products.filter((p) => type.subcategories.includes(p.subcategory || "")) : products;
+  const profile = getSeriesProfile(series.slug);
+  const related = (profile?.relatedSlugs ?? [])
+    .map((id) => allSeries.find((s) => s.slug === id))
+    .filter((s): s is NonNullable<typeof s> => Boolean(s))
+    .map((s) => ({ series: s, products: (data?.products ?? []).filter((p) => p.collections?.includes(s.id)) }))
+    .filter((item) => item.products.length > 0);
 
   return (
     <Layout>
-      <SEO {...seriesSeo(collection, t, language)} />
+      <SEO {...seriesSeo(series, t, language)} />
+      <PageHead
+        title={series.name}
+        text={series.description || localized(profile?.intro, language) || undefined}
+        path={[{ label: t("nav.series"), href: "/series" }]}
+      >
+        <p className="series-head__facts">
+          {profile && <span>{localized(profile.categoryLabel, language)}</span>}
+          {products.length > 0 && <span>{plural("home.models", products.length)}</span>}
+        </p>
+        <div className="mk-row">
+          <DecorPicker />
+          <button type="button" className="mk-btn mk-btn--scene" onClick={() => setAsking(true)}>
+            {t("seriesPage.requestSeriesQuote")}
+          </button>
+        </div>
+      </PageHead>
 
-      <section className="collections-page mk-container">
-        <nav className="pbreadcrumb" aria-label="breadcrumb">
-          <Link to="/">{t("breadcrumb.catalog")}</Link>
-          {assortment && (
-            <>
-              <span aria-hidden="true">/</span>
-              <Link to={`/?group=${assortment.id}`}>{localized(assortment.shortName, language)}</Link>
-            </>
-          )}
-          <span aria-hidden="true">/</span>
-          <span>{name}</span>
-        </nav>
+      {series.photo && (
+        <section className="mk-container series-row">
+          <img src={series.photo} alt={series.name} className="series-card__photo" />
+        </section>
+      )}
 
-        {/* Series Hero Overview */}
-        <header id="overview" className="cdetail-hero">
-          <div className="cdetail-hero__gallery">
-            <div className="cdetail-hero__image-wrap">
-              {activeHeroImage ? (
-                <img src={activeHeroImage} alt={name} className="cdetail-hero__image" />
-              ) : (
-                <ProductImage alt={name} label={name} className="cdetail-hero__image" />
-              )}
-            </div>
-            {gallery.length > 1 && (
-              <div className="cdetail-hero__thumbs">
-                {gallery.map((src, idx) => (
-                  <button
-                    key={`${src}-${idx}`}
-                    type="button"
-                    className={cn("cdetail-hero__thumb", idx === galleryIndex && "is-active")}
-                    onClick={() => setGalleryIndex(idx)}
-                    aria-label={`${name} ${idx + 1}`}
-                  >
-                    <img src={src} alt="" loading="lazy" />
-                  </button>
-                ))}
-              </div>
-            )}
+      {pieces.length > 1 && (
+        <section className="series-row">
+          <Lineup pieces={pieces} label={t("home.seriesRail", { series: series.name })} />
+        </section>
+      )}
+
+      <section id="products" className="mk-container series-models">
+        <div className="series-models__head">
+          <h2 className="mk-h2 mk-h2--small">{t("seriesPage.models")}</h2>
+          <div className="mk-chips" role="group" aria-label={t("seriesPage.viewLabel")}>
+            <button type="button" className="mk-chip" aria-pressed={!asTable} onClick={() => setAsTable(false)}>
+              {t("seriesPage.viewCards")}
+            </button>
+            <button type="button" className="mk-chip" aria-pressed={asTable} onClick={() => setAsTable(true)}>
+              {t("seriesPage.viewTable")}
+            </button>
           </div>
+        </div>
 
-          <div className="cdetail-hero__text">
-            <h1 className="collections-page__title">
-              {name}
-              {profile ? ` — ${localized(profile.categoryLabel, language)}` : ""}
-            </h1>
-            {intro && <p className="collections-page__text" style={{ marginTop: 0 }}>{intro}</p>}
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-              {!isLoading && (
-                <span className="mk-badge mk-badge--teal">
-                  {t("collections.productsCount", { count: products.length })}
-                </span>
-              )}
-              {profile && (
-                <span className="mk-badge mk-badge--neutral">
-                  {t("seriesPage.warrantyValue", { months: profile.warrantyMonths })}
-                </span>
-              )}
-            </div>
-
-            <div className="cdetail-hero__actions">
-              <a href="#products" className="mk-btn mk-btn--primary">
-                {t("seriesPage.jumpToProducts")}
-              </a>
+        {types.length > 1 && (
+          <div className="mk-chips" role="group" aria-label={t("catalog.typesLabel")}>
+            <button type="button" className="mk-chip" aria-pressed={!type} onClick={() => setTypeId("")}>
+              {t("catalog.allTypes")}
+            </button>
+            {types.map((item) => (
               <button
+                key={item.id}
                 type="button"
-                className="mk-btn mk-btn--outline"
-                onClick={() => setQuoteOpen(true)}
+                className="mk-chip"
+                aria-pressed={typeId === item.id}
+                onClick={() => setTypeId(item.id)}
               >
-                {t("seriesPage.requestSeriesQuote")}
+                {t(`furnitureTypes.${item.id}`)} <span className="mk-num">{item.count}</span>
               </button>
-              <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--subtle">
-                <Phone size={15} aria-hidden="true" />
-                {SHOP_PHONE_LABEL}
-              </a>
-            </div>
+            ))}
           </div>
-        </header>
+        )}
 
-        {/* Sticky Sub-navigation */}
-        <nav className="series-subnav" aria-label={name}>
-          <a href="#overview">{t("seriesPage.overview")}</a>
-          <a href="#types">{t("seriesPage.productTypes")}</a>
-          <a href="#products">{t("seriesPage.modelsAndPrices")}</a>
-          <a href="#specs">{t("seriesPage.specifications")}</a>
-          <a href="#configurations">{t("seriesPage.configurations")}</a>
-          {relatedSeries.length > 0 && <a href="#related">{t("seriesPage.relatedSeries")}</a>}
-        </nav>
-
-        <div className="series-sections">
-          {/* Product Types Direct Selector */}
-          {productTypesInSeries.length > 0 && (
-            <section id="types" className="mk-card">
-              <h2 className="mk-h3" style={{ marginBottom: "0.85rem" }}>
-                {t("seriesPage.productTypes")}
-              </h2>
-              <div className="chips" style={{ margin: 0, padding: 0 }}>
-                <button
-                  type="button"
-                  className={cn("chip", !selectedType && "chip--active")}
-                  onClick={() => setSelectedType("")}
-                >
-                  {t("seriesPage.allTypesInSeries", { count: products.length })}
-                </button>
-                {productTypesInSeries.map((pt) => (
-                  <button
-                    key={pt.id}
-                    type="button"
-                    className={cn("chip", selectedType === pt.id && "chip--active")}
-                    onClick={() => {
-                      setSelectedType(pt.id);
-                      document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                  >
-                    {pt.name} ({pt.count})
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Product List & Price List (Collapsible) */}
-          <CollapsibleSection id="products" title={t("seriesPage.modelsAndPrices")} defaultOpen>
-            <div className="series-toolbar">
-              <span className="catalog-page__count">
-                {t("collections.productsCount", { count: filteredProducts.length })}
-              </span>
-
-              <div className="catalog-view-switch" role="group" aria-label={t("seriesPage.modelsAndPrices")}>
-                <button
-                  type="button"
-                  className={cn("catalog-view-btn", displayMode === "cards" && "is-active")}
-                  onClick={() => setDisplayMode("cards")}
-                >
-                  <Grid size={15} aria-hidden="true" />
-                  {t("seriesPage.viewCards")}
-                </button>
-                <button
-                  type="button"
-                  className={cn("catalog-view-btn", displayMode === "table" && "is-active")}
-                  onClick={() => setDisplayMode("table")}
-                >
-                  <List size={15} aria-hidden="true" />
-                  {t("seriesPage.viewTable")}
-                </button>
-              </div>
-            </div>
-
-            {isLoading ? (
-              <ProductGridSkeleton />
-            ) : isError ? (
-              <CatalogError onRetry={() => refetch()} />
-            ) : filteredProducts.length === 0 ? (
-              <CatalogEmpty>
-                <button type="button" className="mk-btn mk-btn--outline" onClick={() => setSelectedType("")}>
-                  {t("catalog.clearFilters")}
-                </button>
-              </CatalogEmpty>
-            ) : displayMode === "cards" ? (
-              <div className="pgrid pgrid--wide">
-                {filteredProducts.map((p, i) => (
-                  <ProductCard key={p._id || p.slug} product={p} discounts={discounts} priority={i < 4} />
-                ))}
-              </div>
-            ) : (
-              <div className="series-table-wrap">
-                <table className="series-table">
-                  <thead>
-                    <tr>
-                      <th>{t("seriesPage.tableModel")}</th>
-                      <th>{t("seriesPage.tableType")}</th>
-                      <th>{t("seriesPage.tableSku")}</th>
-                      <th>{t("seriesPage.tableSize")}</th>
-                      <th>{t("seriesPage.tableMaterial")}</th>
-                      <th>{t("seriesPage.tableAvailability")}</th>
-                      <th>{t("seriesPage.tablePrice")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredProducts.map((p) => {
-                      const { min, max } = priceRange(p);
-                      const discount = min > 0 ? discountFor(p._id, discounts) : undefined;
-                      const finalPrice = applyDiscount(min, discount?.percentage);
-                      const type = typeOfSubcategory(p.subcategory);
-                      const firstVariant = p.variants?.[0];
-                      const sizesList = Array.from(
-                        new Set((p.variants || []).map((v) => v.size?.replace(/\*/g, "×")).filter(Boolean))
-                      );
-                      const materialsList = Array.from(
-                        new Set((p.variants || []).map((v) => v.material).filter(Boolean))
-                      );
-
-                      return (
-                        <tr key={p._id || p.slug}>
-                          <td>
-                            <Link to={`/product/${p.slug}`} className="series-table__link">
-                              {productName(p, language)}
-                            </Link>
-                          </td>
-                          <td>{type ? t(`furnitureTypes.${type.id}`) : "—"}</td>
-                          <td style={{ fontFamily: "monospace", fontSize: "0.78rem" }}>
-                            {productArticleSku(p, firstVariant)}
-                          </td>
-                          <td>{sizesList.length > 0 ? sizesList.slice(0, 2).join(", ") : "—"}</td>
-                          <td>{materialsList.length > 0 ? materialsList.join(" / ") : "—"}</td>
-                          <td>{t(availabilityLabelKey(p))}</td>
-                          <td style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                            {min <= 0 ? (
-                              <span style={{ color: "var(--mk-primary)", fontWeight: 600 }}>
-                                {t("common.priceOnRequest")}
-                              </span>
-                            ) : (
-                              <>
-                                <span>
-                                  {max > min
-                                    ? t("common.priceFrom", { price: formatPrice(finalPrice, language) })
-                                    : formatPrice(finalPrice, language)}
-                                </span>
-                                {discount && (
-                                  <s style={{ marginLeft: "0.4rem", color: "var(--mk-ink-muted)", fontWeight: 400 }}>
-                                    {formatPrice(min, language)}
-                                  </s>
-                                )}
-                              </>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CollapsibleSection>
-
-          {/* Main Specifications */}
-          {profile && (
-            <CollapsibleSection id="specs" title={t("seriesPage.specifications")} defaultOpen>
-              <div className="series-specs-grid">
-                <div className="series-spec-box">
-                  <p className="series-spec-box__label">{t("seriesPage.materialsLabel")}</p>
-                  <p className="series-spec-box__value">{localized(profile.materials, language)}</p>
-                </div>
-                <div className="series-spec-box">
-                  <p className="series-spec-box__label">{t("seriesPage.edgeLabel")}</p>
-                  <p className="series-spec-box__value">{localized(profile.edgeBanding, language)}</p>
-                </div>
-                <div className="series-spec-box">
-                  <p className="series-spec-box__label">{t("seriesPage.warrantyLabel")}</p>
-                  <p className="series-spec-box__value">
-                    {t("seriesPage.warrantyValue", { months: profile.warrantyMonths })}
-                  </p>
-                </div>
-                <div className="series-spec-box">
-                  <p className="series-spec-box__label">{t("product.colorSectionTitle")}</p>
-                  <p className="series-spec-box__value">{t("seriesPage.customNote")}</p>
-                </div>
-              </div>
-            </CollapsibleSection>
-          )}
-
-          {/* Available Configurations */}
-          {profile && (
-            <CollapsibleSection id="configurations" title={t("seriesPage.configurations")} defaultOpen>
-              <div className="mk-grid mk-grid--3">
-                {profile.configurations.map((cfg, idx) => (
-                  <div key={idx} className="series-spec-box">
-                    <span className="mk-badge mk-badge--teal" style={{ marginBottom: "0.45rem" }}>
-                      #{idx + 1}
-                    </span>
-                    <p className="series-spec-box__value">{localized(cfg, language)}</p>
-                  </div>
-                ))}
-              </div>
-            </CollapsibleSection>
-          )}
-
-          {/* Related Series */}
-          {relatedSeries.length > 0 && (
-            <CollapsibleSection id="related" title={t("seriesPage.relatedSeries")} defaultOpen>
-              <div className="cgrid">
-                {relatedSeries.map((rel) => {
-                  const relName = rel.name;
+        {isLoading ? (
+          <ProductGridSkeleton />
+        ) : isError ? (
+          <CatalogError onRetry={() => refetch()} />
+        ) : shown.length === 0 ? (
+          <CatalogEmpty />
+        ) : asTable ? (
+          <ScrollArea label={t("product.allSizes")} className="mk-table-wrap" style={{ marginTop: 28 }}>
+            <table className="mk-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("seriesPage.tableModel")}</th>
+                  <th scope="col">{t("seriesPage.tableType")}</th>
+                  <th scope="col">{t("seriesPage.tableSku")}</th>
+                  <th scope="col">{t("seriesPage.tableSize")}</th>
+                  <th scope="col">{t("seriesPage.tablePrice")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((p) => {
+                  const [first] = activeVariants(p);
+                  const size = dimensionsOf(p, first?.size);
+                  const more = productSizes(p).length - 1;
+                  const { min, max } = priceRange(p);
+                  const price = formatPrice(
+                    applyDiscount(min, discountFor(p._id, discounts)?.percentage),
+                    language
+                  );
+                  const pType = typeOfSubcategory(p.subcategory);
                   return (
-                    <Link key={rel.id} to={`/series/${rel.slug}`} className="ccard">
-                      <div className="ccard__media">
-                        <ProductImage src={rel.cover} alt={relName} label={relName} />
-                      </div>
-                      <div className="ccard__body">
-                        <h3 className="ccard__title">{relName}</h3>
-                        <span className="ccard__count">{t("catalog.openSeries")} →</span>
-                      </div>
-                    </Link>
+                    <tr key={p._id || p.slug}>
+                      <th scope="row">
+                        <Link to={`/product/${p.slug}`} className="mk-link">
+                          {productName(p, language)}
+                        </Link>
+                      </th>
+                      <td>{pType ? t(`furnitureTypes.${pType.id}`) : "—"}</td>
+                      <td className="mk-num" style={{ fontStretch: "75%" }}>
+                        {productArticleSku(p, first)}
+                      </td>
+                      <td>
+                        <span className="mk-num">
+                          {size ? `${size.width} × ${size.depth} × ${size.height}` : "—"}
+                        </span>
+                        {more > 0 && ` ${plural("card.moreSizes", more)}`}
+                      </td>
+                      <td>
+                        {min <= 0
+                          ? t("common.priceOnRequest")
+                          : max > min
+                            ? t("common.priceFrom", { price })
+                            : price}
+                      </td>
+                    </tr>
                   );
                 })}
-              </div>
-            </CollapsibleSection>
-          )}
-        </div>
+              </tbody>
+            </table>
+          </ScrollArea>
+        ) : (
+          <ModelGrid products={shown} discounts={discounts} />
+        )}
       </section>
 
+      {profile && (
+        <section className="mk-container series-about">
+          <div>
+            <h2 className="mk-h2 mk-h2--small">{t("seriesPage.specifications")}</h2>
+            <table className="mk-table">
+              <tbody>
+                <tr>
+                  <th scope="row">{t("seriesPage.materialsLabel")}</th>
+                  <td>{localized(profile.materials, language)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("seriesPage.edgeLabel")}</th>
+                  <td>{localized(profile.edgeBanding, language)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("seriesPage.warrantyLabel")}</th>
+                  <td>{t("seriesPage.warrantyValue", { months: profile.warrantyMonths })}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("product.decorLabel")}</th>
+                  <td>{t("seriesPage.customNote")}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h2 className="mk-h2 mk-h2--small">{t("seriesPage.configurations")}</h2>
+            <ul className="series-about__list">
+              {profile.configurations.map((cfg, i) => (
+                <li key={i}>{localized(cfg, language)}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="mk-container series-related">
+          <div className="mk-section__head">
+            <h2 className="mk-h2 mk-h2--small">{t("seriesPage.relatedSeries")}</h2>
+            <Link to="/series" className="mk-link">
+              {t("nav.allSeries")}
+            </Link>
+          </div>
+          <div
+            ref={ref}
+            className="series-grid"
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          >
+            {related.map((item) => (
+              <SeriesCard key={item.series.id} series={item.series} products={item.products} room={room} scale={0.085} />
+            ))}
+          </div>
+        </section>
+      )}
+
       <OrderRequestModal
-        isOpen={quoteOpen}
-        onClose={() => setQuoteOpen(false)}
-        contextSummary={`${t("common.series")}: ${name}`}
-        defaultMessage={t("contact.requestMessage", {
-          name: `${t("common.series")} ${name}`,
-          url: `${window.location.origin}/series/${collection.slug}`,
-        })}
+        isOpen={asking}
+        onClose={() => setAsking(false)}
+        contextSummary={`${t("common.series")} ${series.name}, ${t(`decor.${decor.id}`)}. ${window.location.origin}${catalogHref({ series: series.id })}`}
       />
     </Layout>
   );
-};
-
-export default CollectionDetail;
+}

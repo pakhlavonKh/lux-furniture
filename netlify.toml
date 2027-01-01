@@ -51,6 +51,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Pictures of the furniture: the address changes with the version (lib/shots.ts).
+[[headers]]
+  for = "/shots/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[headers]]
   for = "/*"
   [headers.values]

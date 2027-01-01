@@ -1,123 +1,109 @@
-// src/pages/Contact.tsx — Phone-first Contact, Confirmed Showrooms (Samarkand & Fergana) & Order Request Form.
-import { Link, useSearchParams } from "react-router-dom";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+// src/pages/Contact.tsx — telephone first, then messengers, addresses and the request form.
+import { useSearchParams } from "react-router-dom";
+import { PageHead } from "@/components/common/PageHead";
+import { RequestForm } from "@/components/common/RequestForm";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
-import { OrderRequestForm } from "@/components/common/OrderRequestForm";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { CONFIRMED_SHOWROOMS } from "@/data/mockFrontendData";
+import { CONFIRMED_SHOWROOMS } from "@/data/companyInfo";
 import { localized } from "@/lib/catalog";
 import { pageSeo } from "@/lib/seo";
-import { SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
-import "./home.css";
+import {
+  INSTAGRAM,
+  MORE_PHONES,
+  SHOP_EMAIL,
+  SHOP_PHONE,
+  SHOP_PHONE_LABEL,
+  TELEGRAM_CHANNEL,
+  TELEGRAM_MANAGER,
+} from "@/lib/site";
+import "./info.css";
 
-const Contact = () => {
+export default function Contact() {
   const { t, language } = useLanguage();
-  const [searchParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const outside = { target: "_blank", rel: "noreferrer", className: "mk-link" } as const;
 
-  const requestedName = searchParams.get("name");
-  const requestedSlug = searchParams.get("product");
-  const defaultMessage = requestedName
-    ? t("contact.requestMessage", {
-        name: requestedName,
-        url: `${window.location.origin}/product/${requestedSlug || ""}`,
-      })
-    : "";
+  // Links like /contact?name=…&product=… ask about one model.
+  const asked = params.get("name")?.slice(0, 200);
+  const slug = params.get("product")?.replace(/[^\w-]/g, "");
 
   return (
     <Layout>
       <SEO {...pageSeo("/contact", t)} />
+      <PageHead title={t("nav.contact")} text={t("contact.description")} />
 
-      <section className="mk-page-offset mk-container">
-        <nav className="pbreadcrumb" aria-label="breadcrumb">
-          <Link to="/">{t("breadcrumb.catalog")}</Link>
-          <span aria-hidden="true">/</span>
-          <span>{t("navigation.contact")}</span>
-        </nav>
-
-        <header className="mk-section__head">
-          <h1 className="mk-h1">{t("contact.title")}</h1>
-          <p className="mk-lead">{t("contact.description")}</p>
-        </header>
-
-        <div className="mk-contact-grid">
-          {/* Direct Phone, Confirmed Showrooms & Tashkent Office */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <article className="mk-card">
-              <div style={{ display: "flex", gap: "0.85rem", alignItems: "flex-start" }}>
-                <span className="mk-adv-card__icon">
-                  <Phone size={20} aria-hidden="true" />
+      <div className="mk-container info">
+        <section className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("contact.phoneTitle")}</h2>
+          <div>
+            <p className="info__big">
+              <a href={`tel:${SHOP_PHONE}`}>{SHOP_PHONE_LABEL}</a>
+              {MORE_PHONES.map(({ phone, label }) => (
+                <span key={phone}>
+                  <br />
+                  <a href={`tel:${phone}`}>{label}</a>
                 </span>
-                <div>
-                  <h2 className="mk-h3">{t("contact.phonePriorityTitle")}</h2>
-                  <p style={{ marginTop: "0.35rem" }}>
-                    <a
-                      href={`tel:${SHOP_PHONE}`}
-                      style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--mk-primary)" }}
-                    >
-                      {SHOP_PHONE_LABEL}
-                    </a>
-                  </p>
-                  <p style={{ fontSize: "0.85rem", color: "var(--mk-ink-muted)", marginTop: "0.35rem" }}>
-                    {t("contact.phonePriorityNote")}
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            <article className="mk-card">
-              <h2 className="mk-h3" style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginBottom: "0.85rem" }}>
-                <MapPin size={18} style={{ color: "var(--mk-primary)" }} aria-hidden="true" />
-                {t("contact.showroomsTitle")}
-              </h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                {CONFIRMED_SHOWROOMS.map((sr) => (
-                  <div key={sr.id} className="mk-pay-card">
-                    <h4>{localized(sr.city, language)}</h4>
-                    <p>{localized(sr.address, language)}</p>
-                    <p style={{ marginTop: "0.25rem" }}>{localized(sr.hours, language)}</p>
-                  </div>
-                ))}
-              </div>
-            </article>
-
-            <article className="mk-card" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-              <h2 className="mk-h3">{t("contact.productionOfficeTitle")}</h2>
-              <p style={{ fontSize: "0.875rem", color: "var(--mk-ink-muted)" }}>
-                {t("contact.mainOfficeAddress")}
-              </p>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem" }}>
-                <Mail size={16} style={{ color: "var(--mk-primary)" }} aria-hidden="true" />
-                <a href={`mailto:${SHOP_EMAIL}`} style={{ fontWeight: 600 }}>
-                  {SHOP_EMAIL}
-                </a>
-              </div>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", fontSize: "0.84rem", color: "var(--mk-ink-muted)" }}>
-                <Clock size={16} style={{ color: "var(--mk-primary)", marginTop: 2, flexShrink: 0 }} aria-hidden="true" />
-                <div>
-                  <p>{t("contact.hoursWeekdays")}</p>
-                  <p>{t("contact.hoursSaturday")}</p>
-                  <p>{t("contact.hoursSunday")}</p>
-                </div>
-              </div>
-            </article>
+              ))}
+            </p>
+            <p className="info__text" style={{ marginTop: 12 }}>
+              {t("contact.hoursWeekdays")}
+              <br />
+              {t("contact.hoursSaturday")}
+              <br />
+              {t("contact.hoursSunday")}
+            </p>
           </div>
+        </section>
 
-          {/* Order / Inquiry Form */}
-          <div className="mk-card">
-            <h2 className="mk-h2" style={{ marginBottom: "1rem" }}>
-              {t("contact.formTitle")}
-            </h2>
-            <OrderRequestForm
-              defaultSubject={requestedName ? "product-inquiry" : "product-inquiry"}
-              defaultMessage={defaultMessage}
-              contextSummary={requestedName || undefined}
+        <section className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("footer.write")}</h2>
+          <p className="info__words">
+            <a href={TELEGRAM_MANAGER} {...outside}>
+              {t("footer.telegramManager")}
+            </a>
+            <a href={TELEGRAM_CHANNEL} {...outside}>
+              {t("footer.telegramChannel")}
+            </a>
+            <a href={INSTAGRAM} {...outside}>
+              Instagram
+            </a>
+            <a href={`mailto:${SHOP_EMAIL}`} className="mk-link">
+              {SHOP_EMAIL}
+            </a>
+          </p>
+        </section>
+
+        <section className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("contact.where")}</h2>
+          <dl className="info__list info__list--two">
+            <div>
+              <dt className="mk-h3">{t("contact.productionOfficeTitle")}</dt>
+              <dd>{t("contact.mainOfficeAddress")}</dd>
+            </div>
+            {CONFIRMED_SHOWROOMS.map((room) => (
+              <div key={room.id}>
+                <dt className="mk-h3">{t("contact.showroomIn", { city: localized(room.city, language) })}</dt>
+                <dd>{localized(room.address, language)}</dd>
+                <dd>{localized(room.hours, language)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section id="request" className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("contact.formTitle")}</h2>
+          <div>
+            {asked && <p className="request-context">{asked}</p>}
+            <RequestForm
+              subject={asked ? "product-inquiry" : "other"}
+              context={asked && [asked, slug && `${window.location.origin}/product/${slug}`].filter(Boolean).join("\n")}
+              message="required"
+              withFile
             />
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </Layout>
   );
-};
-
-export default Contact;
+}

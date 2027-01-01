@@ -1,31 +1,19 @@
 {
-  "navigation": {
-    "showcase": "Ko'rgazma",
-    "catalog": "Katalog",
-    "collections": "Seriyalar",
-    "about": "Ishlab chiqarish",
-    "contact": "Aloqa",
-    "admin": "Admin kirish",
-    "home": "Bosh sahifa",
-    "series": "Seriyalar",
-    "projects": "Loyihalarimiz",
-    "corporate": "Korporativ mijozlarga",
-    "delivery": "Yetkazib berish va to'lov"
-  },
   "header": {
     "search": "Nomi, seriyasi yoki artikuli bo'yicha qidirish",
-    "pressEnter": "Qidirish uchun Enter bosing yoki yopish uchun Esc",
     "account": "Shaxsiy kabinet",
-    "cart": "Savat",
     "openMenu": "Menyuni ochish",
     "closeMenu": "Menyuni yopish",
     "callNow": "Qo'ng'iroq qilish",
-    "requestCall": "So'rov qoldirish"
+    "clearSearch": "Qidiruvni tozalash",
+    "language": "Til",
+    "nothingFound": "Hech narsa topilmadi. Boshqa so'z, seriya yoki artikulni kiriting.",
+    "allFound": "Barcha natijalar: {count}"
   },
   "breadcrumb": {
     "home": "Bosh sahifa",
     "catalog": "Katalog",
-    "series": "Mebel seriyalari"
+    "label": "Yo'l"
   },
   "categories": {
     "storage": "Saqlash",
@@ -89,290 +77,50 @@
     "home-accessories": "Aksessuarlar",
     "kitchen-document-cabinets": "Oshxona shkaflari"
   },
-  "index": {
-    "searchPlaceholder": "Mebel, kolleksiya yoki uslublarni qidiring...",
-    "shopByCategory": "Kategoriya bo'yicha sotib oling",
-    "viewAll": "Hammasini ko'ring",
-    "furniture": "Mebel",
-    "seating": "O'tirish",
-    "dining": "Ovqatlanish",
-    "lighting": "Yoritish",
-    "tables": "Stollar",
-    "bedroom": "Yotog'",
-    "accessories": "Aksessuar",
-    "seo": {
-      "title": "Manaku — Toshkentda korpus va ofis mebellari ishlab chiqarish",
-      "description": "2016-yildan beri korpus va ofis mebellarini o'zimizda ishlab chiqarish. O'zbekiston bo'ylab yetkazib berish va 3 yilgacha kafolat."
-    }
-  },
   "footer": {
-    "description": "2016-yildan beri korpus va ofis mebellarini ishlab chiqarish. O'z sanoat liniyalarimiz, seriyali kolleksiyalar va loyiha asosida tayyorlash.",
-    "addressLine1": "Toshkent, Ko'shko'prik ko'chasi, 30",
-    "addressLine2": "Alfraganus Savdo Markazi, 2-qavat",
-    "explore": {
-      "title": "O'rganing",
-      "catalog": "Katalog",
-      "collections": "Kolleksiyalar",
-      "newArrivals": "Yangi kelganlari",
-      "featured": "Tanlangan"
-    },
-    "company": {
-      "title": "Kompaniya",
-      "about": "Biz haqida",
-      "craftsmanship": "Bizning hunarmandlik",
-      "sustainability": "Barqarorlik",
-      "contact": "Aloqa"
-    },
-    "support": {
-      "title": "Qo'llab-quvvatlash",
-      "shipping": "Yetkazib berish va yetkazib berish",
-      "returns": "Qaytarish",
-      "careGuide": "Parvarishlash bo'yicha qo'llanma",
-      "faq": "FAQ"
-    },
-    "catalogSection": {
-      "title": "Katalog",
-      "components": "Komponentlar va aksessuarlar",
-      "management": "Rahbarlar kabineti mebeli",
-      "staff": "Xodimlar uchun ofis mebeli",
-      "conference": "Muzokara va resepshn",
-      "storage": "Saqlash va stolchalar",
-      "home": "Uy va bolalar mebeli",
-      "allSeries": "Barcha seriyalar"
-    },
-    "clients": {
-      "title": "Mijozlar uchun",
-      "delivery": "O'zbekiston bo'ylab yetkazish",
-      "warranty": "3 yilgacha kafolat",
-      "payment": "To'lov: Payme, o'tkazma, naqd",
-      "returns": "Qaytarish va almashtirish",
-      "faq": "Savollar va javoblar",
-      "custom": "Individual buyurtma",
-      "b2b": "B2B hamkorlik",
-      "projects": "Loyihalarimiz",
-      "corporate": "Korporativ mijozlarga",
-      "design": "Dizayn-loyihalar"
-    },
-    "companyInfo": {
-      "title": "Kompaniya",
-      "aboutBrand": "Kompaniya va ishlab chiqarish",
-      "production": "Ishlab chiqarish",
-      "guarantee": "3 yilgacha kafolat",
-      "b2b": "B2B hamkorlik",
-      "showrooms": "Shourumlar: Samarqand va Farg'ona",
-      "contact": "Aloqa va buyurtma",
-      "cart": "Savatcha"
-    },
-    "contacts": {
-      "title": "Aloqa",
-      "phoneLabel": "Savdo bo'limi",
-      "showroomsNote": "Shourumlar: Samarqand, Farg'ona",
-      "hqLabel": "Ofis va ishlab chiqarish (Toshkent):"
-    },
-    "rights": "Manaku. Barcha huquqlar himoyalangan.",
-    "privacy": "Maxfiylik siyosati",
-    "terms": "Xizmat shartlari",
-    "legal": "Huquqiy",
-    "catalog": "Katalog",
-    "newArrivals": "Yangi kelganlari",
-    "featured": "Tanlangan",
-    "aboutUs": "Biz haqida",
-    "craftsmanship": "Bizning hunarmandlik",
-    "sustainability": "Barqarorlik",
-    "shipping": "Yetkazib berish va yetkazib berish",
-    "returns": "Qaytarish",
-    "careGuide": "Parvarishlash bo'yicha qo'llanma",
+    "aboutUs": "Kompaniya",
     "copyright": "© {year} Manaku. Barcha huquqlar himoyalangan.",
-    "newsletter": "Bizning yangiliklarimizga obuna boʻling",
-    "emailPlaceholder": "Elektron pochta manzilingizni kiriting",
-    "subscribe": "Obuna boʻling",
-    "subscriptionSuccess": "Obunalik uchun rahmat!"
+    "about": "2016-yildan beri ofis va uy mebeli.",
+    "hours": "Du–Ju 10:00–20:00, Sha 10:00–19:00",
+    "buyers": "Xaridorlarga",
+    "delivery": "Yetkazib berish",
+    "payment": "To'lov",
+    "warranty": "Kafolat",
+    "showrooms": "Shourumlar",
+    "write": "Bizga yozing",
+    "telegramManager": "Menejer Telegrami",
+    "telegramChannel": "Telegram kanali"
   },
   "cart": {
-    "loading": "Savat yuklanmoqda...",
-    "empty": "Savatingiz bo'sh",
-    "continueShopping": "Sotuvni davom ettiring",
-    "each": "har biri",
-    "orderSummary": "Buyurtma xulosasi",
-    "subtotal": "Jami",
-    "tax": "Soliq (12%)",
-    "total": "Jami",
-    "checkout": "Oformlashga o'tish",
+    "empty": "Hisob-kitob hozircha bo'sh",
+    "checkout": "Buyurtma berish",
     "seo": {
-      "title": "Savatcha | Manaku",
-      "description": "Manaku savatchangiz."
+      "title": "Hisob-kitob | Manaku",
+      "description": "Tanlangan mebel va narx hisob-kitobi uchun ariza."
     },
-    "hero": {
-      "discover": "Kashf etish",
-      "luxuryRedefined": "Luxus qayta belgilangan",
-      "tagline": "Hayotni ko'taruvchi qo'l ishlab chiqarish",
-      "curatedCollection": "Kuratlangan kolleksiya 2026",
-      "artOfLiving": "Toshkentda korpus va ofis mebellarini ishlab chiqarish",
-      "subtitle": "Biz xususiy mijozlar va korxonalar bilan ishlaymiz. O'zimizda ishlab chiqarish. 3 yilgacha kafolat.",
-      "exploreCollection": "Kolleksiyani ko‘rish",
-      "ourStory": "Bizning hikoyamiz",
-      "scroll": "Pastga surish"
-    },
-    "featured": {
-      "title": "Tanlangan tanlov",
-      "subtitle": "Tanlangan parçalar",
-      "viewAll": "Barcha mahsulotlarni koʻrish"
-    },
-    "philosophy": {
-      "section": "Bizning falsafa",
-      "title": "Hunarmandlik abadiy dizaynni uchrashtiradigan joy",
-      "description": "Manaku-da biz aytamanki, ajoyib mebellik faqat estetika emas, bu hayot tarzi. Bizning kollekciyamizning har bir parçasi biliml dizaynning tavakkali turalargi, barqarorlik va izchil go'zalini alohida ko'nnasini ifodalaydi.",
-      "yearsOfExcellence": "Yil ajoyib",
-      "masterArtisans": "Usta hunarmandlar",
-      "countriesServed": "Xizmat koʻrsatilgan davlatlar"
-    },
-    "products": {
-      "ariaLounge": "Aria Lounge kursisi",
-      "tavola": "Tavola ovqat stoli",
-      "luce": "Luce zamin chirogʻi",
-      "livingCollection": "Yasashning kolleksiyasi",
-      "bedroomCollection": "Yotog'ning kolleksiyasi",
-      "livingDesc": "Zamonaviy yasashuvchi bo'shliqlar uchun sun'iy sofalar va soliha o'tirish",
-      "bedroomDesc": "Dam olish va qayta tiklash uchun mo'ljallangan tinch narsalar",
-      "category": {
-        "seating": "O'tirish",
-        "dining": "Ovqatlanish",
-        "lighting": "Yoritish"
-      },
-      "categories": {
-        "seating": {
-          "description": "Har bir xona uchun qulay va nafis o'tirish variantlari"
-        },
-        "dining": {
-          "description": "Unforgettable uchrashuvlar uchun nozik ovqat stollari va stullari"
-        },
-        "lighting": {
-          "description": "Har qanday makonni taraqqiy ettiradigan sun'iy yoritish echimlari"
-        }
-      },
-      "catalog": {
-        "aria": {
-          "shortDescription": "Sun'iy shaklga ega zamonaviy kreslosi",
-          "description": "Aria Lounge kursisi sun'iy elegantnlik bilan istisno qulaylikni birlashtiradi. Premum to'qimachilik va ehtiyotkorlik bilan ishlab chiqilgan o'rnak bilan qo'l bilan tayyorlangan.",
-          "material": "Premium to'qimachilik derevyan o'rnak bilan",
-          "color": "Bej, kulrang, kómur",
-          "style": "Zamonaviy",
-          "dimensions": "85sm E × 95sm D × 78sm B",
-          "care": "Muntazam so'rish va professional tozalash tavsiya etiladi. To'g'ri quyosh nuri oldidan saqlanib qoling."
-        },
-        "tavola": {
-          "shortDescription": "Nozik qabul qilishlar uchun nafis ovqat stoli",
-          "description": "Tavola ovqat stoli an'anaviy mahoratning shedevridir. Qo'l bilan tugatilgan solid yog'ach bilan tayyorlangan.",
-          "material": "Qattiq yog'ach (Qora yoki Eman)",
-          "color": "Tabiiy yog'ach tugatilishi",
-          "style": "Klassik",
-          "dimensions": "200sm U × 100sm E × 75sm B",
-          "care": "Yog'achga mos keladigan vosita ishlatish. Issiqlik va namdan himoya qiling. Issiq idishlar ostida stol pads ishlating."
-        },
-        "luce": {
-          "shortDescription": "Moslang yoritish uchun sun'iy zamin chirogʻi",
-          "description": "Luce zamin chirogʻi iliq, ambient yoritish beruvchi sun'iy element sifatida ishlab chiqilgan. Uning nafis shakli har qanday ichki uslubni to'ldiradi.",
-          "material": "Metall o'rnak tufli parda bilan",
-          "color": "Zarb, qora",
-          "style": "Zamonaviy",
-          "dimensions": "45sm E × 45sm D × 180sm B",
-          "care": "Yumshoq matkali bilan muntazam tozalang. Zarur bo'lganda lampochkilarni almashtiring. Suv bilan urinishidan saqlanib qoling."
-        }
-      }
-    },
-    "title": "Savat",
+    "title": "Hisob-kitobingiz",
     "remove": "O'chirish",
     "decrease": "Miqdorni kamaytirish",
     "increase": "Miqdorni oshirish",
-    "unavailable": "Bu mahsulotni hozir onlayn buyurtma qilib bo'lmaydi",
-    "vatIncluded": "Shu jumladan QQS {percent}%",
-    "removeUnavailable": "Davom etish uchun mavjud bo'lmagan mahsulotlarni o'chiring",
-    "onlyLeft": "Faqat {count} dona qolgan. Miqdorni kamaytiring."
-  },
-  "hero": {
-    "discover": "Kashf etish",
-    "luxuryRedefined": "Luxus qayta belgilangan",
-    "tagline": "Hayotni ko'taruvchi qo'l ishlab chiqarish",
-    "curatedCollection": "Kuratlangan kolleksiya 2026",
-    "artOfLiving": "Manaku korpus va ofis mebellari ishlab chiqarish",
-    "refinedLiving": "",
-    "subtitle": "Rahbar kabinetlari, xodimlar ish zonalari, muzokara xonalari va uy interyerlarini jihozlaymiz. Sanoat uskunalari, shartnoma asosida ishlash, 3 yilgacha kafolat.",
-    "exploreCollection": "Katalogni ochish",
-    "ourStory": "Mebel seriyalari",
-    "scroll": "Pastga surish",
-    "eyebrow": "2016-yildan beri o'z ishlab chiqarishimiz · Toshkent",
-    "requestQuote": "So'rov qoldirish"
-  },
-  "featured": {
-    "title": "Tanlangan tanlov",
-    "subtitle": "Tanlangan parçalar",
-    "viewAll": "Barcha mahsulotlarni koʻrish"
-  },
-  "philosophy": {
-    "section": "Bizning falsafa",
-    "title": "Hunarmandlik abadiy dizaynni uchrashtiradigan joy",
-    "description": "Manaku-da biz aytamanki, ajoyib mebellik faqat estetika emas, bu hayot tarzi. Bizning kollekciyamizning har bir parçasi biliml dizaynning tavakkali turalargi, barqarorlik va izchil go'zalini alohida ko'nnasini ifodalaydi.",
-    "description2": "Bizning ustalar va hamkorlarimiz sifatga bo'lgan yondashuvni har bir bosqichda qo'llaydi.",
-    "description3": "Natijada makonni to'ldiradigan emas, balki uni o'zgartiradigan mebel yaratiladi.",
-    "yearsOfExcellence": "Yil ajoyib",
-    "masterArtisans": "Usta hunarmandlar",
-    "countriesServed": "Xizmat koʻrsatilgan davlatlar"
-  },
-  "showcase": {
-    "title": "Ko'rgazma"
+    "onlyLeft": "Faqat {count} dona qolgan. Miqdorni kamaytiring.",
+    "emptyText": "Katalogdan mebel qo'shing. U shu yerda bir devor bo'ylab turadi va qancha joy egallashi ko'rinadi.",
+    "openCatalog": "Katalogni ochish",
+    "pieces": {
+      "one": "{count} ta buyum",
+      "other": "{count} ta buyum"
+    },
+    "alongWall": "devor bo'ylab {metres} m",
+    "listLabel": "Mebellar ro'yxati",
+    "addMore": "Yana mebel qo'shish",
+    "canOrder": "Hammasini hozir buyurtma qilish mumkin",
+    "canOrderPart": "Hozir buyurtma qilish mumkin: {count} ta",
+    "formTitle": "Narx va muddatni aytish uchun qaysi raqamga qo'ng'iroq qilaylik?",
+    "wishes": "Shahar va istaklar",
+    "send": "Hisob-kitobga yuborish",
+    "notOrder": "Bu hali buyurtma emas. Avval menejer narx va muddatni aytadi, qaror sizniki."
   },
   "products": {
-    "ariaLounge": "Aria Lounge kursisi",
-    "tavola": "Tavola ovqat stoli",
-    "luce": "Luce zamin chirogʻi",
-    "livingCollection": "Yasashning kolleksiyasi",
-    "bedroomCollection": "Yotog'ning kolleksiyasi",
-    "livingDesc": "Zamonaviy yasashuvchi bo'shliqlar uchun sun'iy sofalar va soliha o'tirish",
-    "bedroomDesc": "Dam olish va qayta tiklash uchun mo'ljallangan tinch narsalar",
-    "category": {
-      "seating": "O'tirish",
-      "dining": "Ovqatlanish",
-      "lighting": "Yoritish"
-    },
-    "categories": {
-      "seating": {
-        "description": "Har bir xona uchun qulay va nafis o'tirish variantlari"
-      },
-      "dining": {
-        "description": "Unforgettable uchrashuvlar uchun nozik ovqat stollari va stullari"
-      },
-      "lighting": {
-        "description": "Har qanday makonni taraqqiy ettiradigan sun'iy yoritish echimlari"
-      }
-    },
     "catalog": {
-      "aria": {
-        "shortDescription": "Sun'iy shaklga ega zamonaviy kreslosi",
-        "description": "Aria Lounge kursisi sun'iy elegantnlik bilan istisno qulaylikni birlashtiradi. Premum to'qimachilik va ehtiyotkorlik bilan ishlab chiqilgan o'rnak bilan qo'l bilan tayyorlangan.",
-        "material": "Premium to'qimachilik derevyan o'rnak bilan",
-        "color": "Bej, kulrang, kómur",
-        "style": "Zamonaviy",
-        "dimensions": "85sm E × 95sm D × 78sm B",
-        "care": "Muntazam so'rish va professional tozalash tavsiya etiladi. To'g'ri quyosh nuri oldidan saqlanib qoling."
-      },
-      "tavola": {
-        "shortDescription": "Nozik qabul qilishlar uchun nafis ovqat stoli",
-        "description": "Tavola ovqat stoli an'anaviy mahoratning shedevridir. Qo'l bilan tugatilgan solid yog'ach bilan tayyorlangan.",
-        "material": "Qattiq yog'ach (Qora yoki Eman)",
-        "color": "Tabiiy yog'ach tugatilishi",
-        "style": "Klassik",
-        "dimensions": "200sm U × 100sm E × 75sm B",
-        "care": "Yog'achga mos keladigan vosita ishlatish. Issiqlik va namdan himoya qiling. Issiq idishlar ostida stol pads ishlating."
-      },
-      "luce": {
-        "shortDescription": "Moslang yoritish uchun sun'iy zamin chirogʻi",
-        "description": "Luce zamin chirogʻi iliq, ambient yoritish beruvchi sun'iy element sifatida ishlab chiqilgan. Uning nafis shakli har qanday ichki uslubni to'ldiradi.",
-        "material": "Metall o'rnak tufli parda bilan",
-        "color": "Zarb, qora",
-        "style": "Zamonaviy",
-        "dimensions": "45sm E × 45sm D × 180sm B",
-        "care": "Yumshoq matkali bilan muntazam tozalang. Zarur bo'lganda lampochkilarni almashtiring. Suv bilan urinishidan saqlanib qoling."
-      },
       "items": {
         "1": {
           "name": "Стол письменный",
@@ -1867,7 +1615,6 @@
       "title": "Mebel seriyalari | Manaku",
       "description": "Manaku ishlab chiqarishidagi barcha ofis va uy mebeli seriyalari."
     },
-    "explore": "Tadqiq qiling",
     "items": {
       "ueclid": {
         "name": "EUCLID",
@@ -2079,335 +1826,108 @@
       }
     },
     "title": "Mebel seriyalari",
-    "subtitle": "Tizimli katalog",
     "description": "Har bir seriya yagona konstruksiya, plita qalinligi, PVX qirra va o'zaro mos modullardan iborat.",
-    "cta": "O'zingizning mukammal narsasini ochib ko'ring",
-    "ctaDesc": "Har bir kolleksiya o'ziga xos hikoya gapiraydi. O'zingizning stilingizni aks ettiruvchi narsalarni topish uchun bizning tanlanmalarni ko'rish.",
-    "viewFullCatalog": "To'liq katalogni ko'rish",
-    "products": "mahsulotlar",
     "notFound": "Seriya topilmadi",
-    "backToCollections": "Barcha seriyalar",
-    "productsCount": "Seriyadagi modellar: {count}"
+    "backToCollections": "Barcha seriyalar"
   },
   "about": {
     "seo": {
       "title": "Kompaniya va ishlab chiqarish haqida | Manaku",
       "description": "2016-yildan beri korpus va ofis mebellarini ishlab chiqarish. ChPU dastgohlari, qirralash, bo'yash va quritish."
     },
-    "story": "Manaku kompaniyasi haqida",
     "title": "2016-yildan beri korpus va ofis mebellarini ishlab chiqaramiz",
     "heading": "Vositachilarsiz sanoat ishlab chiqarishi",
     "paragraph1": "Manaku 2016-yildan beri faoliyat yuritadi va korpus hamda ofis mebellarini seriyali va loyiha asosida ishlab chiqarishga ixtisoslashgan.",
     "paragraph2": "Xususiy buyurtmachilar va korporativ mijozlar bilan ishlab, narx va sifatning maqbul nisbatini ta'minlaymiz.",
     "paragraph3": "Plitalarni kesishdan qadoqlashgacha bo'lgan har bir bosqich nazorati aniq o'lchamlar, tekis qirra va o'z vaqtida yetkazib berishni kafolatlaydi.",
-    "valuesSection": "Yondashuvimiz",
-    "valuesTitle": "Amaliy afzalliklar",
-    "artisanalTitle": "O'z uskunalar parki",
-    "artisanalDesc": "Format kesish, ChPU dastgohlarida teshish, 0.4 / 1 / 2 mm PVX qirralash va avtomatik chiziqli bo'yash.",
-    "materialsTitle": "Quritish va yig'ish nazorati",
-    "materialsDesc": "Harorati nazorat qilinadigan quritish kameralari va konveyer liniyalari qo'l xatolarini kamaytiradi.",
-    "designTitle": "Har bosqichda qo'llab-quvvatlash",
-    "designDesc": "Seriyalarni tanlash, joylashtirish sxemasi, O'zbekiston bo'ylab yetkazib berish va yig'ishda yordam beramiz.",
-    "sustainabilitySection": "Barqarorlik",
-    "sustainabilityTitle": "Kelajak uchun yaratamiz",
-    "sustainabilityText1": "Javobgarlikli ishlab chiqarish — bizning tamoyilimiz. Chiqindilarni kamaytirishga e’tibor beramiz.",
-    "sustainabilityText2": "Uzoq xizmat qiladigan mebel yaratish orqali tez almashtirish madaniyatiga muqobil taklif qilamiz.",
-    "manufacturingTitle": "Ishlab chiqarish quvvatlari",
-    "manufacturingLine1": "LDSP/LMDF ni format-kesish stanoklarida kesish, PVC qirralash 0.4 / 1 / 2 mm",
-    "manufacturingLine2": "Sanoat uskunalarida teshik ochish va yig‘ish",
-    "manufacturingLine3": "Avtomatik chiziqli bo‘yash",
-    "manufacturingLine4": "Qadoqlashdan oldin sifat nazorati",
-    "statMaterials": "Ekologik materiallar",
-    "statWaste": "Poligon chiqindisi",
-    "statLifespan": "O‘rtacha xizmat muddati",
-    "statCarbon": "Uglerod neytral",
-    "experienceSection": "Bog'lanish",
-    "experienceTitle": "Maslahat yoki loyiha hisob-kitobi kerakmi?",
-    "experienceDesc": "Savdo bo'limiga qo'ng'iroq qiling yoki so'rov qoldiring — seriyalar, LDSP ranglari va muddatlar bo'yicha yordam beramiz.",
-    "scheduleVisit": "Biz bilan bog'lanish"
+    "manufacturingTitle": "Ishlab chiqarish quvvatlari"
   },
   "catalog": {
     "title": "Mebel katalogi",
-    "subtitle": "Manaku assortimenti toifalar, xona vazifalari va mebel seriyalari bo'yicha tartiblangan.",
-    "description": "Bizning tanlangi mebel parçalarining kolleksiyasini ko'ring, ularning har biri sizning makoningizga abadiy sharafat olib kelib berish uchun ishlab chiqilgan.",
-    "filters": "Filterlar",
-    "category": "Kategoriya",
     "all": "Barchasi",
-    "sort": "Saralash",
-    "priceLowHigh": "Narx: Kam → Ko'p",
-    "priceHighLow": "Narx: Ko'p → Kam",
-    "priceRange": "Narx diapazone",
-    "from": "Boshlanadi",
-    "to": "Tugaydi",
     "clearFilters": "Filterlarni o'chirish",
-    "noResults": "Mahsulotlar topilmadi.",
-    "price": "Narx",
-    "material": "Material",
-    "style": "Uslub",
-    "allPrices": "Barcha narxlar",
-    "under2000": "€2 000 dan kam",
-    "price2000to5000": "€2 000 - €5 000",
-    "price5000to10000": "€5 000 - €10 000",
-    "over10000": "€10 000 dan ko'p",
-    "clearAll": "Hammasini o'chirish",
-    "noProducts": "Sizning filterlaringizga mos keladigan mahsulotlar yo'q.",
-    "product": "mahsulot",
-    "products": "mahsulotlar",
+    "noProducts": "Bu shartlar bo'yicha hech narsa yo'q. Filtrlarning bir qismini olib tashlang yoki menejerdan so'rang: buyurtma asosida tayyorlaymiz.",
     "seo": {
       "title": "Mebel katalogi | Manaku",
       "description": "Ishlab chiqaruvchidan seriyalar va toifalar bo'yicha korpus va ofis mebellari.",
       "categoryDescription": "{name}: Manaku ishlab chiqaruvchisidan modellar, o'lchamlar va materiallar. O'zbekiston bo'ylab yetkazib berish va yig'ish."
     },
-    "allProducts": "Barcha mahsulotlar",
     "loadError": "Katalogni yuklab bo'lmadi. Internet aloqasini tekshiring va qayta urinib ko'ring.",
-    "productsCount": "Mahsulotlar: {count}",
-    "showProducts": "Mahsulotlarni ko'rsatish",
-    "sortDefault": "Standart",
-    "allInCategory": "Kategoriyadagi barcha mahsulotlar",
-    "subcategory": "Turi",
     "viewBySeries": "Seriyalar bo'yicha",
-    "viewAllModels": "Barcha modellar",
     "assortmentLabel": "Assortiment toifalari",
     "roomLabel": "Xona va vazifa",
-    "allRooms": "Barcha xonalar",
-    "productTypeLabel": "Mahsulot turi",
     "allTypes": "Barcha turlar",
-    "seriesCount": "Seriyalar: {count}",
-    "modelsCount": "Modellar: {count}",
     "openSeries": "Seriyani ochish",
     "expandMoreModels": "Seriyadagi barcha modellarni ko'rish ({count})",
-    "skuLabel": "Art.",
     "recentlyViewed": "Yaqinda ko'rilganlar",
     "clearRecent": "Tozalash",
-    "countProducts": {
-      "one": "{count} ta mahsulot",
-      "few": "{count} ta mahsulot",
-      "many": "{count} ta mahsulot",
-      "other": "{count} ta mahsulot"
+    "typesLabel": "Mebel turlari",
+    "allModels": "Barcha modellar",
+    "anySeries": "Istalgan seriya",
+    "anyRoom": "Istalgan xona",
+    "kindLabel": "Shkaf turi",
+    "kinds": {
+      "all": "Barchasi",
+      "niche": "Ochiq tokchali",
+      "glass": "Oynali",
+      "open": "Ochiq javonlar",
+      "closed": "Yopiq"
     },
-    "typesLabel": "Mebel turlari"
+    "removeFilter": "Filtrni olib tashlash",
+    "searchTitle": "Qidiruv: {query}",
+    "showMore": "Yana {count} ta ko'rsatish",
+    "showMoreSeries": "Yana seriyalarni ko'rsatish",
+    "withoutSeries": "Seriyasiz"
   },
   "contact": {
     "seo": {
       "title": "Aloqa va shourumlar | Manaku",
       "description": "Savdo bo'limi telefoni, Samarqand va Farg'ona shourumlari, mebel buyurtma so'rovi."
     },
-    "title": "Aloqa va buyurtma berish",
-    "subtitle": "Asosiy aloqa kanali — telefon",
     "description": "Narxlar, o'lchamlar va LDSP ranglari bo'yicha tezkor maslahat uchun qo'ng'iroq qiling yoki forma orqali so'rov yuboring.",
-    "formTitle": "So'rov / buyurtma formasi",
-    "name": "Sizning ismingiz",
-    "email": "Sizning elektron pochtangiz",
-    "phone": "Sizning telefoningiz",
-    "subject": "Mavzu",
-    "message": "Sizning xabaringiz",
+    "formTitle": "Ariza qoldirish",
     "subjectOptions": {
-      "selectSubject": "Mavzuni tanlang",
       "productInquiry": "Mahsulot so'ngisi",
       "showroomVisit": "Shourum tashrifi rejalash",
       "designConsultation": "Dizayn maslahat",
-      "orderStatus": "Buyurtma holati",
       "other": "Boshqa"
     },
-    "send": "Xabar jo'natish",
-    "sending": "Yuborilmoqda...",
-    "messageSent": "Xabar muvaffaqiyatli yuborildi!",
-    "messageDescription": "Tez orada siz bilan bog'lanamiz.",
-    "addressTitle": "Bizning joylashuv",
-    "showroomInfo": "Shourum haqida ma'lumot",
-    "mainOffice": "Bosh ofis",
     "mainOfficeAddress": "Toshkent, Shaykhontohur tumani, Jangokh Yashash Hududi, 2",
-    "showroomLabel": "Shourum",
-    "showroomName": "Flagman shourumi Toshkentda",
-    "addressLine1": "Toshkent, Mirobod tumani, Ko'shko'prik ko'chasi, 30",
-    "addressLine2": "Alfraganus Savdo Markazi, 2-qavat",
     "phoneTitle": "Telefon",
-    "emailTitle": "Elektron pochta",
-    "hoursTitle": "Ish vaqti",
     "hoursWeekdays": "Dushanba – Juma: 10:00 – 20:00",
     "hoursSaturday": "Shanba: 10:00 – 19:00",
     "hoursSunday": "Yakshanba: oldindan yozilish orqali",
-    "map": "Interaktiv xarita",
-    "requestSubject": "Narx so'rovi: {name}",
-    "requestMessage": "Assalomu alaykum! «{name}» ({url}) narxi va tayyorlash muddatini aytib bera olasizmi?",
-    "sendFailed": "Xabarni yuborib bo'lmadi. Bizga qo'ng'iroq qiling yoki keyinroq urinib ko'ring.",
-    "phonePriorityTitle": "Telefon orqali tezkor aloqa",
-    "phonePriorityNote": "Ish vaqtida qo'ng'iroq qiling — menejer narx, rang va muddatlar bo'yicha darhol javob beradi.",
-    "showroomsTitle": "Tasdiqlangan shourumlar",
     "productionOfficeTitle": "Ishlab chiqarish va ofis (Toshkent)",
-    "phoneRequired": "Aloqa uchun telefon raqamingizni kiriting",
-    "nameRequired": "Ismingizni kiriting",
-    "messageRequired": "Qiziqtirgan model yoki savolingizni yozing",
-    "phoneLabel": "Telefon *",
-    "emailOptional": "Email (ixtiyoriy)",
-    "nameLabel": "Ismingiz *",
-    "submitSuccessTitle": "So'rov yuborildi",
-    "submitSuccessDesc": "Murojaatingiz qabul qilindi, ko'rsatilgan telefon raqami orqali siz bilan bog'lanamiz.",
-    "submitOfflineDesc": "Yuborish serveri vaqtincha mavjud emas. Iltimos, {phone} raqamiga to'g'ridan-to'g'ri qo'ng'iroq qiling.",
-    "phoneInvalid": "Telefon raqamini tekshiring, masalan +998 90 123 45 67"
-  },
-  "login": {
-    "seo": {
-      "title": "Kirish | Manaku",
-      "description": "Manaku hisobingizga kiring."
-    },
-    "title": "Kirish | Manaku",
-    "heading": "Kirish",
-    "subtitle": "Hisobingizga xush kelibsiz",
-    "email": "Email",
-    "password": "Parol",
-    "rememberMe": "Meni eslang",
-    "signIn": "Kirish",
-    "signingIn": "Kirish olinmoqda...",
-    "forgotPassword": "Parolni unutdingizmi?",
-    "dontHaveAccount": "Hisobingiz yo'qmi?",
-    "signupLink": "Ro'yxatdan o'ting",
-    "welcomeBackTitle": "Xosh kelibsiz!",
-    "welcomeBackDesc": "Siz muvaffaqiyatli kirdingiz.",
-    "errorTitle": "Xato",
-    "errorDesc": "Xatolik yuz berdi",
-    "loginFailedErr": "Kirish muvaffaqiyatsiz"
-  },
-  "signup": {
-    "seo": {
-      "title": "Ro'yxatdan o'tish | Manaku",
-      "description": "Manaku hisobingizni yarating."
-    },
-    "title": "Hisob yaratish | Manaku",
-    "heading": "Hisob yaratish",
-    "subtitle": "Buyurtmalar va so'rovlarni kuzatish uchun ro'yxatdan o'ting",
-    "name": "To'liq ism",
-    "email": "Email",
-    "password": "Parol",
-    "confirmPassword": "Parolni tasdiqlang",
-    "createAccount": "Hisob yaratish",
-    "creatingAccount": "Hisob yaratilmoqda...",
-    "haveAccount": "Allaqachon hisobingiz bor?",
-    "signinLink": "Kirish",
-    "passwordsMismatch": "Parollar mos kelmaydi.",
-    "registrationFailed": "Ro'yxatdan o'tish muvaffaq bo'lmadi",
-    "accountCreatedTitle": "Hisob yaratildi!",
-    "accountCreatedDesc": "Siz muvaffaqiyatli ro'yxatdan o'tdingiz.",
-    "errorTitle": "Xato",
-    "errorDesc": "Xatolik yuz berdi"
+    "where": "Biz qayerdamiz",
+    "showroomIn": "Shourum: {city}"
   },
   "account": {
-    "seo": {
-      "title": "Hisob | Manaku",
-      "description": "Manaku hisobingiz tafsilotlari."
-    },
     "myAccount": "Mening hisobim",
-    "profileSettings": "Profil va sozlamalar",
-    "welcomeBack": "Xush kelibsiz, {name}",
-    "manageProfile": "Profilingizni boshqaring, buyurtmalarini ko'ring va sozlamalarini yangilang",
-    "accountSettings": "HISOB SOZLAMALARI",
-    "profile": "Profil",
-    "orders": "Buyurtmalar",
     "fullName": "To'liq ism",
-    "fullNamePlaceholder": "Javohir Ahmedov",
-    "email": "Email manzili",
     "phone": "Telefon raqami",
-    "phonePlaceholder": "+998 (90) 123-45-67",
     "address": "Yetkazib berish manzili",
     "addressPlaceholder": "Ko'cha manzili, xona, shahar, pochta indeksi...",
-    "street": "Ko'cha",
-    "streetPlaceholder": "Ko'cha nomi",
-    "city": "Shahar",
-    "cityPlaceholder": "Shahar nomi",
-    "house": "Uy/Bino",
-    "housePlaceholder": "Uy yoki bino raqami",
-    "postalCode": "Pochta indeksi",
-    "postalCodePlaceholder": "Pochta indeksi",
-    "basket": "Xarid savati",
-    "basketEmpty": "Savatingiz bo'sh",
-    "continueShopping": "Xaridni davom ettiring",
-    "quantity": "Miqdori",
-    "total": "Jami",
-    "checkout": "Sotib olishni davom ettiring",
-    "remove": "O'chirish",
-    "orderHistory": "Buyurtmalar tarixi",
-    "trackOrders": "Buyurtmalarni kuzatib boring va boshqaring",
-    "order": "Buyurtma",
-    "noOrders": "Sizda hali buyurtmalar yo'q",
-    "noOrdersDescription": "Sizning buyurtmalaringiz birinchi xariddan keyin shu yerda ko'rinadi",
-    "completed": "Yakunlangan",
-    "pending": "Kutilmoqda",
-    "processing": "Qayta ishlash",
-    "cancelled": "Bekor qilindi",
-    "viewBasket": "Savatni ko'rish",
     "profileUpdated": "Profil yangilandi",
-    "profileUpdateMessage": "Sizning profilingiz muvaffaqiyatli yangilandi.",
     "updateFailed": "Yangilash muvaffaq bo'lmadi",
-    "somethingWentWrong": "Biror xatolik yuz berdi.",
-    "logoutTitle": "Siz chiqib ketdingiz",
-    "logoutDesc": "Siz muvaffaqiyatli chiqib kettingiz.",
-    "profileDetails": "Profil tafsilotlari",
-    "keepUpdated": "Sizning ma'lumotlaringizni yangilashtirib turing",
     "saving": "Saqlanmoqda...",
     "saveChanges": "O'zgarishlarni saqlash",
     "logout": "Chiqish",
     "loadFailedHint": "Server javob bermadi. Qayta urinib ko'ring yoki qaytadan kiring.",
     "emailOptional": "E-mail (ixtiyoriy)",
     "emailHint": "Cheklar va buyurtma xabarlari uchun.",
-    "emailPlaceholder": "name@example.com",
-    "ordersFailed": "Buyurtmalarni yuklab bo'lmadi"
+    "ordersFailed": "Buyurtmalarni yuklab bo'lmadi",
+    "details": "Ma'lumotlarim",
+    "hello": "Assalomu alaykum, {name}"
   },
   "checkout": {
     "title": "Pul to'lash",
-    "description": "To'lov usulini tanlang. Biz sizning buyurtmangizni tayyorlaylamiz.",
-    "completeProfile": "Profilingizni to'ldiring",
-    "profileRequired": "Telefon raqami va yetkazib berish manzili kerak",
-    "editAddress": "Manzilni o'zgartirish",
     "deliveryAddress": "Yetkazib berish manzili",
     "commentLabel": "Izoh (ixtiyoriy)",
     "commentPlaceholder": "Yetkazib berish uchun qo'shimcha eslatma (ixtiyoriy)",
-    "paymentMethod": "To'lov usuli",
-    "preparing": "To'lov tayyorlanmoqda...",
-    "backToCart": "Savatga qaytish",
-    "loginRequired": "Iltimos, kiring",
-    "goToLogin": "Kirish sahifasiga o'tish",
-    "profileNotLoaded": "Profilni yuklab bo'lmadi",
-    "myProfile": "Mening profilim",
-    "phoneRequired": "Telefon raqami kerak",
-    "addressRequired": "Yetkazib berish manzili kerak",
-    "noOrdersDescription": "Sizning buyurtmalaringiz birinchi xariddan keyin shu yerda ko'rinadi",
-    "startShopping": "Xaridni boshlang",
-    "settings": "Hisob sozlamalari",
-    "notProvided": "Berilmagan",
-    "editProfile": "Profilni tahrir qilish",
-    "profileDetails": "Profil tafsilotlari",
-    "keepUpdated": "Sizning ma'lumotlaringizni yangilashtirib turing",
-    "save": "O'zgarishlarni saqlash",
-    "saveChanges": "O'zgarishlarni saqlash",
-    "saving": "Saqlanmoqda...",
-    "cancel": "Bekor qilish",
-    "logout": "Chiqish",
-    "logoutTitle": "Siz chiqib ketdingiz",
-    "logoutDesc": "Siz muvaffaqiyatli chiqib kettingiz.",
-    "validationError": "Tekshiruv xatosi",
-    "allFieldsRequired": "Iltimos, barcha maydonlarni to'ldiring",
-    "profileUpdated": "Profil yangilandi",
-    "profileUpdateMessage": "Sizning profilingiz muvaffaqiyatli yangilandi.",
-    "updateFailed": "Yangilash muvaffaq bo'lmadi",
-    "somethingWentWrong": "Biror xatolik yuz berdi.",
-    "itemRemoved": "Mahsulot olib tashlandi",
-    "itemRemovedFromCart": "Mahsulot savatingizdan olib tashlandi.",
-    "required": "Zarur",
-    "completed": "Yakunlangan",
-    "pending": "Kutilmoqda",
-    "processing": "Qayta ishlash",
-    "cancelled": "Bekor qilindi",
-    "viewBasket": "Savatni ko'rish",
     "placeOrder": "Buyurtma berish",
-    "placing": "Buyurtma rasmiylashtirilmoqda…",
-    "manualNote": "Buyurtmadan so'ng menejer buyurtma, to'lov va yetkazib berishni tasdiqlash uchun sizga qo'ng'iroq qiladi.",
     "orderPlacedTitle": "Rahmat! {number} raqamli buyurtma qabul qilindi",
     "orderPlacedText": "Menejer tez orada {phone} raqami orqali siz bilan bog'lanadi.",
     "viewOrder": "Buyurtmani ko'rish",
-    "payOnline": "Onlayn to'lash",
-    "failed": "Buyurtma berib bo'lmadi",
-    "summary": "Buyurtmangiz",
-    "recipient": "Qabul qiluvchi",
     "contactTitle": "Qabul qiluvchi",
     "contactHint": "Ro‘yxatdan o‘tish shart emas — faqat ism va telefon.",
     "haveAccount": "Oldin buyurtma berganmisiz?",
@@ -2425,27 +1945,21 @@
     "saveText": "Parol o‘ylab toping — buyurtmani kuzatasiz, keyingisini bir bosishda rasmiylashtirasiz.",
     "saveButton": "Akkaunt yaratish",
     "saved": "Tayyor! Buyurtma profilingizda saqlandi.",
-    "toProfile": "Profilni ochish",
     "itemsTitle": "Buyurtmangiz",
     "total": "Jami",
     "promoPlaceholder": "Promokod",
     "promoApply": "Qo'llash",
     "promoRemove": "Promokodni olib tashlash",
-    "promoNotCombined": "{code}: mahsulotlarga kattaroq chegirma amal qilmoqda, chegirmalar qo'shilmaydi."
+    "promoNotCombined": "{code}: mahsulotlarga kattaroq chegirma amal qilmoqda, chegirmalar qo'shilmaydi.",
+    "nothing": "Bu yerda narxi bor modellar rasmiylashtiriladi, hisob-kitobda esa ular hozircha yo'q."
   },
   "discounts": {
-    "specialOffers": "Maxsus takliflar",
     "discountedProducts": "Chegirmali mahsulotlar",
-    "subtitle": "Amaldagi aksiyali chegirmaga ega modellar",
-    "viewAll": "Barchasini ko'rish",
-    "viewDetails": "Batafsil",
-    "off": "CHEGIRMA",
-    "emptyNotice": "Hozirda faol aksiyalar yo'q. Joriy shartlarni telefon orqali aniqlang.",
-    "callForOffers": "Telefon orqali bilish"
+    "viewAll": "Barchasini ko'rish"
   },
   "news": {
     "title": "So'nggi yangiliklar",
-    "readMore": "Batafsil"
+    "more": "Barcha yangiliklar"
   },
   "admin": {
     "title": "Admin paneli",
@@ -2732,7 +2246,10 @@
     "confirmRemoveWebhook": "Vebhuk o'chirilsinmi? Bot buyruqlari va tugmalari ishlamay qoladi.",
     "webhookSet": "Vebhuk ulandi",
     "webhookRemoved": "Vebhuk o'chirildi",
-    "newsTitle": "Sarlavha"
+    "newsTitle": "Sarlavha",
+    "pieces": "{count} dona",
+    "fileDownload": "{name} faylini yuklab olish",
+    "fileFailed": "Fayl ochilmadi. Qayta urinib ko‘ring"
   },
   "errors": {
     "notFound": "Sahifa topilmadi",
@@ -2767,7 +2284,10 @@
       "LEAD_NOT_ACCEPTED": "So'rovni qabul qilib bo'lmadi. Iltimos, bizga qo'ng'iroq qiling.",
       "MESSAGE_REQUIRED": "Sizni nima qiziqtirayotganini yozing.",
       "TOO_MANY_MESSAGES": "Ketma-ket juda ko'p so'rov. Keyinroq urinib ko'ring yoki qo'ng'iroq qiling.",
-      "TOO_MANY_REQUESTS": "Juda ko‘p so‘rov. Bir necha daqiqa kuting."
+      "TOO_MANY_REQUESTS": "Juda ko‘p so‘rov. Bir necha daqiqa kuting.",
+      "FILE_TOO_LARGE": "Fayl 10 MB dan katta. Kichikroq fayl yuboring yoki uni menejerga Telegramda jo'nating.",
+      "FILE_TYPE_NOT_ALLOWED": "Bunday fayl ochilmaydi. PDF, surat, Excel, Word va DWG chizmalari mos keladi.",
+      "TOO_MANY_FILES": "Bir martada uchtadan ko'p fayl bo'lmaydi."
     },
     "network": "Server bilan aloqa yo'q. Keyinroq urinib ko'ring.",
     "generic": "Nimadir xato ketdi. Qayta urinib ko'ring."
@@ -2779,22 +2299,15 @@
     "loading": "Yuklanmoqda…",
     "series": "Seriya",
     "close": "Yopish",
-    "mm": "mm"
+    "mm": "mm",
+    "m": "m"
   },
   "product": {
     "notFound": "Mahsulot topilmadi",
     "notFoundText": "Ehtimol, u katalogdan olib tashlangan.",
     "backToCatalog": "Katalogga qaytish",
-    "options": "Variantlar",
     "quantity": "Miqdori",
-    "addToCart": "Savatga qo'shish",
-    "addedToCart": "Mahsulot savatga qo'shildi",
-    "goToCart": "Savatga o'tish",
-    "requestPrice": "Narxini bilish",
-    "requestPriceNote": "Bu model narxi individual hisoblanadi — qo'ng'iroq qiling yoki so'rov yuboring, menejer narx va muddatni aytadi.",
     "orderOffline": "Onlayn to'lov vaqtincha o'chirilgan. Buyurtma berish uchun so'rov qoldiring yoki qo'ng'iroq qiling.",
-    "call": "Qo'ng'iroq qilish",
-    "description": "Tavsif va tarkib",
     "vatIncluded": "QQS bilan",
     "madeToOrder": "Buyurtma asosida tayyorlanadi",
     "inStock": "Mavjud",
@@ -2802,9 +2315,7 @@
     "prevPhoto": "Oldingi rasm",
     "nextPhoto": "Keyingi rasm",
     "skuLabel": "Artikul",
-    "categoryLabel": "Toifa",
-    "seriesLabel": "Seriya",
-    "characteristics": "Asosiy xususiyatlar",
+    "characteristics": "Xususiyatlar",
     "dimensionsLabel": "O'lchamlar",
     "materialLabel": "Materiallar",
     "edgeBandingLabel": "Qirra",
@@ -2812,31 +2323,15 @@
     "availabilityLabel": "Yetkazib berish holati",
     "preorder": "Oldindan buyurtma",
     "warrantyTitle": "Ishlab chiqaruvchi kafolati",
-    "warrantyText": "Foydalanish qoidalariga rioya qilinganda {months} oygacha kafolat. Xususiy va korporativ mijozlar bilan shartnoma asosida ishlaymiz.",
-    "colorSectionTitle": "Rang va konfiguratsiya",
-    "colorModeSingle": "Bir rangli",
     "colorModeCombined": "Kombinatsiyalangan",
-    "primarySwatchesLabel": "Asosiy 5 ta LDSP rangi",
-    "secondarySwatchLabel": "Qo'shimcha rang (fasad / korpus)",
     "customColorOption": "Boshqa rang (buyurtma bo'yicha ~200 xil)",
-    "customColorHint": "Ishlab chiqarishda qariyb 200 xil LDSP rangi mavjud. Kerakli rangni yozing yoki menejerdan palitra so'rang.",
     "customColorInputPlaceholder": "Masalan: Eman Sonoma, mat grafit yoki katalog bo'yicha",
-    "customDimensionsToggle": "Individual o'lchamlar yoki maxsus konfiguratsiya",
     "customWidth": "Kenglik (mm)",
     "customDepth": "Chuqurlik (mm)",
     "customHeight": "Balandlik (mm)",
     "customNoteLabel": "Konfiguratsiya bo'yicha izoh",
     "customNotePlaceholder": "Kabel teshigi, chap/o'ng tomonlama variant, tumba joylashuvi",
     "customImpactNotice": "Individual rang yoki nostandart o'lchamlar tanlanganda tayyorlash muddati va narx o'zgarishi mumkin.",
-    "orderRequestBtn": "Narx so'rash / buyurtma berish",
-    "recentlyViewedTitle": "Yaqinda ko'rilgan mahsulotlar",
-    "relatedTitle": "Seriyadagi boshqa modellar",
-    "reviewsTitle": "Sharhlar va savollar",
-    "qaTab": "Savol-javoblar",
-    "reviewsTab": "Sharhlar",
-    "sampleNotice": "Namoyish interfeysi: sharhlarni serverda saqlash va moderatsiya qilish hali backend bilan ulanmagan.",
-    "askQuestionBtn": "Menejerga savol berish",
-    "selectedConfigSummary": "Tanlangan variant",
     "buyNow": "Hozir sotib olish",
     "outOfStock": "Mavjud emas",
     "outOfStockNote": "Bu variant hozir omborda yo'q. So'rov yuboring yoki qo'ng'iroq qiling: menejer muddatni aytadi.",
@@ -2846,38 +2341,49 @@
     "productionTimeLabel": "Tayyorlash muddati",
     "productionTimeValue": "{days} kun",
     "weightLabel": "Og'irligi",
-    "weightValue": "{kg} kg"
+    "weightValue": "{kg} kg",
+    "viewLabel": "Ko'rinish",
+    "viewFront": "Old tomondan",
+    "viewOpenDoors": "Eshiklarni ochish",
+    "viewOpen": "Ochish",
+    "viewSide": "Yon tomondan",
+    "viewPhoto": "Foto",
+    "pictureNote": "Katalog o'lchamlari bo'yicha vizualizatsiya",
+    "pictureApproximate": "Katalog o'lchamlari bo'yicha vizualizatsiya, shakl tafsilotlarini menejer aniqlashtiradi",
+    "decorLabel": "Korpus va fasadlar",
+    "decorOther": "boshqa dekor",
+    "decorFrom200": "200 dekordan boshqasi",
+    "decorWhich": "Qanday dekor kerak",
+    "decorShown": "Rasmda {decor}, boshqa dekorlarni menejer ko'rsatadi.",
+    "materialChoice": "Material",
+    "version": "Ijrosi",
+    "sizeLabel": "O'lcham, mm",
+    "sizeSerial": "Seriyadagi",
+    "sizeOwn": "O'z o'lchamim",
+    "width": "Eni",
+    "depth": "Chuqurligi",
+    "height": "Balandligi",
+    "termOwn": "Muddatni menejer aytadi",
+    "termDays": "Tayyorlash muddati, kun: {days}",
+    "termFrom": "Tayyorlash muddati 20 kundan",
+    "askTelegram": "Telegramda so'rash",
+    "fitWall": "Devoringizga nechtasi sig'adi",
+    "fitPlace": "O'z joyingizga moslab ko'rish",
+    "factDelivery": "O'z brigadamiz yetkazib beradi va yig'adi",
+    "factContract": "Kompaniyalar uchun: QQS bilan shartnoma va yopuvchi hujjatlar",
+    "allSizes": "Barcha o'lchamlar va artikullar",
+    "sizeColumn": "Eni × chuqurligi × balandligi, mm",
+    "priceColumn": "Narx",
+    "warrantyValue": "{months} oygacha",
+    "neighbours": "Yoniga mos keladi",
+    "wholeSeries": "Butun {series} seriyasi"
   },
   "profile": {
-    "welcome": "Xush kelibsiz, {name}",
-    "subtitle": "Buyurtmalaringiz va yetkazib berish ma'lumotlari",
     "myOrders": "Buyurtmalarim",
-    "myProfile": "Mening profilim",
-    "editDetails": "Ma'lumotlarni o'zgartirish",
     "noOrders": "Sizda hali buyurtmalar yo'q",
-    "goToCatalog": "Katalogga o'tish",
-    "viewOrder": "Buyurtmani ko'rish",
     "orderAgain": "Qayta buyurtma",
     "orderAgainDone": "Mahsulotlar savatga qo'shildi",
     "orderAgainFailed": "Bu mahsulotlarni onlayn qayta buyurtma qilib bo'lmaydi",
-    "deliveryDetails": "Yetkazib berish ma'lumotlari",
-    "phone": "Telefon",
-    "phonePlaceholder": "+998 90 123 45 67",
-    "phoneInvalid": "Telefon raqamini kiriting, masalan +998 90 123 45 67",
-    "city": "Shahar",
-    "district": "Tuman",
-    "street": "Ko'cha, uy, xonadon",
-    "addressComment": "Mo'ljal yoki izoh (ixtiyoriy)",
-    "noAddress": "Yetkazib berish manzili ko'rsatilmagan",
-    "noPhone": "Telefon raqami ko'rsatilmagan",
-    "edit": "O'zgartirish",
-    "save": "Saqlash",
-    "saving": "Saqlanmoqda…",
-    "cancel": "Bekor qilish",
-    "saved": "Ma'lumotlar saqlandi",
-    "saveFailed": "Saqlab bo'lmadi",
-    "support": "Buyurtma bo'yicha savollar?",
-    "callSupport": "Bizga qo'ng'iroq qiling",
     "loadFailed": "Profilni yuklab bo'lmadi"
   },
   "orders": {
@@ -2908,70 +2414,81 @@
     }
   },
   "seriesPage": {
-    "overview": "Seriya haqida",
-    "productTypes": "Mahsulot turlari",
-    "modelsAndPrices": "Modellar va narxlar",
     "specifications": "Texnik xususiyatlar",
     "configurations": "Ijro variantlari",
     "relatedSeries": "O'xshash seriyalar",
-    "allTypesInSeries": "Barcha modellar ({count})",
     "viewCards": "Kartochkalar",
-    "viewTable": "Ro'yxat / narx",
-    "collapse": "Yig'ish",
-    "expand": "Ochish",
+    "viewTable": "Jadval",
     "tableModel": "Nomi",
     "tableType": "Turi",
     "tableSku": "Artikul",
     "tableSize": "O'lchamlar (mm)",
-    "tableMaterial": "Material",
-    "tableAvailability": "Holati",
     "tablePrice": "Narxi",
     "materialsLabel": "Korpus va fasad materiallari",
     "edgeLabel": "Qirra ishlovi",
     "warrantyLabel": "Ishlab chiqaruvchi kafolati",
     "warrantyValue": "Shartnoma asosida {months} oygacha",
     "customNote": "Qariyb 200 xil LDSP ranglari va individual o'lchamlarda tayyorlash mavjud.",
-    "requestSeriesQuote": "Seriya bo'yicha hisob-kitob so'rash",
-    "jumpToProducts": "Modellarga o'tish"
+    "requestSeriesQuote": "Seriya narxini bilish",
+    "models": "Seriya modellari",
+    "viewLabel": "Ro'yxat ko'rinishi"
   },
   "home": {
-    "sections": {
-      "categoriesEyebrow": "Assortiment",
-      "categoriesTitle": "Asosiy mebel toifalari",
-      "categoriesSubtitle": "Ofis, muzokara xonalari, saqlash va uy makonlari uchun yo'nalishni tanlang.",
-      "seriesEyebrow": "Seriyali ishlab chiqarish",
-      "seriesTitle": "Asosiy mebel seriyalari",
-      "seriesSubtitle": "Har bir seriya yagona uslub va materiallardagi stollar, qo'shimchalar, tumbalar va shkaflarni birlashtiradi.",
-      "allSeriesLink": "Barcha 52 seriya",
-      "productionEyebrow": "Ishlab chiqarish bazasi",
-      "productionTitle": "2016-yildan beri Toshkentda o'z ishlab chiqarishimiz",
-      "productionSubtitle": "ChPU dastgohlari va konveyer liniyalari qo'l mehnatini va inson omili xatolarini kamaytiradi.",
-      "advantagesEyebrow": "Afzalliklar",
-      "advantagesTitle": "Nima uchun Manaku",
-      "projectsEyebrow": "Bajarilgan ishlar",
-      "projectsTitle": "Loyihalarimiz",
-      "projectsSubtitle": "Kabinetlar, ochiq ofislar va muzokara zallari uchun mebel yechimlari namunalari.",
-      "allProjectsLink": "Loyihalarni ko'rish",
-      "deliveryEyebrow": "Hududlar va to'lov",
-      "deliveryTitle": "O'zbekiston bo'ylab yetkazib berish va to'lov usullari",
-      "deliveryRegionsTitle": "Barcha 12 viloyat, Toshkent va Qoraqalpog'istonga yetkazib berish",
-      "paymentTitle": "To'lov usullari",
-      "showroomsTitle": "Tasdiqlangan shourumlar",
-      "corporateEyebrow": "Yuridik shaxslar uchun",
-      "corporateTitle": "Korporativ mijozlarga",
-      "corporateText": "Tashkilotlarga to'g'ridan-to'g'ri yetkazib beramiz, tenderlarda va davlat xaridlarida ishtirok etamiz. Shartnoma bo'yicha to'liq hujjatlar to'plami.",
-      "corporateLink": "Biznes shartlari haqida batafsil",
-      "designEyebrow": "Makonni rejalashtirish",
-      "designTitle": "Dizayn-loyihalar va joylashtirish",
-      "designText": "Xona o'lchami, ish o'rinlari soni va byudjetga mos mebel joylashuvi va seriyalarni tanlashda yordam beramiz. Loyiha shartlari ish boshlanishidan oldin kelishiladi.",
-      "designLink": "Dizayn tanlash so'rovi",
-      "contactEyebrow": "Bog'lanish",
-      "contactTitle": "Qo'ng'iroq qiling yoki hisob-kitob uchun so'rov qoldiring",
-      "contactSubtitle": "Narxlar, LDSP ranglari va tayyorlash muddatini bilish uchun telefon eng tezkor aloqa usulidir."
+    "seo": {
+      "title": "Manaku | O'lchamingizga mos mebel: Toshkentdagi o'z fabrikamiz",
+      "description": "O'zimiz ishlab chiqargan ofis va uy mebeli: 50 dan ortiq seriya, istalgan o'lcham va 200 ga yaqin dekor buyurtma asosida. Butun O'zbekiston bo'ylab yetkazib berish va yig'ish."
     },
-    "ctaCatalog": "Katalogni ochish",
-    "ctaCall": "Qo'ng'iroq: {phone}",
-    "ctaRequest": "So'rov qoldirish"
+    "title": "O'lchamingizga mos mebel",
+    "seriesNumber": {
+      "one": "{count} ta seriya",
+      "other": "{count} ta seriya"
+    },
+    "lead": "Toshkentda o'z fabrikamiz. Ofis va uy uchun {series}, nostandart o'lcham va rangni buyurtma asosida tayyorlaymiz.",
+    "deskAlt": "ALTO stoli, {decor}, eni {width} mm",
+    "deskName": "ALTO stoli, {decor}",
+    "deskWidth": "Stol eni, millimetr",
+    "elephantAlt": "Masshtab uchun Manaku fili",
+    "pull": "Torting",
+    "serialSize": "seriyadagi o'lcham",
+    "ownSize": "buyurtma asosida, narxni menejer tasdiqlaydi",
+    "requestDesk": "Shu stolni hisoblash",
+    "seriesTitle": "Butun {series} seriyasi bir xil masshtabda",
+    "seriesText": "Bu yerda shkaf stoldan hayotdagidek baland. Rangni tanlang, butun qator o'zgaradi.",
+    "seriesRail": "{series} seriyasi, yonga suriladi",
+    "fitWall": "Devorga mos shkaf tanlash",
+    "allSeries": {
+      "one": "Barcha {count} seriya",
+      "other": "Barcha {count} seriya"
+    },
+    "models": {
+      "one": "{count} ta model",
+      "other": "{count} ta model"
+    },
+    "types": {
+      "one": "{count} ta tur",
+      "other": "{count} ta tur"
+    },
+    "inSeries": {
+      "one": "{count} ta seriyada",
+      "other": "{count} ta seriyada"
+    },
+    "range": {
+      "width": "eni {from}–{to} mm",
+      "length": "uzunligi {to} mm gacha",
+      "height": "balandligi {from}–{to} mm",
+      "maxHeight": "balandligi {to} mm gacha"
+    },
+    "typeNotes": {
+      "accessories": "tokchalar, tagliklar, ko'zgular"
+    },
+    "roomsTitle": "Butun xona",
+    "roomLabel": "Xona",
+    "roomAlt": "{room}: Manaku mebeli, vizualizatsiya",
+    "requestRoom": "Xonani hisoblash",
+    "planTitle": "Rejani yuboring, hammasini hisoblaymiz",
+    "planText": "Ofislar, banklar, ta'lim va davlat tashkilotlari uchun: mebelni rejaga joylashtiramiz, seriyalarni tanlaymiz va spetsifikatsiya tayyorlaymiz. QQS bilan shartnoma asosida ishlaymiz, tenderlarda qatnashamiz.",
+    "writeTelegram": "Menejerga Telegramda yozish",
+    "sendPlan": "Hisob-kitobga yuborish"
   },
   "corporatePage": {
     "seoTitle": "Korporativ mijozlar va dizayn-loyihalar | Manaku",
@@ -2998,109 +2515,10 @@
     "title": "Yetkazib berish, to'lov va shourumlar",
     "subtitle": "O'z ishlab chiqarishimizdagi mebellarni butun O'zbekiston bo'ylab yetkazamiz va qulay to'lov usullarini taqdim etamiz.",
     "warrantyTitle": "Kafolat va xizmat ko'rsatish",
-    "warrantyDesc": "Korpus va ofis mebellariga shartnoma shartlariga muvofiq 3 yilgacha kafolat beriladi. Yig'ish va kafolat maslahatlarini ta'minlaymiz."
-  },
-  "orderRequest": {
-    "modalTitle": "Hisob-kitob so'rovi va buyurtma",
-    "selectedProduct": "Tanlangan mahsulot",
-    "companyOptional": "Tashkilot (ixtiyoriy)",
-    "submit": "So'rov yuborish",
-    "callDirectly": "To'g'ridan-to'g'ri qo'ng'iroq"
-  },
-  "mh": {
-    "deliveryText": "O'z yetkazib berish va yig'ish xizmatimiz mebelni ofis yoki uyingizga olib kelib o'rnatadi.",
-    "header": {
-      "searchShort": "Qidirish"
-    },
-    "hoursShort": "Du–Ju 10:00–20:00, Sh 10:00–19:00",
-    "footer": {
-      "contactUs": "Biz bilan bog'lanish",
-      "hours": "Ish vaqti"
-    },
-    "rooms": {
-      "short": "Xonalar",
-      "title": "Mebelni xona turi bo'yicha tanlang"
-    },
-    "filters": {
-      "purpose": "Vazifasi"
-    },
-    "hero": {
-      "eyebrow": "2016-yildan beri o'z ishlab chiqarishimiz",
-      "eyebrowB": "Kompaniyalar va davlat buyurtmachilari uchun",
-      "a": {
-        "title": "Rahbar kabinetlari",
-        "text": "Stollar, qo'shimchalar, shkaflar va muzokara stollari bir uslubda — ALTO, METAR, DRIVE va boshqa seriyalar.",
-        "cta": "Kabinet tanlash"
-      },
-      "b": {
-        "title": "Ofisni to'liq jihozlash",
-        "text": "Ish joylari, muzokara xonalari va saqlash tizimlari — loyihadan butun O'zbekiston bo'ylab yetkazib berishgacha.",
-        "cta": "Katalogni ko'rish"
-      }
-    },
-    "why": {
-      "title": "Nega bizni tanlashadi",
-      "production": {
-        "title": "O'z ishlab chiqarishimiz",
-        "text": "Toshkentdagi fabrikamiz 2016-yildan beri ishlaydi: har bosqichda sifat nazorati va loyiha bo'yicha mebel."
-      },
-      "warranty": {
-        "title": "3 yilgacha kafolat",
-        "text": "Seriya va materiallarga qarab mebelga rasmiy kafolat."
-      },
-      "payment": {
-        "title": "Qulay to'lov",
-        "text": "Payme, kompaniyalar uchun bank o'tkazmasi yoki naqd pul — sizga qulay usulda."
-      },
-      "delivery": {
-        "title": "Yetkazib berish",
-        "text": "Toshkent bo'ylab va O'zbekistonning barcha viloyatlariga, jumladan Qoraqalpog'istonga yetkazib beramiz."
-      }
-    },
-    "product": {
-      "demoPhoto": "Namuna sifatidagi rasm — ushbu model rasmlari tez orada qo'shiladi.",
-      "description": "Tavsif",
-      "specs": "Xususiyatlar",
-      "article": "Artikul"
-    },
-    "rail": {
-      "prev": "Orqaga",
-      "next": "Oldinga"
-    },
-    "viewMode": "Katalog ko'rinishi",
-    "language": "Til",
-    "heroC": {
-      "title": "52 ta mebel seriyasi",
-      "text": "Bir uslubdagi to'plamlar — ish joyidan rahbar kabinetigacha.",
-      "cta": "Seriyalarni ko'rish"
-    },
-    "kicker": {
-      "types": "Katalog",
-      "rooms": "Xonalar",
-      "series": "Kolleksiyalar",
-      "discounts": "Aksiyalar",
-      "catalogue": "Assortiment",
-      "why": "Manaku",
-      "request": "Hisob-kitob uchun ariza"
-    },
-    "stats": {
-      "since": {
-        "value": "2016",
-        "label": "Toshkentda o'z ishlab chiqarishimiz"
-      },
-      "series": {
-        "value": "52",
-        "label": "ofis va uy mebeli seriyalari"
-      },
-      "regions": {
-        "value": "12",
-        "label": "yetkazib berish va yig'ish xizmati bor viloyat"
-      },
-      "warranty": {
-        "value": "3 yilgacha",
-        "label": "ishlab chiqaruvchi kafolati"
-      }
-    }
+    "warrantyDesc": "Korpus va ofis mebellariga shartnoma shartlariga muvofiq 3 yilgacha kafolat beriladi. Yig'ish va kafolat maslahatlarini ta'minlaymiz.",
+    "regionsTitle": "Qayerga yetkazamiz",
+    "regionsText": "O'z brigadamiz yetkazib beradi va yig'adi. Yetkazish muddati va narxini menejer mebel narxi bilan birga aytadi.",
+    "paymentTitle": "Qanday to'lash mumkin"
   },
   "furnitureTypes": {
     "desks": "Stollar",
@@ -3118,11 +2536,6 @@
     "beds": "Karavotlar",
     "chests": "Komodlar",
     "kitchen": "Oshxona shkaflari"
-  },
-  "megaMenu": {
-    "summary": "Butun assortiment: {products}, seriyalar — {series}",
-    "goToCatalog": "Katalogga o'tish",
-    "allCollections": "Barcha kolleksiyalar"
   },
   "auth": {
     "seoLoginTitle": "Kirish | Manaku",
@@ -3172,5 +2585,189 @@
       "title": "Ommaviy oferta va shartlar",
       "lead": "Manaku mebellarini buyurtma qilish, to'lash va yetkazib berish shartlari."
     }
+  },
+  "nav": {
+    "home": "Manaku, bosh sahifa",
+    "label": "Sayt bo'limlari",
+    "catalog": "Katalog",
+    "series": "Seriyalar",
+    "rooms": "Xonalar",
+    "production": "Fabrika",
+    "business": "Kompaniyalarga",
+    "delivery": "Yetkazib berish va to'lov",
+    "contact": "Aloqa",
+    "request": "Hisob-kitob",
+    "wholeCatalog": "Butun katalog",
+    "allSeries": "Barcha seriyalar"
+  },
+  "decor": {
+    "label": "Dekorlar uyg'unligi",
+    "wo": "venge + eman",
+    "aw": "antratsit + oq",
+    "wh": "oq + eman",
+    "sw": "tosh + oq",
+    "oo": "eman"
+  },
+  "card": {
+    "add": "Hisob-kitobga qo'shish",
+    "remove": "Hisob-kitobdan olib tashlash",
+    "added": "Hisob-kitobga qo'shildi",
+    "openRequest": "Hisob-kitobni ochish",
+    "moreSizes": {
+      "one": "va yana {count} ta o'lcham",
+      "other": "va yana {count} ta o'lcham"
+    }
+  },
+  "construction": {
+    "title": "U nimalardan yig'ilgan",
+    "alt": "Qismlarga ajratilgan ALTO shkafi: qopqoq, yon devorlar, tokchalar, eshiklar, orqa devor",
+    "body": {
+      "title": "Korpus",
+      "text": "Yeyilishga chidamli melaminli 16 mm plita. Qirralari PVX bilan yopilgan."
+    },
+    "doors": {
+      "title": "Eshiklar",
+      "text": "Ohista yopiladi, petlalarida dovodchik bor. Tutqichlari metall."
+    },
+    "back": {
+      "title": "Orqa devor",
+      "text": "Butun balandlikdagi XDF varag'i shkafni tekis ushlab turadi."
+    },
+    "feet": {
+      "title": "Oyoqchalar",
+      "text": "Pol notekis bo'lsa, balandligi sozlanadi."
+    }
+  },
+  "factory": {
+    "title": "Chizmadan montajgacha hammasini o'zimiz qilamiz",
+    "photoAlt": "Manaku sexidagi qirralash liniyasi",
+    "facts": {
+      "area": {
+        "before": "",
+        "figure": "2000",
+        "after": " m²",
+        "text": "o'z maydonimizdagi to'rtta sex"
+      },
+      "people": {
+        "before": "",
+        "figure": "100+",
+        "after": "",
+        "text": "kishilik jamoa"
+      },
+      "projects": {
+        "before": "",
+        "figure": "200+",
+        "after": "",
+        "text": "tayyor obyekt"
+      },
+      "days": {
+        "before": "",
+        "figure": "20",
+        "after": " kundan",
+        "text": "buyurtma muddati, hajmiga qarab"
+      }
+    },
+    "steps": {
+      "design": {
+        "title": "Loyiha",
+        "text": "Rejangizga mos mebel chizamiz va spetsifikatsiyani belgilaymiz.",
+        "alt": "Muhandis dasturda shkaf loyihalamoqda"
+      },
+      "cnc": {
+        "title": "Kesish va teshish",
+        "text": "Plitalarni ChPU dastgohlari kesadi va teshadi, shuning uchun qismlar aniq mos tushadi.",
+        "alt": "Sexdagi ChPU dastgohlari"
+      },
+      "edge": {
+        "title": "Qirra",
+        "text": "0,4, 1 yoki 2 mm PVX plita kesimini har tomondan yopadi.",
+        "alt": "Qirralash dastgohi yonidagi ishchi"
+      },
+      "install": {
+        "title": "Montaj",
+        "text": "O'z brigadamiz butun O'zbekiston bo'ylab yetkazib beradi va yig'adi.",
+        "alt": "Manaku brigadasi ofisda shkaf yig'moqda"
+      }
+    }
+  },
+  "request": {
+    "title": "Narxni bilish",
+    "name": "Ism",
+    "phone": "Telefon",
+    "company": "Kompaniya",
+    "message": "Nima kerak",
+    "task": "Xona, nechta o'rin, qachon kerak",
+    "nameRequired": "Sizga qanday murojaat qilishni yozing",
+    "phoneRequired": "Telefon raqamini yozing, shu raqamga qo'ng'iroq qilamiz",
+    "phoneInvalid": "Raqamni tekshiring: raqamlar yetishmaydi yoki ortiqcha",
+    "messageRequired": "Nima kerakligini yozing yoki fayl biriktiring",
+    "submit": "Yuborish",
+    "sending": "Yuborilmoqda…",
+    "sentTitle": "Ariza menejerda",
+    "sentText": "Ish vaqtida qo'ng'iroq qilamiz: Du–Ju 10 dan 20 gacha, Sha 10 dan 19 gacha.",
+    "failed": "Ariza yuborilmadi. Yana urinib ko'ring yoki qo'ng'iroq qiling:",
+    "callMe": "Qayta qo'ng'iroq qiling.",
+    "file": "Reja yoki mebellar ro'yxati",
+    "fileHint": "surat ham bo'ladi",
+    "removeFile": "{name} faylini olib tashlash"
+  },
+  "rooms": {
+    "seoTitle": "Butun xona: kabinet, muzokara xonasi, resepshn | Manaku",
+    "lead": "Har bir xona katalog modellaridan yig'ilgan. Bitta tugma bilan butun mebel hisob-kitobga tushadi.",
+    "office": {
+      "name": "Kabinet",
+      "text": "ALTO kabineti: tokchali ikkita shkaf, oynali shkaf, 1722 mm tumba, 2000 mm stol va mobil tumba. Devor bo'ylab hammasi 4,4 m joy egallaydi."
+    },
+    "meeting": {
+      "name": "Muzokara xonasi",
+      "text": "4000 × 1600 mm muzokara stoli va devor yonidagi tumba. Stol modullardan yig'iladi, eng uzuni 8 m bo'ladi."
+    },
+    "team": {
+      "name": "Ish zonasi",
+      "text": "To'rt ish o'rni uchun 1600 mm dan ikkita bench-stol, ekranlar va balandligi 1200 mm uchta shkaf."
+    },
+    "reception": {
+      "name": "Resepshn",
+      "text": "Balandligi 1210 mm, eni 2005 mm stoyka, jurnal stoli va hujjatlar shkafi."
+    },
+    "bedroom": {
+      "name": "Yotoqxona",
+      "text": "1650 × 2100 mm karavot, ikkita karavot yoni tumbasi, komod va balandligi 2 m kiyim shkafi."
+    }
+  },
+  "wall": {
+    "title": "Devoringizga mos shkaflar",
+    "lead": "Joyning eni va balandligini kiriting. Seriyadagi modellar unga o'zi joylashadi.",
+    "leadOne": "Joyning enini kiriting. Unga sig'adigan eng katta modelni ko'rsatamiz.",
+    "width": "Eni, mm",
+    "height": "Balandligi, mm",
+    "placeWidth": "eni {width} mm joy",
+    "placeSize": "{width} × {height} mm joy",
+    "cabinets": {
+      "one": "{count} ta shkaf",
+      "other": "{count} ta shkaf"
+    },
+    "chests": {
+      "one": "{count} ta komod",
+      "other": "{count} ta komod"
+    },
+    "fits": "{pieces} sig'adi: {size}",
+    "fitsMixed": "{pieces} sig'adi: {widths}, balandligi {height}",
+    "fitsOne": "{name} sig'adi, {size}",
+    "restRow": "Yonidan {width} mm va tepasidan {height} mm qoladi. Buyurtma asosida devorga aynan moslab qilamiz.",
+    "restSide": "Yonidan {width} mm qoladi. Buyurtma asosida devorga aynan moslab qilamiz.",
+    "exactRow": "Devordan devorgacha aniq, tepasidan {height} mm qoladi.",
+    "restOne": "{width} mm qoladi. Buyurtma asosida joyga aynan moslab qilamiz.",
+    "exactOne": "Joyga aynan mos.",
+    "none": "Seriyadagi model bu yerga sig'maydi.",
+    "noneRest": "O'lchamingiz bo'yicha tayyorlaymiz, narxni menejer tasdiqlaydi.",
+    "add": "{pieces} hisob-kitobga qo'shish",
+    "exactly": "Aynan {width} mm qilish",
+    "askOwn": "O'z o'lchamimni hisoblash",
+    "ownContext": "O'z o'lchamim bo'yicha: {what}",
+    "swap": "{name}: boshqa model qo'yish",
+    "swapHint": "Modelni almashtirish uchun mebelni bosing",
+    "tooWide": "Joyingizdan {mm} mm kengroq",
+    "tooTall": "Joyingizdan {mm} mm balandroq"
   }
 }

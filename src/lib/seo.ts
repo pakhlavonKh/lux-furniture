@@ -39,12 +39,10 @@ const personal = (titleKey: string): FixedPage => ({
 
 /** Every page with a fixed address. */
 export const FIXED_PAGES = {
-  "/": { title: (t) => t("catalog.seo.title"), description: (t) => t("catalog.seo.description") },
+  "/": { title: (t) => t("home.seo.title"), description: (t) => t("home.seo.description") },
+  "/catalog": { title: (t) => t("catalog.seo.title"), description: (t) => t("catalog.seo.description") },
   "/series": { title: (t) => t("collections.seo.title"), description: (t) => t("collections.seo.description") },
-  "/projects": {
-    title: (t) => branded(t("home.sections.projectsTitle")),
-    description: (t) => t("home.sections.projectsSubtitle"),
-  },
+  "/rooms": { title: (t) => t("rooms.seoTitle"), description: (t) => t("rooms.lead") },
   "/corporate": { title: (t) => t("corporatePage.seoTitle"), description: (t) => t("corporatePage.seoDesc") },
   "/delivery": { title: (t) => t("deliveryPage.seoTitle"), description: (t) => t("deliveryPage.seoDesc") },
   "/about": { title: (t) => t("about.seo.title"), description: (t) => t("about.seo.description") },
@@ -56,7 +54,6 @@ export const FIXED_PAGES = {
   "/cart": { title: (t) => t("cart.seo.title"), description: (t) => t("cart.seo.description"), noindex: true },
   "/checkout": personal("checkout.title"),
   "/account": personal("account.myAccount"),
-  "/profile": personal("profile.myOrders"),
   "/admin": personal("admin.title"),
 } satisfies Record<string, FixedPage>;
 
@@ -64,8 +61,9 @@ export type FixedPath = keyof typeof FIXED_PAGES;
 
 /** Second addresses of the same pages. The first one is canonical. */
 export const ALIASES: Record<string, FixedPath> = {
-  "/catalog": "/",
   "/showcase": "/",
+  "/projects": "/rooms",
+  "/profile": "/account",
   "/collections": "/series",
   "/b2b": "/corporate",
   "/payment": "/delivery",

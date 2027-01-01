@@ -1,0 +1,235 @@
+/* src/components/catalog/wall-tool.css — furniture for a given place. */
+
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px 48px;
+  padding-block: 28px 40px;
+}
+
+.wall__side {
+  flex: 1 1 360px;
+  max-width: 440px;
+  display: grid;
+  gap: 22px;
+}
+
+.wall__side .mk-h1 {
+  font-size: clamp(2.5rem, 1.4rem + 3.4vw, 3.75rem);
+}
+
+.wall__fields {
+  display: grid;
+  gap: 14px;
+}
+
+/* Four lines: the page below does not jump while the wall is pulled. */
+.wall__answer {
+  min-height: 5.6em;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.wall__answer b {
+  display: block;
+}
+
+
+/* Keeps the place of a button until the models have arrived */
+.wall__waiting {
+  visibility: hidden;
+}
+
+.wall__stage-side {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.wall__stage {
+  position: relative;
+  /* the floor runs to the edge of the page */
+  margin-right: calc(-1 * var(--mk-gutter));
+  padding-right: var(--mk-gutter);
+  overflow: hidden;
+}
+
+.wall__place {
+  position: absolute;
+  background: var(--mk-scene-soft);
+  box-shadow: inset 12px 12px 0 var(--mk-scene-shade);
+}
+
+.wall__rest {
+  position: absolute;
+  background: repeating-linear-gradient(135deg, var(--mk-scene-hatch) 0 2px, transparent 2px 12px);
+}
+
+.wall__piece {
+  position: absolute;
+  display: block;
+}
+
+.wall__piece .shot {
+  transition: transform 0.2s var(--mk-ease);
+}
+
+button.wall__piece:hover .shot {
+  transform: translateY(-4px);
+}
+
+.wall__floor {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px solid;
+}
+
+.grip--up {
+  transform: rotate(-90deg);
+  transform-origin: 32px 32px;
+  cursor: ns-resize;
+}
+
+.grip--up::-webkit-slider-thumb {
+  cursor: ns-resize;
+}
+
+.wall__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 18px;
+}
+
+.wall__decor {
+  font-weight: 600;
+}
+
+.wall__hint {
+  display: block;
+  font-weight: 400;
+  font-size: 0.9375rem;
+}
+
+/* Millimetres between − and + (components/scene/SizeField.tsx) */
+.size-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 72px;
+  padding: 0 9px 0 26px;
+  border: 2px solid;
+  border-radius: 36px;
+}
+
+.size-field label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.size-field__box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.size-field__step {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--mk-scene-soft);
+  font-size: 1.625rem;
+  line-height: 1;
+}
+
+.size-field__step:hover:not(:disabled) {
+  background: var(--mk-scene-ink);
+  color: var(--mk-scene);
+}
+
+.size-field__step:disabled {
+  opacity: 0.4;
+}
+
+.size-field__input {
+  width: 100px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font-size: 1.75rem;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .wall {
+    gap: 24px;
+    padding-block: 16px 28px;
+  }
+  /* The drawing comes right after the title, the fields under it */
+  .wall__side {
+    display: contents;
+  }
+  .wall > *,
+  .wall__side > * {
+    flex: 1 1 100%;
+  }
+  .wall__head {
+    order: 1;
+  }
+  .wall__stage-side {
+    order: 2;
+  }
+  .wall__fields {
+    order: 3;
+    gap: 10px;
+  }
+  .wall__answer {
+    order: 4;
+    font-size: 1.125rem;
+  }
+  .wall__buttons {
+    order: 5;
+  }
+  .size-field {
+    min-height: 64px;
+    padding-left: 20px;
+  }
+  .size-field__step {
+    width: 46px;
+    height: 46px;
+  }
+  .size-field__input {
+    width: 76px;
+    font-size: 1.5rem;
+  }
+  .wall .mk-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 350px) {
+  .size-field {
+    gap: 4px;
+    padding: 0 6px 0 16px;
+  }
+  .size-field label {
+    font-size: 0.9375rem;
+  }
+  .size-field__box {
+    gap: 0;
+  }
+  .size-field__step {
+    width: 44px;
+    height: 44px;
+  }
+  .size-field__input {
+    width: 66px;
+    font-size: 1.25rem;
+  }
+}

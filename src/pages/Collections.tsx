@@ -1,127 +1,92 @@
-// src/pages/Collections.tsx — furniture series directory organized by category. A series without a
-// scene cover shows a photo of one of its own products, so no card is left as an empty placeholder.
+// src/pages/Collections.tsx — all series of furniture, each with a few of its models in one scale.
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { CatalogError, ProductGridSkeleton } from "@/components/catalog/CatalogStates";
+import { PageHead } from "@/components/common/PageHead";
 import { Layout } from "@/components/layout/Layout";
+import { DecorPicker } from "@/components/scene/DecorPicker";
 import { SEO } from "@/components/SEO";
+import { SeriesCard } from "@/components/series/SeriesCard";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import {
+  ASSORTMENT_GROUPS,
+  getAssortmentConfig,
+  getAssortmentGroupForSeries,
+  type AssortmentGroupId,
+} from "@/data/catalogueConfig";
 import { useProducts } from "@/hooks/useCatalog";
 import { useSeries } from "@/hooks/useSeries";
-import { CatalogError } from "@/components/catalog/CatalogStates";
-import { ProductImage } from "@/components/catalog/ProductImage";
-import { ASSORTMENT_GROUPS, getAssortmentConfig, getAssortmentGroupForSeries, type AssortmentGroupId } from "@/data/catalogueConfig";
-import { localized, primaryImage } from "@/lib/catalog";
+import { useSeriesColumns } from "@/hooks/useSeriesColumns";
+import type { ProductData } from "@/lib/api";
+import { localized } from "@/lib/catalog";
 import { pageSeo } from "@/lib/seo";
-import { cn } from "@/lib/utils";
-import "@/components/catalog/catalog.css";
-import "./collections-page.css";
 
-const CollectionsPage = () => {
+const SCALE = 0.085;
+export default function Collections() {
   const { t, language } = useLanguage();
   const { data, isLoading, isError, refetch } = useProducts();
   const { series } = useSeries();
-  const [selectedGroup, setSelectedGroup] = useState<AssortmentGroupId | "">("");
+  const [group, setGroup] = useState<AssortmentGroupId | "">("");
+  const { ref, columns, room } = useSeriesColumns();
 
   const items = useMemo(() => {
-    const counts = new Map<string, number>();
-    const productPhotos = new Map<string, string>();
+    const bySeries = new Map<string, ProductData[]>();
     for (const p of data?.products ?? []) {
-      for (const c of p.collections ?? []) {
-        counts.set(c, (counts.get(c) || 0) + 1);
-        if (!productPhotos.has(c)) {
-          const photo = primaryImage(p);
-          if (photo) productPhotos.set(c, photo);
-        }
-      }
+      for (const id of p.collections ?? []) bySeries.set(id, [...(bySeries.get(id) ?? []), p]);
     }
     return series
-      .filter((c) => counts.has(c.id))
-      .map((c) => {
-        const assortmentId = getAssortmentGroupForSeries(c.id);
-        return {
-          ...c,
-          count: counts.get(c.id) || 0,
-          productPhoto: productPhotos.get(c.id),
-          assortmentId,
-          assortment: getAssortmentConfig(assortmentId),
-        };
-      })
-      .filter((c) => !selectedGroup || c.assortmentId === selectedGroup)
-      .sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)) || a.order - b.order);
-  }, [data, series, selectedGroup]);
+      .filter((s) => bySeries.has(s.id))
+      .map((s) => ({ series: s, products: bySeries.get(s.id)!, group: getAssortmentGroupForSeries(s.id) }));
+  }, [data, series]);
+  const shown = items.filter((item) => !group || item.group === group);
 
   return (
     <Layout>
       <SEO {...pageSeo("/series", t)} />
+      <PageHead title={t("collections.title")} text={t("collections.description")}>
+        <DecorPicker />
+      </PageHead>
 
-      <section className="collections-page mk-container">
-        <nav className="pbreadcrumb" aria-label="breadcrumb">
-          <Link to="/">{t("breadcrumb.catalog")}</Link>
-          <span aria-hidden="true">/</span>
-          <span>{t("collections.title")}</span>
-        </nav>
-
-        <header className="collections-page__head">
-          <h1 className="collections-page__title">{t("collections.title")}</h1>
-          <p className="collections-page__text">{t("collections.description")}</p>
-        </header>
-
-        <div className="chips collections-page__chips" role="group" aria-label={t("catalog.assortmentLabel")}>
-          <button
-            type="button"
-            className={cn("chip", !selectedGroup && "chip--active")}
-            onClick={() => setSelectedGroup("")}
-          >
+      <section className="mk-container series-list">
+        <div className="mk-chips series-list__chips" role="group" aria-label={t("catalog.assortmentLabel")}>
+          <button type="button" className="mk-chip" aria-pressed={!group} onClick={() => setGroup("")}>
             {t("catalog.all")}
           </button>
-          {ASSORTMENT_GROUPS.map((group) => (
+          {ASSORTMENT_GROUPS.map((g) => (
             <button
-              key={group.id}
+              key={g.id}
               type="button"
-              className={cn("chip", selectedGroup === group.id && "chip--active")}
-              onClick={() => setSelectedGroup(group.id)}
+              className="mk-chip"
+              aria-pressed={group === g.id}
+              onClick={() => setGroup(g.id)}
             >
-              {localized(group.shortName, language)}
+              {localized(g.shortName, language)}
             </button>
           ))}
         </div>
 
-        {isError ? (
+        {isLoading ? (
+          <ProductGridSkeleton />
+        ) : isError ? (
           <CatalogError onRetry={() => refetch()} />
         ) : (
-          <div className="cgrid">
-            {isLoading
-              ? series.slice(0, 8).map((c) => (
-                  <div key={c.id} className="ccard" aria-hidden="true">
-                    <div className="ccard__media">
-                      <div className="skeleton ccard__skeleton" />
-                    </div>
-                    <div className="ccard__body">
-                      <span className="ccard__title">{c.name}</span>
-                    </div>
-                  </div>
-                ))
-              : items.map((c) => {
-                  const name = c.name;
-                  const isProductShot = !c.cover && Boolean(c.productPhoto);
-                  return (
-                    <Link key={c.id} to={`/series/${c.slug}`} className="ccard">
-                      <div className={cn("ccard__media", isProductShot && "ccard__media--product")}>
-                        <ProductImage src={c.cover || c.productPhoto} alt={name} label={name} />
-                      </div>
-                      <div className="ccard__body">
-                        <span className="ccard__cat">{localized(c.assortment.shortName, language)}</span>
-                        <h2 className="ccard__title">{name}</h2>
-                        <span className="ccard__count">{t("collections.productsCount", { count: c.count })}</span>
-                      </div>
-                    </Link>
-                  );
-                })}
+          <div
+            ref={ref}
+            className="series-grid"
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          >
+            {shown.map((item) => (
+              <SeriesCard
+                key={item.series.id}
+                series={item.series}
+                products={item.products}
+                room={room}
+                scale={SCALE}
+                kind={localized(getAssortmentConfig(item.group).shortName, language)}
+              />
+            ))}
           </div>
         )}
       </section>
     </Layout>
   );
-};
-
-export default CollectionsPage;
+}

@@ -3,11 +3,13 @@
 // Signed-in customers (and returning guests, from localStorage) get the form prefilled,
 // so a repeat order is: "Buy" on the product → "Place order".
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, MessageSquarePlus, ShoppingBag } from "lucide-react";
-import { Layout } from "@/components/layout/Layout";
+import { Eye, EyeOff, X } from "lucide-react";
+import { ProductPicture } from "@/components/catalog/ProductPicture";
 import { PhoneInput } from "@/components/forms/PhoneInput";
+import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { toOrderItem, useCartLines } from "@/hooks/useCartLines";
 import { useUser } from "@/hooks/profileHooks";
@@ -22,12 +24,15 @@ import {
   type PaymentMethod,
 } from "@/lib/api";
 import { apiErrorCode, apiErrorText } from "@/lib/apiErrors";
-import { loginRequest, registerRequest, saveSession } from "@/lib/auth";
+import { GUEST_CONTACT_KEY, loginRequest, registerRequest, saveSession } from "@/lib/auth";
 import { removeFromCart } from "@/lib/cart";
+import { CATALOG_PATH } from "@/lib/catalogUrl";
+import { decorOfSelection } from "@/lib/decor";
 import { formatPrice } from "@/lib/format";
 import { displayPhone, isCompletePhone, nationalDigits, toE164 } from "@/lib/phone";
 import { pageSeo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import "../Auth/auth.css";
 import "./checkout.css";
 
 const METHOD_LABELS: Record<PaymentMethod, string> = {
@@ -36,9 +41,6 @@ const METHOD_LABELS: Record<PaymentMethod, string> = {
   click: "Click",
   uzum: "Uzum",
 };
-
-/** A guest's last contact, so the next order is prefilled too. */
-const GUEST_CONTACT_KEY = "checkoutContact";
 
 interface Contact {
   name: string;
@@ -201,6 +203,11 @@ export default function CheckoutPage() {
             })
           : undefined;
 
+      // Painted before the cart changes: otherwise the empty checkout flashes in between.
+      if (!paymentUrl) {
+        flushSync(() => setPlaced({ order, claimToken, contact, guest: isGuest }));
+        window.scrollTo({ top: 0 });
+      }
       // Lines that could not be ordered (sold out, no price) stay in the cart.
       removeFromCart(...orderable.map((l) => l.item.id));
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
@@ -210,12 +217,7 @@ export default function CheckoutPage() {
         queryClient.invalidateQueries({ queryKey: ["me"] });
         queryClient.invalidateQueries({ queryKey: ["orders"] });
       }
-      if (paymentUrl) {
-        window.location.href = paymentUrl;
-        return;
-      }
-      setPlaced({ order, claimToken, contact, guest: isGuest });
-      window.scrollTo({ top: 0 });
+      if (paymentUrl) window.location.href = paymentUrl;
     } catch (error) {
       // An expired session was cleared by apiFetch: the next attempt goes through as a guest.
       if (error instanceof ApiError && error.status === 401) setToken(localStorage.getItem("authToken"));
@@ -235,59 +237,67 @@ export default function CheckoutPage() {
   if (placed) {
     return (
       <Layout>
-        <section className="mk-container mk-page-offset co-page">
-          <OrderPlaced placed={placed} />
-        </section>
+        <OrderPlaced placed={placed} />
       </Layout>
     );
   }
 
   const loading = cartLoading || (Boolean(token) && userLoading);
+  const nothing = !loading && (orderable.length === 0 || !live);
 
   return (
     <Layout>
-      <section className="mk-container mk-page-offset co-page">
-        <header className="co-head">
-          <Link to="/cart" className="co-head__back">
-            <ArrowLeft size={16} aria-hidden="true" />
-            {t("checkout.backToCart")}
-          </Link>
-          <h1 className="co-head__title">{t("checkout.title")}</h1>
-          {isGuest && (
-            <p className="co-head__account">
+      <section className="mk-band">
+        <div className="mk-container mk-band__inner">
+          <div className="mk-band__title">
+            <nav className="mk-crumbs" aria-label={t("breadcrumb.label")}>
+              <Link to="/cart">{t("cart.title")}</Link>
+              <span aria-current="page">{t("checkout.title")}</span>
+            </nav>
+            <h1 className="mk-h1">{t("checkout.title")}</h1>
+          </div>
+          {isGuest && !nothing && (
+            <p className="mk-band__text">
               {t("checkout.haveAccount")}{" "}
-              <Link to="/login?redirect=%2Fcheckout">{t("checkout.signIn")}</Link>
+              <Link to="/login?redirect=%2Fcheckout" className="co-signin">
+                {t("checkout.signIn")}
+              </Link>
             </p>
           )}
-        </header>
+        </div>
+      </section>
 
+      <section className="mk-container co-page">
         {loading ? (
-          <p className="co-muted">{t("common.loading")}</p>
-        ) : orderable.length === 0 || !live ? (
-          <div className="cstate">
-            <ShoppingBag className="cstate__icon" aria-hidden="true" />
-            <p className="cstate__text">{live ? t("cart.empty") : t("product.orderOffline")}</p>
-            <Link to="/" className="mk-btn mk-btn--primary">
-              {t("cart.continueShopping")}
-            </Link>
+          <p className="mk-muted">{t("common.loading")}</p>
+        ) : nothing ? (
+          <div className="mk-state">
+            <p className="mk-state__text">{live ? t("checkout.nothing") : t("product.orderOffline")}</p>
+            <div className="mk-row">
+              <Link to="/cart" className="mk-btn mk-btn--primary">
+                {t("cart.title")}
+              </Link>
+              <Link to={CATALOG_PATH} className="mk-btn mk-btn--outline">
+                {t("cart.openCatalog")}
+              </Link>
+            </div>
           </div>
         ) : (
           <form className="co-grid" onSubmit={onSubmit} noValidate>
             <div className="co-main">
               <section className="co-card" aria-labelledby="co-contact">
-                <h2 id="co-contact" className="co-card__title">
-                  <span className="co-card__step">1</span>
+                <h2 id="co-contact" className="mk-h2 mk-h2--small">
                   {t("checkout.contactTitle")}
                 </h2>
-                {isGuest && <p className="co-card__hint">{t("checkout.contactHint")}</p>}
+                {isGuest && <p className="mk-muted">{t("checkout.contactHint")}</p>}
 
                 <div className="co-fields">
-                  <div className={cn("co-field", errors.name && "has-error")}>
+                  <div className="mk-field">
                     <label htmlFor="co-name">{t("auth.name")}</label>
                     <input
                       ref={nameRef}
                       id="co-name"
-                      className="co-input"
+                      className="mk-input"
                       autoComplete="name"
                       autoCapitalize="words"
                       maxLength={100}
@@ -299,15 +309,14 @@ export default function CheckoutPage() {
                         if (errors.name) setErrors((x) => ({ ...x, name: undefined }));
                       }}
                     />
-                    {errors.name && <p className="co-field__error">{errors.name}</p>}
+                    {errors.name && <p className="mk-field__error">{errors.name}</p>}
                   </div>
 
-                  <div className={cn("co-field", errors.phone && "has-error")}>
+                  <div className="mk-field">
                     <label htmlFor="co-phone">{t("auth.phone")}</label>
                     <PhoneInput
                       ref={phoneRef}
                       id="co-phone"
-                      className="co-input co-input--phone"
                       value={phone}
                       invalid={Boolean(errors.phone)}
                       onValueChange={(d) => {
@@ -315,17 +324,17 @@ export default function CheckoutPage() {
                         if (errors.phone) setErrors((x) => ({ ...x, phone: undefined }));
                       }}
                     />
-                    {errors.phone && <p className="co-field__error">{errors.phone}</p>}
+                    {errors.phone && <p className="mk-field__error">{errors.phone}</p>}
                   </div>
 
-                  <div className="co-field co-field--wide">
+                  <div className="mk-field co-field--wide">
                     <label htmlFor="co-address">
                       {t("checkout.deliveryAddress")}{" "}
-                      <span className="co-field__optional">· {t("checkout.addressOptional")}</span>
+                      <span className="co-optional">{t("checkout.addressOptional")}</span>
                     </label>
                     <input
                       id="co-address"
-                      className="co-input"
+                      className="mk-input"
                       autoComplete="street-address"
                       maxLength={500}
                       placeholder={t("checkout.addressPlaceholder")}
@@ -334,13 +343,13 @@ export default function CheckoutPage() {
                     />
                   </div>
 
-                  <div className="co-field co-field--wide">
+                  <div className="mk-field co-field--wide">
                     {showComment ? (
                       <>
                         <label htmlFor="co-comment">{t("checkout.commentLabel")}</label>
                         <textarea
                           id="co-comment"
-                          className="co-input co-input--area"
+                          className="mk-textarea"
                           rows={3}
                           maxLength={500}
                           autoFocus
@@ -350,18 +359,18 @@ export default function CheckoutPage() {
                         />
                       </>
                     ) : (
-                      <button type="button" className="co-link" onClick={() => setShowComment(true)}>
-                        <MessageSquarePlus size={16} aria-hidden="true" />
-                        {t("checkout.addComment")}
-                      </button>
+                      <p>
+                        <button type="button" className="mk-link" onClick={() => setShowComment(true)}>
+                          {t("checkout.addComment")}
+                        </button>
+                      </p>
                     )}
                   </div>
                 </div>
               </section>
 
               <section className="co-card" aria-labelledby="co-pay">
-                <h2 id="co-pay" className="co-card__title">
-                  <span className="co-card__step">2</span>
+                <h2 id="co-pay" className="mk-h2 mk-h2--small">
                   {t("checkout.payTitle")}
                 </h2>
                 <div className="co-pay" role="radiogroup" aria-labelledby="co-pay">
@@ -390,38 +399,49 @@ export default function CheckoutPage() {
                     ))}
                 </div>
                 {isGuest && onlineMethods.length > 0 && (
-                  <p className="co-card__hint">
-                    {t("checkout.onlineNeedsAccount")} ·{" "}
-                    <Link to="/login?redirect=%2Fcheckout">{t("checkout.signIn")}</Link>
+                  <p className="mk-muted">
+                    {t("checkout.onlineNeedsAccount")}{" "}
+                    <Link to="/login?redirect=%2Fcheckout" className="mk-link">
+                      {t("checkout.signIn")}
+                    </Link>
                   </p>
                 )}
               </section>
             </div>
 
             <aside className="co-summary" aria-labelledby="co-summary-title">
-              <h2 id="co-summary-title" className="co-summary__title">
+              <h2 id="co-summary-title" className="mk-h3">
                 {t("checkout.itemsTitle")}
               </h2>
               <ul className="co-items">
                 {orderable.map((l) => (
                   <li key={l.item.id} className="co-item">
-                    <div className="co-item__media">
-                      {l.image ? <img src={l.image} alt="" loading="lazy" /> : null}
-                      <span className="co-item__qty">{l.item.quantity}</span>
-                    </div>
+                    <span className="co-item__picture">
+                      {l.product && (
+                        <ProductPicture
+                          product={l.product}
+                          size={l.item.size}
+                          decor={decorOfSelection(l.item.selection)?.id}
+                          maxWidth={72}
+                          maxHeight={60}
+                        />
+                      )}
+                    </span>
                     <div className="co-item__body">
-                      <p className="co-item__name">{l.name}</p>
+                      <p className="co-item__name">
+                        {l.name} <span className="mk-num">× {l.item.quantity}</span>
+                      </p>
                       {l.label && <p className="co-item__meta">{l.label}</p>}
                     </div>
                     <p className="co-item__price">{formatPrice(l.lineTotal, language)}</p>
                   </li>
                 ))}
               </ul>
-              <div style={{ margin: "0.75rem 0", paddingTop: "0.75rem", borderTop: "1px solid var(--mk-border, #e5e7eb)" }}>
-                <div style={{ display: "flex", gap: "0.5rem" }}>
+              <div className="co-promo">
+                <div className="co-promo__row">
                   <input
                     type="text"
-                    className="co-input"
+                    className="mk-input"
                     placeholder={t("checkout.promoPlaceholder")}
                     aria-label={t("checkout.promoPlaceholder")}
                     value={promoInput}
@@ -430,21 +450,20 @@ export default function CheckoutPage() {
                       setPromoInput(e.target.value.toUpperCase());
                       if (promoError) setPromoError(null);
                     }}
-                    style={{ flex: 1, minWidth: 0 }}
                   />
                   {promoCode ? (
                     <button
                       type="button"
-                      className="mk-btn"
+                      className="mk-round"
                       aria-label={t("checkout.promoRemove")}
                       onClick={removePromo}
                     >
-                      ×
+                      <X size={20} aria-hidden="true" />
                     </button>
                   ) : (
                     <button
                       type="button"
-                      className="mk-btn"
+                      className="mk-chip"
                       disabled={!promoInput.trim() || promoChecking}
                       onClick={handleApplyPromo}
                     >
@@ -452,13 +471,9 @@ export default function CheckoutPage() {
                     </button>
                   )}
                 </div>
-                {promoError && (
-                  <p className="co-field__error" style={{ marginTop: "0.35rem" }}>
-                    {promoError}
-                  </p>
-                )}
+                {promoError && <p className="mk-field__error">{promoError}</p>}
                 {appliedPromo && (
-                  <p style={{ fontSize: "0.82rem", color: "var(--mk-primary)", marginTop: "0.35rem" }}>
+                  <p className="co-promo__done">
                     {appliedPromo.applied
                       ? `${appliedPromo.code} (−${appliedPromo.percentage}%)`
                       : t("checkout.promoNotCombined", { code: appliedPromo.code })}
@@ -471,25 +486,22 @@ export default function CheckoutPage() {
               </div>
 
               {priceToConfirm && (
-                <p className="co-item__meta" style={{ marginBottom: "0.9rem" }}>
-                  {t("product.customImpactNotice")}
-                </p>
+                <p className="mk-muted">{t("product.customImpactNotice")}</p>
               )}
-              {formError && <p className="co-alert co-alert--summary">{formError}</p>}
+              {formError && <p className="mk-alert mk-alert--warning co-error">{formError}</p>}
 
               <button
                 type="submit"
-                className="mk-btn mk-btn--primary co-submit"
+                className="mk-btn mk-btn--primary mk-btn--large"
                 disabled={processing}
                 aria-busy={processing}
               >
-                {processing && <span className="co-spinner" aria-hidden="true" />}
-                <span className={cn(processing && "co-submit__label--hidden")}>{t("checkout.placeOrder")}</span>
+                {processing ? t("request.sending") : t("checkout.placeOrder")}
               </button>
-              <p className="co-summary__note">
+              <p className="mk-muted mk-small">
                 {t("checkout.submitHint")}{" "}
-                <Link to="/privacy" style={{ textDecoration: "underline" }}>
-                  {language === "uz" ? "Maxfiylik siyosati" : language === "en" ? "Privacy Policy" : "Политика конфиденциальности"}
+                <Link to="/privacy" className="co-privacy">
+                  {t("legal.privacy.title")}
                 </Link>
               </p>
             </aside>
@@ -497,7 +509,7 @@ export default function CheckoutPage() {
             {/* Phones: total and the button stay under the thumb while the form scrolls. */}
             <div className="co-mobilebar">
               {formError && (
-                <p className="co-alert co-alert--bar" role="alert">
+                <p className="co-mobilebar__error" role="alert">
                   {formError}
                 </p>
               )}
@@ -508,12 +520,11 @@ export default function CheckoutPage() {
                 </div>
                 <button
                   type="submit"
-                  className="mk-btn mk-btn--primary co-submit"
+                  className="mk-btn mk-btn--primary mk-btn--large"
                   disabled={processing}
                   aria-busy={processing}
                 >
-                  {processing && <span className="co-spinner" aria-hidden="true" />}
-                  <span className={cn(processing && "co-submit__label--hidden")}>{t("checkout.placeOrder")}</span>
+                  {processing ? t("request.sending") : t("checkout.placeOrder")}
                 </button>
               </div>
             </div>
@@ -569,63 +580,65 @@ function OrderPlaced({ placed }: { placed: Placed }) {
   };
 
   return (
-    <div className="co-done">
-      <CheckCircle2 className="co-done__icon" aria-hidden="true" />
-      {/* No-break space/hyphen: the order number and the phone never split across lines. */}
-      <h1 className="co-done__title">
-        {t("checkout.orderPlacedTitle", { number: (order.orderNumber || "").replace(/-/g, "\u2011") })}
-      </h1>
-      <p className="co-done__text">
-        {t("checkout.orderPlacedText", { phone: displayPhone(contact.phone).replace(/ /g, "\u00a0") })}
-      </p>
+    <section className="mk-scene co-done">
+      <div className="mk-container mk-stack">
+        {/* No-break space/hyphen: the order number and the phone never split across lines. */}
+        <h1 className="mk-h1">
+          {t("checkout.orderPlacedTitle", { number: (order.orderNumber || "").replace(/-/g, "\u2011") })}
+        </h1>
+        <p className="mk-lead">
+          {t("checkout.orderPlacedText", { phone: displayPhone(contact.phone).replace(/ /g, "\u00a0") })}
+        </p>
 
-      {canSave && !saved && (
-        <form className="co-save" onSubmit={save} noValidate>
-          <h2 className="co-save__title">{t("checkout.saveTitle")}</h2>
-          <p className="co-save__text">{mode === "register" ? t("checkout.saveText") : error}</p>
-          <div className="co-save__row">
-            <div className="co-input co-input--password">
-              <input
-                type={showPassword ? "text" : "password"}
-                autoComplete={mode === "register" ? "new-password" : "current-password"}
-                aria-label={mode === "register" ? t("auth.passwordNew") : t("auth.password")}
-                placeholder={mode === "register" ? t("auth.passwordNew") : t("auth.password")}
-                value={password}
-                maxLength={128}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="co-input__toggle"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-              >
-                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+        {canSave && !saved && (
+          <form className="co-save" onSubmit={save} noValidate>
+            <h2 className="mk-h3">{t("checkout.saveTitle")}</h2>
+            <p>{mode === "register" ? t("checkout.saveText") : error}</p>
+            <div className="co-save__row">
+              <div className="auth__password">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="mk-input"
+                  autoComplete={mode === "register" ? "new-password" : "current-password"}
+                  aria-label={mode === "register" ? t("auth.passwordNew") : t("auth.password")}
+                  placeholder={mode === "register" ? t("auth.passwordNew") : t("auth.password")}
+                  value={password}
+                  maxLength={128}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="auth__eye"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+                >
+                  {showPassword ? <EyeOff size={22} aria-hidden="true" /> : <Eye size={22} aria-hidden="true" />}
+                </button>
+              </div>
+              <button type="submit" className="mk-btn mk-btn--primary" disabled={saving} aria-busy={saving}>
+                {mode === "register" ? t("checkout.saveButton") : t("auth.submitLogin")}
               </button>
             </div>
-            <button type="submit" className="mk-btn mk-btn--primary" disabled={saving} aria-busy={saving}>
-              {mode === "register" ? t("checkout.saveButton") : t("auth.submitLogin")}
-            </button>
-          </div>
-          {error && mode === "register" && (
-            <p className="co-field__error" role="alert">
-              {error}
-            </p>
-          )}
-        </form>
-      )}
-      {saved && <p className="co-save__done">{t("checkout.saved")}</p>}
-
-      <div className="co-done__actions">
-        {signedIn && order._id && (
-          <Link to={`/profile/orders/${order._id}`} className="mk-btn mk-btn--primary">
-            {t("checkout.viewOrder")}
-          </Link>
+            {error && mode === "register" && (
+              <p className="mk-field__error" role="alert">
+                {error}
+              </p>
+            )}
+          </form>
         )}
-        <Link to="/" className="mk-btn mk-btn--outline">
-          {t("cart.continueShopping")}
-        </Link>
+        {saved && <p className="mk-lead">{t("checkout.saved")}</p>}
+
+        <div className="mk-row">
+          {signedIn && order._id && (
+            <Link to={`/profile/orders/${order._id}`} className="mk-btn mk-btn--scene">
+              {t("checkout.viewOrder")}
+            </Link>
+          )}
+          <Link to={CATALOG_PATH} className="mk-btn mk-btn--scene-line">
+            {t("cart.openCatalog")}
+          </Link>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

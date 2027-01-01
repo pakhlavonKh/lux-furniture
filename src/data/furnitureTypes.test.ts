@@ -29,8 +29,6 @@ describe("furniture types", () => {
     expect([1, 2, 5, 21, 22, 25, 61].map((n) => pluralCategory(n, "ru"))).toEqual([
       "one", "few", "many", "one", "few", "many", "one",
     ]);
-    const forms = (ru as { catalog: { countProducts: Record<string, string> } }).catalog.countProducts;
-    expect(forms.one).toContain("товар");
-    expect(forms.many).toContain("товаров");
+    expect(ru.home.models).toMatchObject({ one: "{count} модель", few: "{count} модели", many: "{count} моделей" });
   });
 });

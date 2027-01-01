@@ -1,12 +1,12 @@
-// src/pages/Auth/AuthPage.tsx — Customer sign-in and sign-up (/login, /signup), matching Admin auth style.
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+// src/pages/Auth/AuthPage.tsx — customer sign-in and sign-up (/login, /signup).
+import { forwardRef, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Eye, EyeOff, LogIn, Phone, UserPlus } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
-import { SEO } from "@/components/SEO";
 import { PhoneInput } from "@/components/forms/PhoneInput";
+import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { readCart } from "@/lib/cart";
 import { apiErrorCode, apiErrorText } from "@/lib/apiErrors";
@@ -14,7 +14,6 @@ import { hasSession, loginRequest, registerRequest, safeRedirect, saveSession } 
 import { isCompletePhone, toE164 } from "@/lib/phone";
 import { pageSeo } from "@/lib/seo";
 import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
-import { cn } from "@/lib/utils";
 import "./auth.css";
 
 type Mode = "login" | "signup";
@@ -34,17 +33,17 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("cauth-field", error && "has-error")}>
-      <div className="cauth-field__head">
+    <div className="mk-field">
+      <div className="auth__label">
         <label htmlFor={id}>{label}</label>
         {aside}
       </div>
       {children}
-      {error ? (
-        <p id={`${id}-msg`} className="cauth-field__error">
+      {error && (
+        <p id={`${id}-msg`} className="mk-field__error">
           {error}
         </p>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -54,7 +53,6 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const reduceMotion = useReducedMotion();
 
   const [mode, setMode] = useState<Mode>(location.pathname.startsWith("/signup") ? "signup" : "login");
   const [useEmail, setUseEmail] = useState(false);
@@ -62,7 +60,6 @@ export default function AuthPage() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [formError, setFormError] = useState<{ text: string; code?: string } | null>(null);
@@ -144,30 +141,23 @@ export default function AuthPage() {
   const describedBy = (field: FieldName) => (errors[field] ? `auth-${field}-msg` : undefined);
 
   return (
-    <div className="cauth-page">
+    <Layout>
       <SEO {...pageSeo(isSignup ? "/signup" : "/login", t)} />
 
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="cauth-wrapper"
-      >
-        <div className="cauth-logo">
-          <h1>Manaku</h1>
-          <p>{isSignup ? t("auth.signupSubtitle") : t("auth.loginSubtitle")}</p>
-        </div>
+      <div className="auth">
+        <section className="mk-scene auth__scene">
+          <h1 className="mk-h1">{isSignup ? t("auth.signupTitle") : t("auth.loginTitle")}</h1>
+          <p className="mk-lead">{isSignup ? t("auth.signupSubtitle") : t("auth.loginSubtitle")}</p>
+        </section>
 
-        <div className="cauth-card">
-          <h2 className="cauth-title">{isSignup ? t("auth.signupTitle") : t("auth.loginTitle")}</h2>
-
-          <form onSubmit={onSubmit} noValidate>
+        <div className="auth__panel">
+          <form className="mk-form" onSubmit={onSubmit} noValidate>
             {isSignup && (
               <Field id="auth-name" label={t("auth.name")} error={errors.name}>
                 <input
                   ref={refs.name}
                   id="auth-name"
-                  className="cauth-input"
+                  className="mk-input"
                   type="text"
                   autoComplete="name"
                   autoCapitalize="words"
@@ -191,7 +181,7 @@ export default function AuthPage() {
                 label={t("auth.email")}
                 error={errors.email}
                 aside={
-                  <button type="button" className="cauth-inline-link" onClick={() => setUseEmail(false)}>
+                  <button type="button" className="mk-link" onClick={() => setUseEmail(false)}>
                     {t("auth.usePhone")}
                   </button>
                 }
@@ -199,7 +189,7 @@ export default function AuthPage() {
                 <input
                   ref={refs.email}
                   id="auth-email"
-                  className="cauth-input"
+                  className="mk-input"
                   type="email"
                   inputMode="email"
                   autoComplete="email"
@@ -221,7 +211,7 @@ export default function AuthPage() {
                 error={errors.phone}
                 aside={
                   !isSignup && (
-                    <button type="button" className="cauth-inline-link" onClick={() => setUseEmail(true)}>
+                    <button type="button" className="mk-link" onClick={() => setUseEmail(true)}>
                       {t("auth.useEmail")}
                     </button>
                   )
@@ -230,7 +220,6 @@ export default function AuthPage() {
                 <PhoneInput
                   ref={refs.phone}
                   id="auth-phone"
-                  className="cauth-input cauth-input--phone"
                   enterKeyHint="next"
                   value={phone}
                   invalid={Boolean(errors.phone)}
@@ -251,7 +240,7 @@ export default function AuthPage() {
                 !isSignup && (
                   <button
                     type="button"
-                    className="cauth-inline-link"
+                    className="mk-link"
                     aria-expanded={showForgot}
                     onClick={() => setShowForgot((v) => !v)}
                   >
@@ -260,80 +249,109 @@ export default function AuthPage() {
                 )
               }
             >
-              <div className={cn("cauth-password", errors.password && "is-invalid")}>
-                <input
-                  ref={refs.password}
-                  id="auth-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete={isSignup ? "new-password" : "current-password"}
-                  enterKeyHint="go"
-                  placeholder={isSignup ? t("auth.passwordHint") : ""}
-                  value={password}
-                  maxLength={128}
-                  aria-invalid={Boolean(errors.password) || undefined}
-                  aria-describedby={describedBy("password")}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (errors.password) setErrors((x) => ({ ...x, password: undefined }));
-                  }}
-                />
-                <button
-                  type="button"
-                  className="cauth-eye"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-                  aria-pressed={showPassword}
-                >
-                  {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                </button>
-              </div>
+              <PasswordInput
+                ref={refs.password}
+                id="auth-password"
+                isNew={isSignup}
+                value={password}
+                invalid={Boolean(errors.password)}
+                describedBy={describedBy("password")}
+                onChange={(value) => {
+                  setPassword(value);
+                  if (errors.password) setErrors((x) => ({ ...x, password: undefined }));
+                }}
+              />
             </Field>
 
             {showForgot && !isSignup && (
-              <p className="cauth-note">
+              <p className="mk-muted">
                 {t("auth.forgotText")}{" "}
-                <a href={`tel:${SHOP_PHONE}`} className="cauth-note__phone">
-                  <Phone size={13} aria-hidden="true" />
+                <a href={`tel:${SHOP_PHONE}`} className="auth__phone">
                   {SHOP_PHONE_LABEL}
                 </a>
               </p>
             )}
 
             {formError && (
-              <p className="cauth-alert" role="alert">
-                {formError.text}
-                {formError.code === "PHONE_TAKEN" && (
-                  <button type="button" className="cauth-alert__action" onClick={() => switchMode("login")}>
-                    {t("auth.submitLogin")}
-                    <ArrowRight size={13} aria-hidden="true" />
-                  </button>
-                )}
-              </p>
+              <div className="mk-alert mk-alert--warning" role="alert">
+                <p>
+                  {formError.text}{" "}
+                  {formError.code === "PHONE_TAKEN" && (
+                    <button type="button" className="mk-link" onClick={() => switchMode("login")}>
+                      {t("auth.submitLogin")}
+                    </button>
+                  )}
+                </p>
+              </div>
             )}
 
-            <button type="submit" className="cauth-submit" disabled={submitting} aria-busy={submitting}>
-              {submitting ? (
-                <span className="cauth-spinner" aria-hidden="true" />
-              ) : (
-                <>
-                  {isSignup ? <UserPlus size={16} aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
-                  {isSignup ? t("auth.submitSignup") : t("auth.submitLogin")}
-                </>
-              )}
+            <button
+              type="submit"
+              className="mk-btn mk-btn--primary mk-btn--large"
+              disabled={submitting}
+              aria-busy={submitting}
+            >
+              {submitting ? t("common.loading") : isSignup ? t("auth.submitSignup") : t("auth.submitLogin")}
             </button>
           </form>
 
-          <div className="cauth-switch">
-            <button type="button" onClick={() => switchMode(isSignup ? "login" : "signup")} disabled={submitting}>
+          <p className="auth__switch">
+            <button
+              type="button"
+              className="mk-link"
+              onClick={() => switchMode(isSignup ? "login" : "signup")}
+              disabled={submitting}
+            >
               {isSignup ? t("auth.toLogin") : t("auth.toSignup")}
             </button>
-          </div>
+          </p>
         </div>
-
-        <div className="cauth-back">
-          <Link to="/">← {t("auth.backToSite")}</Link>
-        </div>
-      </motion.div>
-    </div>
+      </div>
+    </Layout>
   );
 }
+
+interface PasswordInputProps {
+  id: string;
+  isNew: boolean;
+  value: string;
+  invalid?: boolean;
+  describedBy?: string;
+  onChange: (value: string) => void;
+}
+
+/** A password that can be looked at while it is typed. */
+const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
+  { id, isNew, value, invalid, describedBy, onChange },
+  ref
+) {
+  const { t } = useLanguage();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="auth__password">
+      <input
+        ref={ref}
+        id={id}
+        className="mk-input"
+        type={shown ? "text" : "password"}
+        autoComplete={isNew ? "new-password" : "current-password"}
+        enterKeyHint="go"
+        placeholder={isNew ? t("auth.passwordHint") : ""}
+        value={value}
+        maxLength={128}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <button
+        type="button"
+        className="auth__eye"
+        onClick={() => setShown((v) => !v)}
+        aria-label={shown ? t("auth.hidePassword") : t("auth.showPassword")}
+        aria-pressed={shown}
+      >
+        {shown ? <EyeOff size={22} aria-hidden="true" /> : <Eye size={22} aria-hidden="true" />}
+      </button>
+    </div>
+  );
+});

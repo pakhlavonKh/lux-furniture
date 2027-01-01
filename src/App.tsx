@@ -17,7 +17,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { LanguageUrlSync } from "@/components/common/LanguageUrlSync";
-import Catalog from "./pages/Catalog";
+import Home from "./pages/Home";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -55,14 +55,12 @@ function RouteError() {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem" }}>
-      <div style={{ textAlign: "center", maxWidth: "28rem" }}>
-        <p style={{ fontSize: "1.25rem", marginBottom: "1.5rem" }}>
-          {notFound ? t("errors.notFound") : t("errors.generic")}
-        </p>
+    <div className="mk-page mk-band">
+      <div className="mk-container mk-state">
+        <h1 className="mk-h2">{notFound ? t("errors.notFound") : t("errors.generic")}</h1>
         <button
           type="button"
-          className="mk-btn mk-btn--primary"
+          className="mk-btn mk-btn--scene"
           onClick={() => (isChunkError ? window.location.reload() : window.location.assign("/"))}
         >
           {isChunkError ? t("common.retry") : t("errors.goHome")}
@@ -72,26 +70,33 @@ function RouteError() {
   );
 }
 
-function RedirectToHome() {
-  const { search } = useLocation();
-  return <Navigate to={{ pathname: "/", search }} replace />;
+/** An old address of a page that has moved. */
+function MovedTo({ pathname }: { pathname: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname, search, hash }} replace />;
 }
+
+const legal = (doc: "privacy" | "terms") => async () => {
+  const { default: Legal } = await import("./pages/Legal");
+  return { Component: () => <Legal doc={doc} /> };
+};
 
 const routes: RouteObject[] = [
   {
     element: <RootLayout />,
     errorElement: <RouteError />,
     children: [
-      { path: "/", element: <Catalog /> },
-      { path: "/catalog", element: <RedirectToHome /> },
-      { path: "/category/:slug", element: <Catalog /> },
-      { path: "/showcase", element: <RedirectToHome /> },
+      { path: "/", element: <Home /> },
+      { path: "/showcase", element: <MovedTo pathname="/" /> },
+      { path: "/catalog", lazy: page(() => import("./pages/Catalog")) },
+      { path: "/category/:slug", lazy: page(() => import("./pages/Catalog")) },
       { path: "/series", lazy: page(() => import("./pages/Collections")) },
       { path: "/series/:slug", lazy: page(() => import("./pages/CollectionDetail")) },
       { path: "/collections", lazy: page(() => import("./pages/Collections")) },
       { path: "/collections/:slug", lazy: page(() => import("./pages/CollectionDetail")) },
       { path: "/product/:slug", lazy: page(() => import("./pages/Product")) },
-      { path: "/projects", lazy: page(() => import("./pages/Projects")) },
+      { path: "/rooms", lazy: page(() => import("./pages/RoomsPage")) },
+      { path: "/projects", element: <MovedTo pathname="/rooms" /> },
       { path: "/corporate", lazy: page(() => import("./pages/Corporate")) },
       { path: "/b2b", lazy: page(() => import("./pages/Corporate")) },
       { path: "/delivery", lazy: page(() => import("./pages/Delivery")) },
@@ -100,14 +105,14 @@ const routes: RouteObject[] = [
       { path: "/about", lazy: page(() => import("./pages/About")) },
       { path: "/production", lazy: page(() => import("./pages/About")) },
       { path: "/contact", lazy: page(() => import("./pages/Contact")) },
-      { path: "/privacy", lazy: async () => { const m = await import("./pages/Legal"); return { Component: () => <m.default doc="privacy" /> }; } },
-      { path: "/terms", lazy: async () => { const m = await import("./pages/Legal"); return { Component: () => <m.default doc="terms" /> }; } },
+      { path: "/privacy", lazy: legal("privacy") },
+      { path: "/terms", lazy: legal("terms") },
       { path: "/cart", lazy: page(() => import("./pages/Cart")) },
       { path: "/login", lazy: page(() => import("./pages/Auth/AuthPage")) },
       { path: "/signup", lazy: page(() => import("./pages/Auth/AuthPage")) },
       { path: "/account", lazy: page(() => import("./pages/Account/AccountPage")) },
-      { path: "/profile", lazy: page(() => import("./pages/Profile/ProfilePage")) },
-      { path: "/profile/orders/:id", lazy: page(() => import("./pages/Profile/OrderDetailsPage")) },
+      { path: "/profile", element: <MovedTo pathname="/account" /> },
+      { path: "/profile/orders/:id", lazy: page(() => import("./pages/Account/OrderDetailsPage")) },
       { path: "/checkout", lazy: page(() => import("./pages/Checkout/CheckoutPage")) },
       { path: "/admin", lazy: page(() => import("./pages/Admin")) },
       { path: "*", lazy: page(() => import("./pages/NotFound")) },

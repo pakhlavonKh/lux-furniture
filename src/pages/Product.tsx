@@ -1,42 +1,27 @@
-// src/pages/Product.tsx — redesigned manufacturer product detail page.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+// src/pages/Product.tsx — one model: the scene at the left, everything to choose at the right, then
+// construction, sizes with article numbers and the rest of the series in the same scale.
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  ChevronLeft,
-  ChevronRight,
-  MessageSquare,
-  Minus,
-  Palette,
-  Phone,
-  Plus,
-  ShieldCheck,
-  ShoppingBag,
-  Star,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { CatalogError } from "@/components/catalog/CatalogStates";
+import { Lineup } from "@/components/catalog/Lineup";
+import { RecentlyViewedSection } from "@/components/catalog/RecentlyViewedSection";
+import { CustomSelect } from "@/components/common/CustomSelect";
+import { QuantityInput } from "@/components/common/QuantityInput";
+import { ScrollArea } from "@/components/common/ScrollArea";
 import { Layout } from "@/components/layout/Layout";
+import { Construction } from "@/components/product/Construction";
+import { ProductStage } from "@/components/product/ProductStage";
+import { DecorPicker } from "@/components/scene/DecorPicker";
 import { NoIndex, SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { getAssortmentGroupForProduct, getSeriesProfile } from "@/data/catalogueConfig";
+import { typeOfSubcategory } from "@/data/furnitureTypes";
+import { PRODUCT_REFERENCE_QA } from "@/data/companyInfo";
 import { useDiscounts, useProduct, useProducts } from "@/hooks/useCatalog";
 import { useSeries } from "@/hooks/useSeries";
-import { ProductImage } from "@/components/catalog/ProductImage";
-import { ProductCard } from "@/components/catalog/ProductCard";
-import { RecentlyViewedSection } from "@/components/catalog/RecentlyViewedSection";
-import { CatalogError } from "@/components/catalog/CatalogStates";
-import { OrderRequestModal } from "@/components/common/OrderRequestModal";
-import { QuantityInput } from "@/components/common/QuantityInput";
-import {
-  PRIMARY_LAMINATE_SWATCHES,
-  getAssortmentConfig,
-  getAssortmentGroupForProduct,
-  getSeriesProfile,
-} from "@/data/catalogueConfig";
-import { PRODUCT_REFERENCE_QA, SAMPLE_PRODUCT_REVIEWS } from "@/data/mockFrontendData";
-import { productMaterial, productSize, productSummary } from "@/lib/productSummary";
-import { productSeo } from "@/lib/seo";
-import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
-import { resolveMediaUrl, type ProductData } from "@/lib/api";
+import { resolveMediaUrl, type ProductData, type ProductVariantData } from "@/lib/api";
 import {
   activeVariants,
   applyDiscount,
@@ -46,789 +31,554 @@ import {
   isInStock,
   isOrderableId,
   localized,
+  nameWithSeries,
   productArticleSku,
-  productGallery,
   productName,
   productSeries,
+  productSizes,
   stockLeft,
-  variantLabel,
+  uploadedPhotos,
   variantPrice,
 } from "@/lib/catalog";
 import { addToCart, MAX_QUANTITY } from "@/lib/cart";
-import {
-  cleanSelection,
-  colorLabel,
-  customSizeLabel,
-  millimetres,
-  type ColorMode,
-} from "@/lib/productConfig";
-import { recordProductView } from "@/lib/recentlyViewed";
+import { CATALOG_PATH, catalogHref } from "@/lib/catalogUrl";
+import { useDecor } from "@/lib/decor";
 import { formatPrice } from "@/lib/format";
-import { typeOfSubcategory } from "@/data/furnitureTypes";
-import { cn } from "@/lib/utils";
+import { lineupOf } from "@/lib/lineup";
+import { cleanSelection, millimetres } from "@/lib/productConfig";
+import { productMaterial, productShortDescription } from "@/lib/productSummary";
+import { recordProductView } from "@/lib/recentlyViewed";
+import { requestItem } from "@/lib/requestItem";
+import { productSeo } from "@/lib/seo";
+import { dimensionsOf } from "@/lib/shots";
+import { TELEGRAM_MANAGER } from "@/lib/site";
 import "@/components/catalog/catalog.css";
 import "./product-page.css";
 
-function Gallery({
-  product,
-  name,
-  seriesName,
-  variantPhoto,
-}: {
-  product: ProductData;
-  name: string;
-  seriesName: string;
-  /** Photo of the selected variant, if the shop uploaded one: it comes first. */
-  variantPhoto?: string;
-}) {
-  const { t } = useLanguage();
-  const { urls, isFallback } = useMemo(() => productGallery(product), [product]);
-  const images = variantPhoto ? [variantPhoto, ...urls.filter((url) => url !== variantPhoto)] : urls;
-  const [index, setIndex] = useState(0);
-  const current = images[index] || images[0];
+/** More sizes than that are easier to find in a list. */
+const SIZES_AS_BUTTONS = 6;
+/** Types that are opened by doors; the others have drawers. */
+const WITH_DOORS = ["document-cabinets", "wardrobes", "credenzas", "kitchen"];
 
-  return (
-    <div className={cn("pgallery", images.length > 1 && "pgallery--thumbs")}>
-      <div className="pgallery__main">
-        <ProductImage
-          src={current}
-          alt={t("product.photoAlt", { name, index: index + 1 })}
-          label={seriesName || name}
-          priority
-          icon={typeOfSubcategory(product.subcategory)?.id}
-        />
-        {images.length > 1 && (
-          <>
-            <button
-              type="button"
-              className="pgallery__nav pgallery__nav--prev"
-              onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)}
-              aria-label={t("product.prevPhoto")}
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              className="pgallery__nav pgallery__nav--next"
-              onClick={() => setIndex((i) => (i + 1) % images.length)}
-              aria-label={t("product.nextPhoto")}
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </>
-        )}
-      </div>
-
-      {images.length > 1 && (
-        <div className="pgallery__thumbs">
-          {images.map((src, i) => (
-            <button
-              key={`${src}-${i}`}
-              type="button"
-              className={cn("pgallery__thumb", i === index && "is-active")}
-              onClick={() => setIndex(i)}
-              aria-label={t("product.photoAlt", { name, index: i + 1 })}
-            >
-              <img src={src} alt="" loading="lazy" />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {isFallback && images.length > 0 && <p className="pgallery__note">{t("mh.product.demoPhoto")}</p>}
-    </div>
-  );
-}
-
-function SpecRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="pspecs__row">
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
+const sizeText = (size = "") => size.replace(/\*/g, " × ");
 
 function ProductDetails({ product, offline }: { product: ProductData; offline: boolean }) {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const decor = useDecor();
   const { discounts } = useDiscounts();
   const { data: catalog } = useProducts();
-
-  const name = productName(product, language);
-  const seriesId = productSeries(product);
   const { seriesBySlug } = useSeries();
-  const seriesMeta = seriesBySlug(seriesId);
-  const seriesName = seriesMeta?.name ?? "";
-  const seriesProfile = getSeriesProfile(seriesId);
-  const assortment = getAssortmentConfig(getAssortmentGroupForProduct(product));
-  const productType = typeOfSubcategory(product.subcategory);
-  const productTypeName = productType ? t(`furnitureTypes.${productType.id}`) : "";
 
+  const seriesId = productSeries(product);
+  const series = seriesBySlug(seriesId);
+  const seriesName = series?.name ?? "";
+  const name = nameWithSeries(productName(product, language), seriesName);
+  const type = typeOfSubcategory(product.subcategory);
+
+  // ---------- what is chosen ----------
   const variants = activeVariants(product);
-  const [selectedSku, setSelectedSku] = useState(variants[0]?.sku);
-  const [quantity, setQuantity] = useState(1);
-  const selected = variants.find((v) => v.sku === selectedSku) || variants[0];
-  const displaySku = productArticleSku(product, selected);
-  const soldOut = product.availability === "in_stock" && !isInStock(product, selected);
-  const maxQuantity = Math.max(1, Math.min(MAX_QUANTITY, stockLeft(product, selected)));
-  const assemblyPrice = assemblyPriceOf(product);
+  const [sku, setSku] = useState(variants[0]?.sku);
+  const selected = variants.find((v) => v.sku === sku) ?? variants[0];
+  const sizes = productSizes(product);
+  const materials = [...new Set(variants.map((v) => v.material || ""))].filter(Boolean);
+  const versions = variants.filter((v) => v.size === selected?.size && v.material === selected?.material);
 
-  // Colour & configuration state
-  const [colorMode, setColorMode] = useState<ColorMode>("single");
-  const [primarySwatchId, setPrimarySwatchId] = useState(PRIMARY_LAMINATE_SWATCHES[1].id);
-  const [secondarySwatchId, setSecondarySwatchId] = useState(PRIMARY_LAMINATE_SWATCHES[3].id);
-  const [customColorNote, setCustomColorNote] = useState("");
-  const [customDimsEnabled, setCustomDimsEnabled] = useState(false);
-  const [customWidth, setCustomWidth] = useState("");
-  const [customDepth, setCustomDepth] = useState("");
-  const [customHeight, setCustomHeight] = useState("");
-  const [customConfigNote, setCustomConfigNote] = useState("");
+  /** The same model with one property changed; the others stay if such a variant exists. */
+  const pick = (wanted: Partial<ProductVariantData>) => {
+    const next = { size: selected?.size, material: selected?.material, ...wanted };
+    const exact = variants.find((v) => v.size === next.size && v.material === next.material);
+    const close = variants.find((v) =>
+      wanted.size !== undefined ? v.size === wanted.size : v.material === wanted.material
+    );
+    setSku((exact ?? close)?.sku);
+  };
+
+  const [ownSize, setOwnSize] = useState(false);
+  const [own, setOwn] = useState({ width: "", depth: "", height: "", note: "" });
+  const [ownDecor, setOwnDecor] = useState(false);
+  const [customColor, setCustomColor] = useState("");
   const [withAssembly, setWithAssembly] = useState(false);
-  const [quoteOpen, setQuoteOpen] = useState(false);
-  const [qaTab, setQaTab] = useState<"qa" | "reviews">("qa");
+  const [quantity, setQuantity] = useState(1);
 
-  useEffect(() => {
-    recordProductView(product);
-  }, [product]);
+  useEffect(() => recordProductView(product), [product]);
 
+  const size = dimensionsOf(product, selected?.size);
+  const startOwnSize = () => {
+    setOwnSize(true);
+    setOwn((prev) =>
+      prev.width || !size
+        ? prev
+        : { ...prev, width: String(size.width), depth: String(size.depth), height: String(size.height) }
+    );
+  };
+  const isOwnSize =
+    ownSize &&
+    Boolean(
+      own.note.trim() ||
+        !size ||
+        Number(own.width) !== size.width ||
+        Number(own.depth) !== size.depth ||
+        Number(own.height) !== size.height
+    );
+
+  /** Everything chosen on this page: goes into the calculation and with the order. */
+  const selection = cleanSelection({
+    ...(ownDecor ? { colorMode: "custom", customColor } : decor.selection),
+    ...(isOwnSize && own),
+  });
+
+  // ---------- price ----------
   const price = variantPrice(product, selected);
   const onRequest = price <= 0;
   const discount = onRequest ? undefined : discountFor(product._id, discounts);
   const finalPrice = applyDiscount(price, discount?.percentage);
-  const canOrder =
-    !onRequest && !offline && !soldOut && isOrderableId(product._id) && Boolean(selected);
+  const soldOut = product.availability === "in_stock" && !isInStock(product, selected);
+  const canOrder = !onRequest && !offline && !soldOut && isOrderableId(product._id) && Boolean(selected);
+  const maxQuantity = canOrder ? Math.max(1, Math.min(MAX_QUANTITY, stockLeft(product, selected))) : MAX_QUANTITY;
+  const assemblyPrice = assemblyPriceOf(product);
+  const days = Number(product.productionTimeDays);
+  const term =
+    isOwnSize || ownDecor
+      ? t("product.termOwn")
+      : product.availability === "in_stock"
+        ? t(availabilityLabelKey(product, selected))
+        : days > 0
+          ? t("product.termDays", { days })
+          : t("product.termFrom");
 
-  /** Everything chosen on this page: goes to the cart and with the order. */
-  const selection = cleanSelection({
-    colorMode,
-    primary: primarySwatchId,
-    secondary: secondarySwatchId,
-    customColor: customColorNote,
-    ...(customDimsEnabled && {
-      width: customWidth,
-      depth: customDepth,
-      height: customHeight,
-      note: customConfigNote,
-    }),
-  });
-  const colorSummary = colorLabel(selection, language);
-  const customDimensionsSummary = [customSizeLabel(selection, language), selection?.note]
-    .filter(Boolean)
-    .join(" · ");
-
-  const fullRequestSummary = [
-    `${name}${seriesName ? ` (${seriesName})` : ""}`,
-    `${t("product.skuLabel")}: ${displaySku}`,
-    selected ? variantLabel(selected) : "",
-    colorSummary,
-    customDimensionsSummary,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  const materialText = productMaterial(product, selected, language);
-  const sizeText = productSize(product, selected, t);
-  const warrantyMonths = product.warrantyMonths || seriesProfile?.warrantyMonths || 36;
-  const summary = productSummary(product, selected, seriesName, t, language);
-
-  const related = useMemo(() => {
-    const all = catalog?.products || [];
-    const sameSeries = all.filter(
-      (p) => p.slug !== product.slug && seriesId && (p.collections || []).includes(seriesId)
-    );
-    if (sameSeries.length >= 2) return sameSeries.slice(0, 4);
-    const sameAssortment = all.filter(
-      (p) => p.slug !== product.slug && getAssortmentGroupForProduct(p) === assortment.id
-    );
-    return [...sameSeries, ...sameAssortment.filter((p) => !sameSeries.includes(p))].slice(0, 4);
-  }, [catalog, product.slug, seriesId, assortment.id]);
-
-  const putInCart = (): boolean => {
-    if (!selected || !product._id) return false;
+  const put = (): boolean => {
+    if (!selected) return false;
     addToCart(
-      {
-        productId: product._id,
-        slug: product.slug,
-        name,
-        nameI18n: product.name,
-        price,
-        image: product.images?.[0]?.url || "",
-        variantSku: selected.sku,
-        size: selected.size,
-        material: selected.material,
+      requestItem(product, selected, language, {
         selection,
-        assembly: withAssembly && Boolean(product.assemblyAvailable),
-      },
+        assembly: canOrder && withAssembly && Boolean(product.assemblyAvailable),
+      }),
       Math.min(quantity, maxQuantity)
     );
     setQuantity(1);
     return true;
   };
-
-  const handleAdd = () => {
-    if (!putInCart()) return;
-    toast.success(t("product.addedToCart"), {
+  const add = () => {
+    if (!put()) return;
+    toast.success(t("card.added"), {
       description: name,
-      className: "toast-basket-primary",
-      action: { label: t("product.goToCart"), onClick: () => navigate("/cart") },
+      action: { label: t("card.openRequest"), onClick: () => navigate("/cart") },
     });
   };
 
-  // Two clicks: "Buy now" here, "Place order" on the checkout page (no sign-in needed).
-  const handleBuyNow = () => {
-    if (putInCart()) navigate("/checkout");
-  };
+  // ---------- around the model ----------
+  const sku1 = productArticleSku(product, selected);
+  const photos = useMemo(() => {
+    const own = resolveMediaUrl(selected?.image?.url);
+    return [...new Set([...(own ? [own] : []), ...uploadedPhotos(product)])];
+  }, [product, selected]);
+  const description = localized(product.description, language) || productShortDescription(product, seriesName, language);
+  const warranty = product.warrantyMonths || getSeriesProfile(seriesId)?.warrantyMonths || 36;
+  const material = productMaterial(product, selected, language);
+  const neighbours = useMemo(() => {
+    const all = (catalog?.products ?? []).filter((p) => p.slug !== product.slug);
+    const same = all.filter((p) => seriesId && p.collections?.includes(seriesId));
+    if (same.length >= 3) return lineupOf(same);
+    const group = getAssortmentGroupForProduct(product);
+    return lineupOf([...same, ...all.filter((p) => !same.includes(p) && getAssortmentGroupForProduct(p) === group)], 12);
+  }, [catalog, product, seriesId]);
+
+  const typeHref = type ? catalogHref({ type: type.id }) : CATALOG_PATH;
+  const specs: [string, string][] = [
+    [t("product.skuLabel"), sku1],
+    [t("product.dimensionsLabel"), size ? `${size.width} × ${size.depth} × ${size.height} ${t("common.mm")}` : ""],
+    [t("product.materialLabel"), material],
+    [t("product.edgeBandingLabel"), t("product.edgeBandingValue")],
+    [t("product.availabilityLabel"), t(availabilityLabelKey(product, selected))],
+    [t("product.productionTimeLabel"), days > 0 ? t("product.productionTimeValue", { days }) : ""],
+    [t("product.weightLabel"), Number(product.weight) > 0 ? t("product.weightValue", { kg: Number(product.weight) }) : ""],
+    [t("product.warrantyTitle"), t("product.warrantyValue", { months: warranty })],
+  ].filter(([, value]) => value) as [string, string][];
 
   return (
     <>
       <SEO {...productSeo(product, seriesName, t, language)} />
 
-      {/* 1. Breadcrumb navigation */}
-      <nav className="pbreadcrumb" aria-label="breadcrumb">
-        <Link to="/">{t("breadcrumb.catalog")}</Link>
-        <span aria-hidden="true">/</span>
-        <Link to={`/?group=${assortment.id}#catalogue`}>{localized(assortment.shortName, language)}</Link>
-        {seriesMeta && (
-          <>
-            <span aria-hidden="true">/</span>
-            <Link to={`/series/${seriesMeta.slug}`}>{seriesName}</Link>
-          </>
-        )}
-        <span aria-hidden="true">/</span>
-        <span>{name}</span>
-      </nav>
-
-      <div className="pdetail">
-        {/* 6. Image gallery */}
-        <Gallery
-          key={`${product.slug}:${selected?.image?.url ?? ""}`}
+      <section className="mk-scene product">
+        <ProductStage
+          key={product.slug}
           product={product}
           name={name}
-          seriesName={seriesName}
-          variantPhoto={resolveMediaUrl(selected?.image?.url) || undefined}
+          size={selected?.size}
+          own={isOwnSize ? { width: Number(own.width) || undefined, height: Number(own.height) || undefined } : undefined}
+          photos={photos}
+          openLabel={t(type && WITH_DOORS.includes(type.id) ? "product.viewOpenDoors" : "product.viewOpen")}
         />
 
-        <div className="pinfo">
-          {/* Series (like the brand link on MANN HOME) and product type */}
-          <div className="pinfo__top-meta">
-            {seriesMeta && (
-              <Link to={`/series/${seriesMeta.slug}`} className="pinfo__series">
-                {seriesName}
-              </Link>
-            )}
-            <Link
-              to={productType ? `/?type=${productType.id}#catalogue` : `/?group=${assortment.id}#catalogue`}
-              className="pinfo__meta-link"
-            >
-              {productTypeName || localized(assortment.shortName, language)}
-            </Link>
-          </div>
+        <div className="product__panel">
+          <nav className="mk-crumbs mk-muted" aria-label={t("breadcrumb.label")}>
+            <Link to={CATALOG_PATH}>{t("breadcrumb.catalog")}</Link>
+            {type && <Link to={typeHref}>{t(`furnitureTypes.${type.id}`)}</Link>}
+            {series && <Link to={`/series/${series.slug}`}>{seriesName}</Link>}
+          </nav>
 
-          {/* Product name and article number */}
-          <h1 className="pinfo__title">{name}</h1>
-          <p className="pinfo__sku">
-            {t("mh.product.article")}: {displaySku}
-          </p>
-
-          {/* 11. Price */}
-          <div className="pinfo__price">
-            {onRequest ? (
-              <span className="pinfo__price-request">{t("common.priceOnRequest")}</span>
-            ) : (
-              <>
-                <span className={cn("pinfo__price-value", discount && "is-sale")}>
-                  {formatPrice(finalPrice, language)}
-                </span>
-                {discount && (
-                  <>
-                    <s className="pinfo__price-old">{formatPrice(price, language)}</s>
-                    <span className="pinfo__badge">−{discount.percentage}%</span>
-                  </>
-                )}
-              </>
-            )}
-            {(!onRequest || product.availability === "in_stock") && (
-              <span className="pinfo__vat">
-                {[
-                  !onRequest ? t("product.vatIncluded") : "",
-                  product.availability === "in_stock" ? t(availabilityLabelKey(product, selected)) : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
-            )}
-          </div>
-
-          {/* 9. Variant, Colour & Custom Configuration Selector */}
-          {variants.length > 0 && (
-            <fieldset className="poptions">
-              <legend className="poptions__label">{t("product.options")}</legend>
-              <div className="poptions__list">
-                {variants.map((v) => {
-                  const vPrice = applyDiscount(variantPrice(product, v), discount?.percentage);
-                  return (
-                    <label key={v.sku} className={cn("poption", v.sku === selected?.sku && "is-selected")}>
-                      <input
-                        type="radio"
-                        name="variant"
-                        value={v.sku}
-                        checked={v.sku === selected?.sku}
-                        onChange={() => setSelectedSku(v.sku)}
-                      />
-                      <span className="poption__text">{variantLabel(v) || name}</span>
-                      {vPrice > 0 && variants.length > 1 && (
-                        <span className="poption__price">{formatPrice(vPrice, language)}</span>
-                      )}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
-
-          {/* Colour & Custom Dimension Configurator */}
-          <div className="pconfig">
-            <span className="poptions__label pconfig__heading">
-              <Palette size={15} aria-hidden="true" />
-              {t("product.colorSectionTitle")}
-            </span>
-
-            <div className="pconfig-modes" role="group" aria-label={t("product.colorSectionTitle")}>
-              <button
-                type="button"
-                className={cn("pconfig-mode-btn", colorMode === "single" && "is-active")}
-                onClick={() => setColorMode("single")}
-              >
-                {t("product.colorModeSingle")}
-              </button>
-              <button
-                type="button"
-                className={cn("pconfig-mode-btn", colorMode === "combined" && "is-active")}
-                onClick={() => setColorMode("combined")}
-              >
-                {t("product.colorModeCombined")}
-              </button>
-              <button
-                type="button"
-                className={cn("pconfig-mode-btn", colorMode === "custom" && "is-active")}
-                onClick={() => setColorMode("custom")}
-              >
-                {t("product.customColorOption")}
-              </button>
-            </div>
-
-            {colorMode !== "custom" ? (
-              <>
-                <div className="pconfig__group">
-                  <p className="pconfig__caption">{t("product.primarySwatchesLabel")}</p>
-                  <div className="pswatches">
-                    {PRIMARY_LAMINATE_SWATCHES.map((swatch) => (
-                      <button
-                        key={swatch.id}
-                        type="button"
-                        className={cn("pswatch", primarySwatchId === swatch.id && "is-active")}
-                        onClick={() => setPrimarySwatchId(swatch.id)}
-                      >
-                        <span className="pswatch__chip" style={{ backgroundColor: swatch.hex }} />
-                        <span>{localized(swatch.name, language)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {colorMode === "combined" && (
-                  <div className="pconfig__group">
-                    <p className="pconfig__caption">{t("product.secondarySwatchLabel")}</p>
-                    <div className="pswatches">
-                      {PRIMARY_LAMINATE_SWATCHES.map((swatch) => (
-                        <button
-                          key={swatch.id}
-                          type="button"
-                          className={cn("pswatch", secondarySwatchId === swatch.id && "is-active")}
-                          onClick={() => setSecondarySwatchId(swatch.id)}
-                        >
-                          <span className="pswatch__chip" style={{ backgroundColor: swatch.hex }} />
-                          <span>{localized(swatch.name, language)}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <p className="pconfig__caption">{t("product.customColorHint")}</p>
-              </>
-            ) : (
-              <div className="mk-field">
-                <p className="pconfig__caption">{t("product.customColorHint")}</p>
-                <input
-                  type="text"
-                  className="mk-input"
-                  value={customColorNote}
-                  onChange={(e) => setCustomColorNote(e.target.value)}
-                  placeholder={t("product.customColorInputPlaceholder")}
-                />
-              </div>
-            )}
-
-            <label className="pcustom-check">
-              <input
-                type="checkbox"
-                checked={customDimsEnabled}
-                onChange={(e) => setCustomDimsEnabled(e.target.checked)}
-              />
-              <span>{t("product.customDimensionsToggle")}</span>
-            </label>
-
-            {customDimsEnabled && (
-              <div className="pcustom-panel">
-                <div className="pcustom-grid">
-                  <div className="mk-field">
-                    <label htmlFor="custom-w">{t("product.customWidth")}</label>
-                    <input
-                      id="custom-w"
-                      type="text"
-                      inputMode="numeric"
-                      className="mk-input"
-                      value={customWidth}
-                      onChange={(e) => setCustomWidth(millimetres(e.target.value))}
-                      placeholder="1800"
-                    />
-                  </div>
-                  <div className="mk-field">
-                    <label htmlFor="custom-d">{t("product.customDepth")}</label>
-                    <input
-                      id="custom-d"
-                      type="text"
-                      inputMode="numeric"
-                      className="mk-input"
-                      value={customDepth}
-                      onChange={(e) => setCustomDepth(millimetres(e.target.value))}
-                      placeholder="900"
-                    />
-                  </div>
-                  <div className="mk-field">
-                    <label htmlFor="custom-h">{t("product.customHeight")}</label>
-                    <input
-                      id="custom-h"
-                      type="text"
-                      inputMode="numeric"
-                      className="mk-input"
-                      value={customHeight}
-                      onChange={(e) => setCustomHeight(millimetres(e.target.value))}
-                      placeholder="750"
-                    />
-                  </div>
-                </div>
-                <div className="mk-field">
-                  <label htmlFor="custom-note">{t("product.customNoteLabel")}</label>
-                  <input
-                    id="custom-note"
-                    type="text"
-                    className="mk-input"
-                    value={customConfigNote}
-                    onChange={(e) => setCustomConfigNote(e.target.value)}
-                    placeholder={t("product.customNotePlaceholder")}
-                  />
-                </div>
-              </div>
-            )}
-
-            {(colorMode === "custom" || customDimsEnabled) && (
-              <p className="pconfig-notice">{t("product.customImpactNotice")}</p>
-            )}
-
-            {product.assemblyAvailable && canOrder && (
-              <label className="pcustom-check">
-                <input
-                  type="checkbox"
-                  checked={withAssembly}
-                  onChange={(e) => setWithAssembly(e.target.checked)}
-                />
-                <span>
-                  {t("product.assemblyOption")}
-                  {assemblyPrice > 0 ? `: +${formatPrice(assemblyPrice, language)}` : ""}
-                </span>
-              </label>
-            )}
-          </div>
-
-          {/* 12. Contact / Order Action */}
-          <div className="pactions">
-            {canOrder ? (
-              <>
-                <div className="pbuy">
-                  <div className="pqty" role="group" aria-label={t("product.quantity")}>
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, Math.min(q, maxQuantity) - 1))}
-                      aria-label={t("cart.decrease")}
-                      disabled={quantity <= 1}
-                    >
-                      <Minus className="w-4 h-4" />
-                    </button>
-                    <QuantityInput
-                      value={Math.min(quantity, maxQuantity)}
-                      max={maxQuantity}
-                      label={t("product.quantity")}
-                      onChange={setQuantity}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
-                      aria-label={t("cart.increase")}
-                      disabled={quantity >= maxQuantity}
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <button type="button" className="mk-btn mk-btn--primary pbuy__add" onClick={handleAdd}>
-                    <ShoppingBag size={17} aria-hidden="true" />
-                    {t("product.addToCart")}
-                  </button>
-                  <button type="button" className="mk-btn pbuy__now" onClick={handleBuyNow}>
-                    <Zap size={17} aria-hidden="true" />
-                    {t("product.buyNow")}
-                  </button>
-                </div>
-
-                <div className="prequest__actions">
-                  <button
-                    type="button"
-                    className="mk-btn mk-btn--outline"
-                    onClick={() => setQuoteOpen(true)}
-                  >
-                    {t("product.orderRequestBtn")}
-                  </button>
-                  <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--subtle">
-                    <Phone size={16} aria-hidden="true" />
-                    {SHOP_PHONE_LABEL}
-                  </a>
-                </div>
-              </>
-            ) : (
-              <div className="prequest">
-                <p className="prequest__note">
-                  {onRequest
-                    ? t("product.requestPriceNote")
-                    : soldOut
-                      ? t("product.outOfStockNote")
-                      : t("product.orderOffline")}
-                </p>
-                <div className="prequest__actions">
-                  <button
-                    type="button"
-                    className="mk-btn mk-btn--primary"
-                    onClick={() => setQuoteOpen(true)}
-                  >
-                    {t("product.orderRequestBtn")}
-                  </button>
-                  <a href={`tel:${SHOP_PHONE}`} className="mk-btn mk-btn--white">
-                    <Phone size={16} aria-hidden="true" />
-                    {SHOP_PHONE_LABEL}
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Warranty */}
-          <div className="pwarranty">
-            <ShieldCheck size={17} aria-hidden="true" />
-            <p>
-              <strong>{t("product.warrantyTitle")}:</strong>{" "}
-              <span>{t("product.warrantyText", { months: warrantyMonths })}</span>
+          <div>
+            <h1 className="product__title">{name}</h1>
+            {description && <p className="product__text mk-muted">{description}</p>}
+            <p className="product__sku mk-muted">
+              {t("product.skuLabel")} <span className="mk-num">{sku1}</span>
             </p>
           </div>
 
-          {/* Description, specifications and series configurations as MANN HOME-style accordions */}
-          <div className="paccordions">
-            <details className="paccordion" open>
-              <summary className="paccordion__head">{t("mh.product.description")}</summary>
-              <div className="paccordion__body">
-                <p className="pinfo__short-desc">{summary}</p>
+          <div>
+            <p className="product__label">
+              {t("product.decorLabel")}: <span>{ownDecor ? customColor || t("product.decorOther") : t(`decor.${decor.id}`)}</span>
+            </p>
+            <div className="mk-row product__decors">
+              <DecorPicker
+                className="decors--ground"
+                value={ownDecor ? null : undefined}
+                onPick={() => setOwnDecor(false)}
+              />
+              <button type="button" className="mk-link" aria-expanded={ownDecor} onClick={() => setOwnDecor(!ownDecor)}>
+                {t("product.decorFrom200")}
+              </button>
+            </div>
+            {ownDecor && (
+              <div className="mk-field product__own-decor">
+                <label htmlFor="own-decor">{t("product.decorWhich")}</label>
+                <input
+                  id="own-decor"
+                  type="text"
+                  className="mk-input"
+                  maxLength={150}
+                  value={customColor}
+                  onChange={(e) => setCustomColor(e.target.value)}
+                  placeholder={t("product.customColorInputPlaceholder")}
+                />
+                <span className="mk-field__hint">{t("product.decorShown", { decor: t(`decor.${decor.id}`) })}</span>
               </div>
-            </details>
-
-            <details className="paccordion" open>
-              <summary className="paccordion__head">{t("mh.product.specs")}</summary>
-              <dl className="pspecs paccordion__body">
-                <SpecRow label={t("product.skuLabel")}>{displaySku}</SpecRow>
-                <SpecRow label={t("product.categoryLabel")}>{localized(assortment.name, language)}</SpecRow>
-                {seriesName && seriesMeta && (
-                  <SpecRow label={t("product.seriesLabel")}>
-                    <Link to={`/series/${seriesMeta.slug}`} className="pspecs__link">
-                      {seriesName}
-                    </Link>
-                  </SpecRow>
-                )}
-                {sizeText && <SpecRow label={t("product.dimensionsLabel")}>{sizeText}</SpecRow>}
-                {materialText && <SpecRow label={t("product.materialLabel")}>{materialText}</SpecRow>}
-                <SpecRow label={t("product.edgeBandingLabel")}>{t("product.edgeBandingValue")}</SpecRow>
-                <SpecRow label={t("product.availabilityLabel")}>{t(availabilityLabelKey(product, selected))}</SpecRow>
-                {Number(product.productionTimeDays) > 0 && (
-                  <SpecRow label={t("product.productionTimeLabel")}>
-                    {t("product.productionTimeValue", { days: Number(product.productionTimeDays) })}
-                  </SpecRow>
-                )}
-                {Number(product.weight) > 0 && (
-                  <SpecRow label={t("product.weightLabel")}>
-                    {t("product.weightValue", { kg: Number(product.weight) })}
-                  </SpecRow>
-                )}
-                <SpecRow label={t("product.selectedConfigSummary")}>
-                  {colorSummary}
-                  {customDimensionsSummary ? ` · ${customDimensionsSummary}` : ""}
-                </SpecRow>
-              </dl>
-            </details>
-
-            {seriesProfile && (
-              <details className="paccordion">
-                <summary className="paccordion__head">
-                  {seriesName
-                    ? `${seriesName} — ${t("seriesPage.configurations")}`
-                    : t("seriesPage.configurations")}
-                </summary>
-                <ul className="pseries-notes paccordion__body">
-                  {seriesProfile.configurations.map((cfg, i) => (
-                    <li key={i}>{localized(cfg, language)}</li>
-                  ))}
-                </ul>
-              </details>
             )}
           </div>
-        </div>
-      </div>
 
-      {/* 14. Reviews and Questions */}
-      <section className="previews">
-        <div className="previews__head">
-          <h2 className="psection__title">{t("product.reviewsTitle")}</h2>
-          <button
-            type="button"
-            className="mk-btn mk-btn--outline"
-            onClick={() => setQuoteOpen(true)}
-          >
-            <MessageSquare size={15} aria-hidden="true" />
-            {t("product.askQuestionBtn")}
-          </button>
-        </div>
-
-        <div className="previews__tabs">
-          <button
-            type="button"
-            className={cn("previews__tab", qaTab === "qa" && "is-active")}
-            onClick={() => setQaTab("qa")}
-          >
-            {t("product.qaTab")} ({PRODUCT_REFERENCE_QA.length})
-          </button>
-          <button
-            type="button"
-            className={cn("previews__tab", qaTab === "reviews" && "is-active")}
-            onClick={() => setQaTab("reviews")}
-          >
-            {t("product.reviewsTab")} ({SAMPLE_PRODUCT_REVIEWS.length})
-          </button>
-        </div>
-
-        <p className="previews__notice">{t("product.sampleNotice")}</p>
-
-        {qaTab === "qa" ? (
-          <div className="pqa-list">
-            {PRODUCT_REFERENCE_QA.map((item) => (
-              <article key={item.id} className="pqa-item">
-                <span className="pqa-item__topic">{localized(item.topic, language)}</span>
-                <h3 className="pqa-item__q">{localized(item.question, language)}</h3>
-                <p className="pqa-item__a">{localized(item.answer, language)}</p>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="previews__grid">
-            {SAMPLE_PRODUCT_REVIEWS.map((review) => (
-              <article key={review.id} className="preview-card">
-                <div className="preview-card__head">
-                  <strong>{review.author}</strong>
-                  <span className="preview-card__rating">
-                    <Star size={14} fill="#d99018" /> {review.rating}.0
-                  </span>
+          <div className="product__choices">
+            {materials.length > 1 && (
+              <div role="group" aria-label={t("product.materialChoice")}>
+                <p className="product__label">{t("product.materialChoice")}</p>
+                <div className="mk-chips">
+                  {materials.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className="mk-chip"
+                      aria-pressed={selected?.material === m}
+                      onClick={() => pick({ material: m })}
+                    >
+                      {m}
+                    </button>
+                  ))}
                 </div>
-                {review.organization && (
-                  <span className="preview-card__org">
-                    {localized(review.organization, language)} · {review.date}
-                  </span>
+              </div>
+            )}
+
+            {versions.length > 1 && (
+              <div role="group" aria-label={t("product.version")}>
+                <p className="product__label">{t("product.version")}</p>
+                <div className="mk-chips">
+                  {versions.map((v, i) => (
+                    <button
+                      key={v.sku}
+                      type="button"
+                      className="mk-chip"
+                      aria-pressed={v.sku === selected?.sku}
+                      title={v.sku}
+                      onClick={() => setSku(v.sku)}
+                    >
+                      {v.color || i + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div role="group" aria-label={t("product.sizeLabel")} className="product__sizes">
+              <p className="product__label">{t("product.sizeLabel")}</p>
+              <div className="mk-chips">
+                {sizes.length > SIZES_AS_BUTTONS ? (
+                  <CustomSelect
+                    value={ownSize ? "" : (selected?.size ?? "")}
+                    onChange={(value) => {
+                      setOwnSize(false);
+                      pick({ size: value });
+                    }}
+                    ariaLabel={t("product.sizeLabel")}
+                    className={ownSize ? undefined : "is-chosen"}
+                    options={[
+                      ...(ownSize ? [{ value: "", label: t("product.sizeSerial") }] : []),
+                      ...sizes.map((s) => ({ value: s, label: sizeText(s) })),
+                    ]}
+                  />
+                ) : (
+                  (sizes.length > 0 ? sizes : [""]).map((s) => (
+                    <button
+                      key={s || "serial"}
+                      type="button"
+                      className="mk-chip"
+                      aria-pressed={!ownSize && (selected?.size ?? "") === s}
+                      onClick={() => {
+                        setOwnSize(false);
+                        if (s) pick({ size: s });
+                      }}
+                    >
+                      {s ? <span className="mk-num">{sizeText(s)}</span> : t("product.sizeSerial")}
+                    </button>
+                  ))
                 )}
-                <p className="preview-card__body">{localized(review.comment, language)}</p>
-              </article>
-            ))}
+                <button type="button" className="mk-chip" aria-pressed={ownSize} onClick={startOwnSize}>
+                  {t("product.sizeOwn")}
+                </button>
+              </div>
+            </div>
           </div>
-        )}
+
+          {ownSize && (
+            <div className="product__own">
+              {(["width", "depth", "height"] as const).map((side) => (
+                <div key={side} className="mk-field">
+                  <label htmlFor={`own-${side}`}>{t(`product.${side}`)}</label>
+                  <input
+                    id={`own-${side}`}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    className="mk-input mk-num"
+                    value={own[side]}
+                    onChange={(e) => setOwn({ ...own, [side]: millimetres(e.target.value) })}
+                  />
+                </div>
+              ))}
+              <div className="mk-field product__own-note">
+                <label htmlFor="own-note">{t("product.customNoteLabel")}</label>
+                <input
+                  id="own-note"
+                  type="text"
+                  className="mk-input"
+                  maxLength={300}
+                  value={own.note}
+                  onChange={(e) => setOwn({ ...own, note: e.target.value })}
+                  placeholder={t("product.customNotePlaceholder")}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="product__price">
+            <p>
+              {onRequest ? (
+                <b className="product__sum">{t("common.priceOnRequest")}</b>
+              ) : (
+                <>
+                  <b className="product__sum">{formatPrice(finalPrice, language)}</b>{" "}
+                  {discount && (
+                    <>
+                      <s className="mk-muted">{formatPrice(price, language)}</s>{" "}
+                      <span className="mk-badge mk-badge--sale">−{discount.percentage}%</span>
+                    </>
+                  )}
+                </>
+              )}
+              <span className="mk-muted product__term">
+                {[!onRequest && t("product.vatIncluded"), term].filter(Boolean).join(". ")}
+              </span>
+            </p>
+            <div className="pqty" role="group" aria-label={t("product.quantity")}>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, Math.min(q, maxQuantity) - 1))}
+                aria-label={t("cart.decrease")}
+                disabled={quantity <= 1}
+              >
+                <Minus size={20} aria-hidden="true" />
+              </button>
+              <QuantityInput
+                value={Math.min(quantity, maxQuantity)}
+                max={maxQuantity}
+                label={t("product.quantity")}
+                onChange={setQuantity}
+              />
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
+                aria-label={t("cart.increase")}
+                disabled={quantity >= maxQuantity}
+              >
+                <Plus size={20} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          {canOrder && (isOwnSize || ownDecor) && <p className="mk-muted">{t("product.customImpactNotice")}</p>}
+          {soldOut && <p className="mk-muted">{t("product.outOfStockNote")}</p>}
+          {canOrder && product.assemblyAvailable && (
+            <label className="mk-check">
+              <input type="checkbox" checked={withAssembly} onChange={(e) => setWithAssembly(e.target.checked)} />
+              <span>
+                {t("product.assemblyOption")}
+                {assemblyPrice > 0 ? `: +${formatPrice(assemblyPrice, language)}` : ""}
+              </span>
+            </label>
+          )}
+
+          <div className="product__actions">
+            <button type="button" className="mk-btn mk-btn--primary mk-btn--large" disabled={!selected} onClick={add}>
+              {t("card.add")}
+            </button>
+            {canOrder ? (
+              <button
+                type="button"
+                className="mk-btn mk-btn--outline mk-btn--large"
+                onClick={() => put() && navigate("/checkout")}
+              >
+                {t("product.buyNow")}
+              </button>
+            ) : (
+              <a
+                href={TELEGRAM_MANAGER}
+                target="_blank"
+                rel="noreferrer"
+                className="mk-btn mk-btn--outline mk-btn--large"
+              >
+                {t("product.askTelegram")}
+              </a>
+            )}
+          </div>
+
+          <ul className="mk-rules product__facts">
+            {type?.place && (
+              <li>
+                <Link to={catalogHref({ type: type.id, series: seriesId })} className="mk-tap product__wall">
+                  {t(type.place.repeat ? "product.fitWall" : "product.fitPlace")}
+                  <ArrowRight size={24} aria-hidden="true" />
+                </Link>
+              </li>
+            )}
+            <li>{t("product.factDelivery")}</li>
+            <li>{t("product.factContract")}</li>
+          </ul>
+        </div>
       </section>
 
-      {/* 13. Related products */}
-      {related.length > 0 && (
-        <section className="prelated">
-          <h2 className="prelated__title">
-            {seriesName ? `${t("product.relatedTitle")}: ${seriesName}` : t("product.relatedTitle")}
-          </h2>
-          <div className="pgrid pgrid--wide">
-            {related.map((p) => (
-              <ProductCard key={p._id || p.slug} product={p} discounts={discounts} />
-            ))}
+      {seriesId === "alto" && type && ["document-cabinets", "wardrobes"].includes(type.id) && <Construction />}
+
+      <section className="mk-container product__specs">
+        <h2 className="mk-h2 mk-h2--small">{t("product.characteristics")}</h2>
+        <ScrollArea label={t("product.characteristics")} className="mk-table-wrap">
+          <table className="mk-table">
+            <tbody>
+              {specs.map(([label, value]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ScrollArea>
+
+        {variants.length > 1 && (
+          <>
+            <h3 className="mk-h3 product__subtitle">{t("product.allSizes")}</h3>
+            <ScrollArea label={t("product.allSizes")} className="mk-table-wrap">
+              <table className="mk-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("product.sizeColumn")}</th>
+                    {materials.length > 0 && <th scope="col">{t("product.materialChoice")}</th>}
+                    <th scope="col">{t("product.skuLabel")}</th>
+                    {!onRequest && <th scope="col">{t("product.priceColumn")}</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {variants.map((v) => {
+                    const own = applyDiscount(variantPrice(product, v), discount?.percentage);
+                    return (
+                      <tr key={v.sku} aria-current={v.sku === selected?.sku ? "true" : undefined}>
+                        <td className="mk-num">{sizeText(v.size) || "—"}</td>
+                        {materials.length > 0 && <td>{v.material || "—"}</td>}
+                        <td className="mk-num product__article">{v.sku}</td>
+                        {!onRequest && <td>{own > 0 ? formatPrice(own, language) : t("common.priceOnRequest")}</td>}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </ScrollArea>
+          </>
+        )}
+
+        <div className="product__questions">
+          {PRODUCT_REFERENCE_QA.map((item) => (
+            <details key={item.id} className="mk-fold">
+              <summary>
+                {localized(item.question, language)}
+                <ChevronDown size={24} aria-hidden="true" />
+              </summary>
+              <p className="mk-fold__body">{localized(item.answer, language)}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {neighbours.length > 0 && (
+        <section className="product__next">
+          <div className="mk-container mk-section__head">
+            <h2 className="mk-h2 mk-h2--small">{t("product.neighbours")}</h2>
+            {series && (
+              <Link to={`/series/${series.slug}`} className="mk-link">
+                {t("product.wholeSeries", { series: seriesName })}
+              </Link>
+            )}
           </div>
+          <Lineup pieces={neighbours} scale={0.15} label={t("product.neighbours")} ruler={false} />
         </section>
       )}
-
-      <OrderRequestModal
-        isOpen={quoteOpen}
-        onClose={() => setQuoteOpen(false)}
-        contextSummary={fullRequestSummary}
-        defaultMessage={t("contact.requestMessage", {
-          name: fullRequestSummary,
-          url: `${window.location.origin}/product/${product.slug}`,
-        })}
-      />
     </>
   );
 }
 
-const Product = () => {
+export default function Product() {
   const { slug } = useParams();
   const { t } = useLanguage();
   const { data, isLoading, isError, refetch } = useProduct(slug);
 
   return (
     <Layout>
-      <section className="product-page mk-container">
-        {isLoading ? (
-          <div className="pdetail" aria-busy="true">
-            <div className="pgallery__main skeleton" />
-            <div className="pinfo">
-              <div className="skeleton skeleton--line" style={{ width: "30%" }} />
-              <div className="skeleton skeleton--line" style={{ width: "80%", height: "2rem" }} />
-              <div className="skeleton skeleton--line" style={{ width: "50%" }} />
-            </div>
+      {isLoading ? (
+        <section className="mk-scene product" aria-busy="true">
+          <div className="pstage" style={{ minHeight: 640 }} />
+          <div className="product__panel">
+            <div className="skeleton" style={{ width: "40%", height: 18 }} />
+            <div className="skeleton" style={{ width: "90%", height: 48 }} />
+            <div className="skeleton" style={{ width: "60%", height: 56 }} />
+            <div className="skeleton" style={{ height: 64 }} />
           </div>
-        ) : isError ? (
+        </section>
+      ) : isError ? (
+        <section className="mk-container">
           <CatalogError onRetry={() => refetch()} />
-        ) : !data?.product ? (
-          <div className="cstate">
-            <NoIndex />
-            <h1 className="pinfo__title">{t("product.notFound")}</h1>
-            <p className="cstate__text">{t("product.notFoundText")}</p>
-            <Link to="/" className="mk-btn mk-btn--outline">
+        </section>
+      ) : !data?.product ? (
+        <section className="mk-band">
+          <NoIndex />
+          <div className="mk-container mk-state">
+            <h1 className="mk-h1">{t("product.notFound")}</h1>
+            <p className="mk-state__text">{t("product.notFoundText")}</p>
+            <Link to={CATALOG_PATH} className="mk-btn mk-btn--scene">
               {t("product.backToCatalog")}
             </Link>
           </div>
-        ) : (
-          <ProductDetails key={data.product.slug} product={data.product} offline={data.source === "static"} />
-        )}
-      </section>
+        </section>
+      ) : (
+        <ProductDetails key={data.product.slug} product={data.product} offline={data.source === "static"} />
+      )}
 
       {data?.product && <RecentlyViewedSection excludeSlug={data.product.slug} />}
     </Layout>
   );
-};
-
-export default Product;
+}

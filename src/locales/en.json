@@ -1,31 +1,19 @@
 {
-  "navigation": {
-    "showcase": "Showcase",
-    "catalog": "Catalogue",
-    "collections": "Series",
-    "about": "Production",
-    "contact": "Contact",
-    "admin": "Admin Login",
-    "home": "Home",
-    "series": "Series",
-    "projects": "Our Projects",
-    "corporate": "Corporate",
-    "delivery": "Delivery & Payment"
-  },
   "header": {
     "search": "Search by model, series, or SKU",
-    "pressEnter": "Press Enter to search or Esc to close",
     "account": "Account",
-    "cart": "Cart",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "callNow": "Call Sales",
-    "requestCall": "Request Quote"
+    "clearSearch": "Clear search",
+    "language": "Language",
+    "nothingFound": "Nothing found. Try another word, series or article number.",
+    "allFound": "All results: {count}"
   },
   "breadcrumb": {
     "home": "Home",
     "catalog": "Catalogue",
-    "series": "Furniture Series"
+    "label": "Path"
   },
   "categories": {
     "storage": "Shelving",
@@ -89,182 +77,22 @@
     "home-accessories": "Accessories",
     "kitchen-document-cabinets": "Kitchen cabinets"
   },
-  "index": {
-    "seo": {
-      "title": "Manaku — Case and Office Furniture Manufacturer in Tashkent",
-      "description": "In-house furniture manufacturing since 2016. Office, executive, conference, and home furniture series with delivery across Uzbekistan and up to 3-year warranty."
-    },
-    "searchPlaceholder": "Search furniture, collections, or styles...",
-    "shopByCategory": "Shop by Category",
-    "viewAll": "View All",
-    "furniture": "Furniture",
-    "seating": "Seating",
-    "dining": "Dining",
-    "lighting": "Lighting",
-    "tables": "Tables",
-    "bedroom": "Bedroom",
-    "accessories": "Accessories"
-  },
   "footer": {
-    "description": "Case and office furniture manufacturing since 2016. In-house production lines, cohesive furniture series, and project-based supply.",
-    "addressLine1": "Tashkent, Kushkuprik Street, 30",
-    "addressLine2": "Alfraganus Shopping Center, 2nd Floor",
-    "explore": {
-      "title": "Explore",
-      "catalog": "Catalog",
-      "collections": "Collections",
-      "newArrivals": "New Arrivals",
-      "featured": "Featured"
-    },
-    "company": {
-      "title": "Company",
-      "about": "About Us",
-      "craftsmanship": "Our Craftsmanship",
-      "sustainability": "Sustainability",
-      "contact": "Contact"
-    },
-    "support": {
-      "title": "Support",
-      "shipping": "Shipping & Delivery",
-      "returns": "Returns",
-      "careGuide": "Care Guide",
-      "faq": "FAQ"
-    },
-    "catalogSection": {
-      "title": "Catalogue",
-      "components": "Components & Accessories",
-      "management": "Management Office Furniture",
-      "staff": "Staff Office Furniture",
-      "conference": "Conference & Reception",
-      "storage": "Storage & Accessories",
-      "home": "Home & Bedroom Furniture",
-      "allSeries": "All Furniture Series"
-    },
-    "clients": {
-      "title": "For Customers",
-      "delivery": "Delivery Across Uzbekistan",
-      "warranty": "Up to 3 Years Warranty",
-      "payment": "Payment: Payme, Bank Transfer, Cash",
-      "returns": "Returns & Exchange",
-      "faq": "Questions & Answers",
-      "custom": "Custom Order",
-      "b2b": "B2B Partnership",
-      "projects": "Our Projects",
-      "corporate": "Corporate Customers",
-      "design": "Design Projects"
-    },
-    "companyInfo": {
-      "title": "Company",
-      "aboutBrand": "About & Production",
-      "production": "Production",
-      "guarantee": "Up to 3 Years Warranty",
-      "b2b": "B2B Partnership",
-      "showrooms": "Showrooms: Samarkand & Fergana",
-      "contact": "Contacts & Order Request",
-      "cart": "Cart"
-    },
-    "contacts": {
-      "title": "Contacts",
-      "phoneLabel": "Sales Department",
-      "showroomsNote": "Showrooms: Samarkand, Fergana",
-      "hqLabel": "Office & Production (Tashkent):"
-    },
-    "rights": "Manaku. All rights reserved.",
-    "privacy": "Privacy Policy",
-    "terms": "Terms of Service",
-    "legal": "Legal",
-    "catalog": "Catalog",
-    "newArrivals": "New Arrivals",
-    "featured": "Featured",
-    "aboutUs": "About Us",
-    "craftsmanship": "Our Craftsmanship",
-    "sustainability": "Sustainability",
-    "shipping": "Shipping & Delivery",
-    "returns": "Returns",
-    "careGuide": "Care Guide",
+    "aboutUs": "Company",
     "copyright": "© {year} Manaku. All rights reserved.",
-    "newsletter": "Subscribe to our newsletter",
-    "emailPlaceholder": "Enter your email",
-    "subscribe": "Subscribe",
-    "subscriptionSuccess": "Thank you for subscribing!"
-  },
-  "hero": {
-    "discover": "Discover",
-    "luxuryRedefined": "Luxury Redefined",
-    "tagline": "Handcrafted furniture that elevates living",
-    "curatedCollection": "Curated Collection 2026",
-    "artOfLiving": "Manaku Case & Office Furniture Manufacturing",
-    "refinedLiving": "",
-    "subtitle": "Furnishing executive offices, staff workspaces, conference rooms, and residential interiors. Industrial machinery, formal contracts, and warranty up to 3 years.",
-    "exploreCollection": "Browse Catalogue",
-    "ourStory": "Furniture Series",
-    "scroll": "Scroll",
-    "eyebrow": "In-house manufacturing since 2016 · Tashkent",
-    "requestQuote": "Request Quote"
-  },
-  "featured": {
-    "title": "Featured Selection",
-    "subtitle": "Curated Pieces",
-    "viewAll": "View All Products"
-  },
-  "philosophy": {
-    "section": "Our Philosophy",
-    "title": "Where Craftsmanship Meets Vision",
-    "description": "At Manaku, we believe that furniture is more than function — it's an expression of how we choose to live. Each piece in our collection represents a dialogue between traditional craftsmanship and contemporary design.",
-    "description2": "We partner with master artisans across Italy and Europe who share our uncompromising commitment to quality. From the selection of premium materials to the final hand-finishing, every step is executed with precision and care.",
-    "description3": "The result is furniture that doesn't just fill a space — it transforms it. Pieces that age gracefully, develop character, and become cherished elements of your home for generations.",
-    "yearsOfExcellence": "Years of Excellence",
-    "masterArtisans": "Master Artisans",
-    "countriesServed": "Countries Served"
-  },
-  "showcase": {
-    "title": "Showcase"
+    "about": "Office and home furniture since 2016.",
+    "hours": "Mon–Fri 10:00–20:00, Sat 10:00–19:00",
+    "buyers": "For buyers",
+    "delivery": "Delivery",
+    "payment": "Payment",
+    "warranty": "Warranty",
+    "showrooms": "Showrooms",
+    "write": "Write to us",
+    "telegramManager": "Manager on Telegram",
+    "telegramChannel": "Telegram channel"
   },
   "products": {
-    "category": {
-      "seating": "Seating",
-      "dining": "Dining",
-      "lighting": "Lighting"
-    },
-    "categories": {
-      "seating": {
-        "description": "Comfortable and elegant seating options for every room"
-      },
-      "dining": {
-        "description": "Refined dining tables and chairs for memorable gatherings"
-      },
-      "lighting": {
-        "description": "Sculptural lighting solutions that enhance any space"
-      }
-    },
     "catalog": {
-      "aria": {
-        "shortDescription": "Contemporary lounge chair with sculptural form",
-        "description": "The Aria Lounge Chair combines sculptural elegance with exceptional comfort. Hand-crafted with premium upholstery and a carefully engineered frame, this piece is designed for refined living spaces.",
-        "material": "Premium upholstery with wooden frame",
-        "color": "Beige, Grey, Charcoal",
-        "style": "Contemporary",
-        "dimensions": "85cm W × 95cm D × 78cm H",
-        "care": "Regular vacuuming and professional cleaning recommended. Avoid direct sunlight to prevent fading."
-      },
-      "tavola": {
-        "shortDescription": "Elegant dining table for refined gatherings",
-        "description": "The Tavola Dining Table is a masterpiece of traditional craftsmanship. Crafted from solid wood with hand-finished surfaces, it becomes the centerpiece of your dining space.",
-        "material": "Solid Walnut or Oak",
-        "color": "Natural wood finish",
-        "style": "Classic",
-        "dimensions": "200cm L × 100cm W × 75cm H",
-        "care": "Use wood-appropriate cleaner and polish. Protect from heat and moisture. Use table pads under hot dishes."
-      },
-      "luce": {
-        "shortDescription": "Sculptural floor lamp for ambient lighting",
-        "description": "The Luce Floor Lamp is designed as a sculptural element that provides warm, ambient lighting. Its elegant form complements any interior style.",
-        "material": "Metal frame with fabric shade",
-        "color": "Gold, Black",
-        "style": "Contemporary",
-        "dimensions": "45cm W × 45cm D × 180cm H",
-        "care": "Dust regularly with a soft cloth. Replace bulbs as needed. Keep away from water."
-      },
       "items": {
         "1": {
           "name": "Стол письменный",
@@ -1759,105 +1587,55 @@
       "title": "About & Production | Manaku",
       "description": "Case and office furniture manufacturing since 2016 with CNC equipment, edge-banding, automated painting, and conveyor lines."
     },
-    "story": "About Manaku",
     "title": "Manufacturing Case & Office Furniture Since 2016",
     "heading": "Industrial Production Without Intermediaries",
     "paragraph1": "Operating since 2016, Manaku manufactures case and office furniture in Tashkent for both private buyers and corporate organizations.",
     "paragraph2": "We focus on reliable construction, transparent pricing, and durable materials suited for daily commercial and residential use.",
     "paragraph3": "In-house processing from sheet cutting to packaging keeps dimensions accurate, edge seams sealed, and delivery schedules predictable.",
-    "valuesSection": "Our Approach",
-    "valuesTitle": "Practical Advantages",
-    "artisanalTitle": "Industrial Machinery",
-    "artisanalDesc": "CNC machining, automated cutting, 0.4 / 1 / 2 mm PVC edge-banding, and linear automated painting.",
-    "materialsTitle": "Controlled Drying & Assembly",
-    "materialsDesc": "Temperature-controlled drying chambers and conveyor assembly lines minimize manual variation.",
-    "designTitle": "End-to-End Support",
-    "designDesc": "Practical layout planning, nationwide delivery across Uzbekistan, and installation support.",
-    "sustainabilitySection": "Sustainability",
-    "sustainabilityTitle": "Crafting for the Future",
-    "sustainabilityText1": "Responsible production is part of our philosophy. We minimize waste and prioritize durable materials.",
-    "sustainabilityText2": "By creating furniture built to last, we provide an alternative to disposable culture.",
-    "manufacturingTitle": "Production Capabilities",
-    "manufacturingLine1": "Laminated chipboard/MDF cutting on panel saws, PVC edge banding 0.4 / 1 / 2 mm",
-    "manufacturingLine2": "Drilling and assembly on industrial equipment",
-    "manufacturingLine3": "Automated linear painting",
-    "manufacturingLine4": "Quality control before packaging",
-    "statMaterials": "Sustainable Materials",
-    "statWaste": "Landfill Waste",
-    "statLifespan": "Average Lifespan",
-    "statCarbon": "Carbon Neutral",
-    "experienceSection": "Get in Touch",
-    "experienceTitle": "Need a Quote or Project Calculation?",
-    "experienceDesc": "Call our sales team or submit your inquiry — we will advise on series, finishes, and production lead times.",
-    "scheduleVisit": "Contact Us"
+    "manufacturingTitle": "Production Capabilities"
   },
   "catalog": {
     "title": "Furniture Catalogue",
-    "subtitle": "Manaku's assortment organized by category, space use case, and coordinated furniture series.",
-    "description": "Explore our curated selection of furniture pieces, each designed to bring timeless elegance to your space.",
-    "filters": "Filters",
-    "category": "Category",
     "all": "All",
-    "sort": "Sort",
-    "priceLowHigh": "Price: Low → High",
-    "priceHighLow": "Price: High → Low",
-    "priceRange": "Price Range",
-    "from": "From",
-    "to": "To",
     "clearFilters": "Clear filters",
-    "noResults": "No products found.",
-    "price": "Price",
-    "material": "Material",
-    "style": "Style",
-    "allPrices": "All Prices",
-    "under2000": "Under €2,000",
-    "price2000to5000": "€2,000 - €5,000",
-    "price5000to10000": "€5,000 - €10,000",
-    "over10000": "Over €10,000",
-    "clearAll": "Clear all",
-    "noProducts": "No products match your filters.",
-    "product": "product",
-    "products": "products",
+    "noProducts": "Nothing matches. Remove some of the filters or ask a manager: we make furniture to order.",
     "seo": {
       "title": "Furniture Catalogue | Manaku",
       "description": "Manufacturer-direct office, executive, conference, and home furniture grouped by series.",
       "categoryDescription": "{name}: models, sizes and materials from the manufacturer Manaku. Delivery and assembly across Uzbekistan."
     },
-    "allProducts": "All Products",
     "loadError": "We couldn't load the catalog. Check your internet connection and try again.",
-    "productsCount": "{count} products",
-    "showProducts": "Show products",
-    "sortDefault": "Recommended",
-    "allInCategory": "All products in category",
-    "subcategory": "Type",
     "viewBySeries": "By Series",
-    "viewAllModels": "All Models",
     "assortmentLabel": "Assortment Categories",
     "roomLabel": "By Room / Use Case",
-    "allRooms": "All Spaces",
-    "productTypeLabel": "Product Type",
     "allTypes": "All Types",
-    "seriesCount": "{count} series",
-    "modelsCount": "{count} models",
     "openSeries": "Open Series",
     "expandMoreModels": "Show all models in series ({count})",
-    "skuLabel": "SKU",
     "recentlyViewed": "Recently Viewed",
     "clearRecent": "Clear",
-    "countProducts": {
-      "one": "{count} product",
-      "few": "{count} products",
-      "many": "{count} products",
-      "other": "{count} products"
+    "typesLabel": "Product types",
+    "allModels": "All models",
+    "anySeries": "Any series",
+    "anyRoom": "Any room",
+    "kindLabel": "Kind of cabinet",
+    "kinds": {
+      "all": "All",
+      "niche": "With open shelves",
+      "glass": "With glass",
+      "open": "Open shelving",
+      "closed": "Closed"
     },
-    "typesLabel": "Product types"
+    "removeFilter": "Remove filter",
+    "searchTitle": "Search: {query}",
+    "showMore": "Show {count} more",
+    "showMoreSeries": "Show more series",
+    "withoutSeries": "Without a series"
   },
   "collections": {
     "seo": {
       "title": "Furniture Series | Manaku",
       "description": "Browse Manaku office and residential furniture by coordinated series."
     },
-    "explore": "Explore",
     "items": {
       "ueclid": {
         "name": "EUCLID",
@@ -2069,242 +1847,87 @@
       }
     },
     "title": "Furniture Series",
-    "subtitle": "Series Catalogue",
     "description": "Products are grouped into coordinated series sharing board thickness, edge-banding, frame geometry, and finishes.",
-    "cta": "Discover Your Perfect Piece",
-    "ctaDesc": "Each collection tells a unique story. Browse through our selections to find the pieces that resonate with your personal style.",
-    "viewFullCatalog": "View Full Catalog",
-    "products": "products",
     "notFound": "Series not found",
-    "backToCollections": "All Series",
-    "productsCount": "{count} models in series"
+    "backToCollections": "All Series"
   },
   "contact": {
     "seo": {
       "title": "Contact & Showrooms | Manaku",
       "description": "Phone sales line, Samarkand & Fergana showroom info, and order request form."
     },
-    "title": "Contact & Order Request",
-    "subtitle": "Phone is our primary contact channel",
     "description": "Call us directly for fast answers on pricing, lead times, and laminate decors, or send an order inquiry below.",
-    "formTitle": "Order / Inquiry Form",
-    "name": "Your Name",
-    "email": "Your Email",
-    "phone": "Your Phone",
-    "subject": "Subject",
-    "message": "Your Message",
+    "formTitle": "Send a request",
     "subjectOptions": {
-      "selectSubject": "Select a subject",
       "productInquiry": "Product Inquiry",
       "showroomVisit": "Schedule Showroom Visit",
       "designConsultation": "Design Consultation",
-      "orderStatus": "Order Status",
       "other": "Other"
     },
-    "send": "Send Message",
-    "sending": "Sending...",
-    "messageSent": "Message Sent",
-    "messageDescription": "We will get back to you shortly.",
-    "addressTitle": "Our Location",
-    "showroomInfo": "Showroom Information",
-    "mainOffice": "Head Office",
     "mainOfficeAddress": "Tashkent, Shaykhontohur District, Jangokh Residential Area, 2",
-    "showroomLabel": "Showroom",
-    "showroomName": "Flagship Showroom in Tashkent",
-    "addressLine1": "Tashkent, Mirabad District, Kushkuprik Street, 30",
-    "addressLine2": "Alfraganus Shopping Center, 2nd Floor",
     "phoneTitle": "Phone",
-    "emailTitle": "Email",
-    "hoursTitle": "Hours",
     "hoursWeekdays": "Monday – Friday: 10:00 – 20:00",
     "hoursSaturday": "Saturday: 10:00 – 19:00",
     "hoursSunday": "Sunday: By Appointment",
-    "map": "Interactive Map",
-    "requestSubject": "Price request: {name}",
-    "requestMessage": "Hello! Please tell me the price and production time for “{name}” ({url}).",
-    "sendFailed": "Couldn't send the message. Please call us or try again later.",
-    "phonePriorityTitle": "Direct Phone Line",
-    "phonePriorityNote": "Call during business hours for immediate help with models, pricing, and custom sizes.",
-    "showroomsTitle": "Confirmed Showrooms",
     "productionOfficeTitle": "Factory & Main Office (Tashkent)",
-    "phoneRequired": "Please enter a contact phone number",
-    "nameRequired": "Please enter your name",
-    "messageRequired": "Please describe the product or inquiry",
-    "phoneLabel": "Phone *",
-    "emailOptional": "Email (optional)",
-    "nameLabel": "Your Name *",
-    "submitSuccessTitle": "Request Sent",
-    "submitSuccessDesc": "We have received your request and will contact you shortly by phone.",
-    "submitOfflineDesc": "The submission service is currently offline. Please call us directly at {phone}.",
-    "phoneInvalid": "Check the phone number, for example +998 90 123 45 67"
-  },
-  "login": {
-    "seo": {
-      "title": "Login | Manaku",
-      "description": "Login to your Manaku account."
-    },
-    "title": "Sign In | Manaku",
-    "heading": "Sign In",
-    "subtitle": "Welcome back to your account",
-    "email": "Email",
-    "password": "Password",
-    "rememberMe": "Remember me",
-    "signIn": "Sign In",
-    "signingIn": "Signing in...",
-    "forgotPassword": "Forgot your password?",
-    "dontHaveAccount": "Don't have an account?",
-    "signupLink": "Sign up",
-    "welcomeBackTitle": "Welcome back!",
-    "welcomeBackDesc": "You have successfully logged in.",
-    "errorTitle": "Error",
-    "errorDesc": "An error occurred",
-    "loginFailedErr": "Login failed"
-  },
-  "signup": {
-    "seo": {
-      "title": "Signup | Manaku",
-      "description": "Create your Manaku account."
-    },
-    "title": "Create Account | Manaku",
-    "heading": "Create Account",
-    "subtitle": "Register for tracking orders and saved requests",
-    "name": "Full Name",
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm Password",
-    "createAccount": "Create Account",
-    "creatingAccount": "Creating Account...",
-    "haveAccount": "Already have an account?",
-    "signinLink": "Sign in",
-    "passwordsMismatch": "Passwords do not match.",
-    "registrationFailed": "Registration failed",
-    "accountCreatedTitle": "Account created!",
-    "accountCreatedDesc": "You have successfully registered.",
-    "errorTitle": "Error",
-    "errorDesc": "An error occurred"
+    "where": "Where we are",
+    "showroomIn": "Showroom: {city}"
   },
   "account": {
-    "seo": {
-      "title": "Account | Manaku",
-      "description": "Your Manaku account details."
-    },
     "myAccount": "My Account",
-    "profileSettings": "Profile & Settings",
-    "welcomeBack": "Welcome back, {name}",
-    "manageProfile": "Manage your profile, view orders, and update your preferences",
-    "accountSettings": "ACCOUNT SETTINGS",
-    "profile": "Profile",
-    "orders": "Orders",
     "fullName": "Full Name",
-    "fullNamePlaceholder": "John Doe",
-    "email": "Email Address",
     "phone": "Phone Number",
-    "phonePlaceholder": "+998 (90) 123-45-67",
     "address": "Delivery Address",
     "addressPlaceholder": "Street address, apartment, city, zip code...",
-    "street": "Street",
-    "streetPlaceholder": "Street name",
-    "city": "City",
-    "cityPlaceholder": "City name",
-    "house": "House/Building",
-    "housePlaceholder": "House or building number",
-    "postalCode": "Postal Code",
-    "postalCodePlaceholder": "Postal code",
-    "basket": "Shopping Basket",
-    "basketEmpty": "Your basket is empty",
-    "continueShopping": "Continue Shopping",
-    "quantity": "Qty",
-    "total": "Total",
-    "checkout": "Proceed to Checkout",
-    "remove": "Remove",
-    "orderHistory": "Order History",
-    "trackOrders": "Track and manage your orders",
-    "order": "Order",
-    "noOrders": "No orders yet",
-    "noOrdersDescription": "Your orders will appear here once you make a purchase",
-    "startShopping": "Start Shopping",
-    "settings": "Account Settings",
-    "notProvided": "Not provided",
-    "editProfile": "Edit Profile",
-    "profileDetails": "Profile Details",
-    "keepUpdated": "Keep your information up to date",
-    "save": "Save Changes",
     "saveChanges": "Save Changes",
     "saving": "Saving...",
-    "cancel": "Cancel",
     "logout": "Logout",
-    "logoutTitle": "Logged out",
-    "logoutDesc": "You have been logged out successfully.",
-    "validationError": "Validation Error",
-    "allFieldsRequired": "Please fill in all fields",
     "profileUpdated": "Profile updated",
-    "profileUpdateMessage": "Your profile has been successfully updated.",
     "updateFailed": "Update failed",
-    "somethingWentWrong": "Something went wrong.",
-    "itemRemoved": "Item Removed",
-    "itemRemovedFromCart": "Item has been removed from cart.",
-    "required": "Required",
-    "completed": "Completed",
-    "pending": "Pending",
-    "processing": "Processing",
-    "cancelled": "Cancelled",
-    "viewBasket": "View Basket",
     "loadFailedHint": "The server didn't respond. Try again or sign in again.",
     "emailOptional": "E-mail (optional)",
     "emailHint": "For receipts and order updates.",
-    "emailPlaceholder": "name@example.com",
-    "ordersFailed": "Couldn't load your orders"
+    "ordersFailed": "Couldn't load your orders",
+    "details": "My details",
+    "hello": "Hello, {name}"
   },
   "cart": {
     "seo": {
-      "title": "Shopping Cart | Manaku",
-      "description": "Your shopping cart."
+      "title": "Quote | Manaku",
+      "description": "Chosen furniture and a request for a quote."
     },
-    "loading": "Loading cart...",
-    "empty": "Your basket is empty",
-    "continueShopping": "Continue Shopping",
-    "each": "each",
-    "orderSummary": "Order Summary",
-    "subtotal": "Subtotal",
-    "total": "Total",
-    "checkout": "Proceed to Checkout",
-    "title": "Cart",
+    "empty": "Your quote is empty",
+    "checkout": "Place an order",
+    "title": "Your quote",
     "remove": "Remove",
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
-    "unavailable": "This item can't be ordered online right now",
-    "vatIncluded": "Including VAT {percent}%",
-    "removeUnavailable": "Remove unavailable items to continue",
-    "onlyLeft": "Only {count} left in stock. Reduce the quantity."
+    "onlyLeft": "Only {count} left in stock. Reduce the quantity.",
+    "emptyText": "Add furniture from the catalog. Here it will stand in a row along one wall, so you can see how much space it takes.",
+    "openCatalog": "Open the catalog",
+    "pieces": {
+      "one": "{count} piece",
+      "other": "{count} pieces"
+    },
+    "alongWall": "{metres} m along the wall",
+    "listLabel": "List of furniture",
+    "addMore": "Add more furniture",
+    "canOrder": "All of this can be ordered now",
+    "canOrderPart": "Can be ordered now: {count}",
+    "formTitle": "Where do we call with the price and lead time?",
+    "wishes": "City and wishes",
+    "send": "Send for a quote",
+    "notOrder": "This is not an order yet. A manager will name the price and lead time first, then you decide."
   },
   "checkout": {
     "title": "Checkout",
-    "description": "Choose a payment method. We'll prepare your order.",
-    "completeProfile": "Complete your profile",
-    "profileRequired": "Phone number and delivery address are required",
-    "editAddress": "Edit my address",
     "deliveryAddress": "Delivery address",
     "commentLabel": "Comment (optional)",
     "commentPlaceholder": "Any extra note for delivery (optional)",
-    "paymentMethod": "Payment method",
-    "preparing": "Preparing payment...",
-    "backToCart": "Back to cart",
-    "loginRequired": "Please log in",
-    "goToLogin": "Go to login",
-    "profileNotLoaded": "Could not load your profile",
-    "myProfile": "My profile",
-    "phoneRequired": "Phone number required",
-    "addressRequired": "Delivery address required",
     "placeOrder": "Place order",
-    "placing": "Placing your order…",
-    "manualNote": "After you place the order, our manager will call you to confirm it and agree on payment and delivery.",
     "orderPlacedTitle": "Thank you! Order {number} has been placed",
     "orderPlacedText": "Our manager will contact you shortly at {phone}.",
     "viewOrder": "View order",
-    "payOnline": "Pay online",
-    "failed": "Couldn't place the order",
-    "summary": "Your order",
-    "recipient": "Recipient",
     "contactTitle": "Recipient",
     "contactHint": "No account needed — just a name and a phone number.",
     "haveAccount": "Ordered before?",
@@ -2322,27 +1945,21 @@
     "saveText": "Create a password to track this order and check out in one click next time.",
     "saveButton": "Create account",
     "saved": "Done! The order is in your profile.",
-    "toProfile": "Open profile",
     "itemsTitle": "Your order",
     "total": "Total",
     "promoPlaceholder": "Promo code",
     "promoApply": "Apply",
     "promoRemove": "Remove the promo code",
-    "promoNotCombined": "{code}: your items already have a larger discount, discounts do not add up."
+    "promoNotCombined": "{code}: your items already have a larger discount, discounts do not add up.",
+    "nothing": "Models with a price are ordered here, and your quote has none yet."
   },
   "discounts": {
-    "specialOffers": "Special Offers",
     "discountedProducts": "Discounted Products",
-    "subtitle": "Models with active promotional discounts",
-    "viewAll": "Show all",
-    "viewDetails": "View Details",
-    "off": "OFF",
-    "emptyNotice": "There are no active offers right now. Call us for current terms.",
-    "callForOffers": "Ask about offers"
+    "viewAll": "Show all"
   },
   "news": {
     "title": "Latest News",
-    "readMore": "Read more"
+    "more": "All news"
   },
   "admin": {
     "title": "Admin Dashboard",
@@ -2629,7 +2246,10 @@
     "confirmRemoveWebhook": "Remove the webhook? The bot commands and buttons will stop working.",
     "webhookSet": "Webhook connected",
     "webhookRemoved": "Webhook removed",
-    "newsTitle": "Title"
+    "newsTitle": "Title",
+    "pieces": "{count} pcs",
+    "fileDownload": "Download {name}",
+    "fileFailed": "The file could not be opened. Try again"
   },
   "errors": {
     "notFound": "Page Not Found",
@@ -2664,34 +2284,30 @@
       "LEAD_NOT_ACCEPTED": "We couldn't accept the request. Please call us.",
       "MESSAGE_REQUIRED": "Tell us what you are interested in.",
       "TOO_MANY_MESSAGES": "Too many requests in a row. Try later or give us a call.",
-      "TOO_MANY_REQUESTS": "Too many requests. Please wait a few minutes."
+      "TOO_MANY_REQUESTS": "Too many requests. Please wait a few minutes.",
+      "FILE_TOO_LARGE": "The file is larger than 10 MB. Send a smaller one or pass it to the manager on Telegram.",
+      "FILE_TYPE_NOT_ALLOWED": "This kind of file cannot be opened. PDF, photos, Excel, Word and DWG drawings are fine.",
+      "TOO_MANY_FILES": "No more than three files at a time."
     },
     "network": "No connection to the server. Please try again later.",
     "generic": "Something went wrong. Please try again."
   },
   "common": {
     "priceOnRequest": "Price on request",
-    "priceFrom": "from {price}",
+    "priceFrom": "from {price}",
     "retry": "Try again",
     "loading": "Loading…",
     "series": "Series",
     "close": "Close",
-    "mm": "mm"
+    "mm": "mm",
+    "m": "m"
   },
   "product": {
     "notFound": "Product not found",
     "notFoundText": "It may have been removed from the catalog.",
     "backToCatalog": "Back to catalog",
-    "options": "Options",
     "quantity": "Quantity",
-    "addToCart": "Add to cart",
-    "addedToCart": "Added to cart",
-    "goToCart": "Go to cart",
-    "requestPrice": "Request a price",
-    "requestPriceNote": "Pricing for this model is calculated per specification — call us or submit a request for current price and production time.",
     "orderOffline": "Online checkout is currently unavailable. Submit an order request or call our sales team directly.",
-    "call": "Call us",
-    "description": "Description & Inclusions",
     "vatIncluded": "VAT included",
     "madeToOrder": "Made to order",
     "inStock": "In stock",
@@ -2699,9 +2315,7 @@
     "prevPhoto": "Previous photo",
     "nextPhoto": "Next photo",
     "skuLabel": "Article / SKU",
-    "categoryLabel": "Category",
-    "seriesLabel": "Series",
-    "characteristics": "Main Specifications",
+    "characteristics": "Specifications",
     "dimensionsLabel": "Dimensions",
     "materialLabel": "Materials",
     "edgeBandingLabel": "Edge Banding",
@@ -2709,31 +2323,15 @@
     "availabilityLabel": "Availability",
     "preorder": "Pre-order",
     "warrantyTitle": "Manufacturer Warranty",
-    "warrantyText": "Warranty up to {months} months subject to proper operation. Supplied under formal contract for private and corporate buyers.",
-    "colorSectionTitle": "Colour & Configuration",
-    "colorModeSingle": "Single colour",
     "colorModeCombined": "Combined (two-tone)",
-    "primarySwatchesLabel": "5 Core Laminate Finishes",
-    "secondarySwatchLabel": "Accent / Contrast Colour",
     "customColorOption": "Custom colour (~200 decors on request)",
-    "customColorHint": "Approximately 200 laminate decors are available on request. Specify your preferred finish or request the swatch catalog from our manager.",
     "customColorInputPlaceholder": "e.g., Sonoma Oak, matte graphite, or catalog decor code",
-    "customDimensionsToggle": "Custom dimensions or non-standard configuration",
     "customWidth": "Width (mm)",
     "customDepth": "Depth (mm)",
     "customHeight": "Height (mm)",
     "customNoteLabel": "Configuration notes",
     "customNotePlaceholder": "Cable grommets, left/right orientation, pedestal placement",
     "customImpactNotice": "Custom laminate finishes and non-standard dimensions may affect production lead time and final pricing.",
-    "orderRequestBtn": "Request Quote / Order",
-    "recentlyViewedTitle": "Recently Viewed",
-    "relatedTitle": "More in This Series",
-    "reviewsTitle": "Reviews & Questions",
-    "qaTab": "Questions & Answers",
-    "reviewsTab": "Customer Reviews",
-    "sampleNotice": "Frontend presentation demo: live review submission and server-side moderation are not connected to a backend in this build.",
-    "askQuestionBtn": "Ask a Question",
-    "selectedConfigSummary": "Selected configuration",
     "buyNow": "Buy now",
     "outOfStock": "Out of stock",
     "outOfStockNote": "This option is out of stock right now. Send a request or call us and a manager will tell you the date.",
@@ -2743,38 +2341,49 @@
     "productionTimeLabel": "Production time",
     "productionTimeValue": "{days} days",
     "weightLabel": "Weight",
-    "weightValue": "{kg} kg"
+    "weightValue": "{kg} kg",
+    "viewLabel": "View",
+    "viewFront": "Front",
+    "viewOpenDoors": "Open the doors",
+    "viewOpen": "Open",
+    "viewSide": "Side",
+    "viewPhoto": "Photo",
+    "pictureNote": "Visualisation by the catalog dimensions",
+    "pictureApproximate": "Visualisation by the catalog dimensions, a manager will clarify the details of the shape",
+    "decorLabel": "Body and fronts",
+    "decorOther": "another decor",
+    "decorFrom200": "Another of 200 decors",
+    "decorWhich": "Which decor do you need",
+    "decorShown": "The picture shows {decor}, a manager will show the other decors.",
+    "materialChoice": "Material",
+    "version": "Version",
+    "sizeLabel": "Size, mm",
+    "sizeSerial": "Standard",
+    "sizeOwn": "My own size",
+    "width": "Width",
+    "depth": "Depth",
+    "height": "Height",
+    "termOwn": "A manager will tell the lead time",
+    "termDays": "Lead time, days: {days}",
+    "termFrom": "Lead time from 20 days",
+    "askTelegram": "Ask on Telegram",
+    "fitWall": "How many of these fit your wall",
+    "fitPlace": "Try it in your place",
+    "factDelivery": "Our own crew delivers and assembles",
+    "factContract": "For companies: a contract with VAT and closing documents",
+    "allSizes": "All sizes and article numbers",
+    "sizeColumn": "Width × depth × height, mm",
+    "priceColumn": "Price",
+    "warrantyValue": "Up to {months} months",
+    "neighbours": "Goes next to it",
+    "wholeSeries": "The whole {series} series"
   },
   "profile": {
-    "welcome": "Welcome, {name}",
-    "subtitle": "Your orders and delivery details",
     "myOrders": "My orders",
-    "myProfile": "My profile",
-    "editDetails": "Edit details",
     "noOrders": "You don't have any orders yet",
-    "goToCatalog": "Go to catalog",
-    "viewOrder": "View order",
     "orderAgain": "Order again",
     "orderAgainDone": "Items added to cart",
     "orderAgainFailed": "These items can't be ordered again online",
-    "deliveryDetails": "Delivery details",
-    "phone": "Phone",
-    "phonePlaceholder": "+998 90 123 45 67",
-    "phoneInvalid": "Enter a phone number, e.g. +998 90 123 45 67",
-    "city": "City",
-    "district": "District",
-    "street": "Street, house, apartment",
-    "addressComment": "Landmark or note (optional)",
-    "noAddress": "No delivery address yet",
-    "noPhone": "No phone number yet",
-    "edit": "Edit",
-    "save": "Save",
-    "saving": "Saving…",
-    "cancel": "Cancel",
-    "saved": "Details saved",
-    "saveFailed": "Couldn't save",
-    "support": "Questions about an order?",
-    "callSupport": "Call us",
     "loadFailed": "Couldn't load your profile"
   },
   "orders": {
@@ -2805,70 +2414,81 @@
     }
   },
   "seriesPage": {
-    "overview": "Overview",
-    "productTypes": "Product Types",
-    "modelsAndPrices": "Models & Price List",
     "specifications": "Specifications",
     "configurations": "Available Configurations",
     "relatedSeries": "Related Series",
-    "allTypesInSeries": "All items ({count})",
     "viewCards": "Cards",
-    "viewTable": "Price List",
-    "collapse": "Collapse",
-    "expand": "Expand",
+    "viewTable": "Table",
     "tableModel": "Model",
     "tableType": "Type",
     "tableSku": "SKU",
     "tableSize": "Dimensions (mm)",
-    "tableMaterial": "Material",
-    "tableAvailability": "Availability",
     "tablePrice": "Price",
     "materialsLabel": "Board & Frame Materials",
     "edgeLabel": "Edge Banding",
     "warrantyLabel": "Manufacturer Warranty",
     "warrantyValue": "Up to {months} months under contract",
     "customNote": "Approximately 200 laminate decors and custom dimensions available on request.",
-    "requestSeriesQuote": "Request Series Quote",
-    "jumpToProducts": "View Models"
+    "requestSeriesQuote": "Get a quote for the series",
+    "models": "Models of the series",
+    "viewLabel": "List view"
   },
   "home": {
-    "sections": {
-      "categoriesEyebrow": "Product Assortment",
-      "categoriesTitle": "Main Product Categories",
-      "categoriesSubtitle": "Explore furniture built for management offices, staff workplaces, meeting rooms, storage, and home interiors.",
-      "seriesEyebrow": "Series System",
-      "seriesTitle": "Featured Furniture Series",
-      "seriesSubtitle": "Each series combines matching desks, extensions, pedestals, and cabinets with uniform hardware and finishes.",
-      "allSeriesLink": "View all 52 series",
-      "productionEyebrow": "Factory Capabilities",
-      "productionTitle": "Industrial Manufacturing in Tashkent Since 2016",
-      "productionSubtitle": "CNC machining centers, automated edge-banding, painting, and conveyor lines reduce manual error and ensure repeatable quality.",
-      "advantagesEyebrow": "Why Choose Us",
-      "advantagesTitle": "Why Choose Manaku",
-      "projectsEyebrow": "Completed Work",
-      "projectsTitle": "Our Projects",
-      "projectsSubtitle": "Reference installations for executive suites, open-plan offices, and boardrooms.",
-      "allProjectsLink": "View all projects",
-      "deliveryEyebrow": "Logistics & Payment",
-      "deliveryTitle": "Delivery Across Uzbekistan & Payment Options",
-      "deliveryRegionsTitle": "Delivery to all 12 regions, Tashkent & Karakalpakstan",
-      "paymentTitle": "Supported Payment Methods",
-      "showroomsTitle": "Confirmed Showrooms",
-      "corporateEyebrow": "B2B & Procurement",
-      "corporateTitle": "Corporate Customers",
-      "corporateText": "Direct corporate purchasing, tender participation, and public procurement cooperation with full contract documentation and VAT invoicing.",
-      "corporateLink": "Corporate cooperation details",
-      "designEyebrow": "Space Planning",
-      "designTitle": "Design Projects & Layout Assistance",
-      "designText": "We help plan furniture layouts and select appropriate series for your room dimensions and staffing requirements. Design terms are agreed prior to project start.",
-      "designLink": "Request design assistance",
-      "contactEyebrow": "Direct Contact",
-      "contactTitle": "Call Sales or Submit an Order Request",
-      "contactSubtitle": "Phone is our fastest channel for confirming pricing, lead times, and laminate availability."
+    "seo": {
+      "title": "Manaku | Furniture made to your size: our own factory in Tashkent",
+      "description": "Office and home furniture of our own make: over 50 series, any size and about 200 decors to order. Delivery and assembly anywhere in Uzbekistan."
     },
-    "ctaCatalog": "Open Catalogue",
-    "ctaCall": "Call {phone}",
-    "ctaRequest": "Request Quote"
+    "title": "Furniture made to your size",
+    "seriesNumber": {
+      "one": "{count} series",
+      "other": "{count} series"
+    },
+    "lead": "Our own factory in Tashkent. {series} for the office and home, and any other size or colour made to order.",
+    "deskAlt": "ALTO desk, {decor}, {width} mm wide",
+    "deskName": "ALTO desk, {decor}",
+    "deskWidth": "Width of the desk, millimetres",
+    "elephantAlt": "The Manaku elephant for scale",
+    "pull": "Pull",
+    "serialSize": "standard size",
+    "ownSize": "made to order, a manager confirms the price",
+    "requestDesk": "Quote this desk",
+    "seriesTitle": "The whole {series} series in one scale",
+    "seriesText": "A cabinet here is as much taller than a desk as it is in life. Choose a colour and the whole row is repainted.",
+    "seriesRail": "{series} series, scrolls sideways",
+    "fitWall": "Fit cabinets to a wall",
+    "allSeries": {
+      "one": "All {count} series",
+      "other": "All {count} series"
+    },
+    "models": {
+      "one": "{count} model",
+      "other": "{count} models"
+    },
+    "types": {
+      "one": "{count} type",
+      "other": "{count} types"
+    },
+    "inSeries": {
+      "one": "in {count} series",
+      "other": "in {count} series"
+    },
+    "range": {
+      "width": "{from}–{to} mm wide",
+      "length": "up to {to} mm long",
+      "height": "{from}–{to} mm high",
+      "maxHeight": "up to {to} mm high"
+    },
+    "typeNotes": {
+      "accessories": "shelves, stands, mirrors"
+    },
+    "roomsTitle": "The whole room",
+    "roomLabel": "Room",
+    "roomAlt": "{room}: Manaku furniture, visualisation",
+    "requestRoom": "Quote this room",
+    "planTitle": "Send a floor plan, we will count it all",
+    "planText": "For offices, banks, schools and public institutions: we place the furniture on your plan, choose the series and prepare a specification. We work by contract with VAT and take part in tenders.",
+    "writeTelegram": "Write to a manager on Telegram",
+    "sendPlan": "Send for a quote"
   },
   "corporatePage": {
     "seoTitle": "Corporate Customers & Design Projects | Manaku",
@@ -2895,109 +2515,10 @@
     "title": "Delivery, Payment & Showrooms",
     "subtitle": "Manufacturer-direct logistics across Uzbekistan and straightforward payment options for private and corporate buyers.",
     "warrantyTitle": "Warranty & Service",
-    "warrantyDesc": "Manufacturer warranty up to 3 years under contract terms, with assembly and post-delivery support."
-  },
-  "orderRequest": {
-    "modalTitle": "Order & Quote Request",
-    "selectedProduct": "Selected Item",
-    "companyOptional": "Company / Organization (optional)",
-    "submit": "Submit Request",
-    "callDirectly": "Call Directly"
-  },
-  "mh": {
-    "deliveryText": "Our own delivery and assembly team brings the furniture to your office or home and installs it.",
-    "header": {
-      "searchShort": "Search"
-    },
-    "hoursShort": "Mon–Fri 10:00–20:00, Sat 10:00–19:00",
-    "footer": {
-      "contactUs": "Contact us",
-      "hours": "Opening hours"
-    },
-    "rooms": {
-      "short": "Rooms",
-      "title": "Choose furniture by room"
-    },
-    "filters": {
-      "purpose": "Purpose"
-    },
-    "hero": {
-      "eyebrow": "Own production since 2016",
-      "eyebrowB": "For companies and public buyers",
-      "a": {
-        "title": "Executive offices",
-        "text": "Desks, extensions, cabinets and meeting tables in one style — ALTO, METAR, DRIVE and more.",
-        "cta": "Choose an office"
-      },
-      "b": {
-        "title": "Turnkey office",
-        "text": "Workstations, meeting rooms and storage — from layout to delivery anywhere in Uzbekistan.",
-        "cta": "Browse the catalogue"
-      }
-    },
-    "why": {
-      "title": "Why choose us",
-      "production": {
-        "title": "Own production",
-        "text": "Our factory in Tashkent has been running since 2016: quality control at every step and furniture made to your project."
-      },
-      "warranty": {
-        "title": "Up to 3-year warranty",
-        "text": "Official warranty on furniture depending on the series and materials."
-      },
-      "payment": {
-        "title": "Easy payment",
-        "text": "Payme, bank transfer for companies, or cash — whatever suits you."
-      },
-      "delivery": {
-        "title": "Delivery",
-        "text": "We deliver across Tashkent and to every region of Uzbekistan, including Karakalpakstan."
-      }
-    },
-    "product": {
-      "demoPhoto": "Sample photo — photos of this model are coming soon.",
-      "description": "Description",
-      "specs": "Specifications",
-      "article": "Article"
-    },
-    "rail": {
-      "prev": "Scroll back",
-      "next": "Scroll forward"
-    },
-    "viewMode": "Catalogue view",
-    "language": "Language",
-    "heroC": {
-      "title": "52 furniture series",
-      "text": "Matching sets in one style — from a workstation to an executive office.",
-      "cta": "View all series"
-    },
-    "kicker": {
-      "types": "Catalogue",
-      "rooms": "Rooms",
-      "series": "Collections",
-      "discounts": "Offers",
-      "catalogue": "Range",
-      "why": "Manaku",
-      "request": "Quote request"
-    },
-    "stats": {
-      "since": {
-        "value": "2016",
-        "label": "own production in Tashkent"
-      },
-      "series": {
-        "value": "52",
-        "label": "office and home furniture series"
-      },
-      "regions": {
-        "value": "12",
-        "label": "regions with delivery and assembly"
-      },
-      "warranty": {
-        "value": "up to 3 yrs",
-        "label": "manufacturer's warranty"
-      }
-    }
+    "warrantyDesc": "Manufacturer warranty up to 3 years under contract terms, with assembly and post-delivery support.",
+    "regionsTitle": "Where we deliver",
+    "regionsText": "Our own crew delivers and assembles. A manager will name the delivery time and cost together with the price of the furniture.",
+    "paymentTitle": "How to pay"
   },
   "furnitureTypes": {
     "desks": "Desks",
@@ -3015,11 +2536,6 @@
     "beds": "Beds",
     "chests": "Chests of drawers",
     "kitchen": "Kitchen cabinets"
-  },
-  "megaMenu": {
-    "summary": "Full range: {products} in {series} series",
-    "goToCatalog": "Go to catalog",
-    "allCollections": "All collections"
   },
   "auth": {
     "seoLoginTitle": "Sign in | Manaku",
@@ -3069,5 +2585,189 @@
       "title": "Terms & Public Offer",
       "lead": "Terms of ordering, payment, and delivery for Manaku furniture."
     }
+  },
+  "nav": {
+    "home": "Manaku, home page",
+    "label": "Site sections",
+    "catalog": "Catalog",
+    "series": "Series",
+    "rooms": "Rooms",
+    "production": "Production",
+    "business": "For business",
+    "delivery": "Delivery and payment",
+    "contact": "Contacts",
+    "request": "Quote",
+    "wholeCatalog": "Whole catalog",
+    "allSeries": "All series"
+  },
+  "decor": {
+    "label": "Decor combination",
+    "wo": "wenge + oak",
+    "aw": "anthracite + white",
+    "wh": "white + oak",
+    "sw": "stone + white",
+    "oo": "oak"
+  },
+  "card": {
+    "add": "Add to quote",
+    "remove": "Remove from quote",
+    "added": "Added to your quote",
+    "openRequest": "Open quote",
+    "moreSizes": {
+      "one": "and {count} more size",
+      "other": "and {count} more sizes"
+    }
+  },
+  "construction": {
+    "title": "What it is made of",
+    "alt": "An ALTO cabinet taken apart: top, sides, shelves, doors, back panel",
+    "body": {
+      "title": "Body",
+      "text": "A 16 mm board with wear-resistant melamine. The edges are covered with PVC."
+    },
+    "doors": {
+      "title": "Doors",
+      "text": "They close quietly: the hinges have dampers. The handles are metal."
+    },
+    "back": {
+      "title": "Back panel",
+      "text": "A full-height HDF sheet keeps the cabinet straight."
+    },
+    "feet": {
+      "title": "Feet",
+      "text": "Adjustable in height if the floor is uneven."
+    }
+  },
+  "factory": {
+    "title": "From drawing to assembly, we do it all ourselves",
+    "photoAlt": "Edge-banding line in the Manaku workshop",
+    "facts": {
+      "area": {
+        "before": "",
+        "figure": "2000",
+        "after": " m²",
+        "text": "four workshops on our own site"
+      },
+      "people": {
+        "before": "",
+        "figure": "100+",
+        "after": "",
+        "text": "people on the team"
+      },
+      "projects": {
+        "before": "",
+        "figure": "200+",
+        "after": "",
+        "text": "finished sites"
+      },
+      "days": {
+        "before": "from ",
+        "figure": "20",
+        "after": "",
+        "text": "days per order, depending on its size"
+      }
+    },
+    "steps": {
+      "design": {
+        "title": "Design",
+        "text": "We draw the furniture for your floor plan and fix the specification.",
+        "alt": "An engineer designing a cabinet on screen"
+      },
+      "cnc": {
+        "title": "Cutting and drilling",
+        "text": "CNC machines cut and drill the boards, so the parts meet exactly.",
+        "alt": "CNC machines in the workshop"
+      },
+      "edge": {
+        "title": "Edging",
+        "text": "PVC of 0.4, 1 or 2 mm covers the cut of the board on all sides.",
+        "alt": "A worker at the edge-banding machine"
+      },
+      "install": {
+        "title": "Assembly",
+        "text": "Our own crew delivers and assembles anywhere in Uzbekistan.",
+        "alt": "The Manaku crew assembling cabinets in an office"
+      }
+    }
+  },
+  "request": {
+    "title": "Get a quote",
+    "name": "Name",
+    "phone": "Phone",
+    "company": "Company",
+    "message": "What do you need",
+    "task": "Premises, number of seats, when you need it",
+    "nameRequired": "Tell us your name",
+    "phoneRequired": "Enter your phone, we will call it back",
+    "phoneInvalid": "Check the number: some digits are missing or extra",
+    "messageRequired": "Tell us what you need or attach a file",
+    "submit": "Send",
+    "sending": "Sending…",
+    "sentTitle": "A manager has your request",
+    "sentText": "We will call in working hours: Mon–Fri from 10 to 20, Sat from 10 to 19.",
+    "failed": "The request was not sent. Try again or call:",
+    "callMe": "Please call me back.",
+    "file": "Floor plan or furniture list",
+    "fileHint": "a photo will do too",
+    "removeFile": "Remove the file {name}"
+  },
+  "rooms": {
+    "seoTitle": "Whole rooms: office, meeting room, reception | Manaku",
+    "lead": "Every room is made of catalog models. One button puts all the furniture into your quote.",
+    "office": {
+      "name": "Office",
+      "text": "ALTO office: two cabinets with a niche, a glass cabinet, a 1722 mm credenza, a 2000 mm desk and a mobile pedestal. Together they take 4.4 m along the wall."
+    },
+    "meeting": {
+      "name": "Meeting room",
+      "text": "A 4000 × 1600 mm meeting table and a credenza by the wall. The table is built of modules, the longest one is 8 m."
+    },
+    "team": {
+      "name": "Team area",
+      "text": "Two 1600 mm bench desks for four people, screens and three cabinets 1200 mm high."
+    },
+    "reception": {
+      "name": "Reception",
+      "text": "A 2005 mm counter 1210 mm high, a coffee table and a document cabinet."
+    },
+    "bedroom": {
+      "name": "Bedroom",
+      "text": "A 1650 × 2100 mm bed, two bedside tables, a chest of drawers and a 2 m high wardrobe."
+    }
+  },
+  "wall": {
+    "title": "Cabinets for your wall",
+    "lead": "Set the width and height of the place. Standard models will stand in it by themselves.",
+    "leadOne": "Set the width of the place. We will show the largest model that fits.",
+    "width": "Width, mm",
+    "height": "Height, mm",
+    "placeWidth": "a place {width} mm wide",
+    "placeSize": "a place of {width} × {height} mm",
+    "cabinets": {
+      "one": "{count} cabinet",
+      "other": "{count} cabinets"
+    },
+    "chests": {
+      "one": "{count} chest of drawers",
+      "other": "{count} chests of drawers"
+    },
+    "fits": "{pieces} will fit: {size}",
+    "fitsMixed": "{pieces} will fit: {widths}, height {height}",
+    "fitsOne": "{name} will fit, {size}",
+    "restRow": "{width} mm will be left at the side and {height} mm above. We can make it exactly to the wall.",
+    "restSide": "{width} mm will be left at the side. We can make it exactly to the wall.",
+    "exactRow": "Exactly from wall to wall, {height} mm left above.",
+    "restOne": "{width} mm will be left. We can make it exactly to the place.",
+    "exactOne": "Exactly to the place.",
+    "none": "No standard model fits here.",
+    "noneRest": "We will make one to your size, a manager confirms the price.",
+    "add": "Add {pieces} to quote",
+    "exactly": "Make it exactly {width} mm",
+    "askOwn": "Quote my size",
+    "ownContext": "Made to size: {what}",
+    "swap": "{name}: put another model",
+    "swapHint": "Tap the furniture to change the model",
+    "tooWide": "{mm} mm wider than your place",
+    "tooTall": "{mm} mm taller than your place"
   }
 }

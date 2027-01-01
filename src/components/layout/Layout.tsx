@@ -1,17 +1,12 @@
-// Layout.tsx
-import { ReactNode } from "react";
-import { Header } from "./Header";
+import type { ReactNode } from "react";
 import { Footer } from "./Footer";
+import { Header } from "./Header";
 
-interface LayoutProps {
-  children: ReactNode;
-}
-
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="mk-page">
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className="mk-page__main">{children}</main>
       <Footer />
     </div>
   );

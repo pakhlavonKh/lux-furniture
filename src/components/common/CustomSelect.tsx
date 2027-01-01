@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 export interface SelectOption {
   value: string;
   label: string;
+  /** What the closed field says on a phone, where the full text would be cut. */
+  short?: string;
 }
 
 interface CustomSelectProps {
@@ -129,7 +131,10 @@ export function CustomSelect({
         onClick={toggle}
         onKeyDown={handleKeyDown}
       >
-        <span className="mk-cselect__value">{selected?.label ?? ""}</span>
+        <span className={cn("mk-cselect__value", selected?.short && "mk-cselect__value--long")}>
+          {selected?.label ?? ""}
+        </span>
+        {selected?.short && <span className="mk-cselect__value mk-cselect__value--short">{selected.short}</span>}
         <ChevronDown size={15} className="mk-cselect__chevron" aria-hidden="true" />
       </button>
 

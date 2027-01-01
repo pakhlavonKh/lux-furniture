@@ -1,8 +1,8 @@
 // src/lib/series.ts — furniture series shown on the site: the ones known to the storefront
-// (catalogStructure.ts: covers, translated names) plus everything added in the admin panel.
+// (catalogStructure.ts: order, translated names) plus everything added in the admin panel.
 import { getNestedTranslation, getTranslations, type Language } from "@/contexts/LanguageContext";
 import { resolveMediaUrl, type Collection } from "@/lib/api";
-import { collectionCover, collectionGallery, collections } from "@/lib/catalog";
+import { collections } from "@/lib/catalog";
 
 export interface Series {
   id: string;
@@ -10,8 +10,8 @@ export interface Series {
   name: string;
   /** Written in the admin panel; empty when nobody has written it. */
   description: string;
-  cover?: string;
-  gallery: string[];
+  /** Photo uploaded in the admin panel. */
+  photo?: string;
   order: number;
 }
 
@@ -28,16 +28,12 @@ export function mergeSeries(records: Collection[] | undefined, language: Languag
 
   const toSeries = (slug: string, fallbackName: string, order: number): Series => {
     const record = byName.get(slug);
-    const uploaded = resolveMediaUrl(record?.image?.url);
-    const cover = uploaded || collectionCover(slug);
-    const gallery = collectionGallery(slug);
     return {
       id: slug,
       slug,
       name: record?.displayName || fallbackName,
       description: record?.description || "",
-      cover,
-      gallery: uploaded ? [uploaded, ...gallery] : gallery,
+      photo: resolveMediaUrl(record?.image?.url) || undefined,
       order: record?.order || order,
     };
   };

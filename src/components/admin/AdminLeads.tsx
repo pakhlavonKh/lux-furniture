@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Inbox, Loader2, Search } from "lucide-react";
+import { Inbox, Loader2, Paperclip, Search } from "lucide-react";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import type { Lead, LeadStatus } from "@/lib/api";
+import { toast } from "@/hooks/use-toast";
+import { getLeadFile, type Lead, type LeadFile, type LeadStatus } from "@/lib/api";
 import { DATE_LOCALES } from "@/lib/format";
 import { displayPhone } from "@/lib/phone";
 import { matchesText } from "./matchesText";
@@ -13,6 +14,74 @@ const SUBJECT_KEYS: Record<string, string> = {
   "design-consultation": "contact.subjectOptions.designConsultation",
   "showroom-visit": "contact.subjectOptions.showroomVisit",
 };
+
+const fileSize = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+/** Models of the calculation that the customer sent. */
+function LeadItems({ items }: { items: NonNullable<Lead["items"]> }) {
+  const { t } = useLanguage();
+  return (
+    <ol className="lead-items">
+      {items.map((item, index) => (
+        <li key={index}>
+          {item.slug ? (
+            <a href={`/product/${item.slug}`} target="_blank" rel="noopener noreferrer">
+              {item.name}
+            </a>
+          ) : (
+            <span>{item.name}</span>
+          )}
+          <b>{t("admin.pieces", { count: item.quantity })}</b>
+          <span className="lead-items__details">
+            {[item.sku, item.size, item.material, item.color, item.note].filter(Boolean).join(" · ")}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Floor plans and lists sent with the request. */
+function LeadFiles({ leadId, files }: { leadId: string; files: LeadFile[] }) {
+  const { t } = useLanguage();
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  const download = async (file: LeadFile) => {
+    setLoadingId(file.id);
+    try {
+      const url = URL.createObjectURL(await getLeadFile(leadId, file.id));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      link.click();
+      // The browser reads the address a moment after the click.
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      toast({ title: t("admin.fileFailed"), variant: "destructive" });
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
+  return (
+    <div className="lead-files">
+      {files.map((file) => (
+        <button
+          key={file.id}
+          type="button"
+          className="admin-btn admin-btn-sm"
+          onClick={() => download(file)}
+          disabled={loadingId === file.id}
+          aria-label={t("admin.fileDownload", { name: file.name })}
+        >
+          <Paperclip />
+          <span className="lead-files__name">{file.name}</span> {fileSize(file.size)}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 interface AdminLeadsProps {
   leads: Lead[];
@@ -29,7 +98,13 @@ export function AdminLeads({ leads, loading, updatingId, onStatusChange }: Admin
 
   const filtered = leads.filter(
     (lead) =>
-      matchesText(search, [lead.name, lead.phone, lead.email, lead.message]) &&
+      matchesText(search, [
+        lead.name,
+        lead.phone,
+        lead.email,
+        lead.message,
+        ...(lead.items ?? []).flatMap((item) => [item.name, item.sku]),
+      ]) &&
       (statusFilter === "all" || lead.status === statusFilter)
   );
 
@@ -106,9 +181,13 @@ export function AdminLeads({ leads, loading, updatingId, onStatusChange }: Admin
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  <p style={{ fontSize: 14, marginTop: 6, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
-                    {lead.message}
-                  </p>
+                  {lead.message && (
+                    <p style={{ fontSize: 14, marginTop: 6, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+                      {lead.message}
+                    </p>
+                  )}
+                  {!!lead.items?.length && <LeadItems items={lead.items} />}
+                  {!!lead.files?.length && <LeadFiles leadId={lead._id} files={lead.files} />}
                 </div>
 
                 <div className="admin-list-item-actions">
