@@ -101,6 +101,13 @@ docker compose up --build -d
 ```
 The database schema is updated by itself when the backend starts. Make a backup first (see below).
 
+Names and sizes of the products live in the database. When an update corrects them in the catalogue, load them
+once more. Prices, stock and photos stay; names and descriptions changed by hand in the admin panel are
+replaced by those of the catalogue:
+```bash
+docker compose exec backend npm run seed:products:sync
+```
+
 `.env` is no longer a part of the repository. If `git pull` complains about local changes in it, move the
 file aside for the first update:
 ```bash
