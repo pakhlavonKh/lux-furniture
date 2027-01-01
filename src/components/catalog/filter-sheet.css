@@ -1,0 +1,79 @@
+/* src/components/catalog/filter-sheet.css */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(20, 36, 43, 0.5);
+  animation: sheet-shade 0.25s;
+}
+
+.sheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: min(520px, 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px clamp(20px, 3vw, 40px) 0;
+  background: var(--mk-ground);
+  animation: sheet-in 0.45s var(--mk-ease);
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet__title {
+  margin-bottom: 12px;
+  color: var(--mk-ink-2);
+  font-weight: 500;
+}
+
+.sheet .mk-chips .mk-chip {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+
+.sheet__foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: auto;
+  padding-block: 16px 24px;
+  background: var(--mk-ground);
+}
+
+.sheet__foot .mk-btn {
+  flex: 1;
+}
+
+@keyframes sheet-shade {
+  from {
+    background: rgba(20, 36, 43, 0);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .sheet {
+    align-items: flex-end;
+  }
+  .sheet__panel {
+    max-height: 88vh;
+    max-height: 88dvh;
+    border-radius: var(--mk-round) var(--mk-round) 0 0;
+  }
+}

@@ -1,0 +1,130 @@
+/* src/pages/rooms-page.css — furnished rooms from edge to edge. */
+
+/* The section has the proportions of its picture: the dots are placed in parts of it. */
+.room {
+  position: relative;
+  aspect-ratio: 1920 / 1080;
+  background: var(--mk-stage);
+  color: #ffffff;
+}
+
+.room img {
+  width: 100%;
+  height: 100%;
+}
+
+/* The menu of the header stands on a darker wall */
+.room:first-of-type::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 150px;
+  background: linear-gradient(rgba(20, 36, 43, 0.36), rgba(20, 36, 43, 0));
+}
+
+.room__name {
+  position: absolute;
+  left: var(--mk-gutter);
+  top: clamp(24px, 4.4vw, 84px);
+}
+
+.room:first-of-type .room__name {
+  top: calc(var(--mk-header-height) + clamp(8px, 2vw, 40px));
+}
+
+.room__request {
+  position: absolute;
+  right: var(--mk-gutter);
+  bottom: clamp(16px, 3.4vw, 56px);
+}
+
+/* ---------- A dot on a piece ---------- */
+.spot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 48px;
+  height: 48px;
+  margin: -24px;
+}
+
+.spot--not-wide {
+  display: none;
+}
+
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.3), 0 2px 12px rgba(20, 36, 43, 0.4);
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+
+.spot:hover,
+.spot:focus-visible {
+  z-index: 2;
+}
+
+.spot:hover::before {
+  transform: scale(0.8);
+  box-shadow: 0 0 0 13px rgba(255, 255, 255, 0.42), 0 2px 12px rgba(20, 36, 43, 0.4);
+}
+
+.spot__label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  display: grid;
+  padding: 10px 18px 11px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: var(--mk-ink);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+.spot__label .mk-num {
+  color: var(--mk-ink-2);
+  font-weight: 400;
+}
+
+.spot:hover .spot__label,
+.spot:focus-visible .spot__label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .room {
+    aspect-ratio: 1000 / 1240;
+  }
+  .spot {
+    display: block;
+    left: var(--tall-x);
+    top: var(--tall-y);
+  }
+  .spot--not-tall {
+    display: none;
+  }
+  .room__request {
+    left: var(--mk-gutter);
+  }
+}
+
+/* A finger goes straight to the model, the name is left for a screen reader */
+@media (hover: none) {
+  .spot__label {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

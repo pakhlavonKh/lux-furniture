@@ -4,7 +4,7 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   gap: 56px 80px;
-  padding-block: 48px clamp(56px, 6.6vw, 104px);
+  padding-bottom: clamp(64px, 8.4vw, 136px);
 }
 
 .account .mk-h2 {
@@ -34,7 +34,7 @@
 
 .order-row__name {
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -44,7 +44,7 @@ a.order-row__name:hover {
 
 .order-row__status {
   flex: 0 0 auto;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .order-row__status--processing,
@@ -58,14 +58,35 @@ a.order-row__name:hover {
 
 .order-row__status--cancelled {
   color: var(--mk-red);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .order-row__sum {
   min-width: 130px;
-  font-weight: 600;
+  font-weight: 500;
   text-align: right;
   white-space: nowrap;
+}
+
+/* ---------- One order: a heading at the left, its text at the right ---------- */
+.order-part {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 20px 64px;
+  padding-block: clamp(28px, 3vw, 48px);
+  border-top: 1px solid var(--mk-line);
+}
+
+.order-total {
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 860px) {
+  .order-part {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- Steps of an order ---------- */
@@ -89,7 +110,7 @@ a.order-row__name:hover {
   flex: none;
   width: 38px;
   height: 38px;
-  border: 2px solid var(--mk-field-line);
+  border: 1.5px solid var(--mk-field-line);
   border-radius: 50%;
   font-size: 1rem;
 }
@@ -104,7 +125,7 @@ a.order-row__name:hover {
 }
 
 .order-timeline .is-current {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .order-timeline .is-current .order-timeline__dot {

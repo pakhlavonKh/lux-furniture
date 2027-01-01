@@ -8,6 +8,7 @@ import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, X } from "lucide-react";
 import { ProductPicture } from "@/components/catalog/ProductPicture";
+import { PageHead } from "@/components/common/PageHead";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/contexts/useLanguageHook";
@@ -247,25 +248,21 @@ export default function CheckoutPage() {
 
   return (
     <Layout>
-      <section className="mk-band">
-        <div className="mk-container mk-band__inner">
-          <div className="mk-band__title">
-            <nav className="mk-crumbs" aria-label={t("breadcrumb.label")}>
-              <Link to="/cart">{t("cart.title")}</Link>
-              <span aria-current="page">{t("checkout.title")}</span>
-            </nav>
-            <h1 className="mk-h1">{t("checkout.title")}</h1>
-          </div>
-          {isGuest && !nothing && (
-            <p className="mk-band__text">
-              {t("checkout.haveAccount")}{" "}
+      <PageHead
+        title={t("checkout.title")}
+        back={{ label: t("cart.title"), href: "/cart" }}
+        text={
+          isGuest &&
+          !nothing && (
+            <>
+              {t("checkout.contactHint")} {t("checkout.haveAccount")}{" "}
               <Link to="/login?redirect=%2Fcheckout" className="co-signin">
                 {t("checkout.signIn")}
               </Link>
-            </p>
-          )}
-        </div>
-      </section>
+            </>
+          )
+        }
+      />
 
       <section className="mk-container co-page">
         {loading ? (
@@ -289,7 +286,6 @@ export default function CheckoutPage() {
                 <h2 id="co-contact" className="mk-h2 mk-h2--small">
                   {t("checkout.contactTitle")}
                 </h2>
-                {isGuest && <p className="mk-muted">{t("checkout.contactHint")}</p>}
 
                 <div className="co-fields">
                   <div className="mk-field">
@@ -581,13 +577,12 @@ function OrderPlaced({ placed }: { placed: Placed }) {
   };
 
   return (
-    <section className="mk-scene co-done">
-      <div className="mk-container mk-stack">
+    <section className="mk-container mk-head co-done">
         {/* No-break space/hyphen: the order number and the phone never split across lines. */}
         <h1 className="mk-h1">
           {t("checkout.orderPlacedTitle", { number: (order.orderNumber || "").replace(/-/g, "\u2011") })}
         </h1>
-        <p className="mk-lead">
+        <p className="mk-head__text">
           {t("checkout.orderPlacedText", { phone: displayPhone(contact.phone).replace(/ /g, "\u00a0") })}
         </p>
 
@@ -627,19 +622,18 @@ function OrderPlaced({ placed }: { placed: Placed }) {
             )}
           </form>
         )}
-        {saved && <p className="mk-lead">{t("checkout.saved")}</p>}
+        {saved && <p className="mk-head__text">{t("checkout.saved")}</p>}
 
         <div className="mk-row">
           {signedIn && order._id && (
-            <Link to={`/profile/orders/${order._id}`} className="mk-btn mk-btn--scene">
+            <Link to={`/profile/orders/${order._id}`} className="mk-btn mk-btn--primary">
               {t("checkout.viewOrder")}
             </Link>
           )}
-          <Link to={CATALOG_PATH} className="mk-btn mk-btn--scene-line">
+          <Link to={CATALOG_PATH} className="mk-btn mk-btn--outline">
             {t("cart.openCatalog")}
           </Link>
         </div>
-      </div>
     </section>
   );
 }

@@ -1,8 +1,8 @@
 // Every address of the site has a page file or a rule on the server, and its own head tags.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { loadStaticProducts } from "@/data/staticCatalog";
 import type { Collection } from "@/lib/api";
-import { listPages, renderPage, renderSitemap } from "@/prerender";
+import { firstPictures, listPages, renderPage, renderSitemap } from "@/prerender";
 
 const read = (file: string) => readFileSync(file, "utf8");
 const template = read("index.html");
@@ -55,6 +55,22 @@ describe("pages for search engines and link previews", () => {
     expect(html).toContain('<meta property="og:image" content="https://api.example.uz/uploads/desk.webp" />');
     expect(html).not.toContain("og:image:width");
     expect(html.match(/<title>/g)).toHaveLength(1);
+  });
+
+  it("asks for the first picture of a page at once", () => {
+    const built = ["desktop-1600-AbCd_123.webp", "phone-1300-AbCd-123.webp", "wide-desks-12345678.webp", "head-desks-12345678.webp"];
+    const preloads = (path: string) =>
+      [...renderPage(template, page(path), built).matchAll(/rel="preload" as="image" href="([^"]+)" media="([^"]+)"/g)].map((m) => m[1]);
+    expect(preloads("/")).toEqual(["/assets/desktop-1600-AbCd_123.webp", "/assets/phone-1300-AbCd-123.webp"]);
+    expect(preloads("/category/desks")).toEqual(["/assets/wide-desks-12345678.webp", "/assets/head-desks-12345678.webp"]);
+    expect(preloads("/contact")).toEqual([]);
+    // A file named here must exist.
+    for (const p of pages) {
+      for (const { file } of firstPictures(p.path)) {
+        const folder = /^(desktop|phone)-/.test(file) ? "hero" : "rooms";
+        expect(existsSync(`src/assets/${folder}/${file}.webp`), file).toBe(true);
+      }
+    }
   });
 
   it("keeps personal pages and second addresses out of search", () => {

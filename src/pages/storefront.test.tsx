@@ -6,6 +6,8 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from "react-rout
 import { vi } from "vitest";
 import { LanguageUrlSync } from "@/components/common/LanguageUrlSync";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { furnitureTypes } from "@/data/furnitureTypes";
+import { ROOMS } from "@/data/rooms";
 import { loadStaticProducts } from "@/data/staticCatalog";
 import { clearCart, readCart } from "@/lib/cart";
 import { setDecor } from "@/lib/decor";
@@ -18,6 +20,7 @@ import Corporate from "./Corporate";
 import Delivery from "./Delivery";
 import Home from "./Home";
 import Product from "./Product";
+import RoomsPage from "./RoomsPage";
 
 const staticProducts = loadStaticProducts();
 
@@ -43,6 +46,7 @@ const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
   { path: "/catalog", element: <Catalog /> },
   { path: "/category/:slug", element: <Catalog /> },
+  { path: "/rooms", element: <RoomsPage /> },
   { path: "/series/:slug", element: <CollectionDetail /> },
   { path: "/product/:slug", element: <Product /> },
   { path: "/corporate", element: <Corporate /> },
@@ -87,38 +91,40 @@ beforeEach(() => {
 describe("home page", () => {
   it("puts the desk pulled to any width into the calculation", () => {
     const { router } = open("/");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Furniture made to your size");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^Furniture made to your size 1.600 mm$/);
+    expect(screen.queryByRole("button", { name: "Get a quote for this desk" })).toBeNull();
 
-    const width = screen.getByRole("slider");
-    fireEvent.change(width, { target: { value: "2050" } });
-    expect(screen.getByText(/made to order, a manager confirms the price/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Quote this desk" }));
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "2050" } });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/2.050 mm$/);
+    fireEvent.click(screen.getByRole("button", { name: "Get a quote for this desk" }));
 
     expect(router.state.location.pathname).toBe("/cart");
     expect(readCart()[0]).toMatchObject({
       slug: "stol-ofisnyy-alto-31",
-      selection: { primary: "wenge-magic", secondary: "halifax-oak", width: "2050", depth: "900", height: "750" },
+      selection: { colorMode: "single", primary: "halifax-oak", width: "2050", depth: "900", height: "750" },
     });
   });
 
   it("takes a standard width from the catalogue, without own dimensions", () => {
     open("/");
     fireEvent.change(screen.getByRole("slider"), { target: { value: "1800" } });
-    expect(screen.getByText(/standard size/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Quote this desk" }));
+    fireEvent.click(screen.getByRole("button", { name: "Get a quote for this desk" }));
     expect(readCart()[0].size).toBe("1800*900*750");
     expect(readCart()[0].selection?.width).toBeUndefined();
   });
 
-  it("puts a whole room into the calculation in the colours of the room", () => {
-    open("/");
-    fireEvent.click(screen.getByRole("button", { name: "Meeting room" }));
-    fireEvent.click(screen.getByRole("button", { name: "Quote this room" }));
-    expect(readCart().map((item) => [item.slug, item.size, item.quantity])).toEqual([
-      ["stol-dlya-peregovorov-negoziatore-209", "4000*1600*750", 1],
-      ["tumba-ofisnaya-alto-37", "1722*490*835", 1],
+  it("shows four rooms and five decors", () => {
+    const { container } = open("/");
+    expect([...container.querySelectorAll(".tiles a")].map((a) => a.getAttribute("href"))).toEqual([
+      "/rooms#office",
+      "/rooms#meeting",
+      "/rooms#bedroom",
+      "/rooms#team",
     ]);
-    expect(readCart()[0].selection).toMatchObject({ colorMode: "single", primary: "halifax-oak" });
+    const swatches = within(container.querySelector<HTMLElement>(".colours")!).getAllByRole("button");
+    expect(swatches).toHaveLength(5);
+    fireEvent.click(swatches[4]);
+    expect(container.querySelector('.colours__room[data-shown="true"] img')).toHaveAttribute("alt", "oak");
   });
 
   it("keeps old links to the catalogue working", () => {
@@ -130,121 +136,176 @@ describe("home page", () => {
     expect(detectSystemLanguage()).toBe("ru");
     expect(withLangAtEnd("?lang=en&group=alto", "uz")).toBe("group=alto&lang=uz");
 
-    const { address } = open("/catalog?series=alto", null);
+    const { address, container } = open("/catalog?series=alto", null);
     expect(address()).toBe("/catalog?series=alto&lang=ru");
-    fireEvent.click(screen.getByRole("button", { name: "UZ" }));
+    // The header shows the current language only, the others are behind it.
+    fireEvent.click(screen.getByRole("button", { name: "Ру Язык: Русский" }));
+    fireEvent.click(within(container.querySelector("header")!).getByRole("button", { name: "Oʻzbekcha" }));
     expect(address()).toBe("/catalog?series=alto&lang=uz");
     languages.mockRestore();
   });
 });
 
+describe("rooms", () => {
+  it("go into the calculation as a whole, in the colours of the picture", () => {
+    open("/rooms");
+    const [, meeting] = screen.getAllByRole("button", { name: "Quote this room" });
+    fireEvent.click(meeting);
+    expect(readCart().map((item) => [item.slug, item.size, item.quantity])).toEqual([
+      ["stol-dlya-peregovorov-negoziatore-209", "4000*1600*750", 1],
+      ["tumba-ofisnaya-alto-37", "1722*490*835", 1],
+    ]);
+    expect(readCart()[0].selection).toMatchObject({ colorMode: "single", primary: "halifax-oak" });
+  });
+
+  it("have a dot on every model they are made of", () => {
+    const { container } = open("/rooms");
+    const spots = [...container.querySelectorAll<HTMLAnchorElement>(".spot")];
+    expect(spots).toHaveLength(ROOMS.reduce((sum, room) => sum + room.pieces.length, 0));
+    for (const spot of spots) {
+      const slug = spot.getAttribute("href")!.replace("/product/", "");
+      expect(staticProducts.some((p) => p.slug === slug), slug).toBe(true);
+    }
+  });
+});
+
 describe("catalogue", () => {
+  const cards = (container: HTMLElement) => container.querySelectorAll(".model").length;
+
+  it("begins with the types of furniture", () => {
+    const { container } = open("/catalog");
+    const tiles = [...container.querySelectorAll(".type-tile")];
+    expect(tiles).toHaveLength(furnitureTypes.length + 1);
+    expect(tiles[0]).toHaveAttribute("href", "/category/desks");
+    expect(cards(container)).toBe(0);
+  });
+
+  it("shows one picture for the models of a series", () => {
+    const { container } = open("/category/document-cabinets");
+    expect(cards(container)).toBe(13);
+    expect(screen.getByRole("link", { name: /^ALTO\s*9 models$/ })).toBeInTheDocument();
+  });
+
   it("fills the wall with cabinets and adds them to the calculation", () => {
-    open("/category/document-cabinets");
-    expect(screen.getByText("4 cabinets will fit: 800 × 456 × 1968")).toBeInTheDocument();
-    expect(screen.getByText(/150 mm will be left at the side and 132 mm above/)).toBeInTheDocument();
+    const { address } = open("/category/document-cabinets");
+    fireEvent.click(screen.getByRole("button", { name: "Fit to your wall" }));
+    expect(address()).toBe("/category/document-cabinets?w=3350&h=2100&lang=en");
+    expect(screen.getByText("4 cabinets will fit, 150 mm left")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByRole("textbox", { name: "Width, mm" }), { target: { value: "2400" } });
-    expect(screen.getByText("3 cabinets will fit: 800 × 456 × 1968")).toBeInTheDocument();
-    expect(screen.getByText(/Exactly from wall to wall/)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Add 3 cabinets to quote" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Width" }), { target: { value: "2400" } });
+    expect(screen.getByText("3 cabinets will fit, wall to wall")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add to quote" }));
     expect(readCart().reduce((sum, item) => sum + item.quantity, 0)).toBe(3);
   });
 
-  it("says which models are too tall for the place", () => {
-    open("/category/document-cabinets?w=2000&h=1900");
-    expect(screen.getAllByText(/mm taller than your place/).length).toBeGreaterThan(0);
+  it("shows only what fits the measured wall", () => {
+    const all = cards(open("/category/document-cabinets").container);
+    const low = open("/category/document-cabinets?w=2000&h=1000");
+    expect(cards(low.container)).toBeGreaterThan(0);
+    expect(cards(low.container)).toBeLessThan(all);
+    fireEvent.click(within(low.container.querySelector<HTMLElement>(".wall")!).getByRole("button", { name: "Close" }));
+    expect(low.address()).toBe("/category/document-cabinets?lang=en");
   });
 
-  it("filters by kind, groups by series and remembers it in the address", () => {
+  it("filters by kind and remembers it in the address", () => {
     const { container, address } = open("/category/document-cabinets");
-    const cards = () => container.querySelectorAll(".model").length;
-    expect(cards()).toBe(24);
-
-    fireEvent.click(screen.getByRole("button", { name: "Open shelving" }));
-    expect(cards()).toBeLessThan(24);
+    fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+    const sheet = within(screen.getByRole("dialog", { name: "Filter" }));
+    fireEvent.click(sheet.getByRole("button", { name: "Open shelving" }));
     expect(address()).toBe("/category/document-cabinets?kind=open&lang=en");
+    const found = cards(container);
+    expect(found).toBeGreaterThan(0);
+    fireEvent.click(sheet.getByRole("button", { name: new RegExp(`^Show ${found} model`) }));
+    expect(screen.queryByRole("dialog")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "By Series" }));
-    expect(address()).toContain("view=series");
-    expect(screen.getAllByRole("link", { name: "Open Series" }).length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole("button", { name: /^Open shelving/ }));
+    expect(address()).toBe("/category/document-cabinets?lang=en");
+    expect(cards(container)).toBe(13);
   });
 
-  it("finds models by words and clears the search", () => {
-    const { address } = open("/catalog?q=alto desk");
+  it("finds models by words", () => {
+    const { container } = open("/catalog?q=alto desk");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Search: alto desk");
-    fireEvent.click(screen.getByRole("button", { name: /Remove filter/ }));
-    expect(address()).toBe("/catalog?lang=en");
-  });
-
-  it("puts a card into the calculation and takes it out again", () => {
-    const { container } = open("/catalog?series=alto");
-    const card = container.querySelector<HTMLElement>(".model")!;
-    fireEvent.click(within(card).getByRole("button", { name: /^Add to quote/ }));
-    expect(readCart()).toHaveLength(1);
-    fireEvent.click(within(card).getByRole("button", { name: /^Remove from quote/ }));
-    expect(readCart()).toHaveLength(0);
+    expect(cards(container)).toBeGreaterThan(1);
+    expect(container.querySelector(".model__name")).toHaveTextContent(/ALTO$/);
   });
 });
 
 describe("series and product", () => {
-  it("shows a series as cards and as a table", () => {
-    open("/series/art-vision");
+  const article = (container: HTMLElement) => container.querySelector(".mk-rows dd")!.textContent;
+
+  it("shows what there is in a series, a picture for each type", () => {
+    const { container } = open("/series/art-vision");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("ART VISION");
-    expect(document.querySelectorAll(".model").length).toBeGreaterThan(5);
-    fireEvent.click(screen.getByRole("button", { name: "Table" }));
-    expect(screen.getByText("OFF-AVS-TBL-L16-1208075")).toBeInTheDocument();
-    expect(document.querySelectorAll(".model")).toHaveLength(0);
+    const names = [...container.querySelectorAll(".series-list .model__name")].map((n) => n.textContent);
+    expect(names).toContain("Desks");
+    expect(new Set(names).size).toBe(names.length);
   });
 
-  it("changes the article with the size and the material", () => {
-    const { container } = open("/product/stol-ofisnyy-alto-31");
-    const article = () => container.querySelector(".product__sku")!.textContent;
-    expect(article()).toContain("OFF-ALT-TBL-L16-1609075");
-    fireEvent.click(screen.getByRole("button", { name: "1800 × 900 × 750" }));
-    expect(article()).toContain("OFF-ALT-TBL-L16-1809075");
-    const [, other] = within(screen.getByRole("group", { name: "Material" })).getAllByRole("button");
-    fireEvent.click(other);
-    expect(article()).toContain("OFF-ALT-TBL-M16-1809075");
-  });
-
-  it("tells about a series in the words of the catalogue", () => {
-    open("/series/alto");
-    expect(screen.getByText(/^ALTO is an executive office series/)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "About the series" })).toBeInTheDocument();
-    expect(screen.getByRole("row", { name: "Main colour Vatan Oak / Wenge" })).toBeInTheDocument();
+  it("tells about a series in the words of the catalogue, folded", () => {
+    const { container } = open("/series/alto");
+    expect(container.querySelector(".mk-head__text")).toHaveTextContent(/^ALTO is an executive office series[^.]*\.$/);
+    expect(screen.getByText("About the series")).toBeInTheDocument();
+    expect(screen.getByText("Vatan Oak / Wenge")).toBeInTheDocument();
+    expect(container.querySelectorAll("details[open]")).toHaveLength(0);
     expect(screen.queryByText("How the meeting tables are built")).toBeNull();
   });
 
-  it("explains the construction of meeting tables on the pages of their series", () => {
+  it("gives the figures of meeting tables on the pages of their series", () => {
     const { container } = open("/series/vesta");
     expect(screen.getByText("How the meeting tables are built")).toBeInTheDocument();
     expect([...container.querySelectorAll(".figures .mk-num")].map((n) => n.textContent)).toEqual(["8000", "30", "120"]);
     // Nothing of its own is known about the series.
-    expect(screen.queryByRole("heading", { name: "About the series" })).toBeNull();
+    expect(screen.queryByText("About the series")).toBeNull();
+  });
+
+  it("changes the article with the size and the material", () => {
+    const { container } = open("/product/stol-ofisnyy-alto-31");
+    expect(article(container)).toBe("OFF-ALT-TBL-L16-1609075");
+    fireEvent.click(screen.getByRole("button", { name: "1800 × 900 × 750" }));
+    expect(article(container)).toBe("OFF-ALT-TBL-L16-1809075");
+    const [, other] = within(screen.getByRole("group", { name: "Material" })).getAllByRole("button");
+    fireEvent.click(other);
+    expect(article(container)).toBe("OFF-ALT-TBL-M16-1809075");
+  });
+
+  it("switches between the models of the family", () => {
+    const { router } = open("/product/shkaf-dlya-dokumentov-nisha-2-dveri-alto-42");
+    const family = within(screen.getByRole("navigation", { name: "Models" })).getAllByRole("link");
+    expect(family).toHaveLength(9);
+    expect(family.filter((a) => a.getAttribute("aria-current"))).toHaveLength(1);
+    fireEvent.click(family[0]);
+    expect(router.state.location.pathname).toBe(family[0].getAttribute("href"));
   });
 
   it("lets choose the filling of a cabinet of the same size by its picture", () => {
     const { container } = open("/product/shkaf-ofisnyy-alyum-fasad-genesis-165");
-    const article = () => container.querySelector(".product__sku")!.textContent;
     const picture = () => container.querySelector(".pstage img")!.getAttribute("src");
     const versions = within(screen.getByRole("group", { name: "Version" })).getAllByRole("button");
     expect(versions).toHaveLength(2);
-    expect(article()).toContain("9042206-02");
+    expect(article(container)).toContain("9042206-02");
     const first = picture();
     fireEvent.click(versions[1]);
-    expect(article()).toContain("9042206-03");
+    expect(article(container)).toContain("9042206-03");
     expect(picture()).not.toBe(first);
 
     fireEvent.click(screen.getByRole("button", { name: "Add to quote" }));
-    open("/cart");
-    expect(screen.getByText(/version 2/)).toBeInTheDocument();
+    const cart = open("/cart");
+    expect(within(cart.container).getByText(/version 2/)).toBeInTheDocument();
+  });
+
+  it("can be pulled to another width", () => {
+    const { container } = open("/product/stol-ofisnyy-alto-31");
+    fireEvent.click(screen.getByRole("button", { name: "Sizes" }));
+    fireEvent.change(within(container.querySelector<HTMLElement>(".pstage")!).getByRole("slider"), { target: { value: "2250" } });
+    expect(screen.getByLabelText("Width")).toHaveValue("2250");
+    fireEvent.click(screen.getByRole("button", { name: "Add to quote" }));
+    expect(readCart()[0].selection).toMatchObject({ width: "2250", depth: "900", height: "750" });
   });
 
   it("sends own dimensions and a special decor with the model", () => {
     open("/product/stol-ofisnyy-alto-31");
-    fireEvent.click(screen.getByRole("button", { name: "My own size" }));
+    fireEvent.click(screen.getByRole("button", { name: "Your own" }));
     fireEvent.change(screen.getByLabelText("Width"), { target: { value: "21a50" } });
     expect(screen.getByLabelText("Width")).toHaveValue("2150");
     fireEvent.click(screen.getByRole("button", { name: "Another of 200 decors" }));
@@ -261,7 +322,7 @@ describe("series and product", () => {
 
   it("does not call an untouched size the customer's own", () => {
     open("/product/stol-ofisnyy-alto-31");
-    fireEvent.click(screen.getByRole("button", { name: "My own size" }));
+    fireEvent.click(screen.getByRole("button", { name: "Your own" }));
     fireEvent.click(screen.getByRole("button", { name: "Add to quote" }));
     expect(readCart()[0].selection?.width).toBeUndefined();
   });
@@ -285,7 +346,7 @@ describe("calculation", () => {
       });
     });
     open("/category/document-cabinets?w=1600&h=2100");
-    fireEvent.click(screen.getByRole("button", { name: "Add 2 cabinets to quote" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add to quote" }));
     const { container } = open("/cart");
     expect(screen.getByText(/2 pieces, 1.6 m along the wall/)).toBeInTheDocument();
 
@@ -320,21 +381,35 @@ describe("calculation", () => {
     expect(screen.queryByRole("button", { name: "Send for a quote" })).toBeNull();
     vi.restoreAllMocks();
   });
+
+  it("takes a telephone number alone: the manager asks for the rest", async () => {
+    const sent: RequestInit[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      if (String(input).endsWith("/api/leads")) sent.push(init!);
+      return new Response(JSON.stringify({ success: true }), { status: 201, headers: { "content-type": "application/json" } });
+    });
+    open("/");
+    fireEvent.click(screen.getByRole("button", { name: "Call me" }));
+    expect(screen.getByText(/leave a phone number|phone/i, { selector: ".mk-field__error" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "90 123 45 67" } });
+    fireEvent.click(screen.getByRole("button", { name: "Call me" }));
+    expect(await screen.findByText("A manager has your request")).toBeInTheDocument();
+    expect(JSON.parse(String(sent[0].body))).toMatchObject({ name: "No name given", phone: "+998901234567" });
+    vi.restoreAllMocks();
+  });
 });
 
 describe("information pages", () => {
   it("have no broken links in the footer", () => {
     const { container } = open("/corporate");
-    expect(screen.getByText("Direct Corporate Purchases")).toBeInTheDocument();
+    expect(screen.getByText("Direct purchases")).toBeInTheDocument();
     const known = [
       "/", "/catalog", "/series", "/rooms", "/corporate", "/delivery", "/about", "/contact", "/cart",
       "/account", "/privacy", "/terms",
     ];
     const links = Array.from(container.querySelectorAll("footer a[href^='/']")).map((a) => a.getAttribute("href")!);
-    expect(links.length).toBeGreaterThan(20);
-    for (const href of links) {
-      expect(known.includes(href.split("#")[0]) || href.startsWith("/category/"), href).toBe(true);
-    }
+    expect(links.length).toBeGreaterThan(8);
+    for (const href of links) expect(known, href).toContain(href);
   });
 
   it("tell about delivery and give the telephone", () => {

@@ -13,17 +13,16 @@ export default function Legal({ doc }: { doc: LegalDoc }) {
   return (
     <Layout>
       <SEO {...pageSeo(`/${doc}`, t)} />
-      <PageHead title={t(`legal.${doc}.title`)} text={t(`legal.${doc}.lead`)} />
-      <div className="mk-container info">
-        {LEGAL_SECTIONS[doc][language].map((section) => (
-          <section key={section.h} className="info__part">
-            <h2 className="mk-h3">{section.h}</h2>
-            <p className="info__text">{section.p}</p>
-          </section>
-        ))}
-        <section className="info__part">
-          <h2 className="mk-h3">{t("nav.contact")}</h2>
-          <p className="info__words">
+      <PageHead small title={t(`legal.${doc}.title`)} text={t(`legal.${doc}.lead`)} />
+      <div className="mk-container">
+        <div className="document">
+          {LEGAL_SECTIONS[doc][language].map((section) => (
+            <section key={section.h}>
+              <h2 className="mk-h3">{section.h}</h2>
+              <p>{section.p}</p>
+            </section>
+          ))}
+          <p className="words">
             <a href={`tel:${SHOP_PHONE}`} className="mk-link">
               {SHOP_PHONE_LABEL}
             </a>
@@ -31,7 +30,7 @@ export default function Legal({ doc }: { doc: LegalDoc }) {
               {SHOP_EMAIL}
             </a>
           </p>
-        </section>
+        </div>
       </div>
     </Layout>
   );

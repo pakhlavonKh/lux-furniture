@@ -1,6 +1,5 @@
-// src/pages/Contact.tsx — telephone first, then messengers, addresses and the request form.
+// src/pages/Contact.tsx — the telephone as large as it gets, then messengers, addresses and the form.
 import { useSearchParams } from "react-router-dom";
-import { PageHead } from "@/components/common/PageHead";
 import { RequestForm } from "@/components/common/RequestForm";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
@@ -31,34 +30,17 @@ export default function Contact() {
   return (
     <Layout>
       <SEO {...pageSeo("/contact", t)} />
-      <PageHead title={t("nav.contact")} text={t("contact.description")} />
+      <section className="mk-container mk-head">
+        <h1 className="mk-visually-hidden">{t("nav.contact")}</h1>
+        <a href={`tel:${SHOP_PHONE}`} className="mk-h1 phone">
+          {SHOP_PHONE_LABEL}
+        </a>
+        <p className="mk-head__text">{t("footer.hours")}</p>
+      </section>
 
-      <div className="mk-container info">
-        <section className="info__part">
-          <h2 className="mk-h2 mk-h2--small">{t("contact.phoneTitle")}</h2>
-          <div>
-            <p className="info__big">
-              <a href={`tel:${SHOP_PHONE}`}>{SHOP_PHONE_LABEL}</a>
-              {MORE_PHONES.map(({ phone, label }) => (
-                <span key={phone}>
-                  <br />
-                  <a href={`tel:${phone}`}>{label}</a>
-                </span>
-              ))}
-            </p>
-            <p className="info__text" style={{ marginTop: 12 }}>
-              {t("contact.hoursWeekdays")}
-              <br />
-              {t("contact.hoursSaturday")}
-              <br />
-              {t("contact.hoursSunday")}
-            </p>
-          </div>
-        </section>
-
-        <section className="info__part">
-          <h2 className="mk-h2 mk-h2--small">{t("footer.write")}</h2>
-          <p className="info__words">
+      <div className="mk-container halves">
+        <div className="places">
+          <p className="words">
             <a href={TELEGRAM_MANAGER} {...outside}>
               {t("footer.telegramManager")}
             </a>
@@ -71,12 +53,13 @@ export default function Contact() {
             <a href={`mailto:${SHOP_EMAIL}`} className="mk-link">
               {SHOP_EMAIL}
             </a>
+            {MORE_PHONES.map(({ phone, label }) => (
+              <a key={phone} href={`tel:${phone}`} className="mk-link">
+                {label}
+              </a>
+            ))}
           </p>
-        </section>
-
-        <section className="info__part">
-          <h2 className="mk-h2 mk-h2--small">{t("contact.where")}</h2>
-          <dl className="info__list info__list--two">
+          <dl>
             <div>
               <dt className="mk-h3">{t("contact.productionOfficeTitle")}</dt>
               <dd>{t("contact.mainOfficeAddress")}</dd>
@@ -84,24 +67,27 @@ export default function Contact() {
             {CONFIRMED_SHOWROOMS.map((room) => (
               <div key={room.id}>
                 <dt className="mk-h3">{t("contact.showroomIn", { city: localized(room.city, language) })}</dt>
-                <dd>{localized(room.address, language)}</dd>
-                <dd>{localized(room.hours, language)}</dd>
+                <dd>
+                  {localized(room.address, language)}
+                  <br />
+                  {localized(room.hours, language)}
+                </dd>
               </div>
             ))}
           </dl>
-        </section>
+        </div>
 
-        <section id="request" className="info__part">
-          <h2 className="mk-h2 mk-h2--small">{t("contact.formTitle")}</h2>
-          <div>
-            {asked && <p className="request-context">{asked}</p>}
-            <RequestForm
-              subject={asked ? "product-inquiry" : "other"}
-              context={asked && [asked, slug && `${window.location.origin}/product/${slug}`].filter(Boolean).join("\n")}
-              message="required"
-              withFile
-            />
-          </div>
+        <section id="request" aria-labelledby="request-title" className="halves__card">
+          <h2 id="request-title" className="mk-h2 mk-h2--small">
+            {t("contact.formTitle")}
+          </h2>
+          {asked && <p className="request-context">{asked}</p>}
+          <RequestForm
+            subject={asked ? "product-inquiry" : "other"}
+            context={asked && [asked, slug && `${window.location.origin}/product/${slug}`].filter(Boolean).join("\n")}
+            message="required"
+            withFile
+          />
         </section>
       </div>
     </Layout>

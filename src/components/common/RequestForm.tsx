@@ -1,7 +1,7 @@
 // src/components/common/RequestForm.tsx — a request to the manager: name, phone and, when needed, a
 // message, a file or the models of the calculation. "Sent" is said only when the shop has it.
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import { Upload, X } from "lucide-react";
+import { Plus, Upload, X } from "lucide-react";
 import elephant from "@/assets/scene/elephant-white.svg";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { createLead, type LeadItem } from "@/lib/api";
@@ -27,6 +27,8 @@ interface RequestFormProps {
   /** Off, on, or something the request cannot do without. */
   message?: false | "optional" | "required";
   messageLabel?: string;
+  /** Without a name the manager asks for it on the telephone. */
+  withName?: boolean;
   defaultMessage?: string;
   withFile?: boolean;
   withCompany?: boolean;
@@ -42,6 +44,7 @@ export function RequestForm({
   items,
   message: messageMode = "optional",
   messageLabel,
+  withName = true,
   defaultMessage = "",
   withFile,
   withCompany,
@@ -56,6 +59,8 @@ export function RequestForm({
   const [message, setMessage] = useState(defaultMessage);
   const [files, setFiles] = useState<File[]>([]);
   const [isOver, setIsOver] = useState(false);
+  /** What is not required waits behind a button. */
+  const [writing, setWriting] = useState(messageMode === "required" || Boolean(defaultMessage));
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   /** Why the request was refused, when it is something the customer can fix. */
@@ -90,7 +95,7 @@ export function RequestForm({
 
   const validate = () => {
     const next: Partial<Record<FieldName, string>> = {};
-    if (!name.trim()) next.name = t("request.nameRequired");
+    if (withName && !name.trim()) next.name = t("request.nameRequired");
     if (!phone.trim()) next.phone = t("request.phoneRequired");
     else if (!normalizeContactPhone(phone)) next.phone = t("request.phoneInvalid");
     const empty = !message.trim() && !context && !items?.length && files.length === 0;
@@ -112,7 +117,7 @@ export function RequestForm({
     try {
       await createLead(
         {
-          name: name.trim(),
+          name: name.trim() || t("request.noName"),
           phone: normalizeContactPhone(phone) ?? phone.trim(),
           subject,
           // A name and a phone alone mean "call me back".
@@ -159,22 +164,24 @@ export function RequestForm({
         </div>
       )}
 
-      <div className="mk-field">
-        <label htmlFor="request-name">{t("request.name")}</label>
-        <input
-          id="request-name"
-          type="text"
-          autoComplete="name"
-          className="mk-input"
-          {...invalid("name")}
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setError("name");
-          }}
-        />
-        {errorOf("name")}
-      </div>
+      {withName && (
+        <div className="mk-field">
+          <label htmlFor="request-name">{t("request.name")}</label>
+          <input
+            id="request-name"
+            type="text"
+            autoComplete="name"
+            className="mk-input"
+            {...invalid("name")}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError("name");
+            }}
+          />
+          {errorOf("name")}
+        </div>
+      )}
 
       <div className="mk-field">
         <label htmlFor="request-phone">{t("request.phone")}</label>
@@ -208,12 +215,19 @@ export function RequestForm({
         </div>
       )}
 
-      {messageMode && (
+      {messageMode && !writing && (
+        <button type="button" className="request-more" onClick={() => setWriting(true)}>
+          <Plus size={20} aria-hidden="true" />
+          {messageLabel ?? t("request.message")}
+        </button>
+      )}
+      {messageMode && writing && (
         <div className="mk-field">
           <label htmlFor="request-message">{messageLabel ?? t("request.message")}</label>
           <textarea
             id="request-message"
             rows={3}
+            autoFocus={messageMode === "optional" && !defaultMessage}
             className="mk-textarea"
             {...invalid("message")}
             value={message}

@@ -1,5 +1,5 @@
 // src/lib/decor.ts — the decor the visitor is looking at. One choice for the whole site: it recolours
-// every picture of the furniture and the scenes behind it, and goes into the request with the item.
+// every picture of the furniture and goes into the request with the item.
 import { useSyncExternalStore } from "react";
 import type { ProductSelection } from "@/lib/productConfig";
 
@@ -10,22 +10,16 @@ export interface Decor {
   /** Colours of the two halves of the swatch: the body and the fronts. */
   body: string;
   front: string;
-  /** Colour of the scene behind the furniture and of the text on it (contrast 4.5:1 or more). */
-  scene: string;
-  ink: string;
   /** The same choice as it is stored with an order line. */
   selection: ProductSelection;
 }
 
-const WHITE = "#FFFFFF";
-const NIGHT = "#0E2C36";
-
 export const DECORS: Decor[] = [
-  { id: "wo", body: "#3E302B", front: "#C59E72", scene: "#13789A", ink: WHITE, selection: { colorMode: "combined", primary: "wenge-magic", secondary: "halifax-oak" } },
-  { id: "aw", body: "#3A3F44", front: "#F3F4F2", scene: "#E9A923", ink: NIGHT, selection: { colorMode: "combined", primary: "anthracite", secondary: "white-platinum" } },
-  { id: "wh", body: "#F3F4F2", front: "#C59E72", scene: "#A92C3A", ink: WHITE, selection: { colorMode: "combined", primary: "white-platinum", secondary: "halifax-oak" } },
-  { id: "sw", body: "#A5A09A", front: "#F3F4F2", scene: NIGHT, ink: WHITE, selection: { colorMode: "combined", primary: "stone-grey", secondary: "white-platinum" } },
-  { id: "oo", body: "#C59E72", front: "#C59E72", scene: "#BFDDE4", ink: NIGHT, selection: { colorMode: "single", primary: "halifax-oak" } },
+  { id: "wo", body: "#3E302B", front: "#C59E72", selection: { colorMode: "combined", primary: "wenge-magic", secondary: "halifax-oak" } },
+  { id: "aw", body: "#3A3F44", front: "#F3F4F2", selection: { colorMode: "combined", primary: "anthracite", secondary: "white-platinum" } },
+  { id: "wh", body: "#F3F4F2", front: "#C59E72", selection: { colorMode: "combined", primary: "white-platinum", secondary: "halifax-oak" } },
+  { id: "sw", body: "#A5A09A", front: "#F3F4F2", selection: { colorMode: "combined", primary: "stone-grey", secondary: "white-platinum" } },
+  { id: "oo", body: "#C59E72", front: "#C59E72", selection: { colorMode: "single", primary: "halifax-oak" } },
 ];
 
 export const DEFAULT_DECOR: DecorId = "wo";
@@ -52,22 +46,12 @@ function read(): DecorId {
   } catch {
     current = DEFAULT_DECOR; // storage can be blocked
   }
-  paint(current);
   return current;
-}
-
-/** The scenes take their colours from the page: see [data-decor] in styles/base.css. */
-function paint(id: DecorId) {
-  if (typeof document === "undefined") return;
-  document.documentElement.dataset.decor = id;
-  // The bar of a phone's browser continues the header.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", decorById(id).scene);
 }
 
 export function setDecor(id: DecorId) {
   if (id === current) return;
   current = id;
-  paint(id);
   try {
     localStorage.setItem(STORAGE_KEY, id);
   } catch {

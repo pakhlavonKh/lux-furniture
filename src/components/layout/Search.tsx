@@ -1,5 +1,6 @@
 // src/components/layout/Search.tsx — search of the header. In the catalogue every letter filters the
-// page itself; on other pages the closest models are listed right under the field.
+// page itself; on other pages the closest models are listed right under the field. An empty field
+// offers the models looked at before.
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Search as SearchIcon, X } from "lucide-react";
@@ -7,8 +8,10 @@ import { ProductPicture } from "@/components/catalog/ProductPicture";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useProducts } from "@/hooks/useCatalog";
 import { useSeries } from "@/hooks/useSeries";
-import { activeVariants, productName } from "@/lib/catalog";
+import type { ProductData } from "@/lib/api";
+import { activeVariants, nameWithSeries, productName, productSeries } from "@/lib/catalog";
 import { CATALOG_PATH, catalogHref, isCatalogPath } from "@/lib/catalogUrl";
+import { clearRecentlyViewed, useRecentlyViewed } from "@/lib/recentlyViewed";
 import { buildSearchIndex, searchProducts } from "@/lib/search";
 
 const SHOWN = 5;
@@ -88,7 +91,7 @@ export function Search({ id, autoFocus, onDone }: SearchProps) {
           className="mk-search__input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("header.search")}
+          placeholder={t("header.searchHint")}
           aria-label={t("header.search")}
         />
         {query && (
@@ -98,12 +101,13 @@ export function Search({ id, autoFocus, onDone }: SearchProps) {
         )}
       </form>
       {!inCatalog && query.trim().length > 1 && <Found query={query.trim()} onDone={onDone} />}
+      {!query.trim() && <SeenBefore onDone={onDone} />}
     </>
   );
 }
 
 function Found({ query, onDone }: { query: string; onDone: () => void }) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const { data } = useProducts();
   const { series } = useSeries();
   const index = useMemo(
@@ -121,26 +125,53 @@ function Found({ query, onDone }: { query: string; onDone: () => void }) {
     );
   }
 
-  const seriesName = (id?: string) => series.find((s) => s.id === id)?.name;
   return (
     <div className="mk-search__found">
-      {found.slice(0, SHOWN).map((product) => {
-        const size = activeVariants(product)[0]?.size?.replace(/\*/g, " × ");
-        return (
-          <Link key={product.slug} to={`/product/${product.slug}`} className="mk-search__item" onClick={onDone}>
-            <span className="mk-search__pic">
-              <ProductPicture product={product} maxWidth={72} maxHeight={54} />
-            </span>
-            <span className="mk-search__name">
-              {[productName(product, language), seriesName(product.collections?.[0])].filter(Boolean).join(" ")}
-              {size && <span className="mk-num">{size}</span>}
-            </span>
-          </Link>
-        );
-      })}
+      {found.slice(0, SHOWN).map((product) => (
+        <FoundModel key={product.slug} product={product} onDone={onDone} />
+      ))}
       <Link to={catalogHref({ q: query })} className="mk-search__all" onClick={onDone}>
         {t("header.allFound", { count: found.length })}
       </Link>
     </div>
+  );
+}
+
+function FoundModel({ product, onDone }: { product: ProductData; onDone: () => void }) {
+  const { language } = useLanguage();
+  const { seriesBySlug } = useSeries();
+  const [variant] = activeVariants(product);
+  const wide = window.innerWidth > 860;
+  return (
+    <Link to={`/product/${product.slug}`} className="mk-search__item" onClick={onDone}>
+      <span className="mk-search__pic">
+        <ProductPicture product={product} size={variant?.size} sku={variant?.sku} maxWidth={wide ? 180 : 62} maxHeight={wide ? 118 : 62} />
+      </span>
+      <span className="mk-search__name">
+        {nameWithSeries(productName(product, language), seriesBySlug(productSeries(product))?.name ?? "")}
+        {variant?.size && <span className="mk-num">{variant.size.replace(/\*/g, " × ")}</span>}
+      </span>
+    </Link>
+  );
+}
+
+function SeenBefore({ onDone }: { onDone: () => void }) {
+  const { t } = useLanguage();
+  const { data } = useProducts();
+  const entries = useRecentlyViewed();
+  const seen = entries.flatMap(({ slug }) => data?.products.find((p) => p.slug === slug) ?? []).slice(0, SHOWN);
+  if (seen.length === 0) return null;
+  return (
+    <section className="mk-search__found" aria-label={t("catalog.recentlyViewed")}>
+      <p className="mk-search__title">
+        {t("catalog.recentlyViewed")}
+        <button type="button" onClick={clearRecentlyViewed}>
+          {t("catalog.clearRecent")}
+        </button>
+      </p>
+      {seen.map((product) => (
+        <FoundModel key={product.slug} product={product} onDone={onDone} />
+      ))}
+    </section>
   );
 }

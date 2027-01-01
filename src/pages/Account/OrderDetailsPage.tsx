@@ -12,7 +12,6 @@ import { DATE_LOCALES, formatPrice } from "@/lib/format";
 import { ORDER_TIMELINE, orderItemLabel, orderItemPicture, orderStatusKey, orderTimelineStep } from "@/lib/orders";
 import { pageSeo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import "../info.css";
 import "./account.css";
 
 const PAYMENT_NAMES: Record<string, string> = { payme: "Payme", click: "Click", uzum: "Uzum" };
@@ -47,12 +46,12 @@ export default function OrderDetailsPage() {
   useSeo(pageSeo("/account", t));
   const { data: order, isLoading, error } = useOrder(id);
   const orderAgain = useOrderAgain();
-  const path = [{ label: t("profile.myOrders"), href: "/account" }];
+  const back = { label: t("profile.myOrders"), href: "/account" };
 
   if (isLoading || error || !order) {
     return (
       <Layout>
-        <PageHead title={isLoading ? t("common.loading") : t("orders.loadFailed")} path={path} />
+        <PageHead title={isLoading ? t("common.loading") : t("orders.loadFailed")} back={back} />
       </Layout>
     );
   }
@@ -73,17 +72,17 @@ export default function OrderDetailsPage() {
 
   return (
     <Layout>
-      <PageHead title={order.orderNumber || t("orders.order", { number: "" })} path={path}>
+      <PageHead title={order.orderNumber || t("orders.order", { number: "" })} back={back}>
         <p>{t("orders.placedOn", { date })}</p>
       </PageHead>
 
-      <div className="mk-container info">
-        <section className="info__part">
+      <div className="mk-container">
+        <section className="order-part">
           <h2 className="mk-h2 mk-h2--small">{t("orders.statusTitle")}</h2>
           <Timeline order={order} />
         </section>
 
-        <section className="info__part">
+        <section className="order-part">
           <h2 className="mk-h2 mk-h2--small">{t("orders.items")}</h2>
           <ul className="mk-rules">
             {(order.items || []).map((item, i) => (
@@ -106,10 +105,10 @@ export default function OrderDetailsPage() {
           </ul>
         </section>
 
-        <section className="info__part">
+        <section className="order-part">
           <h2 className="mk-h2 mk-h2--small">{t("orders.summary")}</h2>
           <div>
-            <p className="info__big">{formatPrice(order.grandTotal || 0, language)}</p>
+            <p className="order-total">{formatPrice(order.grandTotal || 0, language)}</p>
             <table className="mk-table" style={{ marginTop: 16 }}>
               <tbody>
                 <tr>

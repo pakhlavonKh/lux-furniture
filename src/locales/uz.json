@@ -8,12 +8,8 @@
     "clearSearch": "Qidiruvni tozalash",
     "language": "Til",
     "nothingFound": "Hech narsa topilmadi. Boshqa so'z, seriya yoki artikulni kiriting.",
-    "allFound": "Barcha natijalar: {count}"
-  },
-  "breadcrumb": {
-    "home": "Bosh sahifa",
-    "catalog": "Katalog",
-    "label": "Yo'l"
+    "allFound": "Barcha natijalar: {count}",
+    "searchHint": "Nomi yoki artikuli"
   },
   "categories": {
     "storage": "Saqlash",
@@ -78,18 +74,13 @@
     "kitchen-document-cabinets": "Oshxona shkaflari"
   },
   "footer": {
-    "aboutUs": "Kompaniya",
-    "copyright": "© {year} Manaku. Barcha huquqlar himoyalangan.",
-    "about": "2016-yildan beri ofis va uy mebeli.",
-    "hours": "Du–Ju 10:00–20:00, Sha 10:00–19:00",
-    "buyers": "Xaridorlarga",
-    "delivery": "Yetkazib berish",
-    "payment": "To'lov",
-    "warranty": "Kafolat",
+    "hours": "Du–Ju 10:00–20:00, Sha 10:00–19:00, Yak yozilish bo'yicha",
     "showrooms": "Shourumlar",
-    "write": "Bizga yozing",
     "telegramManager": "Menejer Telegrami",
-    "telegramChannel": "Telegram kanali"
+    "telegramChannel": "Telegram kanali",
+    "label": "Saytning barcha bo'limlari",
+    "privacy": "Maxfiylik",
+    "terms": "Oferta"
   },
   "cart": {
     "empty": "Hisob-kitob hozircha bo'sh",
@@ -103,7 +94,6 @@
     "decrease": "Miqdorni kamaytirish",
     "increase": "Miqdorni oshirish",
     "onlyLeft": "Faqat {count} dona qolgan. Miqdorni kamaytiring.",
-    "emptyText": "Katalogdan mebel qo'shing. U shu yerda bir devor bo'ylab turadi va qancha joy egallashi ko'rinadi.",
     "openCatalog": "Katalogni ochish",
     "pieces": {
       "one": "{count} ta buyum",
@@ -114,10 +104,10 @@
     "addMore": "Yana mebel qo'shish",
     "canOrder": "Hammasini hozir buyurtma qilish mumkin",
     "canOrderPart": "Hozir buyurtma qilish mumkin: {count} ta",
-    "formTitle": "Narx va muddatni aytish uchun qaysi raqamga qo'ng'iroq qilaylik?",
+    "formTitle": "Narxni aytish uchun qayerga qo'ng'iroq qilaylik?",
     "wishes": "Shahar va istaklar",
     "send": "Hisob-kitobga yuborish",
-    "notOrder": "Bu hali buyurtma emas. Avval menejer narx va muddatni aytadi, qaror sizniki.",
+    "notOrder": "Bu hali buyurtma emas: avval narx va muddatni aytamiz.",
     "version": "{number}-ijro"
   },
   "products": {
@@ -1826,8 +1816,6 @@
         "description": ""
       }
     },
-    "title": "Mebel seriyalari",
-    "description": "Har bir seriya yagona konstruksiya, plita qalinligi, PVX qirra va o'zaro mos modullardan iborat.",
     "notFound": "Seriya topilmadi",
     "backToCollections": "Barcha seriyalar"
   },
@@ -1836,36 +1824,26 @@
       "title": "Kompaniya va ishlab chiqarish haqida | Manaku",
       "description": "2016-yildan beri mebel ishlab chiqarishning to'liq sikli. To'rtta sex: metallga ishlov berish, korpus ishlab chiqarish, bo'yash, yig'ish va ombor logistikasi."
     },
-    "title": "2016-yildan beri korpus va ofis mebellarini ishlab chiqaramiz",
-    "lead": "Manaku — biznes va xususiy mijozlar uchun loyihalarni amalga oshirishga yo'naltirilgan, to'liq ishlab chiqarish sikliga ega mustaqil mebel brendi.",
+    "lead": "2016 yildan beri korpus va ofis mebellarini ishlab chiqaramiz.",
     "workshopsTitle": "To'rtta sex",
     "workshopsText": "Infratuzilma individual loyihalarni ham, yirik korporativ buyurtmachilar uchun seriyali hajmlarni ham bajarish imkonini beradi. Turli miqyosdagi bir nechta loyiha bir vaqtda, muddat va sifat standartlariga rioya qilingan holda olib boriladi.",
-    "objectsTitle": "Qanday obyektlar uchun",
-    "forCompanies": "Kompaniyalar loyihalarini qanday yuritamiz"
+    "objectsTitle": "Qanday obyektlar uchun"
   },
   "catalog": {
-    "title": "Mebel katalogi",
-    "all": "Barchasi",
-    "clearFilters": "Filterlarni o'chirish",
-    "noProducts": "Bu shartlar bo'yicha hech narsa yo'q. Filtrlarning bir qismini olib tashlang yoki menejerdan so'rang: buyurtma asosida tayyorlaymiz.",
+    "title": "Katalog",
+    "clearFilters": "Tozalash",
+    "noProducts": "Katalogda bunday mebel yo'q. Menejerdan so'rang: buyurtma asosida yasaymiz.",
     "seo": {
       "title": "Mebel katalogi | Manaku",
       "description": "Ishlab chiqaruvchidan seriyalar va toifalar bo'yicha korpus va ofis mebellari.",
       "categoryDescription": "{name}: Manaku ishlab chiqaruvchisidan modellar, o'lchamlar va materiallar. O'zbekiston bo'ylab yetkazib berish va yig'ish."
     },
     "loadError": "Katalogni yuklab bo'lmadi. Internet aloqasini tekshiring va qayta urinib ko'ring.",
-    "viewBySeries": "Seriyalar bo'yicha",
     "assortmentLabel": "Assortiment toifalari",
-    "roomLabel": "Xona va vazifa",
-    "allTypes": "Barcha turlar",
-    "openSeries": "Seriyani ochish",
-    "expandMoreModels": "Seriyadagi barcha modellarni ko'rish ({count})",
+    "roomLabel": "Xona",
     "recentlyViewed": "Yaqinda ko'rilganlar",
     "clearRecent": "Tozalash",
-    "typesLabel": "Mebel turlari",
-    "allModels": "Barcha modellar",
-    "anySeries": "Istalgan seriya",
-    "anyRoom": "Istalgan xona",
+    "typesLabel": "Mebel",
     "kindLabel": "Shkaf turi",
     "kinds": {
       "all": "Barchasi",
@@ -1877,16 +1855,16 @@
     "removeFilter": "Filtrni olib tashlash",
     "searchTitle": "Qidiruv: {query}",
     "showMore": "Yana {count} ta ko'rsatish",
-    "showMoreSeries": "Yana seriyalarni ko'rsatish",
-    "withoutSeries": "Seriyasiz"
+    "filter": "Filtr",
+    "showFound": "Ko'rsatish: {models}",
+    "colour": "Rasmlardagi rang"
   },
   "contact": {
     "seo": {
       "title": "Aloqa va shourumlar | Manaku",
       "description": "Savdo bo'limi telefoni, Samarqand va Farg'ona shourumlari, mebel buyurtma so'rovi."
     },
-    "description": "Narxlar, o'lchamlar va LDSP ranglari bo'yicha tezkor maslahat uchun qo'ng'iroq qiling yoki forma orqali so'rov yuboring.",
-    "formTitle": "Ariza qoldirish",
+    "formTitle": "Bizga yozing",
     "subjectOptions": {
       "productInquiry": "Mahsulot so'ngisi",
       "showroomVisit": "Shourum tashrifi rejalash",
@@ -1894,12 +1872,7 @@
       "other": "Boshqa"
     },
     "mainOfficeAddress": "Toshkent, Shaykhontohur tumani, Jangokh Yashash Hududi, 2",
-    "phoneTitle": "Telefon",
-    "hoursWeekdays": "Dushanba – Juma: 10:00 – 20:00",
-    "hoursSaturday": "Shanba: 10:00 – 19:00",
-    "hoursSunday": "Yakshanba: oldindan yozilish orqali",
     "productionOfficeTitle": "Ishlab chiqarish va ofis (Toshkent)",
-    "where": "Biz qayerdamiz",
     "showroomIn": "Shourum: {city}"
   },
   "account": {
@@ -2300,8 +2273,7 @@
     "loading": "Yuklanmoqda…",
     "series": "Seriya",
     "close": "Yopish",
-    "mm": "mm",
-    "m": "m"
+    "mm": "mm"
   },
   "product": {
     "notFound": "Mahsulot topilmadi",
@@ -2321,7 +2293,6 @@
     "materialLabel": "Materiallar",
     "edgeBandingLabel": "Qirra",
     "edgeBandingValue": "PVX 0,4, 1 yoki 2 mm",
-    "availabilityLabel": "Yetkazib berish holati",
     "preorder": "Oldindan buyurtma",
     "warrantyTitle": "Ishlab chiqaruvchi kafolati",
     "colorModeCombined": "Kombinatsiyalangan",
@@ -2331,7 +2302,6 @@
     "customDepth": "Chuqurlik (mm)",
     "customHeight": "Balandlik (mm)",
     "customNoteLabel": "Konfiguratsiya bo'yicha izoh",
-    "customNotePlaceholder": "Kabel teshigi, chap/o'ng tomonlama variant, tumba joylashuvi",
     "customImpactNotice": "Individual rang yoki nostandart o'lchamlar tanlanganda tayyorlash muddati va narx o'zgarishi mumkin.",
     "buyNow": "Hozir sotib olish",
     "outOfStock": "Mavjud emas",
@@ -2339,47 +2309,45 @@
     "customSize": "O'z o'lchami",
     "assembly": "Yig'ish bilan",
     "assemblyOption": "Joyida yig'ib berish",
-    "productionTimeLabel": "Tayyorlash muddati",
-    "productionTimeValue": "{days} kun",
     "weightLabel": "Og'irligi",
     "weightValue": "{kg} kg",
     "viewLabel": "Ko'rinish",
-    "viewFront": "Old tomondan",
     "viewOpenDoors": "Eshiklarni ochish",
     "viewOpen": "Ochish",
-    "viewSide": "Yon tomondan",
     "viewPhoto": "Foto",
-    "pictureNote": "Katalog o'lchamlari bo'yicha vizualizatsiya",
-    "pictureApproximate": "Katalog o'lchamlari bo'yicha vizualizatsiya, shakl tafsilotlarini menejer aniqlashtiradi",
-    "decorLabel": "Korpus va fasadlar",
+    "pictureNote": "Vizualizatsiya",
+    "pictureApproximate": "Vizualizatsiya, shakl tafsilotlarini menejer aniqlaydi",
+    "decorLabel": "Rang",
     "decorOther": "boshqa dekor",
     "decorFrom200": "200 dekordan boshqasi",
     "decorWhich": "Qanday dekor kerak",
-    "decorShown": "Rasmda {decor}, boshqa dekorlarni menejer ko'rsatadi.",
     "materialChoice": "Material",
     "version": "Ijrosi",
-    "sizeLabel": "O'lcham, mm",
+    "sizeLabel": "O'lcham",
     "sizeSerial": "Seriyadagi",
-    "sizeOwn": "O'z o'lchamim",
+    "sizeOwn": "O'zimniki",
     "width": "Eni",
     "depth": "Chuqurligi",
     "height": "Balandligi",
     "termOwn": "Muddatni menejer aytadi",
-    "termDays": "Tayyorlash muddati, kun: {days}",
-    "termFrom": "Tayyorlash muddati 20 kundan",
+    "termDays": "Muddati, kun: {days}",
+    "termFrom": "Muddati 20 kundan",
     "askTelegram": "Telegramda so'rash",
-    "fitWall": "Devoringizga nechtasi sig'adi",
-    "fitPlace": "O'z joyingizga moslab ko'rish",
     "factDelivery": "O'z brigadamiz yetkazib beradi va yig'adi",
     "factContract": "Kompaniyalar uchun: QQS bilan shartnoma va yopuvchi hujjatlar",
     "allSizes": "Barcha o'lchamlar va artikullar",
-    "sizeColumn": "Eni × chuqurligi × balandligi, mm",
-    "priceColumn": "Narx",
     "warrantyValue": "{months} oygacha",
-    "neighbours": "Yoniga mos keladi",
-    "wholeSeries": "Butun {series} seriyasi",
     "loadLabel": "Stol ustiga yuklama",
-    "loadValue": "{kg} kg gacha, taqsimlangan"
+    "loadValue": "{kg} kg gacha, taqsimlangan",
+    "viewSizes": "O'lchamlar",
+    "pull": "Eni, millimetrda",
+    "models": "Modellar",
+    "moreModels": "Yana modellar: {count}",
+    "delivery": "Yetkazish va hujjatlar",
+    "deliveryMore": "Batafsil",
+    "moreOfSeries": "{series} seriyasidan yana",
+    "moreOfType": "O'xshash modellar",
+    "seeAll": "Hammasini ko'rish"
   },
   "profile": {
     "myOrders": "Buyurtmalarim",
@@ -2419,19 +2387,10 @@
   "seriesPage": {
     "specifications": "Texnik xususiyatlar",
     "relatedSeries": "O'xshash seriyalar",
-    "viewCards": "Kartochkalar",
-    "viewTable": "Jadval",
-    "tableModel": "Nomi",
-    "tableType": "Turi",
-    "tableSku": "Artikul",
-    "tableSize": "O'lchamlar (mm)",
-    "tablePrice": "Narxi",
     "warrantyLabel": "Ishlab chiqaruvchi kafolati",
     "warrantyValue": "Shartnoma asosida {months} oygacha",
     "customNote": "Qariyb 200 xil LDSP ranglari va individual o'lchamlarda tayyorlash mavjud",
-    "requestSeriesQuote": "Seriya narxini bilish",
-    "models": "Seriya modellari",
-    "viewLabel": "Ro'yxat ko'rinishi",
+    "requestSeriesQuote": "Seriyani hisoblash",
     "about": "Seriya haqida",
     "facts": {
       "color": {
@@ -2481,87 +2440,51 @@
       "description": "O'zimiz ishlab chiqargan ofis va uy mebeli: 50 dan ortiq seriya, istalgan o'lcham va 200 ga yaqin dekor buyurtma asosida. Butun O'zbekiston bo'ylab yetkazib berish va yig'ish."
     },
     "title": "O'lchamingizga mos mebel",
-    "seriesNumber": {
-      "one": "{count} ta seriya",
-      "other": "{count} ta seriya"
-    },
-    "lead": "Toshkentda o'z fabrikamiz. Ofis va uy uchun {series}, nostandart o'lcham va rangni buyurtma asosida tayyorlaymiz.",
-    "deskAlt": "ALTO stoli, {decor}, eni {width} mm",
-    "deskName": "ALTO stoli, {decor}",
+    "deskAlt": "Quyoshli xonada eni {width} mm bo'lgan eman stol",
     "deskWidth": "Stol eni, millimetr",
-    "elephantAlt": "Masshtab uchun Manaku fili",
-    "pull": "Torting",
-    "serialSize": "seriyadagi o'lcham",
-    "ownSize": "buyurtma asosida, narxni menejer tasdiqlaydi",
-    "requestDesk": "Shu stolni hisoblash",
-    "seriesTitle": "Butun {series} seriyasi bir xil masshtabda",
-    "seriesText": "Bu yerda shkaf stoldan hayotdagidek baland. Rangni tanlang, butun qator o'zgaradi.",
-    "seriesRail": "{series} seriyasi, yonga suriladi",
-    "fitWall": "Devorga mos shkaf tanlash",
-    "allSeries": {
-      "one": "Barcha {count} seriya",
-      "other": "Barcha {count} seriya"
-    },
+    "requestDesk": "Shunday stolni hisoblash",
     "models": {
       "one": "{count} ta model",
       "other": "{count} ta model"
     },
-    "types": {
-      "one": "{count} ta tur",
-      "other": "{count} ta tur"
-    },
-    "inSeries": {
-      "one": "{count} ta seriyada",
-      "other": "{count} ta seriyada"
-    },
-    "range": {
-      "width": "eni {from}–{to} mm",
-      "length": "uzunligi {to} mm gacha",
-      "height": "balandligi {from}–{to} mm",
-      "maxHeight": "balandligi {to} mm gacha"
-    },
-    "typeNotes": {
-      "accessories": "tokchalar, tagliklar, ko'zgular"
-    },
     "roomsTitle": "Butun xona",
-    "roomLabel": "Xona",
     "roomAlt": "{room}: Manaku mebeli, vizualizatsiya",
     "requestRoom": "Xonani hisoblash",
-    "planTitle": "Rejani yuboring, hammasini hisoblaymiz",
-    "planText": "Ofislar, banklar, ta'lim va davlat tashkilotlari uchun: mebelni rejaga joylashtiramiz, seriyalarni tanlaymiz va spetsifikatsiya tayyorlaymiz. QQS bilan shartnoma asosida ishlaymiz, tenderlarda qatnashamiz.",
-    "writeTelegram": "Menejerga Telegramda yozish",
-    "sendPlan": "Hisob-kitobga yuborish"
+    "planTitle": "Rejani yuboring",
+    "planText": "Mebelni joylashtiramiz va hisoblab beramiz.",
+    "sendPlan": "Qo'ng'iroqni kutaman",
+    "choose": "Mebel tanlash",
+    "coloursTitle": "200 xil dekor",
+    "factoryTitle": "O'z fabrikamiz",
+    "factoryText": "Chizmadan montajgacha. Buyurtma 20 kundan tayyor bo'ladi."
   },
   "corporatePage": {
     "seoTitle": "Korporativ mijozlar va dizayn-loyihalar | Manaku",
     "seoDesc": "To'g'ridan-to'g'ri korporativ xaridlar, tenderlarda va davlat xaridlarida ishtirok etish, mebel joylashuvini loyihalash.",
-    "title": "Korporativ mijozlar va dizayn-loyihalar",
-    "subtitle": "Ofislar, o'quv muassasalari, banklar va davlat tashkilotlarini ishlab chiqarishdan shartnoma asosida jihozlaymiz.",
+    "subtitle": "Ofislar, o'quv yurtlari, banklar va davlat tashkilotlari. Shartnoma asosida, to'g'ridan-to'g'ri ishlab chiqarishdan.",
     "b2bTitle": "Korporativ mijozlar bilan hamkorlik",
-    "directTitle": "To'g'ridan-to'g'ri korporativ xaridlar",
+    "directTitle": "To'g'ridan-to'g'ri xaridlar",
     "directDesc": "Standart seriyalarni yetkazib berish yoki kelishilgan texnik topshiriq bo'yicha QQS bilan naqd pulsiz hisob-kitob asosida ishlab chiqarish.",
-    "tendersTitle": "Tenderlarda ishtirok etish",
+    "tendersTitle": "Tenderlar",
     "tendersDesc": "Tanlov jarayonlari uchun sizning parametrlaringiz bo'yicha tijorat va texnik spetsifikatsiyalarni tayyorlaymiz.",
     "procurementTitle": "Davlat xaridlari",
     "procurementDesc": "Davlat va byudjet tashkilotlari bilan shaffof shartnoma shartlarida, barcha yopuvchi hujjatlar bilan hamkorlik qilamiz.",
-    "designSectionTitle": "Dizayn-loyihalar va joylashtirishni tanlash",
+    "designSectionTitle": "Dizayn-loyiha va joylashtirish",
     "designStep1": "Xona rejasini tahlil qilish yoki o'lchov olish",
     "designStep2": "Ish o'rinlari, muzokara va saqlash zonalarini joylashtirish",
     "designStep3": "Seriyalar, plita qalinligi va ~200 LDSP ranglaridan tanlash",
     "designDisclaimer": "Dizayn-loyihani tayyorlash shartlari (shu jumladan hisoblash va buyurtma qiymatiga kiritish tartibi) ish boshlanishidan oldin menejer bilan kelishiladi.",
-    "formTitle": "Korporativ hisob-kitob yoki dizayn-loyiha uchun so'rov",
+    "formTitle": "Kompaniya uchun hisob-kitob",
     "principlesTitle": "Loyihani qanday yuritamiz",
     "principlesText": "Muhandislik va loyiha boshqaruvi modeli bo'yicha ishlaymiz: har bir bosqichda sifat, muddat va samaradorlikni nazorat qilamiz."
   },
   "deliveryPage": {
     "seoTitle": "Yetkazib berish, to'lov, shourumlar va kafolat | Manaku",
     "seoDesc": "O'zbekistonning barcha hududlariga yetkazib berish, Payme, bank o'tkazmasi va naqd to'lov. Samarqand va Farg'onada shourumlar.",
-    "title": "Yetkazib berish, to'lov va shourumlar",
-    "subtitle": "O'z ishlab chiqarishimizdagi mebellarni butun O'zbekiston bo'ylab yetkazamiz va qulay to'lov usullarini taqdim etamiz.",
-    "warrantyTitle": "Kafolat va xizmat ko'rsatish",
+    "warrantyTitle": "Kafolat",
     "warrantyDesc": "Korpus va ofis mebellariga shartnoma shartlariga muvofiq {months} oygacha kafolat beriladi. Yig'ish va kafolat maslahatlarini ta'minlaymiz.",
     "regionsTitle": "Qayerga yetkazamiz",
-    "regionsText": "O'z brigadamiz yetkazib beradi va yig'adi. Yetkazish muddati va narxini menejer mebel narxi bilan birga aytadi.",
+    "regionsText": "Mebelni o'z brigadamiz olib keladi va yig'adi. Yetkazish muddati va narxini mebel narxi bilan birga aytamiz.",
     "paymentTitle": "Qanday to'lash mumkin"
   },
   "furnitureTypes": {
@@ -2640,9 +2563,7 @@
     "business": "Kompaniyalarga",
     "delivery": "Yetkazib berish va to'lov",
     "contact": "Aloqa",
-    "request": "Hisob-kitob",
-    "wholeCatalog": "Butun katalog",
-    "allSeries": "Barcha seriyalar"
+    "request": "Hisob-kitob"
   },
   "decor": {
     "label": "Dekorlar uyg'unligi",
@@ -2654,16 +2575,11 @@
   },
   "card": {
     "add": "Hisob-kitobga qo'shish",
-    "remove": "Hisob-kitobdan olib tashlash",
     "added": "Hisob-kitobga qo'shildi",
-    "openRequest": "Hisob-kitobni ochish",
-    "moreSizes": {
-      "one": "va yana {count} ta o'lcham",
-      "other": "va yana {count} ta o'lcham"
-    }
+    "openRequest": "Hisob-kitobni ochish"
   },
   "construction": {
-    "title": "U nimalardan yig'ilgan",
+    "title": "Shkaf nimadan yig'ilgan",
     "alt": "Qismlarga ajratilgan ALTO shkafi: qopqoq, yon devorlar, tokchalar, eshiklar, orqa devor",
     "body": {
       "title": "Korpus",
@@ -2753,38 +2669,32 @@
     "callMe": "Qayta qo'ng'iroq qiling.",
     "file": "Reja yoki mebellar ro'yxati",
     "fileHint": "surat ham bo'ladi",
-    "removeFile": "{name} faylini olib tashlash"
+    "removeFile": "{name} faylini olib tashlash",
+    "noName": "Ism ko'rsatilmagan"
   },
   "rooms": {
     "seoTitle": "Butun xona: kabinet, muzokara xonasi, resepshn | Manaku",
     "lead": "Har bir xona katalog modellaridan yig'ilgan. Bitta tugma bilan butun mebel hisob-kitobga tushadi.",
     "office": {
-      "name": "Kabinet",
-      "text": "ALTO kabineti: tokchali ikkita shkaf, oynali shkaf, 1722 mm tumba, 2000 mm stol va mobil tumba. Devor bo'ylab hammasi 4,4 m joy egallaydi."
+      "name": "Kabinet"
     },
     "meeting": {
-      "name": "Muzokara xonasi",
-      "text": "4000 × 1600 mm muzokara stoli va devor yonidagi tumba. Stol modullardan yig'iladi, eng uzuni 8 m bo'ladi."
+      "name": "Muzokara xonasi"
     },
     "team": {
-      "name": "Ish zonasi",
-      "text": "To'rt ish o'rni uchun 1600 mm dan ikkita bench-stol, ekranlar va balandligi 1200 mm uchta shkaf."
+      "name": "Ish zonasi"
     },
     "reception": {
-      "name": "Resepshn",
-      "text": "Balandligi 1210 mm, eni 2005 mm stoyka, jurnal stoli va hujjatlar shkafi."
+      "name": "Resepshn"
     },
     "bedroom": {
-      "name": "Yotoqxona",
-      "text": "1650 × 2100 mm karavot, ikkita karavot yoni tumbasi, komod va balandligi 2 m kiyim shkafi."
+      "name": "Yotoqxona"
     }
   },
   "wall": {
-    "title": "Devoringizga mos shkaflar",
-    "lead": "Joyning eni va balandligini kiriting. Seriyadagi modellar unga o'zi joylashadi.",
-    "leadOne": "Joyning enini kiriting. Unga sig'adigan eng katta modelni ko'rsatamiz.",
-    "width": "Eni, mm",
-    "height": "Balandligi, mm",
+    "title": "Devorga moslash",
+    "width": "Eni",
+    "height": "Balandligi",
     "placeWidth": "eni {width} mm joy",
     "placeSize": "{width} × {height} mm joy",
     "cabinets": {
@@ -2795,24 +2705,14 @@
       "one": "{count} ta komod",
       "other": "{count} ta komod"
     },
-    "fits": "{pieces} sig'adi: {size}",
-    "fitsMixed": "{pieces} sig'adi: {widths}, balandligi {height}",
-    "fitsOne": "{name} sig'adi, {size}",
-    "restRow": "Yonidan {width} mm va tepasidan {height} mm qoladi. Buyurtma asosida devorga aynan moslab qilamiz.",
-    "restSide": "Yonidan {width} mm qoladi. Buyurtma asosida devorga aynan moslab qilamiz.",
-    "exactRow": "Devordan devorgacha aniq, tepasidan {height} mm qoladi.",
-    "restOne": "{width} mm qoladi. Buyurtma asosida joyga aynan moslab qilamiz.",
-    "exactOne": "Joyga aynan mos.",
-    "none": "Seriyadagi model bu yerga sig'maydi.",
-    "noneRest": "O'lchamingiz bo'yicha tayyorlaymiz, narxni menejer tasdiqlaydi.",
-    "add": "{pieces} hisob-kitobga qo'shish",
-    "exactly": "Aynan {width} mm qilish",
-    "askOwn": "O'z o'lchamimni hisoblash",
+    "fits": "{pieces} sig'adi, {rest} mm ortadi",
+    "none": "Seriyali model bu yerga sig'maydi, sizning o'lchamingiz bo'yicha yasaymiz",
+    "exactly": "Aniq {width} mm qilib yasash",
     "ownContext": "O'z o'lchamim bo'yicha: {what}",
     "swap": "{name}: boshqa model qo'yish",
-    "swapHint": "Modelni almashtirish uchun mebelni bosing",
-    "tooWide": "Joyingizdan {mm} mm kengroq",
-    "tooTall": "Joyingizdan {mm} mm balandroq"
+    "swapHint": "Boshqa modelni qo'yish uchun bosing",
+    "titleOne": "Eniga qarab tanlash",
+    "fitsExactly": "{pieces} sig'adi, devordan devorgacha"
   },
   "meetingTables": {
     "title": "Muzokara stollari qanday tuzilgan",
@@ -2839,6 +2739,7 @@
       "cables": "Kabellar yashirilgan, lyuklar va kommutatsiya bloklari o'rnatilgan",
       "feet": "Sozlanadigan tayanchlar poldagi notekisliklarni qoplaydi",
       "made": "Seriyali va loyiha bo'yicha tayyorlaymiz, uskunalarni integratsiya qilish mumkin"
-    }
+    },
+    "more": "Konstruksiya"
   }
 }

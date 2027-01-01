@@ -1,31 +1,35 @@
-// src/components/product/ProductStage.tsx — the model on the coloured scene: from the front with its
-// width and height written along it, with the doors open, from the side, and in uploaded photos.
+// src/components/product/ProductStage.tsx — the model in a light room of the colour of its type. Two
+// buttons: the sizes, where the piece can be pulled to another width, and what is behind the doors.
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductPicture } from "@/components/catalog/ProductPicture";
-import { BigNumber } from "@/components/scene/BigNumber";
+import { Dimension } from "@/components/scene/Dimension";
 import { ShotImage } from "@/components/scene/ShotImage";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { useElementWidth } from "@/hooks/useElementWidth";
+import type { Pigment } from "@/data/furnitureTypes";
+import { useElementSize } from "@/hooks/useElementSize";
 import type { ProductData } from "@/lib/api";
 import { DECORS, useDecor } from "@/lib/decor";
-import { dimensionsOf, pulledBounds, shotBounds, shotOf, shotUrl, type ShotView } from "@/lib/shots";
+import { dimensionsOf, pulledBounds, shotBounds, shotOf, shotUrl, type Shot, type ShotView } from "@/lib/shots";
 
 type View = ShotView | "photo";
 
 /** The camera looks slightly from above: a height takes a little less of the picture. */
 const UP = 0.98163;
-const LARGEST_SCALE = 0.42;
-/** Everything around the piece on the first screen: the header, the numbers, the choice of views. */
-const AROUND = 350;
+/** More pixels to a millimetre than that and the picture is no longer sharp. */
+const LARGEST_SCALE = 0.56;
+/** How far the knob pulls, parts of the real width, and its step, mm. */
+const PULL = { from: 0.5, to: 1.6, step: 50 };
 
 interface ProductStageProps {
   product: ProductData;
   name: string;
+  pigment?: Pigment;
   size?: string;
   sku?: string;
   /** Size typed by the customer, mm: the picture follows it. */
   own?: { width?: number; height?: number };
+  onPull: (width: number) => void;
   photos: string[];
   /** Words on the button that opens the piece: doors or drawers. */
   openLabel: string;
@@ -43,182 +47,202 @@ function preload(urls: string[]) {
   return () => window.clearTimeout(timer);
 }
 
-export function ProductStage({ product, name, size, sku, own, photos, openLabel }: ProductStageProps) {
+export function ProductStage({ product, name, pigment, size, sku, own, onPull, photos, openLabel }: ProductStageProps) {
   const { t } = useLanguage();
   const decor = useDecor();
-  const [stage, stageWidth] = useElementWidth<HTMLDivElement>(840);
+  const [stage, room] = useElementSize<HTMLDivElement>({ width: 860, height: 760 });
   const shot = shotOf(product.slug, size, sku);
-  // The piece and the buttons under it fit into the window it was opened in.
-  const [tallest] = useState(() => Math.max(460, Math.min(690, window.innerHeight - AROUND)));
-  const [chosen, setView] = useState<View>("front");
+  const rest: View | undefined = shot ? "side" : photos.length > 0 ? "photo" : undefined;
+  const [chosen, setView] = useState<View>();
 
-  const views: View[] = [
-    ...(shot ? (["front", ...(shot.opens ? ["open"] : []), "side"] as View[]) : []),
-    ...(photos.length > 0 ? (["photo"] as View[]) : []),
+  // A size of one's own is measured: the drawing appears by itself.
+  const isOwn = Boolean(own);
+  useEffect(() => {
+    if (isOwn) setView("front");
+  }, [isOwn]);
+
+  const views: { id: View; label: string }[] = [
+    ...(shot ? [{ id: "front" as View, label: t("product.viewSizes") }] : []),
+    ...(shot?.opens ? [{ id: "open" as View, label: openLabel }] : []),
+    ...(shot && photos.length > 0 ? [{ id: "photo" as View, label: t("product.viewPhoto") }] : []),
   ];
-  const view = views.includes(chosen) ? chosen : views[0];
+  const view = views.some(({ id }) => id === chosen) ? chosen : rest;
 
   const shotId = shot?.id;
   useEffect(() => {
     if (!shot) return;
     return preload([
-      ...DECORS.map((d) => shotUrl(shot, d.id)),
+      ...DECORS.map((d) => shotUrl(shot, d.id, "side")),
+      shotUrl(shot, decor.id),
       ...(shot.opens ? [shotUrl(shot, decor.id, "open")] : []),
-      shotUrl(shot, decor.id, "side"),
     ]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new object for the same picture
   }, [shotId, decor.id]);
 
-  const phone = stageWidth < 560;
-  // Other views are shot in one size only: they keep the size of the picture.
-  const real = dimensionsOf(product, size);
-  const width = view === "front" ? (own?.width ?? real?.width) : undefined;
-  const height = view === "front" ? (own?.height ?? real?.height) : undefined;
-  const drawing = useMemo(() => {
-    if (!shot) return undefined;
-    const box = pulledBounds(shot, width, height);
-    const aside = phone ? 104 : 250;
-    const scale = Math.min((stageWidth - aside) / box.width, (phone ? 400 : tallest) / box.height, LARGEST_SCALE);
-    const length = box.width * scale;
-    const tall = Math.min((height ?? shot.height) * UP, box.height) * scale;
-    const digits = (side: number, most: number) => Math.round(Math.max(phone ? 34 : 44, Math.min(most, side / 3)));
-    const across = digits(length, phone ? 64 : 84);
-    const up = digits(tall, phone ? 56 : 84);
-    // The height stands at the left: the piece moves aside to make room for it.
-    const left = Math.round((stageWidth - length) / 2 + (phone ? 34 : 44));
-    const top = 12 + across + 28;
-    return { scale, length, height: tall, across, up, left, top, floor: top + box.height * scale };
-  }, [shot, width, height, phone, tallest, stageWidth]);
-
-  const foot = phone ? 156 : 138;
-  const stageHeight = drawing ? drawing.floor + foot : phone ? 420 : 640;
-
-  const label = (v: View) =>
-    v === "front" ? t("product.viewFront") : v === "open" ? openLabel : v === "side" ? t("product.viewSide") : t("product.viewPhoto");
+  const phone = room.width < 560;
+  const foot = phone ? 92 : Math.round(room.height * 0.17);
+  const free = { width: room.width * 0.78, height: room.height - foot - (phone ? 44 : 90) };
 
   return (
-    <div ref={stage} className="pstage">
-      <div className="pstage__inner" style={{ height: stageHeight }}>
-      {shot && drawing && (view === "front" || view === "open") && (
-        <>
-          <BigNumber
-            value={width ?? shot.width}
-            length={drawing.length}
-            size={drawing.across}
-            style={{ left: drawing.left, top: 12 }}
-          />
-          <span
-            className="dimline dimline--across"
-            style={{ left: drawing.left, top: drawing.top - 16, width: drawing.length }}
-          />
-          <BigNumber
-            vertical
-            value={height ?? shot.height}
-            length={drawing.height}
-            size={drawing.up}
-            style={{
-              left: drawing.left - (view === "open" ? (phone ? 30 : 68) : phone ? 14 : 30) - drawing.up - 10,
-              top: drawing.floor - drawing.height,
-            }}
-          />
-          <span
-            className="dimline dimline--up"
-            style={{
-              left: drawing.left - (view === "open" ? (phone ? 30 : 68) : phone ? 14 : 30),
-              top: drawing.floor - drawing.height,
-              height: drawing.height,
-            }}
-          />
-          <ShotImage
-            shot={shot}
-            decor={decor.id}
-            scale={drawing.scale}
-            view={view}
-            width={width}
-            height={height}
-            alt={`${name}, ${label(view)}, ${t(`decor.${decor.id}`)}`}
-            priority
-            className="pstage__shot"
-            style={{ left: drawing.left, top: drawing.top }}
-          />
-        </>
+    <div ref={stage} className="pstage" data-pigment={pigment}>
+      <div className="pstage__light" aria-hidden="true" />
+      {shot && view === "front" && (
+        <Measured
+          shot={shot}
+          name={name}
+          room={room}
+          foot={foot}
+          real={dimensionsOf(product, size)}
+          own={own}
+          onPull={onPull}
+        />
       )}
-
-      {shot && drawing && view === "side" && (
-        <SideView shot={shot} name={name} room={stageWidth} floor={drawing.floor} phone={phone} label={label("side")} />
+      {shot && (view === "side" || view === "open") && (
+        <Standing shot={shot} view={view} name={name} room={room} foot={foot} free={free} />
       )}
-
-      {view === "photo" && <Photos photos={photos} name={name} height={stageHeight - foot} />}
-
+      {view === "photo" && <Photos photos={photos} name={name} />}
       {!view && (
-        <div className="pstage__drawing" style={{ height: stageHeight - 40 }}>
+        <div className="pstage__drawing">
           <ProductPicture product={product} size={size} maxWidth={280} maxHeight={220} alt={name} />
         </div>
       )}
 
-      {shot && view !== "photo" && (
-        <p className="pstage__note">{t(shot.approximate ? "product.pictureApproximate" : "product.pictureNote")}</p>
-      )}
-
-      {views.length > 1 && (
-        <div className="mk-chips mk-chips--scene pstage__views" role="group" aria-label={t("product.viewLabel")}>
-          {views.map((v) => (
-            <button key={v} type="button" className="mk-chip" aria-pressed={v === view} onClick={() => setView(v)}>
-              {label(v)}
+      {views.length > 0 && (
+        <div className="pstage__views" role="group" aria-label={t("product.viewLabel")}>
+          {views.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              className="mk-chip"
+              aria-pressed={view === id}
+              onClick={() => setView(view === id ? rest : id)}
+            >
+              {label}
             </button>
           ))}
         </div>
       )}
-      </div>
+      {shot && view !== "photo" && (
+        <p className="pstage__note">{t(shot.approximate ? "product.pictureApproximate" : "product.pictureNote")}</p>
+      )}
     </div>
   );
 }
 
-interface SideViewProps {
-  shot: NonNullable<ReturnType<typeof shotOf>>;
-  name: string;
-  room: number;
-  floor: number;
-  phone: boolean;
-  label: string;
+interface Room {
+  width: number;
+  height: number;
 }
 
-/** Turned to show the depth. It cannot be measured along its edges, so the size is written under it. */
-function SideView({ shot, name, room, floor, phone, label }: SideViewProps) {
+interface StandingProps {
+  shot: Shot;
+  view: ShotView;
+  name: string;
+  room: Room;
+  foot: number;
+  free: Room;
+}
+
+/** The piece in the middle of the room, as large as it fits. */
+function Standing({ shot, view, name, room, foot, free }: StandingProps) {
   const { t } = useLanguage();
   const decor = useDecor();
-  const piece = shotBounds(shot, "side");
-  const scale = Math.min((room - (phone ? 40 : 140)) / piece.width, (floor - 70) / piece.height, 0.36);
+  const box = shotBounds(shot, view);
+  // Opened doors stand out of the piece.
+  const width = view === "open" ? box.width * 1.25 : box.width;
+  const scale = Math.min(free.width / width, free.height / box.height, LARGEST_SCALE);
+  return (
+    <ShotImage
+      shot={shot}
+      decor={decor.id}
+      scale={scale}
+      view={view}
+      alt={`${name}, ${t(`decor.${decor.id}`)}`}
+      priority
+      className="pstage__shot"
+      style={{ left: (room.width - box.width * scale) / 2, bottom: foot }}
+    />
+  );
+}
+
+interface MeasuredProps {
+  shot: Shot;
+  name: string;
+  room: Room;
+  foot: number;
+  real?: { width: number; height: number };
+  own?: { width?: number; height?: number };
+  onPull: (width: number) => void;
+}
+
+/** From the front with its sizes. The left side stands still, the right one goes with the knob. */
+function Measured({ shot, name, room, foot, real, own, onPull }: MeasuredProps) {
+  const { t } = useLanguage();
+  const decor = useDecor();
+  const phone = room.width < 560;
+  const width = own?.width ?? real?.width ?? shot.width;
+  const height = own?.height ?? real?.height ?? shot.height;
+  const { from, to, step } = useMemo(() => {
+    const base = real?.width ?? shot.width;
+    const round = (mm: number) => Math.round(mm / PULL.step) * PULL.step;
+    return { from: round(base * PULL.from), to: round(base * PULL.to), step: PULL.step };
+  }, [real?.width, shot.width]);
+
+  const box = pulledBounds(shot, width, height);
+  const aside = phone ? 64 : 110;
+  const reach = Math.max(to, box.width);
+  const scale = Math.min(
+    (room.width - aside - (phone ? 36 : 72)) / reach,
+    (room.height - foot - (phone ? 84 : 150)) / Math.max(box.height, pulledBounds(shot, width).height),
+    LARGEST_SCALE
+  );
+  const left = Math.round(aside + (room.width - aside - (phone ? 36 : 72) - reach * scale) / 2);
+  const length = box.width * scale;
+  const tall = Math.min(height * UP, box.height) * scale;
+  const top = foot + box.height * scale;
+
   return (
     <>
-      <p className="pstage__size">
-        <span className="mk-num">
-          {shot.width} × {shot.depth} × {shot.height}
-        </span>{" "}
-        {t("common.mm")}
-      </p>
+      <Dimension value={width} length={length} style={{ left, bottom: top + 18 }} />
+      <Dimension vertical value={height} length={tall} style={{ left: left - (phone ? 52 : 70), bottom: foot }} />
       <ShotImage
         shot={shot}
         decor={decor.id}
         scale={scale}
-        view="side"
-        alt={`${name}, ${label}, ${t(`decor.${decor.id}`)}`}
+        width={width}
+        height={height}
+        alt={`${name}, ${width} × ${height} ${t("common.mm")}`}
         priority
         className="pstage__shot"
-        style={{ left: (room - piece.width * scale) / 2, top: floor - piece.height * scale }}
+        style={{ left, bottom: foot }}
+      />
+      <input
+        type="range"
+        className="grip"
+        aria-label={t("product.pull")}
+        min={from}
+        max={to}
+        step={step}
+        value={Math.min(to, Math.max(from, width))}
+        onChange={(e) => onPull(Number(e.target.value))}
+        style={{
+          left: left + from * scale - 32,
+          bottom: foot + (box.height * scale) / 2 - 32,
+          width: (to - from) * scale + 64,
+        }}
       />
     </>
   );
 }
 
-function Photos({ photos, name, height }: { photos: string[]; name: string; height: number }) {
+function Photos({ photos, name }: { photos: string[]; name: string }) {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
   const current = photos[index] ?? photos[0];
   const turn = (by: number) => setIndex((i) => (i + by + photos.length) % photos.length);
 
   return (
-    <div className="pstage__photos" style={{ height }}>
+    <div className="pstage__photos">
       <img src={current} alt={t("product.photoAlt", { name, index: index + 1 })} />
       {photos.length > 1 && (
         <div className="pstage__turn">

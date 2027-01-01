@@ -4,7 +4,7 @@
 // neither search engines nor link previews can tell one page from another. The script writes
 // dist/<path>.html for every known page, plus sitemap.xml and its address in robots.txt.
 // The pages are listed in src/prerender.ts.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer, loadEnv } from "vite";
@@ -48,13 +48,14 @@ const vite = await createServer({
 try {
   const { listPages, renderPage, renderSitemap, sitemapUrl } = await vite.ssrLoadModule("/src/prerender.ts");
   const template = await readFile(path.join(dist, "index.html"), "utf8");
+  const assets = await readdir(path.join(dist, "assets"));
   const pages = listPages(await loadCatalogue());
 
   await Promise.all(
     pages.map(async (page) => {
       const file = path.join(dist, page.path === "/" ? "index.html" : `${page.path}.html`);
       await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, renderPage(template, page));
+      await writeFile(file, renderPage(template, page, assets));
     })
   );
   await writeFile(path.join(dist, "sitemap.xml"), renderSitemap(pages));

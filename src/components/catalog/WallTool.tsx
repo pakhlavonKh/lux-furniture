@@ -1,12 +1,13 @@
-// src/components/catalog/WallTool.tsx — the customer gives the size of the place, catalogue models
-// stand in it by themselves. Cabinets fill the wall side by side, of desks and beds the widest one
-// that fits is taken.
-import { useMemo, useState, type ReactNode } from "react";
-import { BigNumber } from "@/components/scene/BigNumber";
-import { DecorPicker } from "@/components/scene/DecorPicker";
+// src/components/catalog/WallTool.tsx — the customer pulls the wall, models of the catalogue stand
+// against it by themselves. Cabinets fill it side by side, of desks and beds the widest one that fits
+// is taken.
+import { useMemo, useState } from "react";
+import { X } from "lucide-react";
+import { Dimension } from "@/components/scene/Dimension";
 import { ShotImage } from "@/components/scene/ShotImage";
 import { SizeField } from "@/components/scene/SizeField";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import type { Pigment } from "@/data/furnitureTypes";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { usePlural } from "@/hooks/usePlural";
 import { useDecor } from "@/lib/decor";
@@ -18,21 +19,18 @@ import "./wall-tool.css";
 const USUAL_WIDTH = 4000;
 const USUAL_WIDTH_PHONE = 2400;
 const USUAL_HEIGHT = 2400;
-/** Distances of the drawing, px. */
-const FLOOR = 26;
-const LINE_ABOVE = 44;
-const NUMBER_ABOVE = 12;
+/** Room above the drawing for the number, px. */
+const ABOVE = 62;
 
 interface WallToolProps {
-  /** Title of the page and a line about the tool. */
-  head: ReactNode;
+  title: string;
+  pigment: Pigment;
   size: WallSize;
   onChange: (size: WallSize) => void;
   pieces: WallPiece[];
-  /** The models have not arrived yet: the place is shown empty, as high as it will be (mm). */
+  /** The models have not arrived yet: the wall is shown empty, as high as it will be (mm). */
   loading?: boolean;
   drawn?: number;
-  exact?: boolean;
   /** Cabinets in a row, or one piece. */
   repeat: boolean;
   /** Key of the plural forms: "wall.cabinets". */
@@ -41,29 +39,32 @@ interface WallToolProps {
   onAdd: (row: WallPiece[]) => void;
   /** Asks for furniture of exactly this size. */
   onAskOwn: () => void;
+  onClose: () => void;
 }
 
 export function WallTool({
-  head,
+  title,
+  pigment,
   size,
   onChange,
   pieces,
   loading,
   drawn = 1100,
-  exact,
   repeat,
   noun,
   nameOf,
   onAdd,
   onAskOwn,
+  onClose,
 }: WallToolProps) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const plural = usePlural();
   const decor = useDecor();
   const [stage, stageWidth] = useElementWidth<HTMLDivElement>(880);
 
   // On a phone the customer sees a shorter wall first, but can type any.
   const phone = stageWidth < 500;
+  const floor = phone ? 8 : 56;
   const { width, height } = size;
   const fit = useMemo(() => fitWall(pieces, width, height, repeat), [pieces, width, height, repeat]);
 
@@ -76,112 +77,76 @@ export function WallTool({
       key: rowKey,
       to: { ...(swaps.key === rowKey ? swaps.to : {}), [index]: nextOfSameSize(pieces, row[index]) },
     });
-  const canSwap = row.some((piece) => nextOfSameSize(pieces, piece) !== piece);
 
   // ---------- the drawing ----------
   const reachWidth = Math.max(phone ? USUAL_WIDTH_PHONE : USUAL_WIDTH, width);
   const drawnHeight = repeat ? height : loading ? drawn : Math.max(1100, ...row.map((p) => p.height + 260));
   const reachHeight = repeat ? Math.max(USUAL_HEIGHT, height) : drawnHeight;
-  const scale = Math.min((stageWidth - (phone ? (repeat ? 84 : 40) : repeat ? 170 : 60)) / reachWidth, 0.215);
-  const digits = (side: number) => Math.max(40, scale * (330 + side * 0.08));
+  const scale = Math.min((stageWidth - (repeat ? 76 : 36)) / reachWidth, 0.215);
   const w = width * scale;
   const h = drawnHeight * scale;
   const taken = row.reduce((sum, p) => sum + p.width, 0);
-  // From the bottom: the floor, the place, its dimension line and the number above the line. There is
-  // room for the widest and the highest place, so that nothing jumps while the wall is pulled.
-  const line = FLOOR + h + LINE_ABOVE;
-  const total = FLOOR + reachHeight * scale + LINE_ABOVE + NUMBER_ABOVE + digits(reachWidth) + 4;
+  // There is room for the widest and the highest wall, so that nothing jumps while it is pulled.
+  const total = floor + reachHeight * scale + ABOVE;
   let x = 0;
 
-  // ---------- the answer ----------
   const [first] = row;
-  const sameSize = row.every((p) => p.width === first?.width);
-  const pieceSize = first && [first.width, first.depth, first.height].join("\u00a0×\u00a0");
   const count = plural(noun, row.length);
-  const main = !first
+  const answer = !first
     ? t("wall.none")
     : !repeat
-      ? t("wall.fitsOne", { name: nameOf(first), size: pieceSize })
-      : sameSize
-        ? t("wall.fits", { pieces: count, size: pieceSize })
-        : t("wall.fitsMixed", { pieces: count, widths: row.map((p) => p.width).join(" + "), height: first.height });
-  const rest = !first
-    ? t("wall.noneRest")
-    : !repeat
-      ? fit.restWidth > 0
-        ? t("wall.restOne", { width: fit.restWidth })
-        : t("wall.exactOne")
-      : fit.restWidth === 0
-        ? t("wall.exactRow", { height: fit.restHeight })
-        : fit.restHeight === 0
-          ? t("wall.restSide", { width: fit.restWidth })
-          : t("wall.restRow", { width: fit.restWidth, height: fit.restHeight });
+      ? `${nameOf(first)}, ${[first.width, first.depth, first.height].join("\u00a0×\u00a0")}`
+      : fit.restWidth > 0
+        ? t("wall.fits", { pieces: count, rest: fit.restWidth })
+        : t("wall.fitsExactly", { pieces: count });
 
   return (
-    <div className="wall mk-container">
-      <div className="wall__side">
-        <div className="wall__head">{head}</div>
-        <div className="wall__fields">
-          <SizeField
-            label={t("wall.width")}
-            value={width}
-            min={WALL_LIMITS.width[0]}
-            max={WALL_LIMITS.width[1]}
-            onChange={(next) => onChange({ width: next, height })}
-          />
-          {repeat && (
+    <section className="wall" data-pigment={pigment}>
+      <div className="mk-container wall__inner">
+        <div className="wall__side">
+          <h1 className="mk-h2 mk-h2--small">{title}</h1>
+          <div className="wall__fields">
             <SizeField
-              label={t("wall.height")}
-              value={height}
-              min={WALL_LIMITS.height[0]}
-              max={WALL_LIMITS.height[1]}
-              onChange={(next) => onChange({ width, height: next })}
+              label={t("wall.width")}
+              value={width}
+              min={WALL_LIMITS.width[0]}
+              max={WALL_LIMITS.width[1]}
+              onChange={(next) => onChange({ width: next, height })}
             />
-          )}
-        </div>
-        <p className="wall__answer" aria-live="polite">
-          {!loading && (
-            <>
-              <b>{main}</b> {rest}
-            </>
-          )}
-        </p>
-        <div className="mk-row wall__buttons">
-          {loading ? (
-            (exact ? ["add"] : ["add", "exactly"]).map((id) => (
-              <span key={id} className="mk-btn mk-btn--scene-line wall__waiting" aria-hidden="true">
+            {repeat && (
+              <SizeField
+                label={t("wall.height")}
+                value={height}
+                min={WALL_LIMITS.height[0]}
+                max={WALL_LIMITS.height[1]}
+                onChange={(next) => onChange({ width, height: next })}
+              />
+            )}
+          </div>
+          <p className="wall__answer" aria-live="polite">
+            {!loading && answer}
+          </p>
+          <div className="mk-row wall__buttons" style={{ visibility: loading ? "hidden" : undefined }}>
+            {first && (
+              <button type="button" className="mk-btn mk-btn--light" onClick={() => onAdd(row)}>
                 {t("card.add")}
-              </span>
-            ))
-          ) : first ? (
-            <>
-              <button type="button" className="mk-btn mk-btn--scene" onClick={() => onAdd(row)}>
-                {repeat ? t("wall.add", { pieces: count }) : t("card.add")}
               </button>
-              {fit.restWidth > 0 && (
-                <button type="button" className="mk-btn mk-btn--scene-line" onClick={onAskOwn}>
-                  {t("wall.exactly", { width })}
-                </button>
-              )}
-            </>
-          ) : (
-            <button type="button" className="mk-btn mk-btn--scene" onClick={onAskOwn}>
-              {t("wall.askOwn")}
-            </button>
-          )}
+            )}
+            {(!first || fit.restWidth > 0) && (
+              <button type="button" className={first ? "mk-link" : "mk-btn mk-btn--light"} onClick={onAskOwn}>
+                {t("wall.exactly", { width: width.toLocaleString("ru-RU") })}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="wall__stage-side">
-        <div ref={stage} className="wall__stage" style={{ height: total }} lang={language}>
-          <BigNumber value={width} length={w} size={digits(width)} style={{ left: 0, bottom: line + NUMBER_ABOVE }} />
-          <span className="dimline dimline--across" style={{ left: 0, width: w, bottom: line }} />
-
-          <div className="wall__place" style={{ left: 0, bottom: FLOOR, width: w, height: h }} />
+        <div ref={stage} className="wall__stage" style={{ height: total }}>
+          <Dimension value={width} length={w} style={{ left: 0, bottom: floor + h + 24 }} />
+          <div className="wall__place" style={{ left: 0, bottom: floor, width: w, height: h }} />
           {!loading && (
             <div
               className="wall__rest"
-              style={{ left: taken * scale, bottom: FLOOR, width: Math.max(0, w - taken * scale), height: h }}
+              style={{ left: taken * scale, bottom: floor, width: Math.max(0, w - taken * scale), height: h }}
             />
           )}
 
@@ -192,7 +157,7 @@ export function WallTool({
             if (!shot) return null;
             const name = nameOf(piece);
             const picture = <ShotImage shot={shot} decor={decor.id} scale={scale} width={piece.width} priority />;
-            const place = { left, bottom: FLOOR, width: piece.width * scale };
+            const place = { left, bottom: floor, width: piece.width * scale };
             return nextOfSameSize(pieces, piece) !== piece ? (
               <button
                 key={i}
@@ -201,7 +166,7 @@ export function WallTool({
                 style={place}
                 onClick={() => swap(i)}
                 aria-label={t("wall.swap", { name })}
-                title={t("wall.swap", { name })}
+                title={t("wall.swapHint")}
               >
                 {picture}
               </button>
@@ -212,19 +177,8 @@ export function WallTool({
             );
           })}
 
-          <span className="wall__floor" style={{ bottom: FLOOR }} />
-
           {repeat && (
-            <>
-              {!phone && <span className="dimline dimline--up" style={{ left: w + 46, bottom: FLOOR, height: h }} />}
-              <BigNumber
-                vertical
-                value={height}
-                length={h}
-                size={phone ? 58 : digits(height)}
-                style={{ left: w + (phone ? 12 : 58), bottom: FLOOR }}
-              />
-            </>
+            <Dimension vertical value={height} length={h} style={{ left: w + (phone ? 12 : 22), bottom: floor }} />
           )}
 
           <input
@@ -238,39 +192,15 @@ export function WallTool({
             onChange={(e) => onChange({ width: Number(e.target.value), height })}
             style={{
               left: WALL_LIMITS.width[0] * scale - 32,
-              bottom: line - 31,
+              bottom: floor + h - 32,
               width: (reachWidth - WALL_LIMITS.width[0]) * scale + 64,
             }}
           />
-          {repeat && !phone && (
-            <input
-              type="range"
-              className="grip grip--up"
-              aria-label={t("wall.height")}
-              min={WALL_LIMITS.height[0]}
-              max={reachHeight}
-              step={50}
-              value={height}
-              onChange={(e) => onChange({ width, height: Number(e.target.value) })}
-              style={{
-                left: w + 46 - 31,
-                bottom: FLOOR + WALL_LIMITS.height[0] * scale - 32,
-                width: (reachHeight - WALL_LIMITS.height[0]) * scale + 64,
-              }}
-            />
-          )}
-        </div>
-
-        <div className="wall__foot">
-          <DecorPicker />
-          <span className="wall__decor">
-            {t(`decor.${decor.id}`)}
-            <span className="wall__hint" style={{ visibility: canSwap ? undefined : "hidden" }}>
-              {t("wall.swapHint")}
-            </span>
-          </span>
         </div>
       </div>
-    </div>
+      <button type="button" className="wall__close" aria-label={t("common.close")} onClick={onClose}>
+        <X size={24} aria-hidden="true" />
+      </button>
+    </section>
   );
 }

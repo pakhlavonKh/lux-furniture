@@ -1,7 +1,7 @@
 /* src/pages/Checkout/checkout.css */
 
 .co-page {
-  padding-block: 48px clamp(56px, 6.6vw, 104px);
+  padding-bottom: clamp(64px, 8.4vw, 136px);
 }
 
 .co-signin,
@@ -11,7 +11,7 @@
 }
 
 .co-signin {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .co-grid {
@@ -58,7 +58,7 @@
   align-items: flex-start;
   gap: 16px;
   padding: 18px 20px;
-  border: 2px solid var(--mk-field-line);
+  border: 1.5px solid var(--mk-field-line);
   border-radius: var(--mk-radius);
   cursor: pointer;
 }
@@ -98,7 +98,7 @@
 }
 
 .co-items {
-  border-top: 2px solid var(--mk-ink);
+  border-top: 1px solid var(--mk-ink);
 }
 
 .co-item {
@@ -106,7 +106,7 @@
   align-items: center;
   gap: 16px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--mk-line-2);
+  border-bottom: 1px solid var(--mk-line);
 }
 
 .co-item__picture {
@@ -125,7 +125,7 @@
 }
 
 .co-item__name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .co-item__meta {
@@ -135,7 +135,7 @@
 }
 
 .co-item__price {
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -156,7 +156,7 @@
 }
 
 .co-promo__done {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--mk-teal-dark);
 }
 
@@ -166,7 +166,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-top: 18px;
-  border-top: 2px solid var(--mk-ink);
+  border-top: 1px solid var(--mk-ink);
   font-size: 1.125rem;
 }
 
@@ -209,7 +209,7 @@
     display: grid;
     gap: 8px;
     padding: 12px var(--mk-gutter) calc(12px + env(safe-area-inset-bottom));
-    border-top: 2px solid var(--mk-ink);
+    border-top: 1px solid var(--mk-ink);
     background: var(--mk-ground);
   }
   .co-mobilebar__row {
@@ -239,11 +239,7 @@
 
 /* ---------- The order is placed ---------- */
 .co-done {
-  padding-block: 40px 88px;
-}
-
-.co-done .mk-stack {
-  gap: 24px;
+  padding-bottom: clamp(64px, 8.4vw, 136px);
 }
 
 .co-save {
@@ -251,9 +247,8 @@
   gap: 12px;
   width: min(640px, 100%);
   padding: 28px;
-  border-radius: 20px;
-  background: var(--mk-ground);
-  color: var(--mk-ink);
+  border-radius: var(--mk-round);
+  background: var(--mk-stage);
 }
 
 .co-save__row {

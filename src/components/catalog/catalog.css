@@ -1,238 +1,130 @@
-/* src/components/catalog/catalog.css — cards of models, pictures of products, messages of a list. */
+/* src/components/catalog/catalog.css — pictures of furniture with a name. */
 
-.product-photo {
-  display: block;
-  object-fit: contain;
-  object-position: 50% 100%;
-}
-
-.product-drawing {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  color: var(--mk-ink-2);
-}
-
-.product-drawing svg {
-  width: min(180px, 80%);
-  max-height: 100%;
-}
-
-/* ---------- Grid ---------- */
 .models {
   display: grid;
-  align-items: end;
-  gap: 40px 0;
 }
 
 .model {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  display: block;
 }
 
 .model__stage {
   position: relative;
   display: flex;
   align-items: flex-end;
-  border-bottom: 2px solid var(--mk-ink);
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  padding-bottom: 15%;
+  overflow: hidden;
+  border-radius: var(--mk-round);
+  background: var(--mk-stage);
+  transition: background-color 0.3s;
 }
 
-.model__stage > .shot {
-  transition: transform 0.25s var(--mk-ease);
+.model__stage > .shot,
+.model__stage > .product-photo {
+  transition: transform 0.6s var(--mk-ease);
 }
 
-.model__stage:hover > .shot {
-  transform: translateY(-5px);
+.model:hover .model__stage {
+  background: #e3ded5;
 }
 
-/* Does not fit the place given by the customer */
-.model__stage.is-misfit > .shot {
-  opacity: 0.38;
+.model:hover .model__stage > .shot {
+  transform: scale(1.04);
+}
+
+.model:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.model:focus-visible .model__stage {
+  box-shadow: inset 0 0 0 3px var(--mk-ink);
 }
 
 .model__badges {
   position: absolute;
-  left: 0;
-  top: 0;
+  left: 14px;
+  top: 14px;
   display: flex;
   gap: 6px;
 }
 
-.model__caption {
-  container: caption / inline-size;
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 118px;
-  padding: 14px 24px 0 0;
-}
-
-.model__text {
-  min-width: 0;
-}
-
 .model__name {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: break-word;
-  hyphens: none;
-}
-
-.model__name a:hover {
-  color: var(--mk-teal);
-}
-
-.model__size {
-  margin-top: 4px;
-  font-size: 0.9375rem;
-  line-height: 1.35;
-  color: var(--mk-ink-2);
-}
-
-.model__size .mk-num {
+  display: block;
+  margin-top: 14px;
+  font-size: 1.1875rem;
   font-weight: 500;
-  color: var(--mk-ink);
-  white-space: nowrap;
-}
-
-.model__size .is-long {
-  font-stretch: 86%;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
 }
 
 .model__note {
-  margin-top: 2px;
-  font-size: 0.9375rem;
+  display: block;
+  margin-top: 3px;
   color: var(--mk-ink-2);
 }
 
-.model__note b {
-  color: var(--mk-ink);
-}
-
-.model__note s {
-  margin-left: 8px;
-}
-
-.model__note.is-misfit {
-  color: var(--mk-red);
+.model__note::first-letter {
+  text-transform: uppercase;
 }
 
 @media (max-width: 700px) {
-  .models {
-    gap: 32px 0;
-  }
-  .model__caption {
-    padding-right: 12px;
-    gap: 6px;
-  }
   .model__name {
+    margin-top: 10px;
     font-size: 1rem;
   }
-  .model__caption .mk-round {
-    width: 44px;
-    height: 44px;
-  }
-}
-
-/* In a narrow column only the name stands beside the button and flows around it: the size and the price
-   need the width. */
-@container caption (max-width: 200px) {
-  .model__name {
-    min-height: 44px;
+  .model__note {
     font-size: 0.9375rem;
-    hyphens: manual;
-  }
-  .model__name::before {
-    content: "";
-    float: right;
-    width: 48px;
-    height: 2.5em;
-  }
-  .model__caption .mk-round {
-    position: absolute;
-    top: 8px;
-    right: 12px;
   }
 }
 
-@container caption (max-width: 160px) {
-  .model__text {
-    margin-right: -8px;
-  }
-  .model__name {
-    font-size: 0.875rem;
-  }
-  .model__size .mk-num {
-    font-stretch: 84%;
-  }
-  .model__caption .mk-round {
-    right: 4px;
-  }
+.models--loading {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 35px 16px;
 }
 
-/* Names of different length do not move the floor: pictures and captions are rows of the grid. */
-@supports (grid-template-rows: subgrid) {
-  .models {
-    row-gap: 0;
+@media (max-width: 1000px) {
+  .models--loading {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 10px;
   }
-  .model {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .model__stage {
-    align-self: end;
-  }
-  .model__caption {
-    padding-bottom: 40px;
-  }
-}
-
-.model--loading .model__stage {
-  align-items: stretch;
-  padding: 24px 28px 0 0;
 }
 
 .model--loading .skeleton {
-  flex: 1;
-  border-radius: 8px 8px 0 0;
+  display: block;
+  height: 18px;
+  margin-top: 14px;
 }
 
-.model--loading .skeleton--line {
-  flex: none;
-  height: 16px;
-  margin-top: 8px;
-  border-radius: 8px;
+/* A model added in the admin panel: its photo, or the drawing of its type */
+.product-photo {
+  object-fit: contain;
 }
 
-.recent {
-  padding-block: 24px clamp(56px, 6vw, 88px);
+.product-drawing {
+  display: grid;
+  place-items: center;
+  color: var(--mk-ink-2);
 }
 
-.recent .mk-section__head {
-  align-items: baseline;
-  margin-bottom: 0;
+.product-drawing svg {
+  width: min(64%, 120px);
+  height: auto;
 }
 
 /* ---------- Tables for meetings (MeetingTables.tsx) ---------- */
 .meeting {
-  padding-bottom: clamp(56px, 6vw, 88px);
+  padding-block: clamp(48px, 6vw, 96px);
 }
 
 .meeting .figures {
-  margin-block: 28px 32px;
+  margin-top: 36px;
 }
 
-.meeting__points {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-  column-gap: 88px;
-}
-
-.meeting__points > li:first-child {
-  border-top: 0;
+.meeting__more {
+  margin-top: clamp(28px, 4vw, 56px);
+  border-top: 1px solid var(--mk-line);
 }

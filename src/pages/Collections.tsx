@@ -1,90 +1,97 @@
-// src/pages/Collections.tsx — all series of furniture, each with a few of its models in one scale.
-import { useMemo, useState } from "react";
+// src/pages/Collections.tsx — series of furniture by what they are for, each in one picture.
+import { useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { CatalogError, ProductGridSkeleton } from "@/components/catalog/CatalogStates";
+import { ProductPicture } from "@/components/catalog/ProductPicture";
 import { PageHead } from "@/components/common/PageHead";
 import { Layout } from "@/components/layout/Layout";
-import { DecorPicker } from "@/components/scene/DecorPicker";
 import { SEO } from "@/components/SEO";
-import { SeriesCard } from "@/components/series/SeriesCard";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import {
-  ASSORTMENT_GROUPS,
-  getAssortmentConfig,
-  getAssortmentGroupForSeries,
-  type AssortmentGroupId,
-} from "@/data/catalogueConfig";
+import { ASSORTMENT_GROUPS, getAssortmentGroupForSeries } from "@/data/catalogueConfig";
 import { useProducts } from "@/hooks/useCatalog";
+import { useElementWidth } from "@/hooks/useElementWidth";
 import { useSeries } from "@/hooks/useSeries";
-import { useSeriesColumns } from "@/hooks/useSeriesColumns";
 import type { ProductData } from "@/lib/api";
-import { localized } from "@/lib/catalog";
+import { activeVariants, localized } from "@/lib/catalog";
 import { pageSeo } from "@/lib/seo";
+import "@/components/catalog/catalog.css";
+import "@/components/series/series.css";
 
-const SCALE = 0.085;
 export default function Collections() {
   const { t, language } = useLanguage();
+  const [params] = useSearchParams();
   const { data, isLoading, isError, refetch } = useProducts();
   const { series } = useSeries();
-  const [group, setGroup] = useState<AssortmentGroupId | "">("");
-  const { ref, columns, room } = useSeriesColumns();
+  const [ref, width] = useElementWidth<HTMLUListElement>(1312);
+  const columns = width >= 1180 ? 5 : width >= 760 ? 4 : 2;
+  const gap = width >= 760 ? 16 : 10;
+  const tile = (width - gap * (columns - 1)) / columns;
+  const group = ASSORTMENT_GROUPS.find((g) => g.id === params.get("group")) ?? ASSORTMENT_GROUPS[0];
 
-  const items = useMemo(() => {
-    const bySeries = new Map<string, ProductData[]>();
-    for (const p of data?.products ?? []) {
-      for (const id of p.collections ?? []) bySeries.set(id, [...(bySeries.get(id) ?? []), p]);
-    }
-    return series
-      .filter((s) => bySeries.has(s.id))
-      .map((s) => ({ series: s, products: bySeries.get(s.id)!, group: getAssortmentGroupForSeries(s.id) }));
-  }, [data, series]);
-  const shown = items.filter((item) => !group || item.group === group);
+  const shown = useMemo(() => {
+    const first = new Map<string, ProductData>();
+    for (const p of data?.products ?? []) for (const id of p.collections ?? []) if (!first.has(id)) first.set(id, p);
+    return series.flatMap((s) => {
+      const product = first.get(s.id);
+      return product && getAssortmentGroupForSeries(s.id) === group.id ? [{ series: s, product }] : [];
+    });
+  }, [data, series, group]);
 
   return (
     <Layout>
       <SEO {...pageSeo("/series", t)} />
-      <PageHead title={t("collections.title")} text={t("collections.description")}>
-        <DecorPicker />
+      <PageHead title={t("nav.series")}>
+        <nav className="mk-chips mk-chips--line" aria-label={t("catalog.assortmentLabel")}>
+          {ASSORTMENT_GROUPS.map((g) => (
+            <Link
+              key={g.id}
+              to={`/series?group=${g.id}`}
+              replace
+              preventScrollReset
+              className="mk-chip"
+              aria-current={g.id === group.id ? "true" : undefined}
+            >
+              {localized(g.shortName, language)}
+            </Link>
+          ))}
+        </nav>
       </PageHead>
 
       <section className="mk-container series-list">
-        <div className="mk-chips series-list__chips" role="group" aria-label={t("catalog.assortmentLabel")}>
-          <button type="button" className="mk-chip" aria-pressed={!group} onClick={() => setGroup("")}>
-            {t("catalog.all")}
-          </button>
-          {ASSORTMENT_GROUPS.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              className="mk-chip"
-              aria-pressed={group === g.id}
-              onClick={() => setGroup(g.id)}
-            >
-              {localized(g.shortName, language)}
-            </button>
-          ))}
-        </div>
-
         {isLoading ? (
           <ProductGridSkeleton />
         ) : isError ? (
           <CatalogError onRetry={() => refetch()} />
         ) : (
-          <div
+          <ul
             ref={ref}
-            className="series-grid"
-            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+            className="models"
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: `${gap * 2}px ${gap}px` }}
           >
-            {shown.map((item) => (
-              <SeriesCard
-                key={item.series.id}
-                series={item.series}
-                products={item.products}
-                room={room}
-                scale={SCALE}
-                kind={localized(getAssortmentConfig(item.group).shortName, language)}
-              />
-            ))}
-          </div>
+            {shown.map(({ series: s, product }) => {
+              const [variant] = activeVariants(product);
+              return (
+                <li key={s.id}>
+                  <Link to={`/series/${s.slug}`} className="model">
+                    <span className="model__stage">
+                      {s.photo ? (
+                        <img src={s.photo} alt="" loading="lazy" className="series-photo" />
+                      ) : (
+                        <ProductPicture
+                          product={product}
+                          size={variant?.size}
+                          sku={variant?.sku}
+                          maxWidth={tile * 0.74}
+                          maxHeight={tile * 0.64}
+                        />
+                      )}
+                    </span>
+                    <span className="model__name">{s.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </section>
     </Layout>

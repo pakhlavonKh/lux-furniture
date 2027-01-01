@@ -1,5 +1,7 @@
-// src/pages/Delivery.tsx — delivery regions, ways to pay, showrooms and the guarantee.
-import { Link } from "react-router-dom";
+// src/pages/Delivery.tsx — where to, how to pay, the guarantee and the showrooms: four lines to open
+// next to a photo of the shop's own fitters.
+import install from "@/assets/scene/step-install.webp";
+import { Fold } from "@/components/common/Fold";
 import { PageHead } from "@/components/common/PageHead";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
@@ -20,62 +22,46 @@ export default function Delivery() {
   return (
     <Layout>
       <SEO {...pageSeo("/delivery", t)} />
-      <PageHead title={t("deliveryPage.title")} crumb={t("nav.delivery")} text={t("deliveryPage.subtitle")} />
+      <PageHead title={t("nav.delivery")} text={t("deliveryPage.regionsText")} />
 
-      <div className="mk-container info">
-        <section id="delivery" className="info__part">
-          <h2 className="mk-h2 mk-h2--small">{t("deliveryPage.regionsTitle")}</h2>
-          <div>
-            <p className="info__text">{t("deliveryPage.regionsText")}</p>
-            <ul className="info__words" style={{ marginTop: 20 }}>
+      <div className="mk-container halves">
+        <div>
+          <Fold id="delivery" title={t("deliveryPage.regionsTitle")}>
+            <ul className="words">
               {UZBEKISTAN_DELIVERY_REGIONS.map((region) => (
                 <li key={region.id}>{localized(region.name, language)}</li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        <section id="payment" className="info__part">
-          <h2 className="mk-h2 mk-h2--small">{t("deliveryPage.paymentTitle")}</h2>
-          <dl className="info__list">
-            {SUPPORTED_PAYMENT_METHODS.map((method) => (
-              <div key={method.id}>
-                <dt className="mk-h3">{localized(method.title, language)}</dt>
-                <dd>{localized(method.description, language)}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section id="showrooms" className="info__part">
-          <h2 className="mk-h2 mk-h2--small">{t("footer.showrooms")}</h2>
-          <dl className="info__list info__list--two">
-            {CONFIRMED_SHOWROOMS.map((room) => (
-              <div key={room.id}>
-                <dt className="mk-h3">{localized(room.city, language)}</dt>
-                <dd>{localized(room.address, language)}</dd>
-                <dd>{localized(room.hours, language)}</dd>
-                <dd>
-                  <a href={`tel:${room.phone}`} className="mk-link" style={{ color: "var(--mk-ink)" }}>
-                    {room.phoneLabel}
-                  </a>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section id="warranty" className="info__part">
-          <h2 className="mk-h2 mk-h2--small">{t("deliveryPage.warrantyTitle")}</h2>
-          <div>
-            <p className="info__text">{t("deliveryPage.warrantyDesc", { months: WARRANTY_MONTHS })}</p>
-            <p style={{ marginTop: 20 }}>
-              <Link to="/contact" className="mk-link">
-                {t("nav.contact")}
-              </Link>
-            </p>
-          </div>
-        </section>
+          </Fold>
+          <Fold id="payment" title={t("deliveryPage.paymentTitle")}>
+            <dl className="mk-rows">
+              {SUPPORTED_PAYMENT_METHODS.map((method) => (
+                <div key={method.id}>
+                  <dt>{localized(method.title, language)}</dt>
+                  <dd>{localized(method.description, language)}</dd>
+                </div>
+              ))}
+            </dl>
+          </Fold>
+          <Fold id="warranty" title={t("deliveryPage.warrantyTitle")}>
+            <p>{t("deliveryPage.warrantyDesc", { months: WARRANTY_MONTHS })}</p>
+          </Fold>
+          <Fold id="showrooms" title={t("footer.showrooms")}>
+            <dl className="mk-rows">
+              {CONFIRMED_SHOWROOMS.map((room) => (
+                <div key={room.id}>
+                  <dt>{localized(room.city, language)}</dt>
+                  <dd>
+                    {localized(room.address, language)}
+                    <br />
+                    {localized(room.hours, language)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Fold>
+        </div>
+        <img src={install} alt={t("factory.steps.install.alt")} className="halves__photo" />
       </div>
     </Layout>
   );

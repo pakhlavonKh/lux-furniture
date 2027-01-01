@@ -72,11 +72,32 @@ export function listPages({ products, collections }: CatalogueData = { products:
   ];
 }
 
+/** The picture a page begins with, by the shape of the window. The browser asks for it at once, not
+ *  after the script has run. */
+interface FirstPicture {
+  /** Name of the file in src/assets, without the ending. */
+  file: string;
+  media: string;
+}
+
+const either = (wide: string, tall: string, isTall: string): FirstPicture[] => [
+  { file: wide, media: `not all and ${isTall}` },
+  { file: tall, media: isTall },
+];
+
+export function firstPictures(path: string): FirstPicture[] {
+  const type = furnitureTypes.find(({ id }) => path === `/category/${id}`)?.id;
+  if (type) return either(`wide-${type}`, `head-${type}`, "(max-width: 700px)");
+  if (path === "/") return either("desktop-1600", "phone-1300", "(max-aspect-ratio: 85/100)");
+  if (path === "/rooms") return either("room-office", "room-office-tall", "(max-aspect-ratio: 1/1)");
+  return [];
+}
+
 const escapeHtml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** The built index.html with the head of the given page. */
-export function renderPage(template: string, page: Page): string {
+/** The built index.html with the head of the given page. `assets`: files of dist/assets. */
+export function renderPage(template: string, page: Page, assets: string[] = []): string {
   let html = template;
   const replace = (pattern: RegExp, value: string) => {
     if (!pattern.test(html)) throw new Error(`index.html has no ${pattern}`);
@@ -102,6 +123,13 @@ export function renderPage(template: string, page: Page): string {
     meta('name="robots"', "noindex");
     meta('name="googlebot"', "noindex");
   }
+  const preloads = firstPictures(page.path).flatMap(({ file, media }) => {
+    const built = assets.find((name) => name.startsWith(`${file}-`) && /^-[\w-]{8}\.webp$/.test(name.slice(file.length)));
+    return built
+      ? [`    <link rel="preload" as="image" href="/assets/${built}" media="${media}" fetchpriority="high" />\n`]
+      : [];
+  });
+  if (preloads.length > 0) replace(/ *<\/head>/, `${preloads.join("")}  </head>`);
   // index.html also answers for addresses that have no file (a product added after the build), so
   // it must not name the home page as their canonical address.
   if (page.path !== "/") {

@@ -1,31 +1,24 @@
 /* src/pages/cart-page.css — the calculation. */
 
 .request {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr);
+  align-items: start;
+  gap: 40px clamp(32px, 5vw, 88px);
+  padding-bottom: clamp(64px, 8.4vw, 136px);
 }
 
-.request__main {
-  flex: 2 1 560px;
-  min-width: 0;
-}
-
-.request__scene {
-  overflow: hidden;
-}
-
-.request__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px 32px;
-  padding-block: 20px 26px;
-  font-size: 1.125rem;
-}
-
+/* Everything along one wall (components/scene/PiecesInRow.tsx) */
 .row-scene {
   position: relative;
+  overflow: hidden;
+  border-radius: var(--mk-round);
+  background: linear-gradient(var(--mk-stage) calc(100% - 64px), #ded8ce calc(100% - 64px));
+}
+
+.row-scene .dim {
+  color: var(--mk-ink);
+  font-size: 1.125rem;
 }
 
 .row-scene__piece {
@@ -34,17 +27,7 @@
 
 .row-scene__place {
   position: absolute;
-  background: repeating-linear-gradient(135deg, var(--mk-scene-hatch) 0 2px, transparent 2px 10px);
-}
-
-.row-scene__floor {
-  position: absolute;
-  inset: auto calc(-1 * var(--mk-gutter)) 26px;
-  border-top: 2px solid;
-}
-
-.request__list {
-  padding-block: 14px clamp(48px, 6vw, 88px);
+  background: repeating-linear-gradient(135deg, var(--mk-field-line) 0 1px, transparent 1px 9px);
 }
 
 .request__list > p {
@@ -55,46 +38,45 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
-  padding: 20px 0;
-  border-bottom: 2px solid var(--mk-line);
+  gap: 12px 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--mk-line);
+}
+
+.request-line__picture {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
+  background: var(--mk-stage);
 }
 
 .request-line__what {
-  flex: 1 1 260px;
+  flex: 1 1 200px;
   min-width: 0;
 }
 
 .request-line__name {
   font-size: 1.1875rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
+  letter-spacing: -0.012em;
 }
 
 a.request-line__name:hover {
   color: var(--mk-teal);
 }
 
-.request-line__what .mk-num {
-  font-weight: 500;
+.request-line__what .mk-muted {
+  margin-top: 2px;
+  line-height: 1.4;
 }
 
 .request-line__warning {
   color: var(--mk-red);
   font-weight: 500;
-}
-
-.request-line__decor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-  line-height: 1.25;
-}
-
-.request-line__decor .decors__swatch--small {
-  width: 24px;
-  height: 24px;
 }
 
 .request-line__side {
@@ -111,6 +93,10 @@ a.request-line__name:hover {
   line-height: 1.3;
 }
 
+.request-line__price b {
+  font-weight: 500;
+}
+
 .request-line__remove {
   margin: 0;
 }
@@ -120,11 +106,19 @@ a.request-line__name:hover {
   font-size: 1.25rem;
 }
 
+/* ---------- Where to call ---------- */
 .request__aside {
-  flex: 1 1 460px;
-  max-width: 100%;
+  position: sticky;
+  top: 24px;
   min-width: 0;
-  padding: 32px var(--mk-gutter) 72px 48px;
+  padding: clamp(24px, 2.8vw, 40px);
+  border-radius: var(--mk-round);
+  background: var(--mk-stage);
+}
+
+.request__aside:has(> .request-sent) {
+  padding: 0;
+  background: none;
 }
 
 .request__aside > .mk-h2 {
@@ -133,41 +127,45 @@ a.request-line__name:hover {
 
 .request__order {
   display: grid;
-  gap: 12px;
-  margin-bottom: 40px;
+  gap: 10px;
+  margin-bottom: 32px;
   padding-bottom: 32px;
-  border-bottom: 2px solid var(--mk-line);
+  border-bottom: 1px solid var(--mk-line);
 }
 
 .request__total {
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 
-.request-empty {
-  padding-block: 12px 72px;
-}
-
-@media (max-width: 1180px) {
+@media (max-width: 960px) {
+  .request {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .request__aside {
-    padding-left: var(--mk-gutter);
+    position: static;
   }
 }
 
-@media (max-width: 700px) {
-  .request__aside {
-    padding-top: 8px;
-  }
+@media (max-width: 600px) {
   .request-line__side {
+    flex-wrap: wrap;
     width: 100%;
-    margin-left: 0;
+    padding-left: 116px;
   }
   .request-line__remove {
     margin-left: auto;
   }
   .request-line__price {
-    order: 3;
+    display: flex;
+    gap: 10px;
+    width: 100%;
     margin-right: 0;
+  }
+  /* The card of the form goes from edge to edge */
+  .request__aside {
+    margin-inline: -10px;
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ProductPicture } from "@/components/catalog/ProductPicture";
+import { PageHead } from "@/components/common/PageHead";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/contexts/useLanguageHook";
@@ -50,10 +51,8 @@ export default function AccountPage() {
   if (!token || isLoading || orders.isLoading) {
     return (
       <Layout>
-        <section className="mk-band" aria-busy="true">
-          <div className="mk-container mk-band__inner">
-            <p className="mk-h1">{t("common.loading")}</p>
-          </div>
+        <section className="mk-container mk-head" aria-busy="true">
+          <p className="mk-h1">{t("common.loading")}</p>
         </section>
       </Layout>
     );
@@ -65,15 +64,15 @@ export default function AccountPage() {
   if (!user) {
     return (
       <Layout>
-        <section className="mk-band">
-          <div className="mk-container mk-state" role="alert">
+        <section className="mk-container">
+          <div className="mk-state" role="alert">
             <h1 className="mk-h2">{t("profile.loadFailed")}</h1>
             <p className="mk-state__text">{t("account.loadFailedHint")}</p>
             <div className="mk-row">
-              <button type="button" className="mk-btn mk-btn--scene" onClick={() => refetch()} disabled={isFetching}>
+              <button type="button" className="mk-btn mk-btn--primary" onClick={() => refetch()} disabled={isFetching}>
                 {t("common.retry")}
               </button>
-              <button type="button" className="mk-btn mk-btn--scene-line" onClick={() => signOut("/login")}>
+              <button type="button" className="mk-btn mk-btn--outline" onClick={() => signOut("/login")}>
                 {t("account.logout")}
               </button>
             </div>
@@ -85,14 +84,13 @@ export default function AccountPage() {
 
   return (
     <Layout>
-      <section className="mk-band">
-        <div className="mk-container mk-band__inner">
-          <h1 className="mk-h1">{t("account.hello", { name: user.name })}</h1>
-          <button type="button" className="mk-btn mk-btn--scene-line mk-btn--small" onClick={() => signOut("/")}>
+      <PageHead title={t("account.hello", { name: user.name })}>
+        <p>
+          <button type="button" className="mk-link" onClick={() => signOut("/")}>
             {t("account.logout")}
           </button>
-        </div>
-      </section>
+        </p>
+      </PageHead>
 
       <div className="mk-container account">
         <section id="orders" className="account__orders">

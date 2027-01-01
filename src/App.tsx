@@ -55,12 +55,12 @@ function RouteError() {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   return (
-    <div className="mk-page mk-band">
+    <div className="mk-page">
       <div className="mk-container mk-state">
         <h1 className="mk-h2">{notFound ? t("errors.notFound") : t("errors.generic")}</h1>
         <button
           type="button"
-          className="mk-btn mk-btn--scene"
+          className="mk-btn mk-btn--primary"
           onClick={() => (isChunkError ? window.location.reload() : window.location.assign("/"))}
         >
           {isChunkError ? t("common.retry") : t("errors.goHome")}

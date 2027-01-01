@@ -1,32 +1,30 @@
-// src/pages/Catalog.tsx — the catalogue (/catalog, /category/<type or group>): a place the customer
-// measures, types of furniture, and the models in one scale. Everything chosen is in the address.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+// src/pages/Catalog.tsx — the catalogue. /catalog shows the types of furniture in pictures; the page of
+// a type (/category/desks) shows one picture for each series, a search or a filter shows single models.
+// Everything chosen is in the address.
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { X } from "lucide-react";
+import { MoveHorizontal, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import { CatalogEmpty, CatalogError, ProductGridSkeleton } from "@/components/catalog/CatalogStates";
+import { FilterSheet, type FilterGroup } from "@/components/catalog/FilterSheet";
 import { MeetingTables } from "@/components/catalog/MeetingTables";
 import { ModelGrid } from "@/components/catalog/ModelGrid";
-import { RecentlyViewedSection } from "@/components/catalog/RecentlyViewedSection";
-import { TypeBar } from "@/components/catalog/TypeBar";
+import { TypeHead } from "@/components/catalog/TypeHead";
+import { TypeTiles } from "@/components/catalog/TypeTiles";
 import { WallTool } from "@/components/catalog/WallTool";
-import { CustomSelect } from "@/components/common/CustomSelect";
 import { OrderRequestModal } from "@/components/common/OrderRequestModal";
+import { PageHead } from "@/components/common/PageHead";
 import { Layout } from "@/components/layout/Layout";
 import { DecorPicker } from "@/components/scene/DecorPicker";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import {
-  ASSORTMENT_GROUPS,
-  getAssortmentGroupForProduct,
-  ROOM_USE_CASES,
-} from "@/data/catalogueConfig";
-import { furnitureTypes, typeById, type FurnitureType } from "@/data/furnitureTypes";
+import { ASSORTMENT_GROUPS, getAssortmentGroupForProduct, ROOM_USE_CASES, type RoomUseCaseConfig } from "@/data/catalogueConfig";
+import { furnitureTypes, typeById } from "@/data/furnitureTypes";
 import { useDiscounts, useProducts } from "@/hooks/useCatalog";
-import { useElementWidth } from "@/hooks/useElementWidth";
+import { usePlural } from "@/hooks/usePlural";
 import { useSeries } from "@/hooks/useSeries";
 import type { ProductData } from "@/lib/api";
-import { CABINET_KINDS, cabinetKind, type CabinetKind } from "@/lib/cabinetKinds";
+import { CABINET_KINDS, cabinetKind } from "@/lib/cabinetKinds";
 import {
   activeVariants,
   categories,
@@ -40,7 +38,8 @@ import {
 import { addToCart } from "@/lib/cart";
 import { CATALOG_PATH, catalogHref, type CatalogFilters } from "@/lib/catalogUrl";
 import { useDecor } from "@/lib/decor";
-import { gridScale } from "@/lib/gridScale";
+import { familiesOf, type Family } from "@/lib/families";
+import { modelItem, type GridItem } from "@/lib/gridItems";
 import { requestItem } from "@/lib/requestItem";
 import { buildSearchIndex, searchProducts } from "@/lib/search";
 import { categorySeo, pageSeo } from "@/lib/seo";
@@ -50,10 +49,7 @@ import NotFound from "./NotFound";
 import "./catalog-page.css";
 
 const PAGE_SIZE = 24;
-const SERIES_ON_PAGE = 6;
-const MODELS_OF_SERIES = 8;
-/** The type tried on in the whole catalogue, and the series shown first. */
-const SHOWN_FIRST = "document-cabinets";
+/** Cabinets in a row belong together: this series stands at the wall first. */
 const SERIES_SHOWN_FIRST = "alto";
 
 /** Addresses that are neither a type of furniture nor an assortment group. */
@@ -66,6 +62,12 @@ function inOtherCategory(product: ProductData, category: string): boolean {
   if (category === "components") return COMPONENTS.includes(product.subcategory ?? "");
   return product.category === category;
 }
+
+const inRoom = (product: ProductData, room: RoomUseCaseConfig) =>
+  Boolean(
+    room.assortmentIds?.includes(getAssortmentGroupForProduct(product)) ||
+      room.subcategoryIds?.includes(product.subcategory || "")
+  );
 
 /** Every size and version of a model that has its own picture, ready to be put against the wall. */
 function piecesOf(product: ProductData): WallPiece[] {
@@ -80,6 +82,16 @@ function piecesOf(product: ProductData): WallPiece[] {
   });
 }
 
+/** The model that stands for its family: the first one, of cabinets the tallest. */
+function coverOf({ products }: Family, tallest: boolean): ProductData {
+  if (!tallest) return products[0];
+  const size = (p: ProductData) => dimensionsOf(p, activeVariants(p)[0]?.size) ?? { height: 0, width: 0 };
+  return products.reduce((best, p) => {
+    const [a, b] = [size(best), size(p)];
+    return b.height > a.height || (b.height === a.height && b.width > a.width) ? p : best;
+  });
+}
+
 /** A number of the address within its limits. */
 function sizeParam(value: string | null, [min, max]: readonly [number, number]): number | undefined {
   const n = Number(value);
@@ -88,6 +100,7 @@ function sizeParam(value: string | null, [min, max]: readonly [number, number]):
 
 export default function Catalog() {
   const { t, language } = useLanguage();
+  const plural = usePlural();
   const { slug: routeCategory } = useParams<{ slug?: string }>();
   const location = useLocation();
   const navigate = useNavigate();
@@ -96,6 +109,7 @@ export default function Catalog() {
   const { discounts } = useDiscounts();
   const { series: allSeries, seriesBySlug } = useSeries();
   const decor = useDecor();
+  const [filtering, setFiltering] = useState(false);
   const [askOwn, setAskOwn] = useState(false);
 
   // ---------- what is asked for in the address ----------
@@ -109,68 +123,39 @@ export default function Catalog() {
   const seriesId = params.get("series") || "";
   const discounted = params.get("discounted") === "1";
   const query = params.get("q")?.trim() || "";
-  const bySeries = params.get("view") === "series";
   const kind = type?.id === "document-cabinets" ? CABINET_KINDS.find((k) => k === params.get("kind")) : undefined;
   const pages = Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1);
 
-  const filters: CatalogFilters = {
-    type: type?.id,
-    group: group?.id,
-    room: room?.id,
-    series: seriesId,
-    discounted,
-    q: query,
-  };
-  const hasFilters = Boolean(type || group || otherCategory || room || seriesId || discounted || query || kind);
+  const filters: CatalogFilters = { type: type?.id, group: group?.id, room: room?.id, series: seriesId, discounted, q: query };
+  const narrowed = Boolean(seriesId || room || kind || (group && type) || (discounted && type));
+  const landing = !type && !group && !otherCategory && !room && !seriesId && !discounted && !query;
 
-  // The page above the list changes with the filters. The list stays where it was on the screen.
-  const list = useRef<HTMLElement>(null);
-  const listTop = useRef<number | null>(null);
-  const holdList = () => {
-    listTop.current = list.current?.getBoundingClientRect().top ?? null;
-  };
-  useLayoutEffect(() => {
-    if (listTop.current === null || !list.current) return;
-    const shift = list.current.getBoundingClientRect().top - listTop.current;
-    listTop.current = null;
-    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" as ScrollBehavior });
-  }, [location.key]);
-
-  /** The place of the customer and the grouping go along to the next step. */
-  const kept = (href: string, changes: Record<string, string | null> = {}) => {
-    const [pathname, search = ""] = href.split("?");
-    const next = new URLSearchParams(search);
-    const keep = { w: params.get("w"), h: params.get("h"), view: params.get("view"), ...changes };
-    for (const [key, value] of Object.entries(keep)) if (value) next.set(key, value);
+  const withLanguage = (pathname: string, next: URLSearchParams) => {
+    next.delete("lang");
     next.set("lang", language);
-    return `${pathname}?${next.toString()}`;
+    return { pathname, search: `?${next.toString()}` };
   };
 
   /** Choosing a filter is a step of its own in the history: "Back" undoes it. */
-  const choose = (changes: CatalogFilters, other?: Record<string, string | null>) => {
-    holdList();
-    const next = { ...filters, ...changes };
-    const href = catalogHref(next);
-    const sameKind = changes.type === undefined && kind ? { kind } : {};
-    const pathname = otherCategory && !next.type && !next.group ? href.replace(CATALOG_PATH, location.pathname) : href;
-    navigate(kept(pathname, { ...sameKind, ...other }), { preventScrollReset: true });
+  const choose = (changes: CatalogFilters, other: Record<string, string | null> = {}) => {
+    const chosen = { ...filters, ...changes };
+    const [pathname, search = ""] = catalogHref(chosen).split("?");
+    const next = new URLSearchParams(search);
+    const sameType = changes.type === undefined;
+    const kept = { kind: sameType ? (kind ?? null) : null, w: sameType ? params.get("w") : null, h: sameType ? params.get("h") : null };
+    for (const [key, value] of Object.entries({ ...kept, ...other })) if (value) next.set(key, value);
+    const place = otherCategory && !chosen.type && !chosen.group ? location.pathname : pathname;
+    navigate(withLanguage(place, next), { preventScrollReset: true });
   };
 
-  /** "Show more", grouping and the size of the place refine the step and add nothing to the history. */
-  const refine = (changes: Record<string, string | null>) => {
+  /** "Show more" and the size of the wall refine the step and add nothing to the history. */
+  const refine = (changes: Record<string, string | null>, replace = true) => {
     const next = new URLSearchParams(location.search);
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    next.delete("lang");
-    next.set("lang", language);
-    navigate({ pathname: location.pathname, search: `?${next.toString()}` }, { replace: true, preventScrollReset: true });
-  };
-
-  const clearAll = () => {
-    holdList();
-    navigate(kept(CATALOG_PATH), { preventScrollReset: true });
+    navigate(withLanguage(location.pathname, next), { replace, preventScrollReset: true });
   };
 
   // ---------- the list ----------
@@ -180,114 +165,63 @@ export default function Catalog() {
     [products, allSeries]
   );
 
-  /** Everything but the type and the kind: the bar of types counts within it. */
-  const withoutType = useMemo(() => {
+  /** Everything the address asks for but the filters of the sheet: they choose within it. */
+  const within = useMemo(() => {
     const found = query ? searchProducts(searchIndex, query) : products;
-    return found.filter((p) => {
-      const productGroup = getAssortmentGroupForProduct(p);
-      if (group && productGroup !== group.id) return false;
-      if (otherCategory && !inOtherCategory(p, otherCategory)) return false;
-      if (
-        room &&
-        !room.assortmentIds?.includes(productGroup) &&
-        !room.subcategoryIds?.includes(p.subcategory || "")
-      ) {
-        return false;
-      }
-      if (seriesId && !(p.collections || []).includes(seriesId)) return false;
-      if (discounted && (isPriceOnRequest(p) || !discountFor(p._id, discounts))) return false;
-      return true;
-    });
-  }, [products, searchIndex, query, group, otherCategory, room, seriesId, discounted, discounts]);
-
-  const ofType = useMemo(
-    () => (type ? withoutType.filter((p) => type.subcategories.includes(p.subcategory || "")) : withoutType),
-    [withoutType, type]
-  );
-  const filtered = useMemo(() => (kind ? ofType.filter((p) => cabinetKind(p) === kind) : ofType), [ofType, kind]);
-
-  const kinds = useMemo(() => {
-    if (type?.id !== "document-cabinets") return [];
-    const present = new Set(ofType.map(cabinetKind));
-    return CABINET_KINDS.filter((k) => present.has(k));
-  }, [type, ofType]);
-
-  const typeBar = useMemo(
-    () =>
-      furnitureTypes
-        .map((item) => ({
-          id: item.id,
-          count: withoutType.filter((p) => item.subcategories.includes(p.subcategory || "")).length,
-        }))
-        .filter((item) => item.count > 0 || item.id === type?.id || !data),
-    [withoutType, type, data]
-  );
-
-  const seriesOptions = useMemo(() => {
-    const used = new Set(
-      products
-        .filter((p) => !type || type.subcategories.includes(p.subcategory || ""))
-        .flatMap((p) => p.collections || [])
+    return found.filter(
+      (p) =>
+        (!type || type.subcategories.includes(p.subcategory || "")) &&
+        (!group || getAssortmentGroupForProduct(p) === group.id) &&
+        (!otherCategory || inOtherCategory(p, otherCategory)) &&
+        (!discounted || (!isPriceOnRequest(p) && Boolean(discountFor(p._id, discounts))))
     );
-    if (seriesId) used.add(seriesId);
-    return allSeries.filter((s) => used.has(s.id));
-  }, [products, allSeries, type, seriesId]);
+  }, [products, searchIndex, query, type, group, otherCategory, discounted, discounts]);
 
-  const seriesGroups = useMemo(() => {
-    if (!bySeries) return [];
-    const map = new Map<string, ProductData[]>();
-    for (const p of filtered) {
-      const id = productSeries(p) ?? "";
-      map.set(id, [...(map.get(id) ?? []), p]);
-    }
-    const order = new Map(allSeries.map((s, i) => [s.id, i]));
-    return [...map.entries()].sort(([a], [b]) => (order.get(a) ?? 999) - (order.get(b) ?? 999));
-  }, [bySeries, filtered, allSeries]);
-
-  // ---------- the place ----------
-  const triedOn: FurnitureType | undefined =
-    query || discounted || room || otherCategory || (group && !type) ? undefined : (type ?? typeById(SHOWN_FIRST));
-  const place = triedOn?.place;
-
+  // ---------- the wall ----------
+  const place = type?.place;
   const givenWidth = sizeParam(params.get("w"), WALL_LIMITS.width);
   const givenHeight = sizeParam(params.get("h"), WALL_LIMITS.height);
   const [typed, setTyped] = useState<WallSize | null>(null);
-  const wall: WallSize = typed ?? {
-    width: givenWidth ?? place?.width ?? 3000,
-    height: givenHeight ?? place?.height ?? 2100,
-  };
-  const measured = Boolean(place && (typed || givenWidth || givenHeight));
+  const width = typed?.width ?? givenWidth ?? place?.width ?? 3000;
+  const height = typed?.height ?? givenHeight ?? place?.height ?? 2100;
+  const wall = useMemo<WallSize>(() => ({ width, height }), [width, height]);
+  const measuring = Boolean(place && !query && (typed || givenWidth || givenHeight));
 
   // The drawing follows the hand at once, the address a moment later.
   useEffect(() => {
     if (!typed) return;
     const timer = setTimeout(() => {
-      refine({ w: String(typed.width), h: place?.repeat ? String(typed.height) : params.get("h") });
+      refine({ w: String(typed.width), h: place?.repeat ? String(typed.height) : null });
       setTyped(null);
     }, 500);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new size starts the timer again
   }, [typed]);
 
-  const pieces = useMemo(() => {
-    if (!triedOn) return [];
-    const candidates = products.filter((p) => triedOn.subcategories.includes(p.subcategory || ""));
-    const chosen = seriesId ? candidates.filter((p) => p.collections?.includes(seriesId)) : [];
-    if (chosen.length > 0) return chosen.flatMap(piecesOf);
-    if (!triedOn.place?.repeat) return candidates.flatMap(piecesOf);
-    // Cabinets in a row belong together: one series.
-    const count = new Map<string, number>();
-    for (const p of candidates) {
-      const id = productSeries(p) ?? "";
-      count.set(id, (count.get(id) ?? 0) + 1);
-    }
-    const best = count.has(SERIES_SHOWN_FIRST)
-      ? SERIES_SHOWN_FIRST
-      : [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-    return candidates.filter((p) => (productSeries(p) ?? "") === best).flatMap(piecesOf);
-  }, [products, triedOn, seriesId]);
+  const filtered = useMemo(
+    () =>
+      within.filter((p) => {
+        if (room && !inRoom(p, room)) return false;
+        if (seriesId && !(p.collections || []).includes(seriesId)) return false;
+        if (kind && cabinetKind(p) !== kind) return false;
+        if (!measuring) return true;
+        // At a measured wall only what fits it is worth looking at.
+        return piecesOf(p).some((s) => s.width <= wall.width && (!place?.repeat || s.height <= wall.height));
+      }),
+    [within, room, seriesId, kind, measuring, wall, place]
+  );
 
-  const productBySlug = useMemo(() => new Map(products.map((p) => [p.slug, p])), [products]);
+  const pieces = useMemo(() => {
+    if (!type || !measuring) return [];
+    const candidates = within.filter((p) => !seriesId || p.collections?.includes(seriesId));
+    if (seriesId || !type.place?.repeat) return candidates.flatMap(piecesOf);
+    const families = familiesOf(candidates);
+    const row =
+      families.find((f) => f.series === SERIES_SHOWN_FIRST) ??
+      [...families].sort((a, b) => b.products.length - a.products.length)[0];
+    return (row?.products ?? []).flatMap(piecesOf);
+  }, [within, type, measuring, seriesId]);
+
   const titleOf = (product?: ProductData) =>
     product ? nameWithSeries(productName(product, language), seriesBySlug(productSeries(product))?.name ?? "") : "";
 
@@ -298,7 +232,7 @@ export default function Catalog() {
       count.set(key, { piece, quantity: (count.get(key)?.quantity ?? 0) + 1 });
     }
     for (const { piece, quantity } of count.values()) {
-      const product = productBySlug.get(piece.slug);
+      const product = products.find((p) => p.slug === piece.slug);
       const variant = product && activeVariants(product).find((v) => v.sku === piece.sku);
       if (product && variant) {
         addToCart(requestItem(product, variant, language, { selection: decor.selection }), quantity);
@@ -307,250 +241,210 @@ export default function Catalog() {
     toast.success(t("card.added"), { action: { label: t("card.openRequest"), onClick: () => navigate("/cart") } });
   };
 
-  /** Too wide or too tall for the measured place in every size it is made in. */
-  const misfit = (product: ProductData): string | undefined => {
-    if (!measured) return undefined;
-    const sizes = piecesOf(product);
-    if (sizes.length === 0) return undefined;
-    const wide = Math.min(...sizes.map((s) => s.width)) - wall.width;
-    if (wide > 0) return t("wall.tooWide", { mm: wide });
-    const tall = place?.repeat ? Math.min(...sizes.map((s) => s.height)) - wall.height : 0;
-    return tall > 0 ? t("wall.tooTall", { mm: tall }) : undefined;
-  };
+  // ---------- pictures ----------
+  /** A search, a series or a kind asks for models; otherwise one picture stands for a family. */
+  const single = Boolean(query || kind || (seriesId && type));
+  const families = useMemo(() => (single ? [] : familiesOf(filtered)), [single, filtered]);
+  // A button for the last few models is not worth a tap.
+  const shown = filtered.length - pages * PAGE_SIZE <= 4 ? filtered.length : pages * PAGE_SIZE;
+  const items: GridItem[] = single
+    ? filtered
+        .slice(0, shown)
+        .map((product) => modelItem(product, language, seriesId && !query ? "" : seriesBySlug(productSeries(product))?.name))
+    : families.map((family) => {
+        const product = coverOf(family, Boolean(typeById(family.type)?.place?.repeat));
+        const seriesName = seriesBySlug(family.series)?.name;
+        const typeName = family.type ? t(`furnitureTypes.${family.type}`) : "";
+        const count = family.products.length;
+        return {
+          key: family.key,
+          product,
+          products: family.products,
+          name: (seriesId && !type && typeName) || seriesName || productName(product, language),
+          note: [!type && !seriesId && seriesName && typeName, count > 1 && plural("home.models", count)].filter(Boolean).join(", "),
+        };
+      });
+
+  // ---------- filters ----------
+  const present = <T,>(options: T[], has: (product: ProductData, option: T) => boolean) =>
+    options.filter((option) => within.some((p) => has(p, option)));
+  const kinds = type?.id === "document-cabinets" ? present([...CABINET_KINDS], (p, k) => cabinetKind(p) === k) : [];
+  const types = type ? [] : present(furnitureTypes, (p, f) => f.subcategories.includes(p.subcategory || ""));
+  const seriesHere = present(allSeries, (p, s) => (p.collections || []).includes(s.id));
+  const rooms = present(ROOM_USE_CASES, inRoom);
+  const groups: FilterGroup[] = [
+    {
+      id: "kind",
+      title: t("catalog.kindLabel"),
+      value: kind ?? "",
+      options: kinds.map((k) => ({ value: k, label: t(`catalog.kinds.${k}`) })),
+      onChoose: (value: string) => choose({}, { kind: value || null }),
+    },
+    {
+      id: "type",
+      title: t("catalog.typesLabel"),
+      value: "",
+      options: types.map((f) => ({ value: f.id, label: t(`furnitureTypes.${f.id}`) })),
+      onChoose: (value: string) => choose({ type: value }),
+    },
+    {
+      id: "room",
+      title: t("catalog.roomLabel"),
+      value: room?.id ?? "",
+      options: rooms.map((r) => ({ value: r.id, label: localized(r.name, language) })),
+      onChoose: (value: string) => choose({ room: value || null }),
+    },
+    {
+      id: "series",
+      title: t("common.series"),
+      value: seriesId,
+      options: seriesHere.map((s) => ({ value: s.id, label: s.name })),
+      onChoose: (value: string) => choose({ series: value || null }),
+    },
+  ].filter((g) => g.options.length > 1 || g.value);
+
+  const chips = [
+    group && type && { key: "group", label: localized(group.shortName, language), clear: () => choose({ group: null }) },
+    discounted && type && { key: "discounted", label: t("discounts.discountedProducts"), clear: () => choose({ discounted: false }) },
+    kind && { key: "kind", label: t(`catalog.kinds.${kind}`), clear: () => choose({}, { kind: null }) },
+    room && (type || query) && { key: "room", label: localized(room.name, language), clear: () => choose({ room: null }) },
+    seriesId && { key: "series", label: seriesBySlug(seriesId)?.name ?? seriesId, clear: () => choose({ series: null }) },
+  ].filter(Boolean) as { key: string; label: string; clear: () => void }[];
+  const clearAll = () => choose({ group: routeGroup ?? null, room: null, series: null, discounted: false }, { kind: null });
 
   // ---------- titles ----------
-  const typeName = type ? t(`furnitureTypes.${type.id}`) : "";
   const title = query
     ? t("catalog.searchTitle", { query })
-    : typeName ||
+    : (type && t(`furnitureTypes.${type.id}`)) ||
       (room && localized(room.name, language)) ||
       (group && localized(group.name, language)) ||
       (discounted ? t("discounts.discountedProducts") : t("catalog.title"));
-  const lead = query
-    ? undefined
-    : (!type && room && localized(room.description, language)) ||
-      (!type && group && localized(group.description, language)) ||
-      undefined;
   const categoryId = type?.id || group?.id || otherCategory;
-
-  const [grid, gridWidth] = useElementWidth<HTMLDivElement>(1200);
-  const commonScale = useMemo(
-    () => (bySeries ? gridScale(filtered, gridWidth).scale : undefined),
-    [bySeries, filtered, gridWidth]
-  );
+  const inPicture = Boolean(type && !query);
 
   if (otherCategory && !OTHER_CATEGORIES.has(otherCategory)) return <NotFound />;
 
-  const crumbs = (
-    <nav className="mk-crumbs" aria-label={t("breadcrumb.label")}>
-      <Link to="/">{t("breadcrumb.home")}</Link>
-      {hasFilters ? <Link to={CATALOG_PATH}>{t("breadcrumb.catalog")}</Link> : <span>{t("breadcrumb.catalog")}</span>}
-      {hasFilters && !query && <span aria-current="page">{title}</span>}
-    </nav>
-  );
-
-  const chips = [
-    query && { key: "q", label: `«${query}»`, clear: { q: null } },
-    group && type && { key: "group", label: localized(group.shortName, language), clear: { group: null } },
-    discounted && { key: "discounted", label: t("discounts.discountedProducts"), clear: { discounted: false } },
-  ].filter(Boolean) as { key: string; label: string; clear: CatalogFilters }[];
-
-  // A button for the last few models is not worth a tap.
-  const shown = filtered.length - pages * PAGE_SIZE <= 4 ? filtered.length : pages * PAGE_SIZE;
-  const shownSeries = pages * SERIES_ON_PAGE;
+  const seo = <SEO {...(categoryId ? categorySeo(categoryId, t, language) : pageSeo("/catalog", t))} />;
+  if (landing) {
+    return (
+      <Layout>
+        {seo}
+        <PageHead title={t("catalog.title")} />
+        <section className="mk-container catalog catalog--types">
+          <TypeTiles
+            known={data && new Set(furnitureTypes.filter((f) => products.some((p) => f.subcategories.includes(p.subcategory || ""))).map((f) => f.id))}
+          />
+        </section>
+      </Layout>
+    );
+  }
 
   return (
-    <Layout>
-      <SEO {...(categoryId ? categorySeo(categoryId, t, language) : pageSeo("/catalog", t))} />
+    <Layout over={inPicture}>
+      {seo}
+      {!type || query ? (
+        <PageHead title={title} />
+      ) : measuring && place ? (
+        <WallTool
+          title={title}
+          pigment={type.pigment}
+          size={wall}
+          onChange={setTyped}
+          pieces={pieces}
+          loading={isLoading}
+          drawn={place.drawn}
+          repeat={place.repeat}
+          noun={place.noun}
+          nameOf={(piece) => titleOf(products.find((p) => p.slug === piece.slug))}
+          onAdd={addRow}
+          onAskOwn={() => setAskOwn(true)}
+          onClose={() => {
+            setTyped(null);
+            refine({ w: null, h: null }, false);
+          }}
+        />
+      ) : (
+        <TypeHead type={type} title={title} />
+      )}
 
-      <section className="mk-scene">
-        {place && (pieces.length > 0 || isLoading) ? (
-          <WallTool
-            head={
-              <div className="catalog__title">
-                {crumbs}
-                <h1 className="mk-h1">{type ? title : t("wall.title")}</h1>
-                <p className="mk-lead">{t(place.repeat ? "wall.lead" : "wall.leadOne")}</p>
-              </div>
-            }
-            size={wall}
-            onChange={setTyped}
-            pieces={pieces}
-            loading={isLoading}
-            drawn={place.drawn}
-            exact={place.exact}
-            repeat={place.repeat}
-            noun={place.noun}
-            nameOf={(piece) => titleOf(productBySlug.get(piece.slug))}
-            onAdd={addRow}
-            onAskOwn={() => setAskOwn(true)}
-          />
-        ) : (
-          <div className="mk-container mk-band__inner">
-            <div className="catalog__title">
-              {crumbs}
-              <h1 className="mk-h1">{title}</h1>
-              {lead && <p className="mk-lead">{lead}</p>}
-            </div>
-            <DecorPicker />
-          </div>
-        )}
-      </section>
-
-      <TypeBar
-        items={typeBar.map((item) => ({
-          ...item,
-          href: kept(catalogHref({ ...filters, type: item.id })),
-        }))}
-        active={type?.id}
-        allHref={kept(catalogHref({ ...filters, type: null }))}
-        onPick={holdList}
-      />
-
-      <section ref={list} id="catalogue" className="mk-container catalog">
-        <header className="catalog__head">
-          <h2 className="mk-h2 catalog__heading">
-            {typeName || t("catalog.allModels")}{" "}
-            {!isLoading && !isError && <span className="mk-num catalog__count">{filtered.length}</span>}
-          </h2>
-          <div className="catalog__filters">
-            <CustomSelect
-              value={seriesId}
-              onChange={(value) => choose({ series: value || null })}
-              ariaLabel={t("common.series")}
-              className={seriesId ? "is-chosen" : undefined}
-              options={[
-                { value: "", label: t("catalog.anySeries"), short: t("common.series") },
-                ...seriesOptions.map((s) => ({ value: s.id, label: s.name })),
-              ]}
-            />
-            <CustomSelect
-              value={room?.id ?? ""}
-              onChange={(value) => choose({ room: value || null })}
-              ariaLabel={t("catalog.roomLabel")}
-              className={room ? "is-chosen" : undefined}
-              options={[
-                { value: "", label: t("catalog.anyRoom"), short: t("home.roomLabel") },
-                ...ROOM_USE_CASES.map((r) => ({ value: r.id, label: localized(r.name, language) })),
-              ]}
-            />
+      <section className="mk-container catalog">
+        <div className="catalog__bar">
+          {chips.map((chip) => (
+            <button key={chip.key} type="button" className="mk-chip is-active" onClick={chip.clear}>
+              {chip.label}
+              <X size={18} aria-hidden="true" />
+              <span className="mk-visually-hidden">{t("catalog.removeFilter")}</span>
+            </button>
+          ))}
+          <span className="catalog__space" />
+          {place && !query && !measuring && (
             <button
               type="button"
               className="mk-chip"
-              aria-pressed={bySeries}
-              onClick={() => refine({ view: bySeries ? null : "series", page: null })}
+              onClick={() => refine({ w: String(place.width), h: place.repeat ? String(place.height) : null }, false)}
             >
-              {t("catalog.viewBySeries")}
+              <MoveHorizontal size={19} aria-hidden="true" />
+              {t(place.repeat ? "wall.title" : "wall.titleOne")}
             </button>
-          </div>
-        </header>
-
-        {(kinds.length > 1 || chips.length > 0 || hasFilters) && (
-          <div className="mk-chips catalog__chips">
-            {kinds.length > 1 && (
-              <div className="mk-chips" role="group" aria-label={t("catalog.kindLabel")}>
-                {[undefined, ...kinds].map((k?: CabinetKind) => (
-                  <button
-                    key={k ?? "all"}
-                    type="button"
-                    className="mk-chip"
-                    aria-pressed={kind === k}
-                    onClick={() => choose({}, { kind: k ?? null })}
-                  >
-                    {t(`catalog.kinds.${k ?? "all"}`)}
-                  </button>
-                ))}
-              </div>
-            )}
-            {chips.map((chip) => (
-              <button key={chip.key} type="button" className="mk-chip is-active" onClick={() => choose(chip.clear)}>
-                {chip.label}
-                <X size={18} aria-hidden="true" />
-                <span className="mk-visually-hidden">{t("catalog.removeFilter")}</span>
-              </button>
-            ))}
-            {(seriesId || room || chips.length > 0) && (
-              <button type="button" className="mk-link catalog__reset" onClick={clearAll}>
-                {t("catalog.clearFilters")}
-              </button>
-            )}
-          </div>
-        )}
-
-        <div ref={grid}>
-          {isLoading ? (
-            <ProductGridSkeleton />
-          ) : isError ? (
-            <CatalogError onRetry={() => refetch()} />
-          ) : filtered.length === 0 ? (
-            <CatalogEmpty>
-              {hasFilters && (
-                <button type="button" className="mk-btn mk-btn--outline" onClick={clearAll}>
-                  {t("catalog.clearFilters")}
-                </button>
-              )}
-            </CatalogEmpty>
-          ) : bySeries ? (
-            seriesGroups.slice(0, shownSeries).map(([id, items]) => {
-              const meta = seriesBySlug(id);
-              return (
-                <section key={id || "none"} className="catalog__series">
-                  <div className="catalog__series-head">
-                    <h3 className="mk-h2 mk-h2--small">{meta?.name ?? t("catalog.withoutSeries")}</h3>
-                    {meta && (
-                      <Link to={`/series/${meta.slug}`} className="mk-link">
-                        {t("catalog.openSeries")}
-                      </Link>
-                    )}
-                  </div>
-                  <ModelGrid
-                    products={items}
-                    shown={MODELS_OF_SERIES}
-                    discounts={discounts}
-                    misfit={misfit}
-                    scale={commonScale}
-                  />
-                  {meta && items.length > MODELS_OF_SERIES && (
-                    <button
-                      type="button"
-                      className="mk-btn mk-btn--outline mk-btn--small"
-                      onClick={() => choose({ series: id }, { view: null })}
-                    >
-                      {t("catalog.expandMoreModels", { count: items.length })}
-                    </button>
-                  )}
-                </section>
-              );
-            })
-          ) : (
-            <ModelGrid products={filtered} shown={shown} discounts={discounts} misfit={misfit} />
+          )}
+          {groups.length > 0 && (
+            <button type="button" className="mk-chip" aria-haspopup="dialog" onClick={() => setFiltering(true)}>
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              {t("catalog.filter")}
+            </button>
           )}
         </div>
 
-        {!isLoading && !isError && (bySeries ? seriesGroups.length > shownSeries : filtered.length > shown) && (
+        {isLoading ? (
+          <ProductGridSkeleton />
+        ) : isError ? (
+          <CatalogError onRetry={() => refetch()} />
+        ) : items.length > 0 ? (
+          <ModelGrid items={items} discounts={discounts} />
+        ) : (
+          !measuring && (
+            <CatalogEmpty>
+              {narrowed ? (
+                <button type="button" className="mk-btn mk-btn--outline" onClick={clearAll}>
+                  {t("catalog.clearFilters")}
+                </button>
+              ) : (
+                <Link to={CATALOG_PATH} className="mk-btn mk-btn--outline">
+                  {t("product.backToCatalog")}
+                </Link>
+              )}
+            </CatalogEmpty>
+          )
+        )}
+
+        {single && !isLoading && filtered.length > shown && (
           <div className="catalog__more">
-            <button
-              type="button"
-              className="mk-btn mk-btn--outline"
-              onClick={() => refine({ page: String(pages + 1) })}
-            >
-              {bySeries
-                ? t("catalog.showMoreSeries")
-                : t("catalog.showMore", { count: Math.min(PAGE_SIZE, filtered.length - shown) })}
+            <button type="button" className="mk-btn mk-btn--outline" onClick={() => refine({ page: String(pages + 1) })}>
+              {t("catalog.showMore", { count: Math.min(PAGE_SIZE, filtered.length - shown) })}
             </button>
           </div>
         )}
       </section>
 
-      {type?.id === "conference-tables" && <MeetingTables />}
+      {type?.id === "conference-tables" && !query && <MeetingTables />}
 
-      <RecentlyViewedSection />
+      {filtering && (
+        <FilterSheet
+          groups={groups}
+          done={t("catalog.showFound", { models: plural("home.models", filtered.length) })}
+          onClear={narrowed ? clearAll : undefined}
+          onClose={() => setFiltering(false)}
+        >
+          <h3 className="sheet__title">{t("catalog.colour")}</h3>
+          <DecorPicker />
+        </FilterSheet>
+      )}
 
       <OrderRequestModal
         isOpen={askOwn}
         onClose={() => setAskOwn(false)}
         contextSummary={[
-          t("wall.ownContext", { what: triedOn ? t(`furnitureTypes.${triedOn.id}`) : "" }),
+          t("wall.ownContext", { what: title }),
           seriesId && `${t("common.series")} ${seriesBySlug(seriesId)?.name ?? seriesId}`,
           place?.repeat
             ? t("wall.placeSize", { width: wall.width, height: wall.height })

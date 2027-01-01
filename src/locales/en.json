@@ -8,12 +8,8 @@
     "clearSearch": "Clear search",
     "language": "Language",
     "nothingFound": "Nothing found. Try another word, series or article number.",
-    "allFound": "All results: {count}"
-  },
-  "breadcrumb": {
-    "home": "Home",
-    "catalog": "Catalogue",
-    "label": "Path"
+    "allFound": "All results: {count}",
+    "searchHint": "Name or article number"
   },
   "categories": {
     "storage": "Shelving",
@@ -78,18 +74,13 @@
     "kitchen-document-cabinets": "Kitchen cabinets"
   },
   "footer": {
-    "aboutUs": "Company",
-    "copyright": "© {year} Manaku. All rights reserved.",
-    "about": "Office and home furniture since 2016.",
-    "hours": "Mon–Fri 10:00–20:00, Sat 10:00–19:00",
-    "buyers": "For buyers",
-    "delivery": "Delivery",
-    "payment": "Payment",
-    "warranty": "Warranty",
+    "hours": "Mon–Fri 10:00–20:00, Sat 10:00–19:00, Sun by appointment",
     "showrooms": "Showrooms",
-    "write": "Write to us",
     "telegramManager": "Manager on Telegram",
-    "telegramChannel": "Telegram channel"
+    "telegramChannel": "Telegram channel",
+    "label": "All sections of the site",
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "products": {
     "catalog": {
@@ -1587,36 +1578,26 @@
       "title": "About & Production | Manaku",
       "description": "Full-cycle furniture production since 2016. Four workshops: metalworking, case furniture, painting, assembly and warehouse logistics."
     },
-    "title": "Manufacturing Case & Office Furniture Since 2016",
-    "lead": "Manaku is an independent furniture brand with a full production cycle, focused on projects for businesses and private clients.",
+    "lead": "We have been making case and office furniture since 2016.",
     "workshopsTitle": "Four workshops",
     "workshopsText": "The infrastructure handles both individual projects and serial volumes for large corporate clients. Several projects of different scale run at the same time, on schedule and to quality standards.",
-    "objectsTitle": "What we furnish",
-    "forCompanies": "How we run projects for companies"
+    "objectsTitle": "What we furnish"
   },
   "catalog": {
-    "title": "Furniture Catalogue",
-    "all": "All",
-    "clearFilters": "Clear filters",
-    "noProducts": "Nothing matches. Remove some of the filters or ask a manager: we make furniture to order.",
+    "title": "Catalogue",
+    "clearFilters": "Reset",
+    "noProducts": "There is nothing like that in the catalogue. Ask our manager: we make furniture to order.",
     "seo": {
       "title": "Furniture Catalogue | Manaku",
       "description": "Manufacturer-direct office, executive, conference, and home furniture grouped by series.",
       "categoryDescription": "{name}: models, sizes and materials from the manufacturer Manaku. Delivery and assembly across Uzbekistan."
     },
     "loadError": "We couldn't load the catalog. Check your internet connection and try again.",
-    "viewBySeries": "By Series",
     "assortmentLabel": "Assortment Categories",
-    "roomLabel": "By Room / Use Case",
-    "allTypes": "All Types",
-    "openSeries": "Open Series",
-    "expandMoreModels": "Show all models in series ({count})",
+    "roomLabel": "Room",
     "recentlyViewed": "Recently Viewed",
     "clearRecent": "Clear",
-    "typesLabel": "Product types",
-    "allModels": "All models",
-    "anySeries": "Any series",
-    "anyRoom": "Any room",
+    "typesLabel": "Furniture",
     "kindLabel": "Kind of cabinet",
     "kinds": {
       "all": "All",
@@ -1628,8 +1609,9 @@
     "removeFilter": "Remove filter",
     "searchTitle": "Search: {query}",
     "showMore": "Show {count} more",
-    "showMoreSeries": "Show more series",
-    "withoutSeries": "Without a series"
+    "filter": "Filter",
+    "showFound": "Show {models}",
+    "colour": "Colour in the pictures"
   },
   "collections": {
     "seo": {
@@ -1846,8 +1828,6 @@
         "description": ""
       }
     },
-    "title": "Furniture Series",
-    "description": "Products are grouped into coordinated series sharing board thickness, edge-banding, frame geometry, and finishes.",
     "notFound": "Series not found",
     "backToCollections": "All Series"
   },
@@ -1856,8 +1836,7 @@
       "title": "Contact & Showrooms | Manaku",
       "description": "Phone sales line, Samarkand & Fergana showroom info, and order request form."
     },
-    "description": "Call us directly for fast answers on pricing, lead times, and laminate decors, or send an order inquiry below.",
-    "formTitle": "Send a request",
+    "formTitle": "Write to us",
     "subjectOptions": {
       "productInquiry": "Product Inquiry",
       "showroomVisit": "Schedule Showroom Visit",
@@ -1865,12 +1844,7 @@
       "other": "Other"
     },
     "mainOfficeAddress": "Tashkent, Shaykhontohur District, Jangokh Residential Area, 2",
-    "phoneTitle": "Phone",
-    "hoursWeekdays": "Monday – Friday: 10:00 – 20:00",
-    "hoursSaturday": "Saturday: 10:00 – 19:00",
-    "hoursSunday": "Sunday: By Appointment",
     "productionOfficeTitle": "Factory & Main Office (Tashkent)",
-    "where": "Where we are",
     "showroomIn": "Showroom: {city}"
   },
   "account": {
@@ -1903,7 +1877,6 @@
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
     "onlyLeft": "Only {count} left in stock. Reduce the quantity.",
-    "emptyText": "Add furniture from the catalog. Here it will stand in a row along one wall, so you can see how much space it takes.",
     "openCatalog": "Open the catalog",
     "pieces": {
       "one": "{count} piece",
@@ -1914,10 +1887,10 @@
     "addMore": "Add more furniture",
     "canOrder": "All of this can be ordered now",
     "canOrderPart": "Can be ordered now: {count}",
-    "formTitle": "Where do we call with the price and lead time?",
+    "formTitle": "Where shall we call you with the price?",
     "wishes": "City and wishes",
     "send": "Send for a quote",
-    "notOrder": "This is not an order yet. A manager will name the price and lead time first, then you decide.",
+    "notOrder": "This is not an order yet: first we tell you the price and the date.",
     "version": "version {number}"
   },
   "checkout": {
@@ -2300,8 +2273,7 @@
     "loading": "Loading…",
     "series": "Series",
     "close": "Close",
-    "mm": "mm",
-    "m": "m"
+    "mm": "mm"
   },
   "product": {
     "notFound": "Product not found",
@@ -2321,7 +2293,6 @@
     "materialLabel": "Materials",
     "edgeBandingLabel": "Edge Banding",
     "edgeBandingValue": "PVC 0.4, 1 or 2 mm",
-    "availabilityLabel": "Availability",
     "preorder": "Pre-order",
     "warrantyTitle": "Manufacturer Warranty",
     "colorModeCombined": "Combined (two-tone)",
@@ -2331,7 +2302,6 @@
     "customDepth": "Depth (mm)",
     "customHeight": "Height (mm)",
     "customNoteLabel": "Configuration notes",
-    "customNotePlaceholder": "Cable grommets, left/right orientation, pedestal placement",
     "customImpactNotice": "Custom laminate finishes and non-standard dimensions may affect production lead time and final pricing.",
     "buyNow": "Buy now",
     "outOfStock": "Out of stock",
@@ -2339,47 +2309,45 @@
     "customSize": "Own size",
     "assembly": "With assembly",
     "assemblyOption": "On-site assembly",
-    "productionTimeLabel": "Production time",
-    "productionTimeValue": "{days} days",
     "weightLabel": "Weight",
     "weightValue": "{kg} kg",
     "viewLabel": "View",
-    "viewFront": "Front",
     "viewOpenDoors": "Open the doors",
     "viewOpen": "Open",
-    "viewSide": "Side",
     "viewPhoto": "Photo",
-    "pictureNote": "Visualisation by the catalog dimensions",
-    "pictureApproximate": "Visualisation by the catalog dimensions, a manager will clarify the details of the shape",
-    "decorLabel": "Body and fronts",
+    "pictureNote": "Rendered picture",
+    "pictureApproximate": "Rendered picture, our manager will confirm the details",
+    "decorLabel": "Colour",
     "decorOther": "another decor",
     "decorFrom200": "Another of 200 decors",
     "decorWhich": "Which decor do you need",
-    "decorShown": "The picture shows {decor}, a manager will show the other decors.",
     "materialChoice": "Material",
     "version": "Version",
-    "sizeLabel": "Size, mm",
+    "sizeLabel": "Size",
     "sizeSerial": "Standard",
-    "sizeOwn": "My own size",
+    "sizeOwn": "Your own",
     "width": "Width",
     "depth": "Depth",
     "height": "Height",
     "termOwn": "A manager will tell the lead time",
-    "termDays": "Lead time, days: {days}",
-    "termFrom": "Lead time from 20 days",
+    "termDays": "Ready in {days} days",
+    "termFrom": "Ready in 20 days or more",
     "askTelegram": "Ask on Telegram",
-    "fitWall": "How many of these fit your wall",
-    "fitPlace": "Try it in your place",
     "factDelivery": "Our own crew delivers and assembles",
     "factContract": "For companies: a contract with VAT and closing documents",
     "allSizes": "All sizes and article numbers",
-    "sizeColumn": "Width × depth × height, mm",
-    "priceColumn": "Price",
     "warrantyValue": "Up to {months} months",
-    "neighbours": "Goes next to it",
-    "wholeSeries": "The whole {series} series",
     "loadLabel": "Load on the top",
-    "loadValue": "Up to {kg} kg, distributed"
+    "loadValue": "Up to {kg} kg, distributed",
+    "viewSizes": "Sizes",
+    "pull": "Width in millimetres",
+    "models": "Models",
+    "moreModels": "More models: {count}",
+    "delivery": "Delivery and papers",
+    "deliveryMore": "More",
+    "moreOfSeries": "More from {series}",
+    "moreOfType": "Similar models",
+    "seeAll": "See all"
   },
   "profile": {
     "myOrders": "My orders",
@@ -2419,19 +2387,10 @@
   "seriesPage": {
     "specifications": "Specifications",
     "relatedSeries": "Related Series",
-    "viewCards": "Cards",
-    "viewTable": "Table",
-    "tableModel": "Model",
-    "tableType": "Type",
-    "tableSku": "SKU",
-    "tableSize": "Dimensions (mm)",
-    "tablePrice": "Price",
     "warrantyLabel": "Manufacturer Warranty",
     "warrantyValue": "Up to {months} months under contract",
     "customNote": "About 200 laminate decors and custom dimensions are available on request",
     "requestSeriesQuote": "Get a quote for the series",
-    "models": "Models of the series",
-    "viewLabel": "List view",
     "about": "About the series",
     "facts": {
       "color": {
@@ -2481,87 +2440,51 @@
       "description": "Office and home furniture of our own make: over 50 series, any size and about 200 decors to order. Delivery and assembly anywhere in Uzbekistan."
     },
     "title": "Furniture made to your size",
-    "seriesNumber": {
-      "one": "{count} series",
-      "other": "{count} series"
-    },
-    "lead": "Our own factory in Tashkent. {series} for the office and home, and any other size or colour made to order.",
-    "deskAlt": "ALTO desk, {decor}, {width} mm wide",
-    "deskName": "ALTO desk, {decor}",
+    "deskAlt": "An oak desk {width} mm wide in a sunlit room",
     "deskWidth": "Width of the desk, millimetres",
-    "elephantAlt": "The Manaku elephant for scale",
-    "pull": "Pull",
-    "serialSize": "standard size",
-    "ownSize": "made to order, a manager confirms the price",
-    "requestDesk": "Quote this desk",
-    "seriesTitle": "The whole {series} series in one scale",
-    "seriesText": "A cabinet here is as much taller than a desk as it is in life. Choose a colour and the whole row is repainted.",
-    "seriesRail": "{series} series, scrolls sideways",
-    "fitWall": "Fit cabinets to a wall",
-    "allSeries": {
-      "one": "All {count} series",
-      "other": "All {count} series"
-    },
+    "requestDesk": "Get a quote for this desk",
     "models": {
       "one": "{count} model",
       "other": "{count} models"
     },
-    "types": {
-      "one": "{count} type",
-      "other": "{count} types"
-    },
-    "inSeries": {
-      "one": "in {count} series",
-      "other": "in {count} series"
-    },
-    "range": {
-      "width": "{from}–{to} mm wide",
-      "length": "up to {to} mm long",
-      "height": "{from}–{to} mm high",
-      "maxHeight": "up to {to} mm high"
-    },
-    "typeNotes": {
-      "accessories": "shelves, stands, mirrors"
-    },
     "roomsTitle": "The whole room",
-    "roomLabel": "Room",
     "roomAlt": "{room}: Manaku furniture, visualisation",
     "requestRoom": "Quote this room",
-    "planTitle": "Send a floor plan, we will count it all",
-    "planText": "For offices, banks, schools and public institutions: we place the furniture on your plan, choose the series and prepare a specification. We work by contract with VAT and take part in tenders.",
-    "writeTelegram": "Write to a manager on Telegram",
-    "sendPlan": "Send for a quote"
+    "planTitle": "Send us a plan",
+    "planText": "We will place the furniture and work out the price.",
+    "sendPlan": "Call me",
+    "choose": "Choose furniture",
+    "coloursTitle": "200 decors",
+    "factoryTitle": "Our own factory",
+    "factoryText": "From the drawing to the assembly. Orders take from 20 days."
   },
   "corporatePage": {
     "seoTitle": "Corporate Customers & Design Projects | Manaku",
     "seoDesc": "Direct corporate purchases, tender participation, public procurement cooperation, and furniture layout design.",
-    "title": "Corporate Customers & Design Projects",
-    "subtitle": "Direct manufacturer supply for corporate offices, institutions, tenders, and public procurement.",
+    "subtitle": "Offices, schools, banks and public institutions. By contract, straight from the factory.",
     "b2bTitle": "Cooperation Formats",
-    "directTitle": "Direct Corporate Purchases",
+    "directTitle": "Direct purchases",
     "directDesc": "Supply of standard series or batch production per technical brief with bank transfer payment and VAT invoices.",
-    "tendersTitle": "Tender Participation",
+    "tendersTitle": "Tenders",
     "tendersDesc": "Preparation of commercial bids and technical specifications matching your procurement tender requirements.",
     "procurementTitle": "Public Procurement",
     "procurementDesc": "Cooperation with public-sector buyers on transparent contract terms and delivery schedules.",
-    "designSectionTitle": "Design Projects & Space Planning",
+    "designSectionTitle": "Design project and layout",
     "designStep1": "Floor plan review or on-site measurements",
     "designStep2": "Workstation, conference, and storage layout planning",
     "designStep3": "Series specification and laminate finish selection (~200 decors)",
     "designDisclaimer": "Terms for preparing a design project (including fee structure or inclusion in order total) are confirmed with your manager before work begins.",
-    "formTitle": "Corporate & Design Consultation Request",
+    "formTitle": "A quote for your company",
     "principlesTitle": "How we run a project",
     "principlesText": "We follow an engineering and project-management model and control quality, deadlines and efficiency at every stage."
   },
   "deliveryPage": {
     "seoTitle": "Delivery, Payment, Showrooms & Warranty | Manaku",
     "seoDesc": "Delivery across all 12 regions of Uzbekistan and Karakalpakstan. Payme, bank transfer, cash. Samarkand & Fergana showrooms.",
-    "title": "Delivery, Payment & Showrooms",
-    "subtitle": "Manufacturer-direct logistics across Uzbekistan and straightforward payment options for private and corporate buyers.",
-    "warrantyTitle": "Warranty & Service",
+    "warrantyTitle": "Guarantee",
     "warrantyDesc": "Manufacturer warranty up to {months} months under contract terms, with assembly and post-delivery support.",
     "regionsTitle": "Where we deliver",
-    "regionsText": "Our own crew delivers and assembles. A manager will name the delivery time and cost together with the price of the furniture.",
+    "regionsText": "Our own team delivers and assembles. We name the date and the price of delivery together with the price of the furniture.",
     "paymentTitle": "How to pay"
   },
   "furnitureTypes": {
@@ -2636,13 +2559,11 @@
     "catalog": "Catalog",
     "series": "Series",
     "rooms": "Rooms",
-    "production": "Production",
+    "production": "Factory",
     "business": "For business",
     "delivery": "Delivery and payment",
     "contact": "Contacts",
-    "request": "Quote",
-    "wholeCatalog": "Whole catalog",
-    "allSeries": "All series"
+    "request": "Quote"
   },
   "decor": {
     "label": "Decor combination",
@@ -2654,16 +2575,11 @@
   },
   "card": {
     "add": "Add to quote",
-    "remove": "Remove from quote",
     "added": "Added to your quote",
-    "openRequest": "Open quote",
-    "moreSizes": {
-      "one": "and {count} more size",
-      "other": "and {count} more sizes"
-    }
+    "openRequest": "Open quote"
   },
   "construction": {
-    "title": "What it is made of",
+    "title": "What a cabinet is made of",
     "alt": "An ALTO cabinet taken apart: top, sides, shelves, doors, back panel",
     "body": {
       "title": "Body",
@@ -2753,38 +2669,32 @@
     "callMe": "Please call me back.",
     "file": "Floor plan or furniture list",
     "fileHint": "a photo will do too",
-    "removeFile": "Remove the file {name}"
+    "removeFile": "Remove the file {name}",
+    "noName": "No name given"
   },
   "rooms": {
     "seoTitle": "Whole rooms: office, meeting room, reception | Manaku",
     "lead": "Every room is made of catalog models. One button puts all the furniture into your quote.",
     "office": {
-      "name": "Office",
-      "text": "ALTO office: two cabinets with a niche, a glass cabinet, a 1722 mm credenza, a 2000 mm desk and a mobile pedestal. Together they take 4.4 m along the wall."
+      "name": "Office"
     },
     "meeting": {
-      "name": "Meeting room",
-      "text": "A 4000 × 1600 mm meeting table and a credenza by the wall. The table is built of modules, the longest one is 8 m."
+      "name": "Meeting room"
     },
     "team": {
-      "name": "Team area",
-      "text": "Two 1600 mm bench desks for four people, screens and three cabinets 1200 mm high."
+      "name": "Team area"
     },
     "reception": {
-      "name": "Reception",
-      "text": "A 2005 mm counter 1210 mm high, a coffee table and a document cabinet."
+      "name": "Reception"
     },
     "bedroom": {
-      "name": "Bedroom",
-      "text": "A 1650 × 2100 mm bed, two bedside tables, a chest of drawers and a 2 m high wardrobe."
+      "name": "Bedroom"
     }
   },
   "wall": {
-    "title": "Cabinets for your wall",
-    "lead": "Set the width and height of the place. Standard models will stand in it by themselves.",
-    "leadOne": "Set the width of the place. We will show the largest model that fits.",
-    "width": "Width, mm",
-    "height": "Height, mm",
+    "title": "Fit to your wall",
+    "width": "Width",
+    "height": "Height",
     "placeWidth": "a place {width} mm wide",
     "placeSize": "a place of {width} × {height} mm",
     "cabinets": {
@@ -2795,24 +2705,14 @@
       "one": "{count} chest of drawers",
       "other": "{count} chests of drawers"
     },
-    "fits": "{pieces} will fit: {size}",
-    "fitsMixed": "{pieces} will fit: {widths}, height {height}",
-    "fitsOne": "{name} will fit, {size}",
-    "restRow": "{width} mm will be left at the side and {height} mm above. We can make it exactly to the wall.",
-    "restSide": "{width} mm will be left at the side. We can make it exactly to the wall.",
-    "exactRow": "Exactly from wall to wall, {height} mm left above.",
-    "restOne": "{width} mm will be left. We can make it exactly to the place.",
-    "exactOne": "Exactly to the place.",
-    "none": "No standard model fits here.",
-    "noneRest": "We will make one to your size, a manager confirms the price.",
-    "add": "Add {pieces} to quote",
+    "fits": "{pieces} will fit, {rest} mm left",
+    "none": "No standard model fits here, we will make one to your size",
     "exactly": "Make it exactly {width} mm",
-    "askOwn": "Quote my size",
     "ownContext": "Made to size: {what}",
     "swap": "{name}: put another model",
-    "swapHint": "Tap the furniture to change the model",
-    "tooWide": "{mm} mm wider than your place",
-    "tooTall": "{mm} mm taller than your place"
+    "swapHint": "Tap to try another model",
+    "titleOne": "Find by width",
+    "fitsExactly": "{pieces} will fit, wall to wall"
   },
   "meetingTables": {
     "title": "How the meeting tables are built",
@@ -2839,6 +2739,7 @@
       "cables": "Cables are hidden, access hatches and connection units are built in",
       "feet": "Adjustable feet compensate for an uneven floor",
       "made": "Made in series and by project, equipment can be integrated"
-    }
+    },
+    "more": "Construction"
   }
 }

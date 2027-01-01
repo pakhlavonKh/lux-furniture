@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus, X } from "lucide-react";
+import { ProductPicture } from "@/components/catalog/ProductPicture";
+import { PageHead } from "@/components/common/PageHead";
 import { QuantityInput } from "@/components/common/QuantityInput";
 import { RequestForm } from "@/components/common/RequestForm";
 import { Layout } from "@/components/layout/Layout";
-import { DecorSwatch } from "@/components/scene/DecorPicker";
 import { PiecesInRow } from "@/components/scene/PiecesInRow";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { toLeadItem, useCartLines, type CartLine } from "@/hooks/useCartLines";
@@ -15,7 +16,7 @@ import { useSeo } from "@/hooks/useSeo";
 import { useSeries } from "@/hooks/useSeries";
 import { productSeries } from "@/lib/catalog";
 import { clearCart, useCart } from "@/lib/cart";
-import { CATALOG_PATH, catalogHref } from "@/lib/catalogUrl";
+import { CATALOG_PATH } from "@/lib/catalogUrl";
 import { decorOfSelection } from "@/lib/decor";
 import { formatPrice } from "@/lib/format";
 import { colorLabel } from "@/lib/productConfig";
@@ -39,20 +40,13 @@ export default function Cart() {
   if (lines.length === 0) {
     return (
       <Layout>
-        <section className="mk-band request-empty">
-          <div className="mk-container mk-state">
-            <h1 className="mk-h1">{t("cart.empty")}</h1>
-            <p className="mk-state__text">{t("cart.emptyText")}</p>
-            <div className="mk-row">
-              <Link to={CATALOG_PATH} className="mk-btn mk-btn--scene">
-                {t("cart.openCatalog")}
-              </Link>
-              <Link to={catalogHref({ type: "document-cabinets" })} className="mk-btn mk-btn--scene-line">
-                {t("home.fitWall")}
-              </Link>
-            </div>
-          </div>
-        </section>
+        <PageHead title={t("cart.empty")}>
+          <p>
+            <Link to={CATALOG_PATH} className="mk-btn mk-btn--primary">
+              {t("cart.openCatalog")}
+            </Link>
+          </p>
+        </PageHead>
       </Layout>
     );
   }
@@ -65,39 +59,33 @@ export default function Cart() {
 
   return (
     <Layout>
-      <div className="request">
-        <div className="request__main">
-          <section className="mk-scene request__scene">
-            <div className="mk-container">
-              <div className="request__head">
-                <h1 className="mk-h1">{t("cart.title")}</h1>
-                <p>
-                  {plural("cart.pieces", pieces)}
-                  {length > 0 && `, ${t("cart.alongWall", { metres })}`}
-                </p>
-              </div>
-              <PiecesInRow lines={lines} />
-            </div>
-          </section>
-
-          <section className="mk-container request__list" aria-label={t("cart.listLabel")}>
+      <PageHead
+        title={t("cart.title")}
+        text={`${plural("cart.pieces", pieces)}${length > 0 ? `, ${t("cart.alongWall", { metres })}` : ""}`}
+      />
+      <div className="mk-container request">
+        <div>
+          <PiecesInRow lines={lines} />
+          <section className="request__list" aria-label={t("cart.listLabel")}>
             <ul>
               {lines.map((line) => (
                 <RequestLine key={line.item.id} line={line} editable={!sent} />
               ))}
             </ul>
-            <p>
-              <Link to={CATALOG_PATH} className="mk-link">
-                {t("cart.addMore")}
-              </Link>
-            </p>
+            {!sent && (
+              <p>
+                <Link to={CATALOG_PATH} className="mk-link">
+                  {t("cart.addMore")}
+                </Link>
+              </p>
+            )}
           </section>
         </div>
 
         <aside className="request__aside">
           {!sent && priced.length > 0 && live && (
             <div className="request__order">
-              <h2 className="mk-h3">
+              <h2>
                 {priced.length === lines.length ? t("cart.canOrder") : t("cart.canOrderPart", { count: priced.length })}
               </h2>
               <p className="request__total">{formatPrice(total, language)}</p>
@@ -134,6 +122,18 @@ function RequestLine({ line, editable }: { line: CartLine; editable: boolean }) 
 
   return (
     <li className="request-line">
+      <span className="request-line__picture">
+        {product && (
+          <ProductPicture
+            product={product}
+            size={item.size}
+            sku={item.variantSku}
+            decor={decor?.id}
+            maxWidth={72}
+            maxHeight={72}
+          />
+        )}
+      </span>
       <div className="request-line__what">
         {product ? (
           <Link to={`/product/${item.slug}`} className="request-line__name">
@@ -143,27 +143,17 @@ function RequestLine({ line, editable }: { line: CartLine; editable: boolean }) 
           <span className="request-line__name">{line.name}</span>
         )}
         <p className="mk-muted">
-          {size && (
-            <span className="mk-num">
-              {size.width} × {size.depth} × {size.height}
-            </span>
-          )}
           {[
+            size && `${size.width} × ${size.depth} × ${size.height}`,
             isOwn && t("product.customSize").toLowerCase(),
             line.version && t("cart.version", { number: line.version }),
             item.material,
             item.assembly && t("product.assembly"),
+            color,
           ]
             .filter(Boolean)
-            .map((text) => ` · ${text}`)
-            .join("")}
+            .join(", ")}
         </p>
-        {color && (
-          <p className="request-line__decor">
-            {decor && <DecorSwatch body={decor.body} front={decor.front} />}
-            {color}
-          </p>
-        )}
         {item.selection?.note && <p className="mk-muted">{item.selection.note}</p>}
         {line.onlyLeft !== undefined && line.onlyLeft > 0 && (
           <p className="request-line__warning">{t("cart.onlyLeft", { count: line.onlyLeft })}</p>
@@ -171,7 +161,7 @@ function RequestLine({ line, editable }: { line: CartLine; editable: boolean }) 
       </div>
 
       <div className="request-line__side">
-        {line.available && (
+        {line.available && line.lineTotal > 0 && (
           <p className="request-line__price">
             <b>{formatPrice(line.lineTotal, language)}</b>
             {line.discountPercent ? <s className="mk-muted">{formatPrice((line.basePrice + line.assemblyPrice) * item.quantity, language)}</s> : null}

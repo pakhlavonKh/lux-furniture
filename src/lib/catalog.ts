@@ -41,6 +41,12 @@ export function nameWithSeries(name: string, seriesName: string): string {
   return details > 0 ? `${name.slice(0, details)} ${seriesName}${name.slice(details)}` : `${name} ${seriesName}`;
 }
 
+/** "Шкаф офисный (ниша, 2 двери)" → what it is and, apart from it, which one of its kind. */
+export function splitName(name: string): { name: string; detail: string } {
+  const [, main, detail] = name.match(/^(.+?)\s*\((.+)\)$/) ?? [];
+  return main ? { name: main, detail } : { name, detail: "" };
+}
+
 /** Sizes of a product without repeats: the same size in another material is not another size. */
 export function productSizes(product: ProductData): string[] {
   return [...new Set(activeVariants(product).map((v) => v.size || ""))].filter(Boolean);

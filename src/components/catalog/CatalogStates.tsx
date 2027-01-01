@@ -6,28 +6,14 @@ import { CATALOG_PATH } from "@/lib/catalogUrl";
 import { SHOP_PHONE, SHOP_PHONE_LABEL } from "@/lib/site";
 import "./catalog.css";
 
-/** Heights of the empty cards: the list is uneven, like furniture. */
-const HEIGHTS = [330, 330, 150, 210, 180, 330, 150, 150];
-
-/** Placeholder cards while the catalogue loads, so the layout does not jump. */
+/** Empty tiles while the catalogue loads, so the layout does not jump. */
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div
-      className="models"
-      aria-busy="true"
-      style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(236px, 45%), 1fr))" }}
-    >
+    <div className="models models--loading" aria-busy="true">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="model model--loading" aria-hidden="true">
-          <div className="model__stage" style={{ height: HEIGHTS[i % HEIGHTS.length] }}>
-            <div className="skeleton" />
-          </div>
-          <div className="model__caption">
-            <div className="model__text" style={{ flex: 1 }}>
-              <div className="skeleton skeleton--line" style={{ width: "85%" }} />
-              <div className="skeleton skeleton--line" style={{ width: "55%" }} />
-            </div>
-          </div>
+          <div className="model__stage" />
+          <span className="skeleton" style={{ width: "50%" }} />
         </div>
       ))}
     </div>

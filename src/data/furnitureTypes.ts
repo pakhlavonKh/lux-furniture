@@ -1,8 +1,8 @@
 // src/data/furnitureTypes.ts
-// Shopper-facing furniture types, one table for the whole site: the header menu, the bar of the
-// catalogue, the home page, series pages and the footer. They group the data
-// subcategories (catalogStructure.ts): "Desks" covers office and home desks, etc. Every
-// subcategory must belong to exactly one type (unit test). Names: `furnitureTypes.*` in locales.
+// Shopper-facing furniture types, one table for the whole site: the tiles of the catalogue, pages of
+// products and series. They group the data subcategories (catalogStructure.ts): "Desks" covers office
+// and home desks, etc. Every subcategory must belong to exactly one type (unit test). Names:
+// `furnitureTypes.*` in locales.
 export type FurnitureTypeId =
   | "desks"
   | "conference-tables"
@@ -19,6 +19,10 @@ export type FurnitureTypeId =
   | "beds"
   | "chests"
   | "kitchen";
+
+/** Colour of the room a type is shown in: its tile, the head of its page, the stage of a product. The
+ *  shades are in styles/scene.css, [data-pigment]. */
+export type Pigment = "teal" | "rust" | "green" | "ochre" | "clay" | "plum" | "sand" | "sky" | "olive";
 
 /** How the catalogue tries the type on in a given place (components/catalog/WallTool.tsx). */
 export interface PlaceRule {
@@ -37,10 +41,9 @@ export interface PlaceRule {
 
 export interface FurnitureType {
   id: FurnitureTypeId;
+  pigment: Pigment;
   subcategories: string[];
   place?: PlaceRule;
-  /** What is said about the sizes of the type: how wide, how long or how tall they are. */
-  range?: "width" | "length" | "height" | "maxHeight";
 }
 
 const one = (width: number, known: Pick<PlaceRule, "drawn" | "exact"> = {}): PlaceRule => ({
@@ -51,36 +54,33 @@ const one = (width: number, known: Pick<PlaceRule, "drawn" | "exact"> = {}): Pla
 });
 
 export const furnitureTypes: FurnitureType[] = [
-  { id: "desks", subcategories: ["office-desks", "home-desks"], place: one(2200, { exact: true }), range: "width" },
-  { id: "conference-tables", subcategories: ["office-conference-tables"], place: one(3900), range: "length" },
-  { id: "side-cabinets", subcategories: ["office-side-cabinets", "home-side-cabinets"], place: one(1800), range: "width" },
-  { id: "mobile-pedestals", subcategories: ["office-mobile-cabinets"], range: "width" },
+  { id: "desks", pigment: "teal", subcategories: ["office-desks", "home-desks"], place: one(2200, { exact: true }) },
+  { id: "conference-tables", pigment: "green", subcategories: ["office-conference-tables"], place: one(3900) },
+  { id: "side-cabinets", pigment: "ochre", subcategories: ["office-side-cabinets", "home-side-cabinets"], place: one(1800) },
+  { id: "mobile-pedestals", pigment: "sky", subcategories: ["office-mobile-cabinets"] },
   {
-    id: "document-cabinets",
+    id: "document-cabinets", pigment: "rust",
     subcategories: ["office-document-cabinets"],
     place: { repeat: true, width: 3350, height: 2100, noun: "wall.cabinets" },
-    range: "maxHeight",
   },
   {
-    id: "wardrobes",
+    id: "wardrobes", pigment: "olive",
     subcategories: ["office-wardrobes", "home-wardrobes"],
     place: { repeat: true, width: 2600, height: 2100, noun: "wall.cabinets" },
-    range: "maxHeight",
   },
-  { id: "credenzas", subcategories: ["office-credenzas"], place: one(2200, { drawn: 1450 }), range: "width" },
-  { id: "coffee-tables", subcategories: ["office-coffee-tables"], range: "width" },
-  { id: "sets", subcategories: ["office-sets"], place: one(3900, { drawn: 2265 }) },
-  { id: "partitions", subcategories: ["office-screens"], range: "width" },
-  { id: "accessories", subcategories: ["office-accessories", "home-accessories"] },
-  { id: "reception", subcategories: ["office-reception"], place: one(3000, { drawn: 1420 }), range: "length" },
-  { id: "beds", subcategories: ["home-beds"], place: one(2200, { drawn: 2170 }), range: "width" },
+  { id: "credenzas", pigment: "clay", subcategories: ["office-credenzas"], place: one(2200, { drawn: 1450 }) },
+  { id: "coffee-tables", pigment: "plum", subcategories: ["office-coffee-tables"] },
+  { id: "sets", pigment: "sand", subcategories: ["office-sets"], place: one(3900, { drawn: 2265 }) },
+  { id: "partitions", pigment: "ochre", subcategories: ["office-screens"] },
+  { id: "accessories", pigment: "green", subcategories: ["office-accessories", "home-accessories"] },
+  { id: "reception", pigment: "clay", subcategories: ["office-reception"], place: one(3000, { drawn: 1420 }) },
+  { id: "beds", pigment: "plum", subcategories: ["home-beds"], place: one(2200, { drawn: 2170 }) },
   {
-    id: "chests",
+    id: "chests", pigment: "sky",
     subcategories: ["home-chests"],
     place: { repeat: true, width: 2000, height: 1300, noun: "wall.chests" },
-    range: "height",
   },
-  { id: "kitchen", subcategories: ["kitchen-document-cabinets"], range: "maxHeight" },
+  { id: "kitchen", pigment: "olive", subcategories: ["kitchen-document-cabinets"] },
 ];
 
 /** Types of the former second table: links with these ids may still be around. */

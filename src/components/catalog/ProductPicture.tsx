@@ -6,7 +6,7 @@ import { ShotImage } from "@/components/scene/ShotImage";
 import { typeOfSubcategory } from "@/data/furnitureTypes";
 import { uploadedPhotos } from "@/lib/catalog";
 import { useDecor, type DecorId } from "@/lib/decor";
-import { dimensionsOf, pulledBounds, shotOf } from "@/lib/shots";
+import { shotBounds, shotOf, type ShotView } from "@/lib/shots";
 import { FurnitureIcon } from "./FurnitureIcon";
 
 interface ProductPictureProps {
@@ -14,12 +14,11 @@ interface ProductPictureProps {
   /** Size of the variant: "1600*900*750", and its article. */
   size?: string;
   sku?: string;
-  /** Pixels per millimetre. Without it the piece is fitted into the box below. */
-  scale?: number;
+  view?: ShotView;
+  /** The box the picture is fitted into, px, and the most pixels a millimetre may take. */
   maxWidth: number;
   maxHeight: number;
-  /** Another width of the same model, mm. */
-  width?: number;
+  maxScale?: number;
   /** Decor of an order line; the one chosen on the site by default. */
   decor?: DecorId;
   alt?: string;
@@ -30,10 +29,10 @@ export function ProductPicture({
   product,
   size,
   sku,
-  scale,
+  view = "side",
   maxWidth,
   maxHeight,
-  width,
+  maxScale = Infinity,
   decor,
   alt = "",
   priority,
@@ -43,12 +42,9 @@ export function ProductPicture({
   const shot = shotOf(product.slug, size, sku);
 
   if (shot) {
-    const real = width ?? dimensionsOf(product, size)?.width;
-    const box = pulledBounds(shot, real);
-    const fit = scale ?? Math.min(maxWidth / box.width, maxHeight / box.height);
-    return (
-      <ShotImage shot={shot} decor={decor ?? common.id} scale={fit} width={real} alt={alt} priority={priority} />
-    );
+    const box = shotBounds(shot, view);
+    const fit = Math.min(maxWidth / box.width, maxHeight / box.height, maxScale);
+    return <ShotImage shot={shot} decor={decor ?? common.id} scale={fit} view={view} alt={alt} priority={priority} />;
   }
 
   const photo = uploadedPhotos(product)[0];

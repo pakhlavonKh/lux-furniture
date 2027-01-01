@@ -1,146 +1,197 @@
-/* src/pages/info.css — pages of information: production, companies, delivery, contacts, documents. */
+/* src/pages/info.css — pages of information: the factory, companies, delivery, contacts, documents. */
 
-/* A heading at the left, its text at the right, a rule between the parts */
-.info {
-  padding-block: clamp(20px, 3vw, 40px) clamp(56px, 6.6vw, 104px);
+/* ---------- The factory ---------- */
+.photo-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: min(100vh, 62vw);
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--mk-ink);
+  color: #ffffff;
 }
 
-.info__part {
+.photo-head img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(20, 36, 43, 0.5), rgba(20, 36, 43, 0) 32%, rgba(20, 36, 43, 0) 42%, rgba(20, 36, 43, 0.88));
+}
+
+.photo-head__text {
+  position: relative;
+  z-index: 1;
+  padding-bottom: clamp(28px, 4vw, 64px);
+}
+
+.photo-head__text p {
+  max-width: 34rem;
+  margin-top: 18px;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.steps {
+  padding-inline: var(--mk-gap);
+}
+
+.steps ol {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: 20px 64px;
-  padding-block: clamp(32px, 3.4vw, 52px);
-  border-bottom: 2px solid var(--mk-line);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mk-gap);
 }
 
-.info__part:last-child {
-  border-bottom: 0;
+.steps img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 14px;
+  border-radius: var(--mk-round);
+  object-fit: cover;
 }
 
-/* A link to a part of the page: the header comes back on the way up and must not cover the heading */
-.info__part[id] {
-  scroll-margin-top: calc(var(--mk-header-height) - 16px);
-}
-
-.info__list {
-  display: grid;
-  gap: 24px;
-}
-
-.info__list dd,
-.info__list li p {
+.steps p {
+  max-width: 22rem;
   margin-top: 4px;
   color: var(--mk-ink-2);
 }
 
-.info__list--two {
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 28px 40px;
+/* A cabinet taken to pieces */
+.built {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  align-items: center;
+  gap: 40px 88px;
 }
 
-.info__words {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 24px;
-  font-size: 1.125rem;
+.built img {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin-inline: auto;
 }
 
-.info__objects {
-  font-size: 1.125rem;
+.built dl {
+  display: grid;
+  gap: 22px;
+  margin-top: clamp(28px, 3vw, 44px);
 }
 
-.info__objects > li:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.info__big {
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-
-.info__big a:hover {
-  color: var(--mk-teal);
-}
-
-.info__text {
-  max-width: 46rem;
+.built dd,
+.places dd {
+  max-width: 30rem;
+  margin-top: 2px;
   color: var(--mk-ink-2);
 }
 
-.info__text + .info__text {
-  margin-top: 12px;
-}
-
-.info__steps {
+/* A heading at the left, lines to open at the right */
+.folds {
   display: grid;
-  gap: 18px;
-  counter-reset: step;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px 64px;
+  scroll-margin-top: calc(var(--mk-header-height) + 24px);
 }
 
-.info__steps li {
-  position: relative;
-  min-height: 38px;
-  padding: 6px 0 0 58px;
-  font-size: 1.125rem;
-  counter-increment: step;
-}
-
-.info__steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--mk-ink);
-  color: #ffffff;
-  font-family: var(--mk-numbers);
-  font-size: 1.0625rem;
-  font-weight: 600;
+.folds > div > :first-child {
+  border-top: 1px solid var(--mk-line);
 }
 
 @media (max-width: 860px) {
-  .info__part {
+  .steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 10px;
+  }
+  .folds {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ---------- Production: the photo goes from edge to edge ---------- */
-.factory--page .factory__facts {
-  padding-top: 48px;
+/* ---------- Two halves: what to know and what to do ---------- */
+.halves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  align-items: start;
+  gap: 48px clamp(40px, 6vw, 104px);
+  padding-bottom: clamp(64px, 8.4vw, 136px);
 }
 
-.factory__cover {
+.halves > div > .mk-fold:first-child {
+  border-top: 1px solid var(--mk-line);
+}
+
+.halves .mk-fold {
+  scroll-margin-top: calc(var(--mk-header-height) + 24px);
+}
+
+.halves__card {
+  padding: clamp(24px, 2.8vw, 44px);
+  border-radius: var(--mk-round);
+  background: var(--mk-stage);
+}
+
+.halves__card .mk-h2 {
+  margin-bottom: 24px;
+}
+
+.halves__photo {
   width: 100%;
-  max-height: 760px;
-  aspect-ratio: 1600 / 893;
+  aspect-ratio: 5 / 4;
+  border-radius: var(--mk-round);
   object-fit: cover;
 }
 
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+
+.numbered {
+  margin-bottom: 12px;
+  padding-left: 1.2em;
+  list-style: decimal;
+}
+
+.phone {
+  justify-self: start;
+  padding-block: 6px;
+  font-size: clamp(1.875rem, 10vw, 6.5rem);
+  white-space: nowrap;
+}
+
+.phone:hover {
+  color: var(--mk-teal);
+}
+
+.places dl {
+  display: grid;
+  gap: 28px;
+  margin-top: 44px;
+}
+
+/* ---------- Documents ---------- */
+.document {
+  display: grid;
+  gap: 32px;
+  max-width: 46rem;
+  padding-bottom: clamp(64px, 8.4vw, 136px);
+}
+
+.document p {
+  margin-top: 8px;
+  color: var(--mk-ink-2);
+}
+
 /* ---------- Nothing here ---------- */
-.lost__stage {
-  position: relative;
-  overflow: hidden;
-}
-
-.lost__stage .hero__elephant {
-  position: absolute;
-}
-
-.lost__floor {
-  position: absolute;
-  inset-inline: 0;
-  border-top: 2px solid;
-}
-
-.lost__text {
-  padding-block: 32px 72px;
+.lost {
+  width: min(420px, 70vw);
+  margin: clamp(20px, 6vw, 96px) auto 0;
 }

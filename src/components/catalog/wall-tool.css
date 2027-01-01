@@ -1,69 +1,63 @@
-/* src/components/catalog/wall-tool.css — furniture for a given place. */
+/* src/components/catalog/wall-tool.css — furniture against the wall of the customer. */
 
 .wall {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 32px 48px;
-  padding-block: 28px 40px;
+  position: relative;
+  padding-top: var(--mk-header-height);
+  overflow: hidden;
+  background: linear-gradient(var(--wall) calc(100% - 96px), var(--floor) calc(100% - 96px));
+  color: #ffffff;
+}
+
+.wall__inner {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  align-items: end;
+  gap: 32px clamp(40px, 6vw, 104px);
+  padding-top: 24px;
 }
 
 .wall__side {
-  flex: 1 1 360px;
-  max-width: 440px;
+  align-self: center;
   display: grid;
-  gap: 22px;
-}
-
-.wall__side .mk-h1 {
-  font-size: clamp(2.5rem, 1.4rem + 3.4vw, 3.75rem);
+  gap: 24px;
+  padding-bottom: 96px;
 }
 
 .wall__fields {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
 
-/* Four lines: the page below does not jump while the wall is pulled. */
+/* Two lines: nothing jumps while the wall is pulled. */
 .wall__answer {
-  min-height: 5.6em;
-  font-size: 1.25rem;
+  min-height: 2.8em;
+  font-size: 1.1875rem;
   line-height: 1.4;
   text-wrap: pretty;
 }
 
-.wall__answer b {
-  display: block;
+.wall__buttons {
+  gap: 16px 24px;
 }
 
-
-/* Keeps the place of a button until the models have arrived */
-.wall__waiting {
-  visibility: hidden;
-}
-
-.wall__stage-side {
-  flex: 999 1 560px;
-  min-width: 0;
+.wall .dim {
+  color: #ffffff;
+  font-size: 1.125rem;
 }
 
 .wall__stage {
   position: relative;
-  /* the floor runs to the edge of the page */
-  margin-right: calc(-1 * var(--mk-gutter));
-  padding-right: var(--mk-gutter);
-  overflow: hidden;
 }
 
 .wall__place {
   position: absolute;
-  background: var(--mk-scene-soft);
-  box-shadow: inset 12px 12px 0 var(--mk-scene-shade);
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--lit) 34%, var(--wall));
 }
 
 .wall__rest {
   position: absolute;
-  background: repeating-linear-gradient(135deg, var(--mk-scene-hatch) 0 2px, transparent 2px 12px);
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0 1px, transparent 1px 10px);
 }
 
 .wall__piece {
@@ -72,45 +66,28 @@
 }
 
 .wall__piece .shot {
-  transition: transform 0.2s var(--mk-ease);
+  transition: transform 0.3s var(--mk-ease);
 }
 
 button.wall__piece:hover .shot {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
 }
 
-.wall__floor {
+.wall__close {
   position: absolute;
-  inset-inline: 0;
-  border-top: 2px solid;
+  top: calc(var(--mk-header-height) + 8px);
+  right: var(--mk-gutter);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
 }
 
-.grip--up {
-  transform: rotate(-90deg);
-  transform-origin: 32px 32px;
-  cursor: ns-resize;
-}
-
-.grip--up::-webkit-slider-thumb {
-  cursor: ns-resize;
-}
-
-.wall__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-  margin-top: 18px;
-}
-
-.wall__decor {
-  font-weight: 600;
-}
-
-.wall__hint {
-  display: block;
-  font-weight: 400;
-  font-size: 0.9375rem;
+.wall__close:hover {
+  background: #ffffff;
+  color: var(--mk-ink);
 }
 
 /* Millimetres between − and + (components/scene/SizeField.tsx) */
@@ -119,35 +96,32 @@ button.wall__piece:hover .shot {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 72px;
-  padding: 0 9px 0 26px;
-  border: 2px solid;
-  border-radius: 36px;
+  height: 62px;
+  padding: 0 7px 0 24px;
+  border-radius: 31px;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .size-field label {
-  font-weight: 600;
   white-space: nowrap;
 }
 
 .size-field__box {
   display: flex;
   align-items: center;
-  gap: 4px;
 }
 
 .size-field__step {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: var(--mk-scene-soft);
-  font-size: 1.625rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
 .size-field__step:hover:not(:disabled) {
-  background: var(--mk-scene-ink);
-  color: var(--mk-scene);
+  background: #ffffff;
+  color: var(--mk-ink);
 }
 
 .size-field__step:disabled {
@@ -155,81 +129,46 @@ button.wall__piece:hover .shot {
 }
 
 .size-field__input {
-  width: 100px;
-  height: 56px;
+  width: 84px;
+  height: 48px;
   padding: 0;
   border: 0;
   border-radius: 10px;
   background: none;
   color: inherit;
-  font-size: 1.75rem;
+  font-size: 1.375rem;
+  font-weight: 500;
   text-align: center;
 }
 
-@media (max-width: 700px) {
-  .wall {
-    gap: 24px;
-    padding-block: 16px 28px;
+@media (max-width: 900px) {
+  .wall__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 12px;
   }
   /* The drawing comes right after the title, the fields under it */
   .wall__side {
     display: contents;
   }
-  .wall > *,
-  .wall__side > * {
-    flex: 1 1 100%;
+  .wall__side h1 {
+    padding-right: 64px;
   }
-  .wall__head {
+  .wall__stage {
     order: 1;
   }
-  .wall__stage-side {
+  .wall__fields,
+  .wall__answer,
+  .wall__buttons {
     order: 2;
   }
-  .wall__fields {
-    order: 3;
-    gap: 10px;
+  .wall__buttons {
+    padding-bottom: 32px;
+  }
+  .wall {
+    background: var(--wall);
   }
   .wall__answer {
-    order: 4;
-    font-size: 1.125rem;
-  }
-  .wall__buttons {
-    order: 5;
-  }
-  .size-field {
-    min-height: 64px;
-    padding-left: 20px;
-  }
-  .size-field__step {
-    width: 46px;
-    height: 46px;
-  }
-  .size-field__input {
-    width: 76px;
-    font-size: 1.5rem;
-  }
-  .wall .mk-btn {
-    width: 100%;
-  }
-}
-
-@media (max-width: 350px) {
-  .size-field {
-    gap: 4px;
-    padding: 0 6px 0 16px;
-  }
-  .size-field label {
-    font-size: 0.9375rem;
-  }
-  .size-field__box {
-    gap: 0;
-  }
-  .size-field__step {
-    width: 44px;
-    height: 44px;
-  }
-  .size-field__input {
-    width: 66px;
-    font-size: 1.25rem;
+    min-height: 1.4em;
   }
 }

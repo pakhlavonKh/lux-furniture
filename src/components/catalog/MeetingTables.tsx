@@ -1,6 +1,7 @@
 // src/components/catalog/MeetingTables.tsx — what the tables for meetings have in common. The printed
-// catalogue describes the construction once for all of their series.
+// catalogue gives these figures once for all of their series.
 import { Figures } from "@/components/common/Figures";
+import { Fold } from "@/components/common/Fold";
 import { useLanguage } from "@/contexts/useLanguageHook";
 
 const FIGURES = ["length", "seats", "load"] as const;
@@ -20,11 +21,15 @@ export function MeetingTables() {
           text: t(`meetingTables.${id}.text`),
         }))}
       />
-      <ul className="mk-rules meeting__points">
-        {POINTS.map((id) => (
-          <li key={id}>{t(`meetingTables.points.${id}`)}</li>
-        ))}
-      </ul>
+      <div className="meeting__more">
+        <Fold title={t("meetingTables.more")}>
+          <ul className="mk-list">
+            {POINTS.map((id) => (
+              <li key={id}>{t(`meetingTables.points.${id}`)}</li>
+            ))}
+          </ul>
+        </Fold>
+      </div>
     </section>
   );
 }

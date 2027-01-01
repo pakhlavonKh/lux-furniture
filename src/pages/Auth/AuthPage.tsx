@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { PageHead } from "@/components/common/PageHead";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
@@ -145,10 +146,10 @@ export default function AuthPage() {
       <SEO {...pageSeo(isSignup ? "/signup" : "/login", t)} />
 
       <div className="auth">
-        <section className="mk-scene auth__scene">
-          <h1 className="mk-h1">{isSignup ? t("auth.signupTitle") : t("auth.loginTitle")}</h1>
-          <p className="mk-lead">{isSignup ? t("auth.signupSubtitle") : t("auth.loginSubtitle")}</p>
-        </section>
+        <PageHead
+          title={isSignup ? t("auth.signupTitle") : t("auth.loginTitle")}
+          text={isSignup ? t("auth.signupSubtitle") : t("auth.loginSubtitle")}
+        />
 
         <div className="auth__panel">
           <form className="mk-form" onSubmit={onSubmit} noValidate>

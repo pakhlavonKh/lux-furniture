@@ -4,13 +4,16 @@ import { Link } from "react-router-dom";
 import { ModelGrid } from "@/components/catalog/ModelGrid";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useDiscounts, useProducts } from "@/hooks/useCatalog";
-import { discountFor, isPriceOnRequest } from "@/lib/catalog";
+import { useSeries } from "@/hooks/useSeries";
+import { discountFor, isPriceOnRequest, productSeries } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalogUrl";
+import { modelItem } from "@/lib/gridItems";
 
-const SHOWN = 10;
+const SHOWN = 8;
 
 export function Discounts() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { seriesBySlug } = useSeries();
   const { discounts } = useDiscounts();
   const { data } = useProducts();
 
@@ -32,7 +35,10 @@ export function Discounts() {
           </Link>
         )}
       </div>
-      <ModelGrid products={products} shown={SHOWN} discounts={discounts} />
+      <ModelGrid
+        items={products.slice(0, SHOWN).map((p) => modelItem(p, language, seriesBySlug(productSeries(p))?.name))}
+        discounts={discounts}
+      />
     </section>
   );
 }

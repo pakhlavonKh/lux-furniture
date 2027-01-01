@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { PRIMARY_LAMINATE_SWATCHES } from "@/data/catalogueConfig";
-import { decorOfSelection, DECORS, setDecor } from "@/lib/decor";
-import { bearing } from "@/lib/fitNumber";
+import { furnitureTypes } from "@/data/furnitureTypes";
+import { decorOfSelection, DECORS } from "@/lib/decor";
 import { cleanSelection } from "@/lib/productConfig";
 
 const luminance = (hex: string) => {
@@ -16,10 +17,6 @@ const contrast = (a: string, b: string) => {
 };
 
 describe("decors", () => {
-  it("make a readable scene", () => {
-    for (const decor of DECORS) expect(contrast(decor.scene, decor.ink), decor.id).toBeGreaterThanOrEqual(4.5);
-  });
-
   it("are made of the shop's laminates and are recognised in an order", () => {
     const known = PRIMARY_LAMINATE_SWATCHES.map((s) => s.id);
     for (const decor of DECORS) {
@@ -30,19 +27,21 @@ describe("decors", () => {
     expect(decorOfSelection({ colorMode: "custom", customColor: "Walnut" })).toBeUndefined();
     expect(decorOfSelection({ colorMode: "single", primary: "white-platinum" })).toBeUndefined();
   });
-
-  it("recolour the page", () => {
-    setDecor("aw");
-    expect(document.documentElement.dataset.decor).toBe("aw");
-    setDecor("wo");
-    expect(document.documentElement.dataset.decor).toBe("wo");
-  });
 });
 
-describe("number as wide as the furniture", () => {
-  it("knows the empty space around each digit at any width", () => {
-    expect(bearing("1", "left", 50)).toBe(0);
-    expect(bearing("1", "left", 75)).toBeCloseTo(0.0155, 4);
-    expect(bearing("0", "right", 200)).toBeCloseTo(0.14, 4);
+describe("colours of the rooms", () => {
+  const css = readFileSync("src/styles/scene.css", "utf8");
+  const shade = (pigment: string, name: string) => {
+    // Teal is the one written without its name: it is used when a type has no colour yet.
+    const selector = pigment === "teal" ? "[data-pigment] {" : `[data-pigment="${pigment}"] {`;
+    const block = css.slice(css.indexOf(selector), css.indexOf("}", css.indexOf(selector)));
+    return block.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))?.[1] ?? "";
+  };
+
+  it("leave the text on them readable", () => {
+    for (const { pigment } of furnitureTypes) {
+      expect(contrast(shade(pigment, "wall"), "#ffffff"), pigment).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(shade(pigment, "tint-floor"), "#14242b"), pigment).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

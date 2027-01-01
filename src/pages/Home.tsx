@@ -1,21 +1,18 @@
-// src/pages/Home.tsx — furniture made to the customer's size: a desk to pull, a series and all types
-// in one scale, furnished rooms, the factory, and a form for a floor plan.
+// src/pages/Home.tsx — one thought to a screen: furniture of any size, the rooms it is for, its
+// colours, the factory, and a telephone number to leave.
 import { Navigate, useLocation } from "react-router-dom";
-import { RequestForm } from "@/components/common/RequestForm";
-import { RecentlyViewedSection } from "@/components/catalog/RecentlyViewedSection";
+import { Colours } from "@/components/home/Colours";
 import { Discounts } from "@/components/home/Discounts";
-import { Factory } from "@/components/home/Factory";
-import { HeroDesk } from "@/components/home/HeroDesk";
+import { FactoryLine } from "@/components/home/FactoryLine";
+import { Hero } from "@/components/home/Hero";
 import { News } from "@/components/home/News";
-import { Rooms } from "@/components/home/Rooms";
-import { SeriesRow } from "@/components/home/SeriesRow";
-import { TypesGrid } from "@/components/home/TypesGrid";
+import { PlanForm } from "@/components/home/PlanForm";
+import { RoomTiles } from "@/components/home/RoomTiles";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { CATALOG_PARAMS, CATALOG_PATH } from "@/lib/catalogUrl";
 import { pageSeo } from "@/lib/seo";
-import { TELEGRAM_MANAGER } from "@/lib/site";
 import "./home.css";
 
 export default function Home() {
@@ -29,29 +26,14 @@ export default function Home() {
   }
 
   return (
-    <Layout>
+    <Layout over>
       <SEO {...pageSeo("/", t)} />
-      <HeroDesk />
-      <SeriesRow />
-      <TypesGrid />
+      <Hero />
+      <RoomTiles />
       <Discounts />
-      <RecentlyViewedSection />
-      <Rooms />
-      <Factory />
-
-      <section id="business" className="mk-container mk-section business">
-        <div>
-          <h2 className="mk-h2">{t("home.planTitle")}</h2>
-          <p className="business__text">{t("home.planText")}</p>
-          <p className="business__text">
-            <a href={TELEGRAM_MANAGER} target="_blank" rel="noreferrer" className="mk-link">
-              {t("home.writeTelegram")}
-            </a>
-          </p>
-        </div>
-        <RequestForm subject="design-consultation" message={false} withFile submitLabel={t("home.sendPlan")} />
-      </section>
-
+      <Colours />
+      <FactoryLine />
+      <PlanForm />
       <News />
     </Layout>
   );
