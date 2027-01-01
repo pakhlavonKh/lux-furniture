@@ -699,6 +699,13 @@
   font-weight: inherit;
 }
 
+/* "up to", "kg": next to the figure, half as large */
+.figures__value small {
+  font-size: 0.5em;
+  letter-spacing: -0.02em;
+  white-space: pre;
+}
+
 @media (max-width: 700px) {
   .figures {
     grid-template-columns: repeat(2, minmax(0, 1fr));

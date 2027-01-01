@@ -18,9 +18,9 @@ export function Figures({ items, className = "" }: { items: Figure[]; className?
           <dt className="mk-visually-hidden">{text}</dt>
           <dd>
             <span className="figures__value">
-              {before}
+              {before && <small>{before}</small>}
               <b className="mk-num">{figure}</b>
-              {after}
+              {after && <small>{after}</small>}
             </span>
             <span aria-hidden="true">{text}</span>
           </dd>
