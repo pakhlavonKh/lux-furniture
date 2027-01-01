@@ -2712,7 +2712,9 @@
     "swap": "{name}: boshqa model qo'yish",
     "swapHint": "Boshqa modelni qo'yish uchun bosing",
     "titleOne": "Eniga qarab tanlash",
-    "fitsExactly": "{pieces} sig'adi, devordan devorgacha"
+    "fitsExactly": "{pieces} sig'adi, devordan devorgacha",
+    "serial": "Seriyali o'lchamga qaytarish",
+    "other": "Almashtirish"
   },
   "meetingTables": {
     "title": "Muzokara stollari qanday tuzilgan",

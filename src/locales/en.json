@@ -2712,7 +2712,9 @@
     "swap": "{name}: put another model",
     "swapHint": "Tap to try another model",
     "titleOne": "Find by width",
-    "fitsExactly": "{pieces} will fit, wall to wall"
+    "fitsExactly": "{pieces} will fit, wall to wall",
+    "serial": "Back to the standard size",
+    "other": "Swap"
   },
   "meetingTables": {
     "title": "How the meeting tables are built",

@@ -41,6 +41,11 @@
   gap: 16px 24px;
 }
 
+.wall .mk-link:hover {
+  color: inherit;
+  opacity: 0.8;
+}
+
 .wall .dim {
   color: #ffffff;
   font-size: 1.125rem;
@@ -48,6 +53,162 @@
 
 .wall__stage {
   position: relative;
+}
+
+.wall__drawing {
+  position: relative;
+}
+
+/* ---------- The live room behind the fields (live/LiveStage.tsx) ---------- */
+.wall--live {
+  display: grid;
+  min-height: clamp(640px, 100vh, 900px);
+  min-height: clamp(640px, 100svh, 900px);
+  background: var(--wall);
+}
+
+/* The menu of the header is small: it stands on a darker wall */
+.wall--live::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 150px;
+  background: linear-gradient(var(--wall) 10px, transparent);
+  pointer-events: none;
+}
+
+.wall--live .wall__inner {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  width: 100%;
+  pointer-events: none;
+}
+
+.wall--live .wall__inner :is(button, a, input, label),
+.wall--live .size-field {
+  pointer-events: auto;
+}
+
+.wall--live .wall__side {
+  padding-bottom: 40px;
+}
+
+.wall--live .wall__stage {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: clamp(20px, 3vw, 40px);
+}
+
+.wall--live .wall__frame {
+  position: relative;
+  flex: 1;
+  display: grid;
+  align-items: end;
+  min-height: 300px;
+}
+
+/* The flat drawing stands in only when the room is slow to come */
+.wall--live .wall__drawing {
+  animation: wall-drawing 0.4s 0.8s both;
+}
+
+@keyframes wall-drawing {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.wall__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wall__tools .decors__item[aria-pressed="true"] .decors__swatch {
+  box-shadow: inset 0 0 0 1px rgba(20, 36, 43, 0.16), 0 0 0 3px var(--floor), 0 0 0 5px #ffffff;
+}
+
+.wall__tools .mk-chip {
+  background: #ffffff;
+  color: var(--mk-ink);
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.live[data-ready] {
+  opacity: 1;
+}
+
+.live__picture {
+  position: absolute;
+  inset: 0;
+}
+
+/* The colours of the studio pictures have a little more contrast than the room as it is drawn */
+.live__picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: contrast(1.1) saturate(1.12);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.live__picture canvas:active {
+  cursor: grabbing;
+}
+
+.live__knob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: -34px;
+  touch-action: none;
+}
+
+.live__knob--wide {
+  cursor: ew-resize;
+}
+
+.live__knob--high {
+  cursor: ns-resize;
+}
+
+.live__knob span {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 3px solid var(--mk-ink);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--mk-ink);
+  transition: transform 0.2s;
+}
+
+.live__knob:hover span {
+  transform: scale(1.06);
+}
+
+.live__knob:active span {
+  transform: scale(0.92);
 }
 
 .wall__place {
@@ -75,6 +236,7 @@ button.wall__piece:hover .shot {
 }
 
 .wall__close {
+  z-index: 2;
   position: absolute;
   top: calc(var(--mk-header-height) + 8px);
   right: var(--mk-gutter);
@@ -171,5 +333,44 @@ button.wall__piece:hover .shot {
   }
   .wall__answer {
     min-height: 1.4em;
+  }
+  .wall--live .wall__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+  }
+  .wall--live .wall__stage {
+    padding-bottom: 0;
+  }
+  .wall--live .wall__frame {
+    min-height: max(280px, 36vh);
+    min-height: max(280px, 36svh);
+  }
+  .wall__tools {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .wall__tools .decors {
+    flex-wrap: nowrap;
+    gap: 2px;
+    margin-left: -4px;
+  }
+  .wall__tools .decors__swatch {
+    width: 34px;
+    height: 34px;
+  }
+  .wall__tools .decors__item {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 44px;
+  }
+  .wall__tools .mk-chip {
+    padding-inline: 16px;
+    white-space: nowrap;
+  }
+  .live__knob span {
+    width: 48px;
+    height: 48px;
   }
 }

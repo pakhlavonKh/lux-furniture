@@ -44,7 +44,7 @@ import { requestItem } from "@/lib/requestItem";
 import { buildSearchIndex, searchProducts } from "@/lib/search";
 import { categorySeo, pageSeo } from "@/lib/seo";
 import { dimensionsOf, shotOf } from "@/lib/shots";
-import { WALL_LIMITS, type WallPiece, type WallSize } from "@/lib/wall";
+import { WALL_LIMITS, type WallItem, type WallPiece, type WallSize } from "@/lib/wall";
 import NotFound from "./NotFound";
 import "./catalog-page.css";
 
@@ -225,17 +225,29 @@ export default function Catalog() {
   const titleOf = (product?: ProductData) =>
     product ? nameWithSeries(productName(product, language), seriesBySlug(productSeries(product))?.name ?? "") : "";
 
-  const addRow = (row: WallPiece[]) => {
-    const count = new Map<string, { piece: WallPiece; quantity: number }>();
-    for (const piece of row) {
-      const key = `${piece.slug}|${piece.sku}`;
-      count.set(key, { piece, quantity: (count.get(key)?.quantity ?? 0) + 1 });
+  const addRow = (row: WallItem[]) => {
+    const count = new Map<string, { item: WallItem; quantity: number }>();
+    for (const item of row) {
+      const key = [item.piece.slug, item.piece.sku, item.width, item.height].join("|");
+      count.set(key, { item, quantity: (count.get(key)?.quantity ?? 0) + 1 });
     }
-    for (const { piece, quantity } of count.values()) {
+    for (const { item, quantity } of count.values()) {
+      const { piece } = item;
       const product = products.find((p) => p.slug === piece.slug);
       const variant = product && activeVariants(product).find((v) => v.sku === piece.sku);
+      // Made to measure: whole millimetres, so that the row is never wider than the wall.
+      const [width, height] = [Math.floor(item.width), Math.floor(item.height)];
+      const own = width !== piece.width || height !== piece.height;
       if (product && variant) {
-        addToCart(requestItem(product, variant, language, { selection: decor.selection }), quantity);
+        addToCart(
+          requestItem(product, variant, language, {
+            selection: {
+              ...decor.selection,
+              ...(own && { width: String(width), depth: String(piece.depth), height: String(height) }),
+            },
+          }),
+          quantity
+        );
       }
     }
     toast.success(t("card.added"), { action: { label: t("card.openRequest"), onClick: () => navigate("/cart") } });
@@ -356,6 +368,7 @@ export default function Catalog() {
           repeat={place.repeat}
           noun={place.noun}
           nameOf={(piece) => titleOf(products.find((p) => p.slug === piece.slug))}
+          openLabel={t(type.id === "chests" ? "product.viewOpen" : "product.viewOpenDoors")}
           onAdd={addRow}
           onAskOwn={() => setAskOwn(true)}
           onClose={() => {

@@ -212,6 +212,27 @@ describe("catalogue", () => {
     expect(readCart().reduce((sum, item) => sum + item.quantity, 0)).toBe(3);
   });
 
+  it("makes the cabinets to measure and sends their own size with them", () => {
+    open("/category/document-cabinets?w=3350&h=2100");
+    fireEvent.click(screen.getByRole("button", { name: /^Make it exactly 3.350 mm$/ }));
+    expect(screen.getByText("4 cabinets will fit, wall to wall")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add to quote" }));
+    const cart = readCart();
+    expect(cart.reduce((sum, item) => sum + item.quantity, 0)).toBe(4);
+    for (const { selection } of cart) expect(selection).toMatchObject({ width: "837", depth: "456", height: "2100" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to the standard size" }));
+    expect(screen.getByText("4 cabinets will fit, 150 mm left")).toBeInTheDocument();
+    clearCart();
+
+    // no model of the catalogue is that narrow: it is made to measure at once
+    fireEvent.change(screen.getByRole("textbox", { name: "Width" }), { target: { value: "500" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to quote" }));
+    expect(readCart()).toHaveLength(1);
+    expect(readCart()[0].selection?.width).toBe("500");
+    clearCart();
+  });
+
   it("shows only what fits the measured wall", () => {
     const all = cards(open("/category/document-cabinets").container);
     const low = open("/category/document-cabinets?w=2000&h=1000");

@@ -79,3 +79,28 @@ export function nextOfSameSize(pieces: WallPiece[], piece: WallPiece): WallPiece
   const index = same.findIndex((p) => p.slug === piece.slug && p.sku === piece.sku);
   return same.length > 1 ? same[(index + 1) % same.length] : piece;
 }
+
+/** A cabinet of the row in the size it is asked for: its own one, or made to measure. */
+export interface WallItem {
+  piece: WallPiece;
+  width: number;
+  height: number;
+}
+
+/** Wider than that a pair of doors is too heavy, mm. */
+const WIDEST_CABINET = 1000;
+
+/** The same wall filled without a gap: as many cabinets as keep close to their usual width, each made
+ *  to measure, as high as the place. */
+export function exactRow(pieces: WallPiece[], width: number, height: number): WallItem[] {
+  const known = pieces.filter((p) => p.width > 0 && p.height > 0);
+  if (known.length === 0) return [];
+  const low = known.filter((p) => p.height <= height);
+  const tall = low.length > 0 ? Math.max(...low.map((p) => p.height)) : Math.min(...known.map((p) => p.height));
+  const models = known.filter((p) => p.height === tall);
+  const widths = models.map((p) => p.width);
+  const usual = Math.max(...widths.filter((w) => w <= WIDEST_CABINET), Math.min(...widths));
+  const count = Math.min(MAX_PIECES, Math.max(1, Math.round(width / usual), Math.ceil(width / WIDEST_CABINET)));
+  const same = models.filter((p) => p.width === usual);
+  return Array.from({ length: count }, (_, i) => ({ piece: same[i % same.length], width: width / count, height }));
+}
