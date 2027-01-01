@@ -123,16 +123,15 @@ function RequestLine({ line, editable }: { line: CartLine; editable: boolean }) 
   return (
     <li className="request-line">
       <span className="request-line__picture">
-        {product && (
-          <ProductPicture
-            product={product}
-            size={item.size}
-            sku={item.variantSku}
-            decor={decor?.id}
-            maxWidth={72}
-            maxHeight={72}
-          />
-        )}
+        {/* by its address, when the model is not in the catalogue any more or the list is on its way */}
+        <ProductPicture
+          product={product ?? { slug: item.slug }}
+          size={item.size}
+          sku={item.variantSku}
+          decor={decor?.id}
+          maxWidth={72}
+          maxHeight={72}
+        />
       </span>
       <div className="request-line__what">
         {product ? (

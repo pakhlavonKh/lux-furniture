@@ -1,5 +1,6 @@
 // src/pages/storefront.test.tsx — the shop as a visitor uses it: the desk of the first screen, the
 // place against the wall, a model with its choices, the calculation sent to the manager.
+import { readdirSync } from "node:fs";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider, type RouteObject } from "react-router-dom";
@@ -103,6 +104,17 @@ describe("home page", () => {
       slug: "stol-ofisnyy-alto-31",
       selection: { colorMode: "single", primary: "halifax-oak", width: "2050", depth: "900", height: "750" },
     });
+  });
+
+  it("has a picture of the desk for every width it can be pulled to", () => {
+    open("/");
+    const { min, max, step } = screen.getByRole<HTMLInputElement>("slider");
+    expect([min, max, step]).toEqual(["1200", "2400", "50"]);
+    const files = new Set(readdirSync("src/assets/hero"));
+    const frames = (kind: string, from: number, to: number) =>
+      Array.from({ length: (to - from) / 50 + 1 }, (_, i) => `${kind}-${from + i * 50}.webp`);
+    const wanted = [...frames("desktop", 1200, 2400), ...frames("phone", 1000, 1800)];
+    expect(wanted.filter((file) => !files.has(file))).toEqual([]);
   });
 
   it("takes a standard width from the catalogue, without own dimensions", () => {
@@ -335,6 +347,19 @@ describe("series and product", () => {
 });
 
 describe("calculation", () => {
+  it("shows a model that is not in the catalogue any more, without a link", () => {
+    localStorage.setItem(
+      "cart",
+      JSON.stringify([{ id: "a", productId: "gone", slug: "stol-ofisnyy-alto-31", name: "Desk", price: 0, image: "", quantity: 1, size: "1600*900*750" }])
+    );
+    window.dispatchEvent(new StorageEvent("storage", { key: "cart" }));
+    const { container } = open("/cart");
+    const line = container.querySelector<HTMLElement>(".request-line")!;
+    expect(line.querySelector("img")?.getAttribute("src")).toContain("/shots/31-1-");
+    expect(within(line).queryByRole("link")).toBeNull();
+    clearCart();
+  });
+
   it("goes to the manager as a list of models and then is empty", async () => {
     const sent: RequestInit[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {

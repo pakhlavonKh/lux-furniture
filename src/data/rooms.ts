@@ -41,9 +41,9 @@ export const ROOMS: Room[] = [
     pieces: [
       { slug: "shkaf-dlya-dokumentov-nisha-2-dveri-alto-42", size: "800*456*1968", quantity: 2, wide: [485, 530], tall: [477, 560] },
       { slug: "shkaf-dlya-dokumentov-2-stekl-dveri-alto-43", size: "800*456*1968", quantity: 1, wide: [370, 530], tall: [300, 560] },
-      { slug: "tumba-ofisnaya-alto-37", size: "1722*490*835", quantity: 1, wide: [703, 673], tall: [813, 660] },
+      { slug: "tumba-ofisnaya-alto-37", size: "1722*490*835", quantity: 1, wide: [703, 673], tall: [892, 610] },
       { slug: "stol-ofisnyy-alto-31", size: "2000*900*750", quantity: 1, wide: [505, 737], tall: [508, 705] },
-      { slug: "tumba-mobilnaya-alto-36", size: "465*452*647", quantity: 1, wide: [735, 741], tall: [862, 708] },
+      { slug: "tumba-mobilnaya-alto-36", size: "465*452*647", quantity: 1, wide: [735, 741], tall: [854, 722] },
     ],
   },
   {
