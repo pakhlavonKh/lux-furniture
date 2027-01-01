@@ -46,7 +46,7 @@
   color: #ffffff;
 }
 
-/* Over a picture: a white one, and a clear one next to it */
+/* Over a picture */
 .mk-btn--light {
   background: #ffffff;
   color: var(--mk-ink);
@@ -54,16 +54,6 @@
 .mk-btn--light:hover {
   background: var(--mk-ink);
   color: #ffffff;
-}
-
-.mk-btn--glass {
-  background: rgba(20, 36, 43, 0.34);
-  color: #ffffff;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-.mk-btn--glass:hover {
-  background: rgba(20, 36, 43, 0.62);
 }
 
 .mk-btn:disabled {

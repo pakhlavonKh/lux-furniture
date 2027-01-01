@@ -97,6 +97,8 @@ describe("home page", () => {
 
     fireEvent.change(screen.getByRole("slider"), { target: { value: "2050" } });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/2.050 mm$/);
+    // One button on the screen: the catalogue gives place to the desk just pulled.
+    expect(screen.queryByRole("link", { name: "Choose furniture" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Get a quote for this desk" }));
 
     expect(router.state.location.pathname).toBe("/cart");

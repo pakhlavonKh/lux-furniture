@@ -168,14 +168,16 @@ export function Hero() {
       />
 
       <div className="mk-container hero__actions">
-        {touched && (
-          <button type="button" className="mk-btn mk-btn--glass" onClick={toRequest}>
+        {/* One button: who has pulled the desk is offered this very desk. */}
+        {touched ? (
+          <button type="button" className="mk-btn mk-btn--light" onClick={toRequest}>
             {t("home.requestDesk")}
           </button>
+        ) : (
+          <Link to={CATALOG_PATH} className="mk-btn mk-btn--light">
+            {t("home.choose")}
+          </Link>
         )}
-        <Link to={CATALOG_PATH} className="mk-btn mk-btn--light">
-          {t("home.choose")}
-        </Link>
       </div>
     </section>
   );
