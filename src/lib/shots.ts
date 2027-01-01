@@ -70,10 +70,23 @@ export function shotOf(slug: string, size?: string, sku?: string): Shot | undefi
 export const shotUrl = (shot: Shot, decor: DecorId, view: ShotView = "front") =>
   `${import.meta.env.BASE_URL}shots/${shot.id}-${decor}${view === "front" ? "" : `-${view}`}.webp?v=${VERSION}`;
 
-/** The turned view for `srcset`: finer files of it are on the way. */
+/** The turned view up to 2.7 times as fine: for large pictures and fine screens. */
+export const shotUrlLarge = (shot: Shot, decor: DecorId) =>
+  `${import.meta.env.BASE_URL}shots/${shot.id}-${decor}-large.webp?v=${VERSION}`;
+
+/** Both files of the turned view for `srcset`: the browser takes the one its screen needs. */
 export function shotSources(shot: Shot, decor: DecorId, width: number) {
-  const src = shotUrl(shot, decor, "side");
-  return { src, srcSet: undefined, sizes: `${Math.round(width)}px` };
+  const { width: wide } = shotFrame(shot, "side");
+  // The camera of the pictures, px per millimetre: see the sizes of the files.
+  const across = shot.width * 0.85 + shot.depth * 0.53 + 140;
+  const up = shot.height * 0.956 + (shot.depth * 0.85 + shot.width * 0.53) * 0.29 + 110;
+  const small = Math.min(0.34, 1050 / across);
+  const large = Math.min(0.92, 1180 / across, 1120 / up);
+  return {
+    src: shotUrl(shot, decor, "side"),
+    srcSet: `${shotUrl(shot, decor, "side")} ${Math.round(wide * small)}w, ${shotUrlLarge(shot, decor)} ${Math.round(wide * large)}w`,
+    sizes: `${Math.round(width)}px`,
+  };
 }
 
 const RAD = Math.PI / 180;

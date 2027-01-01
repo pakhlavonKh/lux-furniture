@@ -5,7 +5,7 @@ import { ROOMS } from "@/data/rooms";
 import { loadStaticProducts } from "@/data/staticCatalog";
 import { activeVariants } from "@/lib/catalog";
 import { DECORS } from "@/lib/decor";
-import { dimensionsOf, parseSize, shotBounds, shotFrame, shotOf, shotUrl, type ShotView } from "@/lib/shots";
+import { dimensionsOf, parseSize, shotBounds, shotFrame, shotOf, shotUrl, shotUrlLarge, type ShotView } from "@/lib/shots";
 
 const products = loadStaticProducts();
 
@@ -27,6 +27,8 @@ describe("studio pictures", () => {
             const name = shotUrl(shot, decor.id, view).replace(/^.*\/|\?.*$/g, "");
             if (!files.has(name)) missing.push(name);
           }
+          const large = shotUrlLarge(shot, decor.id).replace(/^.*\/|\?.*$/g, "");
+          if (!files.has(large)) missing.push(large);
         }
       }
     }
