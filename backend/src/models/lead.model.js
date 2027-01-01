@@ -9,6 +9,8 @@ const Lead = {
   find: async () =>
     withMongoId(await prisma.lead.findMany({ orderBy: { createdAt: "desc" }, take: 1000 })),
 
+  findById: async (id) => withMongoId(await prisma.lead.findUnique({ where: { id } })),
+
   markNotified: async (id) =>
     withMongoId(await prisma.lead.update({ where: { id }, data: { notifiedAt: new Date() } })),
 

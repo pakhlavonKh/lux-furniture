@@ -238,6 +238,9 @@ app.use("/uploads", (req, res, next) => {
   next();
 });
 
+// Files that customers send with a request are for the administrator only (routes/leads.routes.js).
+app.use("/uploads/private", (req, res) => res.sendStatus(404));
+
 // Serve static files with proper caching
 app.use(
   "/uploads",

@@ -136,6 +136,8 @@ model Lead {
   email      String?
   subject    String    @default("other") // product-inquiry, design-consultation, showroom-visit, other
   message    String
+  items      Json? // models of the calculation: [{ name, sku, size, material, color, note, quantity, slug }]
+  files      Json? // sent with the request: [{ id, name, size }], kept in uploads/private/leads
   status     String    @default("new") // new, in_progress, done
   notifiedAt DateTime? // null = the Telegram message was not delivered
   createdAt  DateTime  @default(now())

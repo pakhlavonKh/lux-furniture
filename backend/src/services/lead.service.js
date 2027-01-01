@@ -4,13 +4,38 @@ import { isEmailLike, normalizeContactPhone } from "../utils/phone.js";
 
 export const LEAD_SUBJECTS = ["product-inquiry", "design-consultation", "showroom-visit", "other"];
 
+const MAX_ITEMS = 60;
+
 const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+const line = (value, max) => text(value, max).replace(/\s+/g, " ");
+
+/** Models the customer put into the calculation. Prices are not taken from the site: there are none. */
+export function normalizeItems(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, MAX_ITEMS)
+    .map((item) => {
+      const src = item && typeof item === "object" ? item : {};
+      const slug = line(src.slug, 160);
+      return {
+        name: line(src.name, 160),
+        sku: line(src.sku, 80),
+        size: line(src.size, 80),
+        material: line(src.material, 80),
+        color: line(src.color, 200),
+        note: line(src.note, 300),
+        quantity: Math.min(999, Math.max(1, Math.floor(Number(src.quantity)) || 1)),
+        ...(/^[\w-]+$/.test(slug) ? { slug } : {}),
+      };
+    })
+    .filter((item) => item.name);
+}
 
 /**
  * Validates a request from the site form. The phone is what the shop calls back on, so it must be
- * a real number; everything else is optional except the name and the message.
+ * a real number. Besides the name there must be something to answer: a message, models or a file.
  */
-export function normalizeLead(body) {
+export function normalizeLead(body, { hasFiles = false } = {}) {
   const src = body && typeof body === "object" ? body : {};
 
   const name = text(src.name, 100).replace(/\s+/g, " ");
@@ -27,7 +52,10 @@ export function normalizeLead(body) {
   }
 
   const message = text(src.message, 2000);
-  if (!message) throw new HttpError(400, "Message is required", "MESSAGE_REQUIRED");
+  const items = normalizeItems(src.items);
+  if (!message && items.length === 0 && !hasFiles) {
+    throw new HttpError(400, "Message is required", "MESSAGE_REQUIRED");
+  }
 
   return {
     name,
@@ -35,6 +63,7 @@ export function normalizeLead(body) {
     email: realEmail,
     subject: LEAD_SUBJECTS.includes(src.subject) ? src.subject : "other",
     message,
+    ...(items.length > 0 ? { items } : {}),
   };
 }
 
@@ -44,20 +73,33 @@ export function normalizeLead(body) {
  * the customer is asked to call instead of being told "sent".
  *
  * @param {object} lead     normalised request
- * @param {object} deps     { save, markNotified, notify } — notify returns a falsy value when
- *                          Telegram is not configured or did not accept the message
+ * @param {object} deps     { save, markNotified, notify, storeFiles } — notify returns a falsy value
+ *                          when Telegram is not configured or did not accept the message
+ * @param {Array}  files    checked files of the request, see middleware/lead_files.js
  */
-export async function submitLead(lead, { save, markNotified, notify }) {
+export async function submitLead(lead, { save, markNotified, notify, storeFiles }, files = []) {
+  let record = lead;
+  if (files.length > 0) {
+    try {
+      record = { ...lead, files: await storeFiles(files) };
+    } catch (error) {
+      console.error("Files of the request were not stored:", error.message);
+      // The manager has to know that there was something to look at.
+      const names = files.map((file) => file.name).join(", ");
+      record = { ...lead, message: `${lead.message}\n\nФайлы не сохранились, попросите прислать ещё раз: ${names}`.trim() };
+    }
+  }
+
   let saved = null;
   try {
-    saved = await save(lead);
+    saved = await save(record);
   } catch (error) {
     console.error("Lead was not saved:", error.message);
   }
 
   let delivered = false;
   try {
-    delivered = Boolean(await notify(lead));
+    delivered = Boolean(await notify(lead, files));
   } catch (error) {
     console.error("Lead notification failed:", error.message);
   }

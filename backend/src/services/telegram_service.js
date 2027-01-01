@@ -10,6 +10,26 @@ const escapeHtml = (value) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
+/** Telegram refuses messages longer than 4096 characters. */
+const MESSAGE_LIMIT = 4096;
+
+/** Models of a request, as many as fit: the whole list is in the admin panel. */
+const describeLeadItems = (items, limit) => {
+  const lines = [];
+  let length = 0;
+  for (const [index, item] of items.entries()) {
+    const details = [item.size, item.material, item.color, item.note, item.sku].filter(Boolean).join(', ');
+    const line = `${index + 1}. ${escapeHtml(item.name)}: <b>${item.quantity}</b>${details ? `\n    ${escapeHtml(details)}` : ''}`;
+    if (length + line.length > limit) {
+      lines.push(`… and ${items.length - index} more, see the admin panel`);
+      break;
+    }
+    lines.push(line);
+    length += line.length + 1;
+  }
+  return lines.join('\n');
+};
+
 const formatMoney = (value) => {
   const numericValue = Number(value || 0);
   return new Intl.NumberFormat('en-US').format(numericValue);
@@ -58,6 +78,27 @@ class TelegramService {
       return response.data;
     } catch (error) {
       console.error('Telegram API error:', error.message);
+      return null;
+    }
+  }
+
+  /**
+   * Send a file to the configured group
+   * @param {{ name: string, buffer: Buffer }} file
+   */
+  async sendDocument(file, options = {}) {
+    try {
+      if (!this.isConfigured()) return null;
+
+      const form = new FormData();
+      form.append('chat_id', String(options.chat_id || this.group_chat_id));
+      if (options.caption) form.append('caption', String(options.caption).slice(0, 1000));
+      form.append('document', new Blob([file.buffer]), file.name);
+      const response = await this.http.post(`${this.api_url}/sendDocument`, form, { timeout: 60000 });
+
+      return response.data;
+    } catch (error) {
+      console.error('Telegram sendDocument error:', error.message);
       return null;
     }
   }
@@ -316,21 +357,22 @@ ${addressLines ? `<b>Delivery:</b>\n${addressLines}\n` : ''}
    * Format contact form message
    */
   formatContactMessage(contactData) {
-    const { name, email, phone, subject, message } = contactData;
+    const { name, email, phone, subject, message, items = [] } = contactData;
 
-    return `
+    const head = `
 <b>📧 New Contact Form Submission</b>
 
 <b>Name:</b> ${escapeHtml(name)}
 <b>Phone:</b> ${phone ? escapeHtml(phone) : 'Not provided'}
 ${email ? `<b>Email:</b> ${escapeHtml(email)}\n` : ''}
 <b>Subject:</b> ${escapeHtml(subject)}
+${message ? `\n<b>Message:</b>\n${escapeHtml(message)}\n` : ''}`.trim();
+    const foot = `<b>Received:</b> ${new Date().toLocaleString()}`;
+    const list = items.length > 0
+      ? `<b>Items:</b>\n${describeLeadItems(items, MESSAGE_LIMIT - head.length - foot.length - 120)}`
+      : '';
 
-<b>Message:</b>
-${escapeHtml(message)}
-
-<b>Received:</b> ${new Date().toLocaleString()}
-    `.trim();
+    return [head, list, foot].filter(Boolean).join('\n\n');
   }
 
   /**
@@ -537,9 +579,16 @@ ${itemLines}
   /**
    * Send contact form notification
    */
-  async notifyContactForm(contactData, options = {}) {
+  async notifyContactForm(contactData, options = {}, files = []) {
     const message = this.formatContactMessage(contactData);
-    return this.sendMessage(message, options);
+    const sent = await this.sendMessage(message, options);
+    // The files follow on their own: the customer does not wait for the upload.
+    if (sent) {
+      for (const file of files) {
+        void this.sendDocument(file, { caption: `${contactData.name}, ${contactData.phone}` });
+      }
+    }
+    return sent;
   }
 
   /**
