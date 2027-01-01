@@ -17,9 +17,9 @@
   border-bottom: 0;
 }
 
-/* The header comes back when the page scrolls up to a part of it */
+/* A link to a part of the page: the header comes back on the way up and must not cover the heading */
 .info__part[id] {
-  scroll-margin-top: 24px;
+  scroll-margin-top: calc(var(--mk-header-height) - 16px);
 }
 
 .info__list {
@@ -44,6 +44,15 @@
   align-items: baseline;
   gap: 8px 24px;
   font-size: 1.125rem;
+}
+
+.info__objects {
+  font-size: 1.125rem;
+}
+
+.info__objects > li:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .info__big {

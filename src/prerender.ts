@@ -9,16 +9,8 @@ import type { Collection, ProductData } from "@/lib/api";
 import { categories, productSeries } from "@/lib/catalog";
 import { interpolate } from "@/lib/format";
 import { DEFAULT_LANGUAGE } from "@/lib/languageUrl";
-import {
-  ALIASES,
-  categorySeo,
-  FIXED_PAGES,
-  pageSeo,
-  productSeo,
-  seriesSeo,
-  type FixedPath,
-  type PageSeo,
-} from "@/lib/seo";
+import { ALIASES, categorySeo, FIXED_PAGES, pageSeo, type FixedPath, type PageSeo } from "@/lib/seo";
+import { productSeo, seriesSeo } from "@/lib/seoModels";
 import { mergeSeries } from "@/lib/series";
 import { SITE_URL } from "@/lib/site";
 

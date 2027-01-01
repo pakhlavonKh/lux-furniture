@@ -694,6 +694,38 @@
   color: var(--mk-ink-2);
 }
 
+/* ---------- Big figures with a few words (components/common/Figures.tsx) ---------- */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 28px 40px;
+}
+
+.figures__value {
+  display: block;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.figures__value .mk-num {
+  font-size: 4rem;
+  font-stretch: 80%;
+}
+
+@media (max-width: 700px) {
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+  }
+  .figures__value {
+    font-size: 1.375rem;
+  }
+  .figures__value .mk-num {
+    font-size: 2.5rem;
+  }
+}
+
 /* ---------- Short messages in the corner (components/ui/sonner.tsx) ---------- */
 [data-sonner-toaster][data-sonner-theme] {
   --normal-bg: var(--mk-ink);

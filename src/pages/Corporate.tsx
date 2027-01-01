@@ -1,16 +1,19 @@
-// src/pages/Corporate.tsx — for companies: contracts, tenders, public procurement, layout projects.
+// src/pages/Corporate.tsx — for companies: contracts, tenders, public procurement, how a project is run,
+// layout projects.
 import { PageHead } from "@/components/common/PageHead";
 import { RequestForm } from "@/components/common/RequestForm";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
+import { PRINCIPLES } from "@/data/companyInfo";
+import { localized } from "@/lib/catalog";
 import { pageSeo } from "@/lib/seo";
 import "./info.css";
 
 const WAYS = ["direct", "tenders", "procurement"] as const;
 
 export default function Corporate() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <Layout>
@@ -28,6 +31,23 @@ export default function Corporate() {
               </div>
             ))}
           </dl>
+        </section>
+
+        <section id="project" className="info__part">
+          <h2 className="mk-h2 mk-h2--small">{t("corporatePage.principlesTitle")}</h2>
+          <div>
+            <dl className="info__list info__list--two">
+              {PRINCIPLES.map((item) => (
+                <div key={item.id}>
+                  <dt className="mk-h3">{localized(item.title, language)}</dt>
+                  <dd>{localized(item.description, language)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="info__text" style={{ marginTop: 28 }}>
+              {t("corporatePage.principlesText")}
+            </p>
+          </div>
         </section>
 
         <section id="design" className="info__part">

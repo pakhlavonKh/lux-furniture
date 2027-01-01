@@ -1,6 +1,10 @@
 /* src/styles/layout.css — header, search, menus and footer. */
 
 /* ---------- Header: lies on the scene and takes its colour ---------- */
+:root {
+  --mk-header-height: 88px;
+}
+
 .mk-header {
   position: sticky;
   top: 0;
@@ -19,7 +23,7 @@
   display: flex;
   align-items: center;
   gap: 16px 36px;
-  height: 88px;
+  height: var(--mk-header-height);
 }
 
 .mk-logo {
@@ -167,6 +171,9 @@
 }
 
 @media (max-width: 1120px) {
+  :root {
+    --mk-header-height: 72px;
+  }
   .mk-header__menu,
   .mk-header__bar .mk-lang,
   .mk-header__account {
@@ -178,7 +185,6 @@
   }
   .mk-header__bar {
     gap: 12px;
-    height: 72px;
   }
   .mk-header__side {
     gap: 4px;
@@ -195,8 +201,10 @@
 }
 
 @media (max-width: 480px) {
+  :root {
+    --mk-header-height: 64px;
+  }
   .mk-header__bar {
-    height: 64px;
     padding-right: 10px;
   }
   .mk-header__icon {

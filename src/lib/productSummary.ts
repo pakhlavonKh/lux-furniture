@@ -1,12 +1,9 @@
 // src/lib/productSummary.ts — facts about a product in words: for its page, search engines and
 // link previews.
 import type { Language } from "@/contexts/LanguageContext";
-import {
-  getAssortmentConfig,
-  getAssortmentGroupForProduct,
-  getSeriesProfile,
-} from "@/data/catalogueConfig";
+import { getAssortmentConfig, getAssortmentGroupForProduct } from "@/data/catalogueConfig";
 import { typeOfSubcategory } from "@/data/furnitureTypes";
+import { getSeriesProfile } from "@/data/seriesProfiles";
 import type { ProductData, ProductVariantData } from "@/lib/api";
 import { localized, productName, productSeries } from "@/lib/catalog";
 
@@ -59,7 +56,6 @@ export function productSummary(
   if (written) return written;
 
   const type = typeOfSubcategory(product.subcategory);
-  const profile = getSeriesProfile(productSeries(product));
   const material = productMaterial(product, variant, language);
   const size = productSize(product, variant, t);
   const facts = [
@@ -69,8 +65,7 @@ export function productSummary(
       : localized(getAssortmentConfig(getAssortmentGroupForProduct(product)).name, language),
     material && `${t("product.materialLabel")}: ${material}`,
     size && `${t("product.dimensionsLabel")}: ${size}`,
-    profile &&
-      `${t("seriesPage.configurations")}: ${profile.configurations.map((c) => localized(c, language)).join(", ")}`,
+    t("seriesPage.customNote"),
   ];
   return `${facts.filter(Boolean).join(". ")}.`;
 }

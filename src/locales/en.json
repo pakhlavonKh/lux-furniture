@@ -1585,14 +1585,14 @@
   "about": {
     "seo": {
       "title": "About & Production | Manaku",
-      "description": "Case and office furniture manufacturing since 2016 with CNC equipment, edge-banding, automated painting, and conveyor lines."
+      "description": "Full-cycle furniture production since 2016. Four workshops: metalworking, case furniture, painting, assembly and warehouse logistics."
     },
     "title": "Manufacturing Case & Office Furniture Since 2016",
-    "heading": "Industrial Production Without Intermediaries",
-    "paragraph1": "Operating since 2016, Manaku manufactures case and office furniture in Tashkent for both private buyers and corporate organizations.",
-    "paragraph2": "We focus on reliable construction, transparent pricing, and durable materials suited for daily commercial and residential use.",
-    "paragraph3": "In-house processing from sheet cutting to packaging keeps dimensions accurate, edge seams sealed, and delivery schedules predictable.",
-    "manufacturingTitle": "Production Capabilities"
+    "lead": "Manaku is an independent furniture brand with a full production cycle, focused on projects for businesses and private clients.",
+    "workshopsTitle": "Four workshops",
+    "workshopsText": "The infrastructure handles both individual projects and serial volumes for large corporate clients. Several projects of different scale run at the same time, on schedule and to quality standards.",
+    "objectsTitle": "What we furnish",
+    "forCompanies": "How we run projects for companies"
   },
   "catalog": {
     "title": "Furniture Catalogue",
@@ -2320,7 +2320,7 @@
     "dimensionsLabel": "Dimensions",
     "materialLabel": "Materials",
     "edgeBandingLabel": "Edge Banding",
-    "edgeBandingValue": "0.4 / 1 / 2 mm industrial PVC",
+    "edgeBandingValue": "PVC 0.4, 1 or 2 mm",
     "availabilityLabel": "Availability",
     "preorder": "Pre-order",
     "warrantyTitle": "Manufacturer Warranty",
@@ -2377,7 +2377,9 @@
     "priceColumn": "Price",
     "warrantyValue": "Up to {months} months",
     "neighbours": "Goes next to it",
-    "wholeSeries": "The whole {series} series"
+    "wholeSeries": "The whole {series} series",
+    "loadLabel": "Load on the top",
+    "loadValue": "Up to {kg} kg, distributed"
   },
   "profile": {
     "myOrders": "My orders",
@@ -2416,7 +2418,6 @@
   },
   "seriesPage": {
     "specifications": "Specifications",
-    "configurations": "Available Configurations",
     "relatedSeries": "Related Series",
     "viewCards": "Cards",
     "viewTable": "Table",
@@ -2425,14 +2426,54 @@
     "tableSku": "SKU",
     "tableSize": "Dimensions (mm)",
     "tablePrice": "Price",
-    "materialsLabel": "Board & Frame Materials",
-    "edgeLabel": "Edge Banding",
     "warrantyLabel": "Manufacturer Warranty",
     "warrantyValue": "Up to {months} months under contract",
-    "customNote": "Approximately 200 laminate decors and custom dimensions available on request.",
+    "customNote": "About 200 laminate decors and custom dimensions are available on request",
     "requestSeriesQuote": "Get a quote for the series",
     "models": "Models of the series",
-    "viewLabel": "List view"
+    "viewLabel": "List view",
+    "about": "About the series",
+    "facts": {
+      "color": {
+        "label": "Main colour"
+      },
+      "grade": {
+        "label": "Class",
+        "comfort": "Comfort",
+        "premium": "Premium"
+      },
+      "top": {
+        "label": "Desktop"
+      },
+      "finish": {
+        "label": "Finish",
+        "melamine": "Melamine",
+        "melamineVeneer": "Melamine or veneer",
+        "matt": "Matt",
+        "mattGloss": "Matt or glossy"
+      },
+      "frame": {
+        "label": "Frame",
+        "board": "LDSP or MDF",
+        "metal": "Metal",
+        "metalLegs": "Metal supports of the desks",
+        "steel": "Steel"
+      },
+      "back": {
+        "label": "Back panel",
+        "hdf": "HDF",
+        "hdfMdf": "HDF or MDF"
+      },
+      "hardware": {
+        "label": "Hardware",
+        "softClose": "Soft-close"
+      },
+      "assembly": {
+        "label": "Assembly",
+        "demountable": "Can be taken apart"
+      }
+    },
+    "customLabel": "Decors and sizes"
   },
   "home": {
     "seo": {
@@ -2508,7 +2549,9 @@
     "designStep2": "Workstation, conference, and storage layout planning",
     "designStep3": "Series specification and laminate finish selection (~200 decors)",
     "designDisclaimer": "Terms for preparing a design project (including fee structure or inclusion in order total) are confirmed with your manager before work begins.",
-    "formTitle": "Corporate & Design Consultation Request"
+    "formTitle": "Corporate & Design Consultation Request",
+    "principlesTitle": "How we run a project",
+    "principlesText": "We follow an engineering and project-management model and control quality, deadlines and efficiency at every stage."
   },
   "deliveryPage": {
     "seoTitle": "Delivery, Payment, Showrooms & Warranty | Manaku",
@@ -2516,7 +2559,7 @@
     "title": "Delivery, Payment & Showrooms",
     "subtitle": "Manufacturer-direct logistics across Uzbekistan and straightforward payment options for private and corporate buyers.",
     "warrantyTitle": "Warranty & Service",
-    "warrantyDesc": "Manufacturer warranty up to 3 years under contract terms, with assembly and post-delivery support.",
+    "warrantyDesc": "Manufacturer warranty up to {months} months under contract terms, with assembly and post-delivery support.",
     "regionsTitle": "Where we deliver",
     "regionsText": "Our own crew delivers and assembles. A manager will name the delivery time and cost together with the price of the furniture.",
     "paymentTitle": "How to pay"
@@ -2770,5 +2813,32 @@
     "swapHint": "Tap the furniture to change the model",
     "tooWide": "{mm} mm wider than your place",
     "tooTall": "{mm} mm taller than your place"
+  },
+  "meetingTables": {
+    "title": "How the meeting tables are built",
+    "length": {
+      "before": "up to ",
+      "figure": "8000",
+      "after": " mm",
+      "text": "long without sagging: the supporting system is reinforced"
+    },
+    "seats": {
+      "before": "up to ",
+      "figure": "30",
+      "after": "",
+      "text": "people at the table, the smallest models seat 4–6"
+    },
+    "load": {
+      "before": "up to ",
+      "figure": "120",
+      "after": " kg",
+      "text": "of distributed load on the top"
+    },
+    "points": {
+      "base": "A frame or metal-frame base spreads the load evenly",
+      "cables": "Cables are hidden, access hatches and connection units are built in",
+      "feet": "Adjustable feet compensate for an uneven floor",
+      "made": "Made in series and by project, equipment can be integrated"
+    }
   }
 }

@@ -4,6 +4,7 @@ import cnc from "@/assets/scene/step-cnc.webp";
 import design from "@/assets/scene/step-design.webp";
 import edge from "@/assets/scene/step-edge.webp";
 import install from "@/assets/scene/step-install.webp";
+import { Figures } from "@/components/common/Figures";
 import { useLanguage } from "@/contexts/useLanguageHook";
 
 const FACTS = ["area", "people", "projects", "days"] as const;
@@ -18,21 +19,16 @@ const STEPS = [
 export function FactoryFacts() {
   const { t } = useLanguage();
   return (
-    <dl className="mk-container factory__facts">
-      {FACTS.map((id) => (
-        <div key={id}>
-          <dt className="mk-visually-hidden">{t(`factory.facts.${id}.text`)}</dt>
-          <dd>
-            <span className="factory__figure">
-              {t(`factory.facts.${id}.before`)}
-              <b className="mk-num">{t(`factory.facts.${id}.figure`)}</b>
-              {t(`factory.facts.${id}.after`)}
-            </span>
-            <span aria-hidden="true">{t(`factory.facts.${id}.text`)}</span>
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <Figures
+      className="mk-container factory__facts"
+      items={FACTS.map((id) => ({
+        id,
+        before: t(`factory.facts.${id}.before`),
+        figure: t(`factory.facts.${id}.figure`),
+        after: t(`factory.facts.${id}.after`),
+        text: t(`factory.facts.${id}.text`),
+      }))}
+    />
   );
 }
 

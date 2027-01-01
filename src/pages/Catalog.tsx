@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { CatalogEmpty, CatalogError, ProductGridSkeleton } from "@/components/catalog/CatalogStates";
+import { MeetingTables } from "@/components/catalog/MeetingTables";
 import { ModelGrid } from "@/components/catalog/ModelGrid";
 import { RecentlyViewedSection } from "@/components/catalog/RecentlyViewedSection";
 import { TypeBar } from "@/components/catalog/TypeBar";
@@ -540,6 +541,8 @@ export default function Catalog() {
           </div>
         )}
       </section>
+
+      {type?.id === "conference-tables" && <MeetingTables />}
 
       <RecentlyViewedSection />
 

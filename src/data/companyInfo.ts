@@ -1,12 +1,11 @@
-// src/data/mockFrontendData.ts
-// Structured frontend data for manufacturer capabilities, delivery geography, payment methods,
-// confirmed showrooms, completed projects, B2B/design services, and Q&A/reviews presentation.
-// Items marked as MOCK DATA are frontend placeholders until client-supplied copy, prices,
-// photographs, or backend API endpoints are connected.
+// src/data/companyInfo.ts
+// Structured frontend data: workshops, objects and principles of work (from the shop's printed
+// catalogue), delivery geography, payment methods, confirmed showrooms and questions about products.
+// Uzbek and English texts taken from the catalogue are draft translations, see LOCALES_TODO.md.
 
 import type { LocalizedString } from "@/lib/api";
 
-export interface CapabilityItem {
+export interface CompanyItem {
   id: string;
   title: LocalizedString;
   description: LocalizedString;
@@ -42,73 +41,103 @@ export interface ProductQaItem {
   topic: LocalizedString;
 }
 
-/**
- * Factory and production capabilities based strictly on verified client strengths.
- */
-export const PRODUCTION_CAPABILITIES: CapabilityItem[] = [
+/** One term for the whole site. The printed catalogue says 12 months: the shop has to choose, see
+ *  AMBIGUITIES.md. */
+export const WARRANTY_MONTHS = 36;
+
+/** The four workshops and what each of them has. */
+export const WORKSHOPS: CompanyItem[] = [
   {
-    id: "since-2016",
-    title: {
-      ru: "Работаем с 2016 года",
-      uz: "2016-yildan beri faoliyat",
-      en: "Operating since 2016",
-    },
+    id: "metal",
+    title: { ru: "Металлообработка", uz: "Metallga ishlov berish", en: "Metalworking" },
     description: {
-      ru: "Промышленное производство корпусной и офисной мебели для частных клиентов и организаций.",
-      uz: "Xususiy mijozlar va tashkilotlar uchun korpus va ofis mebellarini sanoat miqyosida ishlab chiqarish.",
-      en: "Industrial-scale case and office furniture production for private buyers and corporate organizations.",
+      ru: "Автоматизированные линии обработки металла и роботизированная сварка.",
+      uz: "Metallga ishlov berishning avtomatlashtirilgan liniyalari va robotlashtirilgan payvandlash.",
+      en: "Automated metal-processing lines and robotic welding.",
     },
   },
   {
-    id: "cnc-cutting",
-    title: {
-      ru: "Станки с ЧПУ и автоматический раскрой",
-      uz: "ChPU dastgohlari va avtomatik kesish",
-      en: "CNC Equipment & Automated Cutting",
-    },
+    id: "case",
+    title: { ru: "Корпусное производство", uz: "Korpus ishlab chiqarish", en: "Case furniture" },
     description: {
-      ru: "Высокоточный раскрой ЛДСП/МДФ и присадка отверстий на обрабатывающих центрах с числовым программным управлением.",
-      uz: "LDSP/MDF plitalarini yuqori aniqlikda kesish va ChPU markazlarida teshik ochish.",
-      en: "Precision sheet cutting and CNC drilling for consistent geometry and clean assembly.",
+      ru: "Раскроечные и кромкооблицовочные комплексы, ЧПУ-обработка корпусных материалов. Кромка ПВХ 0,4, 1 и 2 мм.",
+      uz: "Kesish va qirralash komplekslari, korpus materiallariga ChPU dastgohlarida ishlov berish. PVX qirra 0,4, 1 va 2 mm.",
+      en: "Panel-cutting and edge-banding complexes, CNC processing of board. PVC edging of 0.4, 1 and 2 mm.",
     },
   },
   {
-    id: "edge-banding",
-    title: {
-      ru: "Кромкооблицовочное оборудование",
-      uz: "Qirra yopishtirish liniyalari",
-      en: "Edge-Banding Lines",
-    },
+    id: "paint",
+    title: { ru: "Окраска", uz: "Bo'yash", en: "Painting" },
     description: {
-      ru: "Автоматическое нанесение ПВХ кромки 0.4, 1 и 2 мм для защиты торцов от влаги и механического износа.",
-      uz: "Chetlarni namlik va yeyilishdan himoyalash uchun 0.4, 1 va 2 mm PVX qirrani avtomatik yopishtirish.",
-      en: "Automated 0.4 / 1 / 2 mm PVC edge-banding protecting board edges against moisture and daily wear.",
+      ru: "Порошковая окраска, линейная покраска деталей и сушка в камерах с контролируемой температурой.",
+      uz: "Kukunli bo'yash, detallarni chiziqli bo'yash va harorati nazorat qilinadigan kameralarda quritish.",
+      en: "Powder coating, linear painting of parts and drying in temperature-controlled chambers.",
     },
   },
   {
-    id: "painting-drying",
+    id: "assembly",
     title: {
-      ru: "Автоматическая покраска и сушка",
-      uz: "Avtomatik bo'yash va quritish",
-      en: "Automated Painting & Drying",
+      ru: "Сборка и складская логистика",
+      uz: "Yig'ish va ombor logistikasi",
+      en: "Assembly and warehouse logistics",
     },
     description: {
-      ru: "Линейная покраска деталей и сушка в камерах с контролируемой температурой для ровного покрытия.",
-      uz: "Tekis qoplama uchun detallarni chiziqli bo'yash va harorati nazorat qilinadigan kameralarda quritish.",
-      en: "Automated linear painting paired with controlled-temperature drying chambers for uniform surface finishes.",
+      ru: "Поточная организация работы: меньше ручных ошибок, одинаковое качество в каждой партии.",
+      uz: "Ishning oqimli tashkil etilishi: qo'l xatolari kamroq, har bir partiyada bir xil sifat.",
+      en: "Line organisation of work: fewer manual errors, the same quality in every batch.",
+    },
+  },
+];
+
+/** Places the shop makes furniture for. */
+export const OBJECTS: LocalizedString[] = [
+  { ru: "Офисные пространства", uz: "Ofis makonlari", en: "Office spaces" },
+  { ru: "Коммерческие объекты", uz: "Tijorat obyektlari", en: "Commercial premises" },
+  { ru: "Девелоперские проекты", uz: "Development loyihalari", en: "Property developments" },
+  { ru: "Жилые интерьеры", uz: "Turar joy interyerlari", en: "Residential interiors" },
+  {
+    ru: "Специализированные объекты с повышенной эксплуатационной нагрузкой",
+    uz: "Yuqori ekspluatatsiya yuklamasiga ega maxsus obyektlar",
+    en: "Special-purpose facilities with heavy use",
+  },
+];
+
+/** How a project is run. */
+export const PRINCIPLES: CompanyItem[] = [
+  {
+    id: "design",
+    title: { ru: "Проектирование под задачу", uz: "Vazifaga mos loyihalash", en: "Design for the task" },
+    description: {
+      ru: "Анализируем потребности и характеристики.",
+      uz: "Ehtiyoj va xususiyatlarni tahlil qilamiz.",
+      en: "We analyse needs and characteristics.",
     },
   },
   {
-    id: "conveyor-lines",
-    title: {
-      ru: "Конвейерные линии и минимум ручных ошибок",
-      uz: "Konveyer liniyalari va aniq nazorat",
-      en: "Conveyor Lines & Consistent Precision",
-    },
+    id: "specification",
+    title: { ru: "Фиксированная спецификация", uz: "Qayd etilgan spetsifikatsiya", en: "Fixed specification" },
     description: {
-      ru: "Поточная организация процессов снижает влияние человеческого фактора и обеспечивает повторяемое качество партий.",
-      uz: "Konveyer jarayonlari inson omili xatolarini kamaytiradi va partiyalarning barqaror sifatini ta'minlaydi.",
-      en: "Structured conveyor and production lines reduce manual intervention and human error across series batches.",
+      ru: "Чётко договариваемся, фиксируем все критерии и передаём на производство.",
+      uz: "Aniq kelishamiz, barcha mezonlarni qayd etamiz va ishlab chiqarishga topshiramiz.",
+      en: "We agree clearly, record every criterion and hand it over to production.",
+    },
+  },
+  {
+    id: "deadlines",
+    title: { ru: "Контроль сроков", uz: "Muddatlar nazorati", en: "Deadline control" },
+    description: {
+      ru: "Фиксируем этапы реализации и сроки.",
+      uz: "Amalga oshirish bosqichlari va muddatlarini qayd etamiz.",
+      en: "Stages and dates are fixed.",
+    },
+  },
+  {
+    id: "warranty",
+    title: { ru: "Гарантия и ответственность", uz: "Kafolat va mas'uliyat", en: "Warranty and responsibility" },
+    description: {
+      ru: "Прозрачный договор и постпродажная поддержка.",
+      uz: "Shaffof shartnoma va sotuvdan keyingi yordam.",
+      en: "A transparent contract and after-sales support.",
     },
   },
 ];

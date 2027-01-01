@@ -1,6 +1,6 @@
 // src/data/catalogueConfig.ts
-// Configurable frontend taxonomy, room/use-case mapping, laminate colour presets,
-// and structured metadata for Manaku's furniture series.
+// Configurable frontend taxonomy, room/use-case mapping and laminate colour presets.
+// Texts and characteristics of the series: seriesProfiles.ts.
 // Preserves src/data/catalogStructure.ts & catalogData.ts compatibility with backend seeds.
 
 import type { LocalizedString, ProductData } from "@/lib/api";
@@ -45,19 +45,6 @@ export interface LaminateSwatch {
   code: string;
   hex: string;
   secondaryHex?: string;
-}
-
-export interface SeriesProfile {
-  slug: string;
-  assortmentId: AssortmentGroupId;
-  categoryLabel: LocalizedString;
-  intro: LocalizedString;
-  materials: LocalizedString;
-  edgeBanding: LocalizedString;
-  warrantyMonths: number;
-  configurations: LocalizedString[];
-  customizable: boolean;
-  relatedSlugs: string[];
 }
 
 /**
@@ -121,17 +108,17 @@ export const ASSORTMENT_GROUPS: AssortmentGroupConfig[] = [
   {
     id: "conference-reception",
     name: {
-      ru: "Переговорные, ресепшн и контрактные решения",
+      ru: "Переговорные, ресепшен и контрактные решения",
       uz: "Muzokara, resepshn va shartnoma yechimlari",
       en: "Conference, Reception & Contract",
     },
     shortName: {
-      ru: "Переговорные и ресепшн",
+      ru: "Переговорные и ресепшен",
       uz: "Muzokara va resepshn",
       en: "Conference & Reception",
     },
     description: {
-      ru: "Переговорные столы на 4–20+ мест, модульные конференц-системы и стойки ресепшн для корпоративных пространств.",
+      ru: "Переговорные столы на 4–20+ мест, модульные конференц-системы и стойки ресепшен для корпоративных пространств.",
       uz: "4–20+ kishilik muzokara stollari, modulli konferens tizimlari va resepshn stoykalari.",
       en: "Boardroom tables for 4–20+ seats, modular conference systems, and reception counters for commercial interiors.",
     },
@@ -256,12 +243,12 @@ export const ROOM_USE_CASES: RoomUseCaseConfig[] = [
   {
     id: "reception-lounge",
     name: {
-      ru: "Ресепшн и зона ожидания",
+      ru: "Ресепшен и зона ожидания",
       uz: "Resepshn va kutish zonasi",
       en: "Reception & Lounge",
     },
     description: {
-      ru: "Стойки ресепшн и кофейные столики",
+      ru: "Стойки ресепшен и кофейные столики",
       uz: "Resepshn stoykalari va kofe stolchalari",
       en: "Reception desks and coffee tables",
     },
@@ -345,198 +332,6 @@ export const PRIMARY_LAMINATE_SWATCHES: LaminateSwatch[] = [
   },
 ];
 
-/** Detailed profiles for flagship and featured series; other series derive sensible defaults. */
-export const SERIES_PROFILES: Record<string, SeriesProfile> = {
-  "art-vision": {
-    slug: "art-vision",
-    assortmentId: "staff-office",
-    categoryLabel: {
-      ru: "Офисная мебель для персонала",
-      uz: "Xodimlar uchun ofis mebeli",
-      en: "Staff Office Furniture",
-    },
-    intro: {
-      ru: "Модульная серия рабочих мест, бенч-столов, приставных тумб и шкафов на цельносварном металлическом каркасе с ПВХ кромкой 2 мм.",
-      uz: "Payvandlangan metall karkas va 2 mm PVX qirrali ish stollari, bench-tizimlar, tumbalar va shkaflardan iborat modulli seriya.",
-      en: "Modular staff workstation system featuring welded metal frames, 2 mm PVC edge banding, desks, pedestals, and storage cabinets.",
-    },
-    materials: {
-      ru: "ЛДСП 16–25 мм / ЛМДФ, порошковая окраска металлокаркаса",
-      uz: "LDSP 16–25 mm / LMDF, kukunli bo'yalgan metall karkas",
-      en: "16–25 mm LDSP / MDF board, powder-coated steel frame",
-    },
-    edgeBanding: {
-      ru: "ПВХ кромка 0.4 / 1 / 2 мм (промышленное кромление)",
-      uz: "PVX qirra 0.4 / 1 / 2 mm (sanoat uskunasi)",
-      en: "0.4 / 1 / 2 mm industrial PVC edge banding",
-    },
-    warrantyMonths: 36,
-    configurations: [
-      { ru: "Одиночное рабочее место", uz: "Yakka ish o'rni", en: "Single workstation" },
-      { ru: "Бенч-станция на 2–4 места", uz: "2–4 o'rinli bench-stansiya", en: "2–4 seat bench cluster" },
-      { ru: "Комплект с тумбой и шкафом", uz: "Tumba va shkaf bilan to'plam", en: "Desk + pedestal + storage set" },
-    ],
-    customizable: true,
-    relatedSlugs: ["genesis", "drive", "rift"],
-  },
-  alto: {
-    slug: "alto",
-    assortmentId: "management-office",
-    categoryLabel: {
-      ru: "Мебель для руководителей",
-      uz: "Rahbarlar kabineti mebeli",
-      en: "Management Office Furniture",
-    },
-    intro: {
-      ru: "Серия для кабинетов руководителей с утолщённой столешницей, опорными тумбами, столами для переговоров и шкафами для документов.",
-      uz: "Qalinlashtirilgan stol ustki qismi, tayanch tumbalar, muzokara stollari va hujjat shkaflariga ega rahbar kabineti seriyasi.",
-      en: "Executive office series combining thick-profile desktops, structural pedestals, meeting tables, and document storage.",
-    },
-    materials: {
-      ru: "ЛДСП 16–32 мм / МДФ, декоративное стекло, усиленная фурнитура",
-      uz: "LDSP 16–32 mm / MDF, dekorativ oyna, kuchaytirilgan furnitura",
-      en: "16–32 mm LDSP / MDF, tinted glass fronts, heavy-duty hardware",
-    },
-    edgeBanding: {
-      ru: "ПВХ кромка 1 / 2 мм",
-      uz: "PVX qirra 1 / 2 mm",
-      en: "1 / 2 mm PVC edge banding",
-    },
-    warrantyMonths: 36,
-    configurations: [
-      { ru: "Прямой кабинет руководителя", uz: "To'g'ri shakldagi rahbar kabineti", en: "Linear executive desk" },
-      { ru: "Угловой кабинет с брифинг-приставкой", uz: "Brifing-qo'shimchali burchak kabineti", en: "L-shape desk with briefing wing" },
-      { ru: "Полный комплект кабинета", uz: "To'liq kabinet to'plami", en: "Full executive suite" },
-    ],
-    customizable: true,
-    relatedSlugs: ["ueclid", "new-line", "metar"],
-  },
-  genesis: {
-    slug: "genesis",
-    assortmentId: "staff-office",
-    categoryLabel: {
-      ru: "Офисная мебель для персонала",
-      uz: "Xodimlar uchun ofis mebeli",
-      en: "Staff Office Furniture",
-    },
-    intro: {
-      ru: "Система рабочих столов, бенч-станций, перегородок и шкафов с кабель-менеджментом для оснащения крупных офисных команд.",
-      uz: "Katta jamoalar ofisini jihozlash uchun kabel-kanalli ish stollari, bench-stansiyalar, to'siqlar va shkaflar tizimi.",
-      en: "Comprehensive staff desking, dual benches, acoustic screens, and modular storage with integrated cable channels.",
-    },
-    materials: {
-      ru: "ЛДСП 16–25 мм, замкнутый П-образный металлокаркас",
-      uz: "LDSP 16–25 mm, yopiq metall karkas",
-      en: "16–25 mm LDSP, closed-loop powder-coated steel legs",
-    },
-    edgeBanding: {
-      ru: "ПВХ кромка 0.4 / 1 / 2 мм",
-      uz: "PVX qirra 0.4 / 1 / 2 mm",
-      en: "0.4 / 1 / 2 mm PVC edge banding",
-    },
-    warrantyMonths: 36,
-    configurations: [
-      { ru: "Одиночный стол с кабель-каналом", uz: "Kabel-kanalli yakka stol", en: "Single desk with cable management" },
-      { ru: "Двухсторонний бенч 2 / 4 / 6 мест", uz: "2 / 4 / 6 o'rinli ikki tomonlama bench", en: "2 / 4 / 6-seat dual bench" },
-    ],
-    customizable: true,
-    relatedSlugs: ["art-vision", "drive", "rift"],
-  },
-  drive: {
-    slug: "drive",
-    assortmentId: "staff-office",
-    categoryLabel: {
-      ru: "Офисная мебель для персонала",
-      uz: "Xodimlar uchun ofis mebeli",
-      en: "Staff Office Furniture",
-    },
-    intro: {
-      ru: "Практичная серия на трапециевидном металлокаркасе для современных офисов, коворкингов и проектных отделов.",
-      uz: "Zamonaviy ofislar va kovorkinglar uchun trapetsiya shaklidagi metall karkasli amaliy seriya.",
-      en: "Practical trapeze-leg workstation series engineered for offices, coworking hubs, and operational departments.",
-    },
-    materials: {
-      ru: "ЛДСП 16–25 мм / МДФ, металлические опоры",
-      uz: "LDSP 16–25 mm / MDF, metall tayanchlar",
-      en: "16–25 mm LDSP / MDF, steel trapeze frames",
-    },
-    edgeBanding: {
-      ru: "ПВХ кромка 1 / 2 мм",
-      uz: "PVX qirra 1 / 2 mm",
-      en: "1 / 2 mm PVC edge banding",
-    },
-    warrantyMonths: 36,
-    configurations: [
-      { ru: "Линейное рабочее место", uz: "Chiziqli ish o'rni", en: "Linear desk" },
-      { ru: "Станция на 2 и 4 места", uz: "2 va 4 o'rinli stansiya", en: "2 & 4-person cluster" },
-    ],
-    customizable: true,
-    relatedSlugs: ["genesis", "art-vision", "rift"],
-  },
-  metar: {
-    slug: "metar",
-    assortmentId: "management-office",
-    categoryLabel: {
-      ru: "Мебель для руководителей",
-      uz: "Rahbarlar kabineti mebeli",
-      en: "Management Office Furniture",
-    },
-    intro: {
-      ru: "Лаконичная серия кабинета руководителя на комбинированных опорах из металла и шпона/МДФ с приставным модулем.",
-      uz: "Metall va shpon/MDF uyg'unlashgan tayanchli, qo'shimcha modulli rahbar kabineti seriyasi.",
-      en: "Executive desk system combining metal structural legs with woodgrain surfaces and integrated side extensions.",
-    },
-    materials: {
-      ru: "МДФ / шпон / ЛДСП, металлические опоры",
-      uz: "MDF / shpon / LDSP, metall tayanchlar",
-      en: "MDF / veneer / LDSP with metal support frames",
-    },
-    edgeBanding: {
-      ru: "ПВХ кромка 2 мм / покраска МДФ",
-      uz: "PVX qirra 2 mm / bo'yalgan MDF",
-      en: "2 mm PVC edge banding / painted MDF",
-    },
-    warrantyMonths: 36,
-    configurations: [
-      { ru: "Стол руководителя 2000–2400 мм", uz: "2000–2400 mm rahbar stoli", en: "2000–2400 mm executive desk" },
-      { ru: "С приставным столом", uz: "Qo'shimcha stol bilan", en: "With integrated side desk" },
-    ],
-    customizable: true,
-    relatedSlugs: ["alto", "ueclid", "altagamma"],
-  },
-  negoziatore: {
-    slug: "negoziatore",
-    assortmentId: "conference-reception",
-    categoryLabel: {
-      ru: "Переговорные столы",
-      uz: "Muzokara stollari",
-      en: "Conference Tables",
-    },
-    intro: {
-      ru: "Модульная система переговорных столов для залов заседаний любой длины и конфигурации — от 8 до 24+ человек.",
-      uz: "8 dan 24+ kishigacha bo'lgan majlislar zali uchun har qanday uzunlikda yig'iladigan modulli muzokara stollari tizimi.",
-      en: "Modular boardroom table system allowing custom straight, U-shape, or perimeter conference layouts for 8 to 24+ participants.",
-    },
-    materials: {
-      ru: "ЛДСП / МДФ с вырезами под розеточные блоки, металлокаркас",
-      uz: "Rozetka bloklari uchun teshikli LDSP / MDF, metall karkas",
-      en: "LDSP / MDF with cable-grommet cutouts, steel underframe",
-    },
-    edgeBanding: {
-      ru: "ПВХ кромка 2 мм",
-      uz: "PVX qirra 2 mm",
-      en: "2 mm PVC edge banding",
-    },
-    warrantyMonths: 36,
-    configurations: [
-      { ru: "Стартовый + проходные + завершающий модули", uz: "Boshlang'ich + oraliq + yakuniy modullar", en: "Starter + extension + end modules" },
-      { ru: "П-образная конфигурация с угловыми модулями", uz: "Burchak modulli P-shaklli yig'ma", en: "U-shaped modular configuration" },
-    ],
-    customizable: true,
-    relatedSlugs: ["vesta", "altagamma", "goliath"],
-  },
-};
-
 const SERIES_TO_ASSORTMENT = new Map<string, AssortmentGroupId>();
 for (const group of ASSORTMENT_GROUPS) {
   for (const seriesId of group.seriesIds) {
@@ -564,35 +359,4 @@ export function getAssortmentGroupForProduct(product: ProductData): AssortmentGr
 
 export function getAssortmentConfig(id: AssortmentGroupId): AssortmentGroupConfig {
   return ASSORTMENT_GROUPS.find((g) => g.id === id) || ASSORTMENT_GROUPS[0];
-}
-
-export function getSeriesProfile(slug?: string): SeriesProfile | undefined {
-  if (!slug) return undefined;
-  if (SERIES_PROFILES[slug]) return SERIES_PROFILES[slug];
-
-  const assortmentId = getAssortmentGroupForSeries(slug);
-  const assortment = getAssortmentConfig(assortmentId);
-  return {
-    slug,
-    assortmentId,
-    categoryLabel: assortment.name,
-    intro: assortment.description,
-    materials: {
-      ru: "ЛДСП 16–32 мм / ЛМДФ / металлокаркас (зависит от модели)",
-      uz: "LDSP 16–32 mm / LMDF / metall karkas (modelga qarab)",
-      en: "16–32 mm LDSP / MDF / steel frame depending on model",
-    },
-    edgeBanding: {
-      ru: "ПВХ кромка 0.4 / 1 / 2 мм",
-      uz: "PVX qirra 0.4 / 1 / 2 mm",
-      en: "0.4 / 1 / 2 mm industrial PVC edge banding",
-    },
-    warrantyMonths: 36,
-    configurations: [
-      { ru: "Стандартная комплектация серии", uz: "Seriyaning standart komplektatsiyasi", en: "Standard series configuration" },
-      { ru: "Индивидуальный подбор размеров и цвета ЛДСП", uz: "O'lcham va LDSP rangini individual tanlash", en: "Custom dimensions and laminate finish on request" },
-    ],
-    customizable: true,
-    relatedSlugs: assortment.seriesIds.filter((s) => s !== slug).slice(0, 3),
-  };
 }

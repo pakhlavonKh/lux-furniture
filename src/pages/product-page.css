@@ -376,3 +376,8 @@
   align-items: baseline;
   margin-bottom: 0;
 }
+
+.product__series {
+  max-width: 44rem;
+  margin-top: 10px;
+}

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CatalogEmpty, CatalogError, ProductGridSkeleton } from "@/components/catalog/CatalogStates";
 import { Lineup } from "@/components/catalog/Lineup";
+import { MeetingTables } from "@/components/catalog/MeetingTables";
 import { ModelGrid } from "@/components/catalog/ModelGrid";
 import { OrderRequestModal } from "@/components/common/OrderRequestModal";
 import { PageHead } from "@/components/common/PageHead";
@@ -13,8 +14,9 @@ import { DecorPicker } from "@/components/scene/DecorPicker";
 import { NoIndex, SEO } from "@/components/SEO";
 import { SeriesCard } from "@/components/series/SeriesCard";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { getSeriesProfile } from "@/data/catalogueConfig";
+import { getAssortmentGroupForSeries } from "@/data/catalogueConfig";
 import { furnitureTypes, typeById, typeOfSubcategory } from "@/data/furnitureTypes";
+import { getSeriesProfile } from "@/data/seriesProfiles";
 import { useDiscounts, useProducts } from "@/hooks/useCatalog";
 import { usePlural } from "@/hooks/usePlural";
 import { useSeries } from "@/hooks/useSeries";
@@ -33,7 +35,8 @@ import { catalogHref } from "@/lib/catalogUrl";
 import { useDecor } from "@/lib/decor";
 import { formatPrice } from "@/lib/format";
 import { lineupOf } from "@/lib/lineup";
-import { seriesSeo } from "@/lib/seo";
+import { seriesSeo } from "@/lib/seoModels";
+import { seriesRows } from "@/lib/seriesFacts";
 import { dimensionsOf } from "@/lib/shots";
 import "@/components/series/series.css";
 
@@ -93,6 +96,9 @@ export default function CollectionDetail() {
   const type = typeById(typeId);
   const shown = type ? products.filter((p) => type.subcategories.includes(p.subcategory || "")) : products;
   const profile = getSeriesProfile(series.slug);
+  const forMeetings =
+    getAssortmentGroupForSeries(series.slug) === "conference-reception" &&
+    types.some((item) => item.id === "conference-tables");
   const related = (profile?.relatedSlugs ?? [])
     .map((id) => allSeries.find((s) => s.slug === id))
     .filter((s): s is NonNullable<typeof s> => Boolean(s))
@@ -104,12 +110,17 @@ export default function CollectionDetail() {
       <SEO {...seriesSeo(series, t, language)} />
       <PageHead
         title={series.name}
-        text={series.description || localized(profile?.intro, language) || undefined}
+        text={series.description || localized(profile?.lead, language) || undefined}
         path={[{ label: t("nav.series"), href: "/series" }]}
       >
         <p className="series-head__facts">
           {profile && <span>{localized(profile.categoryLabel, language)}</span>}
           {products.length > 0 && <span>{plural("home.models", products.length)}</span>}
+          {profile && (
+            <Link to="#about" className="mk-link">
+              {t("seriesPage.specifications")}
+            </Link>
+          )}
         </p>
         <div className="mk-row">
           <DecorPicker />
@@ -227,38 +238,32 @@ export default function CollectionDetail() {
         )}
       </section>
 
+      {forMeetings && <MeetingTables />}
+
       {profile && (
-        <section className="mk-container series-about">
+        <section id="about" className="mk-container series-about">
+          {profile.about.length > 0 && (
+            <div>
+              <h2 className="mk-h2 mk-h2--small">{t("seriesPage.about")}</h2>
+              {profile.about.map((paragraph) => (
+                <p key={paragraph.ru} className="series-about__text">
+                  {localized(paragraph, language)}
+                </p>
+              ))}
+            </div>
+          )}
           <div>
             <h2 className="mk-h2 mk-h2--small">{t("seriesPage.specifications")}</h2>
             <table className="mk-table">
               <tbody>
-                <tr>
-                  <th scope="row">{t("seriesPage.materialsLabel")}</th>
-                  <td>{localized(profile.materials, language)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("seriesPage.edgeLabel")}</th>
-                  <td>{localized(profile.edgeBanding, language)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("seriesPage.warrantyLabel")}</th>
-                  <td>{t("seriesPage.warrantyValue", { months: profile.warrantyMonths })}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("product.decorLabel")}</th>
-                  <td>{t("seriesPage.customNote")}</td>
-                </tr>
+                {seriesRows(profile, t, language).map(([label, value]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td>{value}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-          </div>
-          <div>
-            <h2 className="mk-h2 mk-h2--small">{t("seriesPage.configurations")}</h2>
-            <ul className="series-about__list">
-              {profile.configurations.map((cfg, i) => (
-                <li key={i}>{localized(cfg, language)}</li>
-              ))}
-            </ul>
           </div>
         </section>
       )}

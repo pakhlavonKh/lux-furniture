@@ -8,6 +8,7 @@ import {
   CONFIRMED_SHOWROOMS,
   SUPPORTED_PAYMENT_METHODS,
   UZBEKISTAN_DELIVERY_REGIONS,
+  WARRANTY_MONTHS,
 } from "@/data/companyInfo";
 import { localized } from "@/lib/catalog";
 import { pageSeo } from "@/lib/seo";
@@ -67,7 +68,7 @@ export default function Delivery() {
         <section id="warranty" className="info__part">
           <h2 className="mk-h2 mk-h2--small">{t("deliveryPage.warrantyTitle")}</h2>
           <div>
-            <p className="info__text">{t("deliveryPage.warrantyDesc")}</p>
+            <p className="info__text">{t("deliveryPage.warrantyDesc", { months: WARRANTY_MONTHS })}</p>
             <p style={{ marginTop: 20 }}>
               <Link to="/contact" className="mk-link">
                 {t("nav.contact")}

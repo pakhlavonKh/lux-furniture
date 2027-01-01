@@ -217,3 +217,22 @@
   align-items: baseline;
   margin-bottom: 0;
 }
+
+/* ---------- Tables for meetings (MeetingTables.tsx) ---------- */
+.meeting {
+  padding-bottom: clamp(56px, 6vw, 88px);
+}
+
+.meeting .figures {
+  margin-block: 28px 32px;
+}
+
+.meeting__points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  column-gap: 88px;
+}
+
+.meeting__points > li:first-child {
+  border-top: 0;
+}

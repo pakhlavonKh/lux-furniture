@@ -5,7 +5,6 @@ import {
   ASSORTMENT_GROUPS,
   PRIMARY_LAMINATE_SWATCHES,
   getAssortmentGroupForProduct,
-  getSeriesProfile,
 } from "@/data/catalogueConfig";
 import {
   UZBEKISTAN_DELIVERY_REGIONS,
@@ -170,9 +169,8 @@ describe("manufacturer catalogue config and client feedback rules", () => {
     }
   });
 
-  it("provides ~5 main laminate swatches, ArtVision profile and the article number", () => {
+  it("provides ~5 main laminate swatches and the article number", () => {
     expect(PRIMARY_LAMINATE_SWATCHES).toHaveLength(5);
-    expect(getSeriesProfile("art-vision")?.warrantyMonths).toBe(36);
     const sample = product({
       slug: "art-vision-desk",
       collections: ["art-vision"],

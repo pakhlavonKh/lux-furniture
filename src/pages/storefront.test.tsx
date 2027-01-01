@@ -209,6 +209,22 @@ describe("series and product", () => {
     expect(article()).toContain("OFF-ALT-TBL-M16-1809075");
   });
 
+  it("tells about a series in the words of the catalogue", () => {
+    open("/series/alto");
+    expect(screen.getByText(/^ALTO is an executive office series/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "About the series" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: "Main colour Vatan Oak / Wenge" })).toBeInTheDocument();
+    expect(screen.queryByText("How the meeting tables are built")).toBeNull();
+  });
+
+  it("explains the construction of meeting tables on the pages of their series", () => {
+    const { container } = open("/series/vesta");
+    expect(screen.getByText("How the meeting tables are built")).toBeInTheDocument();
+    expect([...container.querySelectorAll(".figures .mk-num")].map((n) => n.textContent)).toEqual(["8000", "30", "120"]);
+    // Nothing of its own is known about the series.
+    expect(screen.queryByRole("heading", { name: "About the series" })).toBeNull();
+  });
+
   it("lets choose the filling of a cabinet of the same size by its picture", () => {
     const { container } = open("/product/shkaf-ofisnyy-alyum-fasad-genesis-165");
     const article = () => container.querySelector(".product__sku")!.textContent;

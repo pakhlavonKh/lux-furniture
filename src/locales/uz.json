@@ -1834,14 +1834,14 @@
   "about": {
     "seo": {
       "title": "Kompaniya va ishlab chiqarish haqida | Manaku",
-      "description": "2016-yildan beri korpus va ofis mebellarini ishlab chiqarish. ChPU dastgohlari, qirralash, bo'yash va quritish."
+      "description": "2016-yildan beri mebel ishlab chiqarishning to'liq sikli. To'rtta sex: metallga ishlov berish, korpus ishlab chiqarish, bo'yash, yig'ish va ombor logistikasi."
     },
     "title": "2016-yildan beri korpus va ofis mebellarini ishlab chiqaramiz",
-    "heading": "Vositachilarsiz sanoat ishlab chiqarishi",
-    "paragraph1": "Manaku 2016-yildan beri faoliyat yuritadi va korpus hamda ofis mebellarini seriyali va loyiha asosida ishlab chiqarishga ixtisoslashgan.",
-    "paragraph2": "Xususiy buyurtmachilar va korporativ mijozlar bilan ishlab, narx va sifatning maqbul nisbatini ta'minlaymiz.",
-    "paragraph3": "Plitalarni kesishdan qadoqlashgacha bo'lgan har bir bosqich nazorati aniq o'lchamlar, tekis qirra va o'z vaqtida yetkazib berishni kafolatlaydi.",
-    "manufacturingTitle": "Ishlab chiqarish quvvatlari"
+    "lead": "Manaku — biznes va xususiy mijozlar uchun loyihalarni amalga oshirishga yo'naltirilgan, to'liq ishlab chiqarish sikliga ega mustaqil mebel brendi.",
+    "workshopsTitle": "To'rtta sex",
+    "workshopsText": "Infratuzilma individual loyihalarni ham, yirik korporativ buyurtmachilar uchun seriyali hajmlarni ham bajarish imkonini beradi. Turli miqyosdagi bir nechta loyiha bir vaqtda, muddat va sifat standartlariga rioya qilingan holda olib boriladi.",
+    "objectsTitle": "Qanday obyektlar uchun",
+    "forCompanies": "Kompaniyalar loyihalarini qanday yuritamiz"
   },
   "catalog": {
     "title": "Mebel katalogi",
@@ -2320,7 +2320,7 @@
     "dimensionsLabel": "O'lchamlar",
     "materialLabel": "Materiallar",
     "edgeBandingLabel": "Qirra",
-    "edgeBandingValue": "PVX 0.4 / 1 / 2 mm (sanoat uskunasi)",
+    "edgeBandingValue": "PVX 0,4, 1 yoki 2 mm",
     "availabilityLabel": "Yetkazib berish holati",
     "preorder": "Oldindan buyurtma",
     "warrantyTitle": "Ishlab chiqaruvchi kafolati",
@@ -2377,7 +2377,9 @@
     "priceColumn": "Narx",
     "warrantyValue": "{months} oygacha",
     "neighbours": "Yoniga mos keladi",
-    "wholeSeries": "Butun {series} seriyasi"
+    "wholeSeries": "Butun {series} seriyasi",
+    "loadLabel": "Stol ustiga yuklama",
+    "loadValue": "{kg} kg gacha, taqsimlangan"
   },
   "profile": {
     "myOrders": "Buyurtmalarim",
@@ -2416,7 +2418,6 @@
   },
   "seriesPage": {
     "specifications": "Texnik xususiyatlar",
-    "configurations": "Ijro variantlari",
     "relatedSeries": "O'xshash seriyalar",
     "viewCards": "Kartochkalar",
     "viewTable": "Jadval",
@@ -2425,14 +2426,54 @@
     "tableSku": "Artikul",
     "tableSize": "O'lchamlar (mm)",
     "tablePrice": "Narxi",
-    "materialsLabel": "Korpus va fasad materiallari",
-    "edgeLabel": "Qirra ishlovi",
     "warrantyLabel": "Ishlab chiqaruvchi kafolati",
     "warrantyValue": "Shartnoma asosida {months} oygacha",
-    "customNote": "Qariyb 200 xil LDSP ranglari va individual o'lchamlarda tayyorlash mavjud.",
+    "customNote": "Qariyb 200 xil LDSP ranglari va individual o'lchamlarda tayyorlash mavjud",
     "requestSeriesQuote": "Seriya narxini bilish",
     "models": "Seriya modellari",
-    "viewLabel": "Ro'yxat ko'rinishi"
+    "viewLabel": "Ro'yxat ko'rinishi",
+    "about": "Seriya haqida",
+    "facts": {
+      "color": {
+        "label": "Asosiy rang"
+      },
+      "grade": {
+        "label": "Klass",
+        "comfort": "Komfort",
+        "premium": "Premium"
+      },
+      "top": {
+        "label": "Stol usti"
+      },
+      "finish": {
+        "label": "Qoplama",
+        "melamine": "Melamin",
+        "melamineVeneer": "Melamin yoki shpon",
+        "matt": "Mat",
+        "mattGloss": "Mat yoki yaltiroq"
+      },
+      "frame": {
+        "label": "Karkas",
+        "board": "LDSP yoki LMDF",
+        "metal": "Metall",
+        "metalLegs": "Stollarning metall tayanchlari",
+        "steel": "Po'lat"
+      },
+      "back": {
+        "label": "Orqa devor",
+        "hdf": "XDF",
+        "hdfMdf": "XDF yoki MDF"
+      },
+      "hardware": {
+        "label": "Furnitura",
+        "softClose": "Dovodchikli"
+      },
+      "assembly": {
+        "label": "Yig'ish",
+        "demountable": "Qismlarga ajraladi"
+      }
+    },
+    "customLabel": "Dekorlar va o'lchamlar"
   },
   "home": {
     "seo": {
@@ -2508,7 +2549,9 @@
     "designStep2": "Ish o'rinlari, muzokara va saqlash zonalarini joylashtirish",
     "designStep3": "Seriyalar, plita qalinligi va ~200 LDSP ranglaridan tanlash",
     "designDisclaimer": "Dizayn-loyihani tayyorlash shartlari (shu jumladan hisoblash va buyurtma qiymatiga kiritish tartibi) ish boshlanishidan oldin menejer bilan kelishiladi.",
-    "formTitle": "Korporativ hisob-kitob yoki dizayn-loyiha uchun so'rov"
+    "formTitle": "Korporativ hisob-kitob yoki dizayn-loyiha uchun so'rov",
+    "principlesTitle": "Loyihani qanday yuritamiz",
+    "principlesText": "Muhandislik va loyiha boshqaruvi modeli bo'yicha ishlaymiz: har bir bosqichda sifat, muddat va samaradorlikni nazorat qilamiz."
   },
   "deliveryPage": {
     "seoTitle": "Yetkazib berish, to'lov, shourumlar va kafolat | Manaku",
@@ -2516,7 +2559,7 @@
     "title": "Yetkazib berish, to'lov va shourumlar",
     "subtitle": "O'z ishlab chiqarishimizdagi mebellarni butun O'zbekiston bo'ylab yetkazamiz va qulay to'lov usullarini taqdim etamiz.",
     "warrantyTitle": "Kafolat va xizmat ko'rsatish",
-    "warrantyDesc": "Korpus va ofis mebellariga shartnoma shartlariga muvofiq 3 yilgacha kafolat beriladi. Yig'ish va kafolat maslahatlarini ta'minlaymiz.",
+    "warrantyDesc": "Korpus va ofis mebellariga shartnoma shartlariga muvofiq {months} oygacha kafolat beriladi. Yig'ish va kafolat maslahatlarini ta'minlaymiz.",
     "regionsTitle": "Qayerga yetkazamiz",
     "regionsText": "O'z brigadamiz yetkazib beradi va yig'adi. Yetkazish muddati va narxini menejer mebel narxi bilan birga aytadi.",
     "paymentTitle": "Qanday to'lash mumkin"
@@ -2770,5 +2813,32 @@
     "swapHint": "Modelni almashtirish uchun mebelni bosing",
     "tooWide": "Joyingizdan {mm} mm kengroq",
     "tooTall": "Joyingizdan {mm} mm balandroq"
+  },
+  "meetingTables": {
+    "title": "Muzokara stollari qanday tuzilgan",
+    "length": {
+      "before": "",
+      "figure": "8000",
+      "after": " mm gacha",
+      "text": "egilmaydigan uzunlik: tayanch tizimi kuchaytirilgan"
+    },
+    "seats": {
+      "before": "",
+      "figure": "30",
+      "after": " kishigacha",
+      "text": "stol atrofida, eng kichik modellar 4–6 kishiga"
+    },
+    "load": {
+      "before": "",
+      "figure": "120",
+      "after": " kg gacha",
+      "text": "stol ustiga taqsimlangan yuklama"
+    },
+    "points": {
+      "base": "Ramali yoki metall karkasli asos yuklamani bir tekis taqsimlaydi",
+      "cables": "Kabellar yashirilgan, lyuklar va kommutatsiya bloklari o'rnatilgan",
+      "feet": "Sozlanadigan tayanchlar poldagi notekisliklarni qoplaydi",
+      "made": "Seriyali va loyiha bo'yicha tayyorlaymiz, uskunalarni integratsiya qilish mumkin"
+    }
   }
 }

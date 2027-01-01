@@ -17,9 +17,10 @@ import { ProductStage } from "@/components/product/ProductStage";
 import { DecorPicker } from "@/components/scene/DecorPicker";
 import { NoIndex, SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { getAssortmentGroupForProduct, getSeriesProfile } from "@/data/catalogueConfig";
-import { PRODUCT_REFERENCE_QA } from "@/data/companyInfo";
+import { getAssortmentGroupForProduct } from "@/data/catalogueConfig";
+import { PRODUCT_REFERENCE_QA, WARRANTY_MONTHS } from "@/data/companyInfo";
 import { typeOfSubcategory } from "@/data/furnitureTypes";
+import { getSeriesProfile } from "@/data/seriesProfiles";
 import { useDiscounts, useProduct, useProducts } from "@/hooks/useCatalog";
 import { useSeries } from "@/hooks/useSeries";
 import { resolveMediaUrl, type ProductData, type ProductVariantData } from "@/lib/api";
@@ -51,7 +52,8 @@ import { cleanSelection, millimetres } from "@/lib/productConfig";
 import { productMaterial, productShortDescription } from "@/lib/productSummary";
 import { recordProductView } from "@/lib/recentlyViewed";
 import { requestItem } from "@/lib/requestItem";
-import { productSeo } from "@/lib/seo";
+import { productSeo } from "@/lib/seoModels";
+import { productFactRows } from "@/lib/seriesFacts";
 import { dimensionsOf, shotOf } from "@/lib/shots";
 import { TELEGRAM_MANAGER } from "@/lib/site";
 import "@/components/catalog/catalog.css";
@@ -74,6 +76,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
 
   const seriesId = productSeries(product);
   const series = seriesBySlug(seriesId);
+  const profile = getSeriesProfile(seriesId);
   const seriesName = series?.name ?? "";
   const name = nameWithSeries(productName(product, language), seriesName);
   const type = typeOfSubcategory(product.subcategory);
@@ -180,7 +183,9 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
     return [...new Set([...(own ? [own] : []), ...uploadedPhotos(product)])];
   }, [product, selected]);
   const description = localized(product.description, language) || productShortDescription(product, seriesName, language);
-  const warranty = product.warrantyMonths || getSeriesProfile(seriesId)?.warrantyMonths || 36;
+  const warranty = product.warrantyMonths || WARRANTY_MONTHS;
+  // Only what was written about this very series.
+  const aboutSeries = series?.description || (profile?.about.length ? localized(profile.lead, language) : "");
   const material = productMaterial(product, selected, language);
   const neighbours = useMemo(() => {
     const all = (catalog?.products ?? []).filter((p) => p.slug !== product.slug);
@@ -191,11 +196,15 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
   }, [catalog, product, seriesId]);
 
   const typeHref = type ? catalogHref({ type: type.id }) : CATALOG_PATH;
+  // The catalogue gives one figure for all tables of the series made for meetings.
+  const forMeetings =
+    type?.id === "conference-tables" && getAssortmentGroupForProduct(product) === "conference-reception";
   const specs: [string, string][] = [
     [t("product.skuLabel"), sku1],
     [t("product.dimensionsLabel"), size ? `${size.width} × ${size.depth} × ${size.height} ${t("common.mm")}` : ""],
     [t("product.materialLabel"), material],
-    [t("product.edgeBandingLabel"), t("product.edgeBandingValue")],
+    ...productFactRows(profile, type?.id, Boolean(shotOf(product.slug, selected?.size, selected?.sku)?.opens), t, language),
+    [t("product.loadLabel"), forMeetings ? t("product.loadValue", { kg: t("meetingTables.load.figure") }) : ""],
     [t("product.availabilityLabel"), t(availabilityLabelKey(product, selected))],
     [t("product.productionTimeLabel"), days > 0 ? t("product.productionTimeValue", { days }) : ""],
     [t("product.weightLabel"), Number(product.weight) > 0 ? t("product.weightValue", { kg: Number(product.weight) }) : ""],
@@ -540,7 +549,10 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
       {neighbours.length > 0 && (
         <section className="product__next">
           <div className="mk-container mk-section__head">
-            <h2 className="mk-h2 mk-h2--small">{t("product.neighbours")}</h2>
+            <div>
+              <h2 className="mk-h2 mk-h2--small">{t("product.neighbours")}</h2>
+              {aboutSeries && <p className="product__series mk-muted">{aboutSeries}</p>}
+            </div>
             {series && (
               <Link to={`/series/${series.slug}`} className="mk-link">
                 {t("product.wholeSeries", { series: seriesName })}

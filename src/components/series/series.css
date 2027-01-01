@@ -87,15 +87,26 @@
   grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
   gap: 32px 88px;
   padding-bottom: clamp(56px, 6vw, 88px);
+  scroll-margin-top: calc(var(--mk-header-height) + 24px);
 }
 
 .series-about .mk-h2 {
   margin-bottom: 20px;
 }
 
-.series-about__list li {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--mk-line-2);
+.series-about__text {
+  max-width: 40rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.series-about__text + .series-about__text {
+  margin-top: 14px;
+}
+
+/* Columns of the same table on every series */
+.series-about tbody th {
+  width: 42%;
 }
 
 .series-related {
