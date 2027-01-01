@@ -130,6 +130,13 @@ export function WallTool({
     }),
     [width, height, row]
   );
+  /** On a small phone the link is under the picture: the page goes back to see the cabinets grow. */
+  const askExact = () => {
+    setAsked(!asked);
+    if ((frame.current?.getBoundingClientRect().top ?? 0) > 40) return;
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo?.({ top: 0, behavior: calm ? "auto" : "smooth" });
+  };
   // Another number of cabinets: the one chosen before may be gone.
   useEffect(() => setChosen(null), [many]);
 
@@ -209,7 +216,7 @@ export function WallTool({
             )}
             {repeat ? (
               (asked || (!exact && fit.restWidth > 0)) && (
-                <button type="button" className="mk-link" onClick={() => setAsked(!asked)}>
+                <button type="button" className="mk-link" onClick={askExact}>
                   {asked ? t("wall.serial") : t("wall.exactly", { width: width.toLocaleString("ru-RU") })}
                 </button>
               )

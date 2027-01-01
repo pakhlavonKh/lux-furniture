@@ -40,7 +40,7 @@ type Row = [width: number, depth: number, height: number, top: number, flags: nu
 const products = manifest as unknown as Record<string, { id: number; shots: Row[] }>;
 
 /** Changes when the pictures are shot again: browsers keep the old ones for a month. */
-const VERSION = 1;
+const VERSION = 2;
 const STRETCHES = 1;
 const OPENS = 2;
 const APPROXIMATE = 4;
