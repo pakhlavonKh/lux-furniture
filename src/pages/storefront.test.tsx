@@ -254,7 +254,7 @@ describe("series and product", () => {
   it("gives the figures of meeting tables on the pages of their series", () => {
     const { container } = open("/series/vesta");
     expect(screen.getByText("How the meeting tables are built")).toBeInTheDocument();
-    expect([...container.querySelectorAll(".figures .mk-num")].map((n) => n.textContent)).toEqual(["8000", "30", "120"]);
+    expect([...container.querySelectorAll(".figures .mk-num")].map((n) => n.textContent)).toEqual(["8", "30", "120"]);
     // Nothing of its own is known about the series.
     expect(screen.queryByText("About the series")).toBeNull();
   });

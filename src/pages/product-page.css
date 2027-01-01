@@ -7,8 +7,14 @@
   padding: 0 0 clamp(56px, 6vw, 96px) var(--mk-gap);
 }
 
+/* While the model is on its way the footer stays below the screen */
+.product[aria-busy="true"] {
+  min-height: 110vh;
+}
+
 /* ---------- A light room of the colour of the type (components/product/ProductStage.tsx) ---------- */
 .pstage {
+  view-transition-name: stage;
   position: sticky;
   top: var(--mk-gap);
   height: clamp(480px, calc(100vh - var(--mk-header-height) - var(--mk-gap)), 880px);
@@ -65,17 +71,26 @@
   font-size: 1.125rem;
 }
 
+.pstage__drawing svg {
+  width: 220px;
+}
+
 .pstage__drawing {
   display: grid;
   place-items: center;
   height: 100%;
 }
 
+/* A photo of the shop is shown whole; its white background becomes the wall */
 .pstage__photos,
 .pstage__photos img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+}
+
+.pstage__photos img {
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .pstage__turn {
@@ -90,8 +105,10 @@
 }
 
 /* ---------- Choices ---------- */
+/* A column, not a grid: the bar with the button sticks within the whole of it in every browser */
 .product__panel {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 26px;
   max-width: 600px;
   min-width: 0;
@@ -245,7 +262,8 @@
 }
 
 .product__buttons .mk-btn {
-  flex: 1 1 200px;
+  flex: 1 1 190px;
+  padding-inline: 18px;
 }
 
 /* ---------- Folded under the button ---------- */

@@ -31,8 +31,16 @@ const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
 });
 
 function RootLayout() {
+  const inAdmin = useLocation().pathname.startsWith("/admin");
   return (
     <>
+      {/* In the shop under the word "Quote": there the buttons are at the bottom. */}
+      <Toaster
+        richColors
+        closeButton={inAdmin}
+        position={inAdmin ? "bottom-right" : "top-right"}
+        {...(!inAdmin && { offset: { top: 88, right: 40 }, mobileOffset: { top: 74, left: 10, right: 10 } })}
+      />
       <LanguageUrlSync />
       {/* The position belongs to a step in the history: "Back" returns to it, while a link to the
           same page (the logo) opens it from the top. A full page load always has the key "default",
@@ -127,7 +135,6 @@ export default function App() {
     <LanguageProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <Toaster richColors closeButton />
           <RouterProvider router={router} />
         </TooltipProvider>
       </QueryClientProvider>

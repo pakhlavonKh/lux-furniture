@@ -1,7 +1,7 @@
 // src/pages/Product.tsx — one model: a light room at the left, a few choices and one button at the
 // right. Everything that is asked for after the choice is folded under the button.
-import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { CatalogError } from "@/components/catalog/CatalogStates";
 import { ModelGrid } from "@/components/catalog/ModelGrid";
@@ -173,7 +173,6 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
   const add = () => {
     if (!put()) return;
     toast.success(t("card.added"), {
-      description: name,
       action: { label: t("card.openRequest"), onClick: () => navigate("/cart") },
     });
   };
@@ -469,6 +468,18 @@ function Siblings({ family, current }: { family: ProductData[]; current: string 
   const { t, language } = useLanguage();
   const [all, setAll] = useState(family.length <= SIBLINGS_SHOWN);
   const index = family.findIndex((p) => p.slug === current);
+  const { state } = useLocation();
+  const open = useRef<HTMLAnchorElement>(null);
+  // On a phone the line is scrolled sideways: the open model is brought into it. Who came here from
+  // another model of the line goes on from the same place.
+  useEffect(() => {
+    const item = open.current;
+    const line = item?.parentElement;
+    if (!item || !line) return;
+    line.scrollLeft = item.offsetLeft - line.offsetLeft - (line.clientWidth - item.clientWidth) / 2;
+    if (state?.inFamily) item.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page of the model opens
+  }, []);
   // The open model is always among those on the screen.
   const shown = all || index >= SIBLINGS_SHOWN - 1 ? family : family.slice(0, SIBLINGS_SHOWN - 1);
   return (
@@ -480,8 +491,10 @@ function Siblings({ family, current }: { family: ProductData[]; current: string 
           <Link
             key={product.slug}
             to={`/product/${product.slug}`}
+            ref={product.slug === current ? open : undefined}
             replace
             preventScrollReset
+            state={{ inFamily: true }}
             className="siblings__item"
             aria-label={name}
             title={name}
@@ -547,7 +560,7 @@ function Around({ product, products }: { product: ProductData; products: Product
           {t("product.seeAll")}
         </Link>
       </div>
-      <ModelGrid items={items} />
+      <ModelGrid items={items} opens={false} />
     </section>
   );
 }

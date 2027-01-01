@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/useLanguageHook";
 import type { FurnitureType } from "@/data/furnitureTypes";
 import { CATALOG_PATH } from "@/lib/catalogUrl";
 import { typeHeadPhone, typeHeadWide } from "@/lib/typePictures";
+import { loadFirst } from "@/lib/utils";
 import "./type-tiles.css";
 
 export function TypeHead({ type, title }: { type: FurnitureType; title: string }) {
@@ -13,7 +14,7 @@ export function TypeHead({ type, title }: { type: FurnitureType; title: string }
     <section className="type-head" data-pigment={type.pigment}>
       <picture>
         <source media="(max-width: 700px)" srcSet={typeHeadPhone(type.id)} />
-        <img src={typeHeadWide(type.id)} alt="" fetchPriority="high" />
+        <img src={typeHeadWide(type.id)} alt="" {...loadFirst} />
       </picture>
       <div className="mk-container type-head__text">
         <Link to={CATALOG_PATH} className="type-head__back">

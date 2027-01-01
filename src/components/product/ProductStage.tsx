@@ -10,7 +10,17 @@ import type { Pigment } from "@/data/furnitureTypes";
 import { useElementSize } from "@/hooks/useElementSize";
 import type { ProductData } from "@/lib/api";
 import { DECORS, useDecor } from "@/lib/decor";
-import { dimensionsOf, pulledBounds, shotBounds, shotOf, shotUrl, type Shot, type ShotView } from "@/lib/shots";
+import {
+  dimensionsOf,
+  pulledBounds,
+  shotBounds,
+  shotFrame,
+  shotOf,
+  shotSources,
+  shotUrl,
+  type Shot,
+  type ShotView,
+} from "@/lib/shots";
 
 type View = ShotView | "photo";
 
@@ -36,8 +46,9 @@ interface ProductStageProps {
 }
 
 /** Pictures the visitor is likely to ask for next. */
-function preload(urls: string[]) {
-  const load = () => urls.forEach((url) => Object.assign(new Image(), { src: url }));
+function preload(pictures: { src: string; srcSet?: string; sizes?: string }[]) {
+  const load = () =>
+    pictures.forEach(({ src, srcSet = "", sizes = "" }) => Object.assign(new Image(), { sizes, srcset: srcSet, src }));
   const idle = window.requestIdleCallback;
   if (idle) {
     const id = idle(load, { timeout: 4000 });
@@ -68,24 +79,25 @@ export function ProductStage({ product, name, pigment, size, sku, own, onPull, p
   ];
   const view = views.some(({ id }) => id === chosen) ? chosen : rest;
 
-  const shotId = shot?.id;
-  useEffect(() => {
-    if (!shot) return;
-    return preload([
-      ...DECORS.map((d) => shotUrl(shot, d.id, "side")),
-      shotUrl(shot, decor.id),
-      ...(shot.opens ? [shotUrl(shot, decor.id, "open")] : []),
-    ]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new object for the same picture
-  }, [shotId, decor.id]);
-
   const phone = room.width < 560;
   const foot = phone ? 92 : Math.round(room.height * 0.17);
   const free = { width: room.width * 0.78, height: room.height - foot - (phone ? 44 : 90) };
 
+  const shotId = shot?.id;
+  useEffect(() => {
+    if (!shot) return;
+    const width = shotFrame(shot, "side").width * standingScale(shot, "side", free);
+    return preload([
+      ...DECORS.map((d) => shotSources(shot, d.id, width)),
+      { src: shotUrl(shot, decor.id) },
+      ...(shot.opens ? [{ src: shotUrl(shot, decor.id, "open") }] : []),
+    ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new object for the same picture
+  }, [shotId, decor.id]);
+
   return (
     <div ref={stage} className="pstage" data-pigment={pigment}>
-      <div className="pstage__light" aria-hidden="true" />
+      {view !== "photo" && <div className="pstage__light" aria-hidden="true" />}
       {shot && view === "front" && (
         <Measured
           shot={shot}
@@ -134,6 +146,12 @@ interface Room {
   height: number;
 }
 
+/** As large as the piece fits. Opened doors stand out of it. */
+function standingScale(shot: Shot, view: ShotView, free: Room) {
+  const box = shotBounds(shot, view);
+  return Math.min(free.width / (view === "open" ? box.width * 1.25 : box.width), free.height / box.height, LARGEST_SCALE);
+}
+
 interface StandingProps {
   shot: Shot;
   view: ShotView;
@@ -143,14 +161,11 @@ interface StandingProps {
   free: Room;
 }
 
-/** The piece in the middle of the room, as large as it fits. */
+/** The piece in the middle of the room. */
 function Standing({ shot, view, name, room, foot, free }: StandingProps) {
   const { t } = useLanguage();
   const decor = useDecor();
-  const box = shotBounds(shot, view);
-  // Opened doors stand out of the piece.
-  const width = view === "open" ? box.width * 1.25 : box.width;
-  const scale = Math.min(free.width / width, free.height / box.height, LARGEST_SCALE);
+  const scale = standingScale(shot, view, free);
   return (
     <ShotImage
       shot={shot}
@@ -160,7 +175,7 @@ function Standing({ shot, view, name, room, foot, free }: StandingProps) {
       alt={`${name}, ${t(`decor.${decor.id}`)}`}
       priority
       className="pstage__shot"
-      style={{ left: (room.width - box.width * scale) / 2, bottom: foot }}
+      style={{ left: (room.width - shotBounds(shot, view).width * scale) / 2, bottom: foot }}
     />
   );
 }

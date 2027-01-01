@@ -67,7 +67,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -320,9 +319,81 @@ a {
   color: var(--mk-ink-2);
 }
 
+/* ---------- The first picture of a page before the app has started (src/prerender.ts) ---------- */
+#root:not(:empty) + #boot {
+  display: none;
+}
+
+.boot {
+  overflow: hidden;
+  background: var(--mk-stage);
+}
+
+.boot__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.boot--type {
+  height: clamp(320px, 37.5vw, 760px);
+}
+
+.boot--type .boot__image {
+  object-position: 70% 50%;
+}
+
+.boot--room {
+  aspect-ratio: 1920 / 1080;
+}
+
+@media (max-width: 700px) {
+  .boot--type {
+    height: auto;
+    aspect-ratio: 900 / 1120;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .boot--room {
+    aspect-ratio: 1000 / 1240;
+  }
+}
+
+/* ---------- From page to page: a tile opens into the place it leads to ---------- */
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--mk-ease);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+
+::view-transition-group(head),
+::view-transition-group(stage) {
+  overflow: clip;
+}
+
+::view-transition-group(stage) {
+  border-radius: var(--mk-round);
+}
+
+::view-transition-old(head),
+::view-transition-new(head),
+::view-transition-old(stage),
+::view-transition-new(stage) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
   *,
   *::before,

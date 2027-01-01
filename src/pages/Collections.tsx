@@ -23,8 +23,8 @@ export default function Collections() {
   const { data, isLoading, isError, refetch } = useProducts();
   const { series } = useSeries();
   const [ref, width] = useElementWidth<HTMLUListElement>(1312);
-  const columns = width >= 1180 ? 5 : width >= 760 ? 4 : 2;
-  const gap = width >= 760 ? 16 : 10;
+  const columns = width >= 1180 ? 5 : width >= 700 ? 4 : 2;
+  const gap = width >= 700 ? 16 : 10;
   const tile = (width - gap * (columns - 1)) / columns;
   const group = ASSORTMENT_GROUPS.find((g) => g.id === params.get("group")) ?? ASSORTMENT_GROUPS[0];
 

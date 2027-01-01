@@ -70,6 +70,12 @@ export function shotOf(slug: string, size?: string, sku?: string): Shot | undefi
 export const shotUrl = (shot: Shot, decor: DecorId, view: ShotView = "front") =>
   `${import.meta.env.BASE_URL}shots/${shot.id}-${decor}${view === "front" ? "" : `-${view}`}.webp?v=${VERSION}`;
 
+/** The turned view for `srcset`: finer files of it are on the way. */
+export function shotSources(shot: Shot, decor: DecorId, width: number) {
+  const src = shotUrl(shot, decor, "side");
+  return { src, srcSet: undefined, sizes: `${Math.round(width)}px` };
+}
+
 const RAD = Math.PI / 180;
 const CAMERA: Record<ShotView, { pitch: number; yaw: number; left: number; top: number; right: number; bottom: number }> = {
   front: { pitch: 11, yaw: 0, left: 70, top: 26, right: 70, bottom: 80 },

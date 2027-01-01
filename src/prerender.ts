@@ -72,25 +72,43 @@ export function listPages({ products, collections }: CatalogueData = { products:
   ];
 }
 
-/** The picture a page begins with, by the shape of the window. The browser asks for it at once, not
- *  after the script has run. */
+/** The picture a page begins with. It is written into the page next to the app: the visitor sees it at
+ *  once, and the app, when it has something to show, takes its place with the same picture. */
 interface FirstPicture {
-  /** Name of the file in src/assets, without the ending. */
-  file: string;
-  media: string;
+  /** Names of the files in src/assets, without the ending: for a wide window and for a tall one. */
+  wide: string;
+  tall: string;
+  isTall: string;
+  /** Classes of the block and of the picture: home.css, and .boot in base.css. */
+  block: string;
+  image: string;
 }
 
-const either = (wide: string, tall: string, isTall: string): FirstPicture[] => [
-  { file: wide, media: `not all and ${isTall}` },
-  { file: tall, media: isTall },
-];
-
-export function firstPictures(path: string): FirstPicture[] {
+export function firstPicture(path: string): FirstPicture | undefined {
   const type = furnitureTypes.find(({ id }) => path === `/category/${id}`)?.id;
-  if (type) return either(`wide-${type}`, `head-${type}`, "(max-width: 700px)");
-  if (path === "/") return either("desktop-1600", "phone-1300", "(max-aspect-ratio: 85/100)");
-  if (path === "/rooms") return either("room-office", "room-office-tall", "(max-aspect-ratio: 1/1)");
-  return [];
+  const boot = (kind: string) => ({ block: `boot boot--${kind}`, image: "boot__image" });
+  if (path === "/") {
+    return { wide: "desktop-1600", tall: "phone-1300", isTall: "(max-aspect-ratio: 85/100)", block: "hero", image: "hero__room" };
+  }
+  if (type) return { wide: `wide-${type}`, tall: `head-${type}`, isTall: "(max-width: 700px)", ...boot("type") };
+  if (path === "/rooms") {
+    return { wide: "room-office", tall: "room-office-tall", isTall: "(max-aspect-ratio: 1/1)", ...boot("room") };
+  }
+  return undefined;
+}
+
+/** Shown while #root is empty: see #boot in base.css. */
+function bootHtml(path: string, assets: string[]): string {
+  const picture = firstPicture(path);
+  const built = (file: string) =>
+    assets.find((name) => name.startsWith(`${file}-`) && /^-[\w-]{8}\.webp$/.test(name.slice(file.length)));
+  const [wide, tall] = picture ? [built(picture.wide), built(picture.tall)] : [];
+  if (!picture || !wide || !tall) return "";
+  const html =
+    `<div id="boot" class="${picture.block}"><picture><source media="${picture.isTall}" srcset="/assets/${tall}">` +
+    `<img class="${picture.image}" src="/assets/${wide}" alt="" fetchpriority="high"></picture></div>`;
+  // index.html also answers for addresses that have no file of their own.
+  return path === "/" ? `${html}<script>location.pathname==="/"||document.getElementById("boot").remove()</script>` : html;
 }
 
 const escapeHtml = (text: string) =>
@@ -123,13 +141,8 @@ export function renderPage(template: string, page: Page, assets: string[] = []):
     meta('name="robots"', "noindex");
     meta('name="googlebot"', "noindex");
   }
-  const preloads = firstPictures(page.path).flatMap(({ file, media }) => {
-    const built = assets.find((name) => name.startsWith(`${file}-`) && /^-[\w-]{8}\.webp$/.test(name.slice(file.length)));
-    return built
-      ? [`    <link rel="preload" as="image" href="/assets/${built}" media="${media}" fetchpriority="high" />\n`]
-      : [];
-  });
-  if (preloads.length > 0) replace(/ *<\/head>/, `${preloads.join("")}  </head>`);
+  const boot = bootHtml(page.path, assets);
+  if (boot) replace(/<div id="root"><\/div>/, `<div id="root"></div>${boot}`);
   // index.html also answers for addresses that have no file (a product added after the build), so
   // it must not name the home page as their canonical address.
   if (page.path !== "/") {

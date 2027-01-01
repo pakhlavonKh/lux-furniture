@@ -3,7 +3,16 @@
 // The customer's own size changes the picture too: a desk gets longer, a cabinet wider or taller.
 import type { CSSProperties } from "react";
 import type { DecorId } from "@/lib/decor";
-import { pulledBounds, shotBounds, shotDensity, shotFrame, shotUrl, type Shot, type ShotView } from "@/lib/shots";
+import {
+  pulledBounds,
+  shotBounds,
+  shotDensity,
+  shotFrame,
+  shotSources,
+  shotUrl,
+  type Shot,
+  type ShotView,
+} from "@/lib/shots";
 import { cn } from "@/lib/utils";
 
 interface ShotImageProps {
@@ -57,7 +66,7 @@ export function ShotImage({
         <LengthenedPicture url={url} place={place} slice={piece.x - frame.x + END} shot={shot} scale={scale} alt={alt} />
       ) : (
         <img
-          src={url}
+          {...(view === "side" ? shotSources(shot, decor, place.width) : { src: url })}
           alt={alt}
           className="shot__picture"
           style={place}

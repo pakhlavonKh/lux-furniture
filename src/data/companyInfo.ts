@@ -34,13 +34,6 @@ export interface ShowroomLocation {
   isMockAddress: boolean;
 }
 
-export interface ProductQaItem {
-  id: string;
-  question: LocalizedString;
-  answer: LocalizedString;
-  topic: LocalizedString;
-}
-
 /** One term for the whole site. The printed catalogue says 12 months: the shop has to choose, see
  *  AMBIGUITIES.md. */
 export const WARRANTY_MONTHS = 36;
@@ -237,53 +230,3 @@ export const CONFIRMED_SHOWROOMS: ShowroomLocation[] = [
     isMockAddress: true,
   },
 ];
-
-/**
- * MOCK DATA: Standard informational Q&A shown on Product Detail Pages.
- * Clearly labeled in the UI as reference information without implying backend moderation.
- */
-export const PRODUCT_REFERENCE_QA: ProductQaItem[] = [
-  {
-    id: "qa-colors",
-    topic: { ru: "Цвета ЛДСП", uz: "LDSP ranglari", en: "Laminate Colours" },
-    question: {
-      ru: "Можно ли заказать изделие в другом цвете, помимо пяти основных оттенков?",
-      uz: "Asosiy beshta rangdan tashqari boshqa rangda buyurtma berish mumkinmi?",
-      en: "Can this model be ordered in finishes beyond the five main swatches?",
-    },
-    answer: {
-      ru: "Да. В наличии на производстве около 200 декоров ЛДСП и комбинированных сочетаний. Срок и стоимость при выборе заказного декора уточняются менеджером.",
-      uz: "Ha. Ishlab chiqarishda qariyb 200 xil LDSP ranglari va kombinatsiyalari mavjud. Maxsus rang tanlanganda muddat va narx menejer tomonidan aniqlashtiriladi.",
-      en: "Yes. Approximately 200 laminate decors and two-tone combinations are available on request. Custom colour choices may affect lead time and pricing.",
-    },
-  },
-  {
-    id: "qa-dimensions",
-    topic: { ru: "Размеры", uz: "O'lchamlar", en: "Custom Dimensions" },
-    question: {
-      ru: "Изготавливаете ли вы мебель по индивидуальным размерам помещения?",
-      uz: "Xona o'lchamlariga mos individual o'lchamlarda mebel tayyorlaysizmi?",
-      en: "Do you manufacture furniture to custom room dimensions?",
-    },
-    answer: {
-      ru: "Да, большинство моделей корпусной и офисной мебели можно адаптировать по ширине, глубине или высоте. Изменение размеров влияет на срок производства и итоговую цену.",
-      uz: "Ha, ko'plab korpus va ofis mebeli modellarini eni, chuqurligi yoki balandligi bo'yicha moslashtirish mumkin. O'lchamlarni o'zgartirish tayyorlash muddati va narxiga ta'sir qiladi.",
-      en: "Yes, most office and case-furniture models can be adjusted in width, depth, or height. Customized dimensions may change production lead time and final cost.",
-    },
-  },
-  {
-    id: "qa-delivery",
-    topic: { ru: "Доставка и оплата", uz: "Yetkazish va to'lov", en: "Delivery & Payment" },
-    question: {
-      ru: "Как оформляются корпоративные заказы и доставка в регионы Узбекистана?",
-      uz: "Korporativ buyurtmalar va O'zbekiston viloyatlariga yetkazib berish qanday amalga oshiriladi?",
-      en: "How are corporate orders and regional deliveries across Uzbekistan handled?",
-    },
-    answer: {
-      ru: "Работаем по договору и счёту на оплату (банковский перевод, Payme или наличные), доставляем в Ташкент, 12 областей и Республику Каракалпакстан.",
-      uz: "Shartnoma va hisob-faktura asosida (bank o'tkazmasi, Payme yoki naqd pul) ishlaymiz, Toshkent, 12 viloyat va Qoraqalpog'iston Respublikasiga yetkazib beramiz.",
-      en: "We work by contract and invoice (bank transfer, Payme, or cash) and deliver across Tashkent, all 12 regions, and the Republic of Karakalpakstan.",
-    },
-  },
-];
-

@@ -102,6 +102,15 @@
 /* A model added in the admin panel: its photo, or the drawing of its type */
 .product-photo {
   object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+/* over the size the component gives it */
+.model__stage > .product-photo {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .product-drawing {

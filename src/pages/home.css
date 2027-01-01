@@ -12,17 +12,37 @@
   color: #ffffff;
 }
 
+/* The same point of the picture as in FRAMES of Hero.tsx */
 .hero__room {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 30% 100%;
   user-select: none;
+}
+
+@media (max-aspect-ratio: 85/100) {
+  .hero__room {
+    object-position: 50% 100%;
+  }
+}
+
+/* The menu of the header is small: it stands on a darker wall */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 150px;
+  background: linear-gradient(rgba(20, 36, 43, 0.4), rgba(20, 36, 43, 0));
+  pointer-events: none;
 }
 
 .hero__text {
   position: relative;
+  z-index: 1;
   padding-top: calc(var(--mk-header-height) + clamp(8px, 4.5vh, 56px));
   pointer-events: none;
 }
@@ -106,7 +126,7 @@
 .tile__name {
   position: relative;
   padding: clamp(20px, 2.4vw, 36px);
-  font-size: clamp(2rem, 1.2rem + 2.3vw, 3.5rem);
+  font-size: clamp(1.875rem, 1rem + 1.9vw, 3.25rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -117,9 +137,10 @@
   box-shadow: inset 0 0 0 5px var(--mk-ink);
 }
 
-@media (max-width: 700px) {
+/* Equal tiles: two in a row on a tablet, one on a phone */
+@media (max-width: 1000px) {
   .tiles {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tile--wide {
     grid-column: auto;
@@ -127,6 +148,12 @@
   .tiles .tile {
     height: auto;
     aspect-ratio: 1 / 1.08;
+  }
+}
+
+@media (max-width: 600px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

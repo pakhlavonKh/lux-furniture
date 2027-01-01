@@ -1,6 +1,7 @@
 /* src/components/catalog/wall-tool.css — furniture against the wall of the customer. */
 
 .wall {
+  view-transition-name: head;
   position: relative;
   padding-top: var(--mk-header-height);
   overflow: hidden;
@@ -52,7 +53,7 @@
 .wall__place {
   position: absolute;
   border-radius: 2px 2px 0 0;
-  background: color-mix(in srgb, var(--lit) 34%, var(--wall));
+  background: rgba(255, 255, 255, 0.13);
 }
 
 .wall__rest {

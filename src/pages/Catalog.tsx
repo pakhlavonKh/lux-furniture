@@ -387,8 +387,14 @@ export default function Catalog() {
               {t(place.repeat ? "wall.title" : "wall.titleOne")}
             </button>
           )}
-          {groups.length > 0 && (
-            <button type="button" className="mk-chip" aria-haspopup="dialog" onClick={() => setFiltering(true)}>
+          {(groups.length > 0 || isLoading) && (
+            <button
+              type="button"
+              className="mk-chip"
+              aria-haspopup="dialog"
+              disabled={isLoading}
+              onClick={() => setFiltering(true)}
+            >
               <SlidersHorizontal size={18} aria-hidden="true" />
               {t("catalog.filter")}
             </button>

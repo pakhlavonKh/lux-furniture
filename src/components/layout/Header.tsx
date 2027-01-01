@@ -102,7 +102,7 @@ export function Header({ over }: { over?: boolean }) {
 
           <nav className="mk-header__menu" aria-label={t("nav.label")}>
             {MAIN.map((item) => (
-              <Link key={item.href} to={item.href} className={cn("mk-header__link", isActive(item) && "is-active")}>
+              <Link key={item.href} to={item.href} viewTransition className={cn("mk-header__link", isActive(item) && "is-active")}>
                 {t(item.key)}
               </Link>
             ))}

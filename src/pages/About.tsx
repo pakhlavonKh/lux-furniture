@@ -15,6 +15,7 @@ import { useLanguage } from "@/contexts/useLanguageHook";
 import { OBJECTS, WORKSHOPS } from "@/data/companyInfo";
 import { localized } from "@/lib/catalog";
 import { pageSeo } from "@/lib/seo";
+import { loadFirst } from "@/lib/utils";
 import "./home.css";
 import "./info.css";
 
@@ -35,7 +36,7 @@ export default function About() {
       <SEO {...pageSeo("/about", t)} />
 
       <section className="photo-head">
-        <img src={factory} alt={t("factory.photoAlt")} fetchPriority="high" />
+        <img src={factory} alt={t("factory.photoAlt")} {...loadFirst} />
         <div className="mk-container photo-head__text">
           <h1 className="mk-h1">{t("home.factoryTitle")}</h1>
           <p>{t("about.lead")}</p>

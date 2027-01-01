@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { loadStaticProducts } from "@/data/staticCatalog";
 import type { Collection } from "@/lib/api";
-import { firstPictures, listPages, renderPage, renderSitemap } from "@/prerender";
+import { firstPicture, listPages, renderPage, renderSitemap } from "@/prerender";
 
 const read = (file: string) => readFileSync(file, "utf8");
 const template = read("index.html");
@@ -57,19 +57,22 @@ describe("pages for search engines and link previews", () => {
     expect(html.match(/<title>/g)).toHaveLength(1);
   });
 
-  it("asks for the first picture of a page at once", () => {
+  it("writes the first picture into the page, so that it does not wait for the app", () => {
     const built = ["desktop-1600-AbCd_123.webp", "phone-1300-AbCd-123.webp", "wide-desks-12345678.webp", "head-desks-12345678.webp"];
-    const preloads = (path: string) =>
-      [...renderPage(template, page(path), built).matchAll(/rel="preload" as="image" href="([^"]+)" media="([^"]+)"/g)].map((m) => m[1]);
-    expect(preloads("/")).toEqual(["/assets/desktop-1600-AbCd_123.webp", "/assets/phone-1300-AbCd-123.webp"]);
-    expect(preloads("/category/desks")).toEqual(["/assets/wide-desks-12345678.webp", "/assets/head-desks-12345678.webp"]);
-    expect(preloads("/contact")).toEqual([]);
+    const root = (path: string) => renderPage(template, page(path), built).match(/<div id="root"><\/div>(.*)/)![1];
+    expect(root("/")).toContain('src="/assets/desktop-1600-AbCd_123.webp"');
+    expect(root("/")).toContain('<source media="(max-aspect-ratio: 85/100)" srcset="/assets/phone-1300-AbCd-123.webp">');
+    expect(root("/category/desks")).toContain("/assets/wide-desks-12345678.webp");
+    expect(root("/contact")).toBe("");
+    // index.html is also shown for a product added after the build: the picture of the home page is not for it.
+    expect(root("/")).toContain('location.pathname==="/"||');
+    expect(root("/category/desks")).not.toContain("<script>");
     // A file named here must exist.
-    for (const p of pages) {
-      for (const { file } of firstPictures(p.path)) {
-        const folder = /^(desktop|phone)-/.test(file) ? "hero" : "rooms";
-        expect(existsSync(`src/assets/${folder}/${file}.webp`), file).toBe(true);
-      }
+    const first = pages.flatMap((p) => firstPicture(p.path) ?? []).flatMap(({ wide, tall }) => [wide, tall]);
+    expect(first.length).toBeGreaterThan(30);
+    for (const file of first) {
+      const folder = /^(desktop|phone)-/.test(file) ? "hero" : "rooms";
+      expect(existsSync(`src/assets/${folder}/${file}.webp`), file).toBe(true);
     }
   });
 

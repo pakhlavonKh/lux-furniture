@@ -41,9 +41,17 @@ export function nameWithSeries(name: string, seriesName: string): string {
   return details > 0 ? `${name.slice(0, details)} ${seriesName}${name.slice(details)}` : `${name} ${seriesName}`;
 }
 
-/** "Шкаф офисный (ниша, 2 двери)" → what it is and, apart from it, which one of its kind. */
+/** A longer name is divided at its first "with", otherwise it would fill half of the screen. */
+const LONG_NAME = 34;
+
+/**
+ * "Шкаф офисный (ниша, 2 двери)" → what it is and, apart from it, which one of its kind.
+ * "Кровать двуспальная с мягкой обивкой и 2 выдвижными ящиками" → "Кровать двуспальная", "с мягкой…"
+ */
 export function splitName(name: string): { name: string; detail: string } {
-  const [, main, detail] = name.match(/^(.+?)\s*\((.+)\)$/) ?? [];
+  const inBrackets = name.match(/^(.+?)\s*\((.+)\)$/);
+  const afterWith = name.length > LONG_NAME ? name.match(/^(.+?)\s+(с\s.+)$/) : null;
+  const [, main, detail] = inBrackets ?? afterWith ?? [];
   return main ? { name: main, detail } : { name, detail: "" };
 }
 

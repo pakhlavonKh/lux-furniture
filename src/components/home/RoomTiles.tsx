@@ -20,9 +20,9 @@ export function RoomTiles() {
       {TILES.map(({ id, wide }) => {
         const room = ROOMS.find((r) => r.id === id)!;
         return (
-          <Link key={id} to={`/rooms#${id}`} className={cn("tile", wide && "tile--wide")}>
+          <Link key={id} to={`/rooms#${id}`} viewTransition className={cn("tile", wide && "tile--wide")}>
             <picture>
-              {wide && <source media="(min-width: 701px)" srcSet={room.wide} />}
+              {wide && <source media="(min-width: 1001px)" srcSet={room.wide} />}
               <img src={room.tall} alt="" loading="lazy" />
             </picture>
             <h3 className="tile__name">{t(`rooms.${id}.name`)}</h3>

@@ -1928,11 +1928,11 @@
     "nothing": "Models with a price are ordered here, and your quote has none yet."
   },
   "discounts": {
-    "discountedProducts": "Discounted Products",
+    "discountedProducts": "On sale",
     "viewAll": "Show all"
   },
   "news": {
-    "title": "Latest News",
+    "title": "News",
     "more": "All news"
   },
   "admin": {
@@ -2315,8 +2315,8 @@
     "viewOpenDoors": "Open the doors",
     "viewOpen": "Open",
     "viewPhoto": "Photo",
-    "pictureNote": "Rendered picture",
-    "pictureApproximate": "Rendered picture, our manager will confirm the details",
+    "pictureNote": "3D picture",
+    "pictureApproximate": "3D picture, our manager will confirm the details",
     "decorLabel": "Colour",
     "decorOther": "another decor",
     "decorFrom200": "Another of 200 decors",
@@ -2330,8 +2330,8 @@
     "depth": "Depth",
     "height": "Height",
     "termOwn": "A manager will tell the lead time",
-    "termDays": "Ready in {days} days",
-    "termFrom": "Ready in 20 days or more",
+    "termDays": "Lead time: {days} days",
+    "termFrom": "Lead time from 20 days",
     "askTelegram": "Ask on Telegram",
     "factDelivery": "Our own crew delivers and assembles",
     "factContract": "For companies: a contract with VAT and closing documents",
@@ -2343,7 +2343,7 @@
     "pull": "Width in millimetres",
     "models": "Models",
     "moreModels": "More models: {count}",
-    "delivery": "Delivery and papers",
+    "delivery": "Delivery and documents",
     "deliveryMore": "More",
     "moreOfSeries": "More from {series}",
     "moreOfType": "Similar models",
@@ -2454,7 +2454,7 @@
     "planText": "We will place the furniture and work out the price.",
     "sendPlan": "Call me",
     "choose": "Choose furniture",
-    "coloursTitle": "200 decors",
+    "coloursTitle": "200 colours",
     "factoryTitle": "Our own factory",
     "factoryText": "From the drawing to the assembly. Orders take from 20 days."
   },
@@ -2467,7 +2467,7 @@
     "directDesc": "Supply of standard series or batch production per technical brief with bank transfer payment and VAT invoices.",
     "tendersTitle": "Tenders",
     "tendersDesc": "Preparation of commercial bids and technical specifications matching your procurement tender requirements.",
-    "procurementTitle": "Public Procurement",
+    "procurementTitle": "Public procurement",
     "procurementDesc": "Cooperation with public-sector buyers on transparent contract terms and delivery schedules.",
     "designSectionTitle": "Design project and layout",
     "designStep1": "Floor plan review or on-site measurements",
@@ -2576,7 +2576,7 @@
   "card": {
     "add": "Add to quote",
     "added": "Added to your quote",
-    "openRequest": "Open quote"
+    "openRequest": "Open"
   },
   "construction": {
     "title": "What a cabinet is made of",
@@ -2718,8 +2718,8 @@
     "title": "How the meeting tables are built",
     "length": {
       "before": "up to ",
-      "figure": "8000",
-      "after": " mm",
+      "figure": "8",
+      "after": " m",
       "text": "long without sagging: the supporting system is reinforced"
     },
     "seats": {

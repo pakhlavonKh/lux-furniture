@@ -10,7 +10,7 @@ import { activeVariants, nameWithSeries, productName, productSeries, splitName }
 import { addToCart } from "@/lib/cart";
 import { decorById } from "@/lib/decor";
 import { requestItem } from "@/lib/requestItem";
-import { cn } from "@/lib/utils";
+import { cn, loadFirst } from "@/lib/utils";
 
 const part = (thousandths?: number) => (thousandths === undefined ? undefined : `${thousandths / 10}%`);
 
@@ -44,7 +44,7 @@ export function RoomScreen({ room, first }: { room: Room; first?: boolean }) {
           src={room.wide}
           alt={t("home.roomAlt", { room: name })}
           loading={first ? "eager" : "lazy"}
-          fetchPriority={first ? "high" : undefined}
+          {...(first && loadFirst)}
         />
       </picture>
       <h2 className="mk-h1 room__name">{name}</h2>

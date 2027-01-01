@@ -1928,11 +1928,11 @@
     "nothing": "Bu yerda narxi bor modellar rasmiylashtiriladi, hisob-kitobda esa ular hozircha yo'q."
   },
   "discounts": {
-    "discountedProducts": "Chegirmali mahsulotlar",
+    "discountedProducts": "Chegirma bilan",
     "viewAll": "Barchasini ko'rish"
   },
   "news": {
-    "title": "So'nggi yangiliklar",
+    "title": "Yangiliklar",
     "more": "Barcha yangiliklar"
   },
   "admin": {
@@ -2454,7 +2454,7 @@
     "planText": "Mebelni joylashtiramiz va hisoblab beramiz.",
     "sendPlan": "Qo'ng'iroqni kutaman",
     "choose": "Mebel tanlash",
-    "coloursTitle": "200 xil dekor",
+    "coloursTitle": "200 xil rang",
     "factoryTitle": "O'z fabrikamiz",
     "factoryText": "Chizmadan montajgacha. Buyurtma 20 kundan tayyor bo'ladi."
   },
@@ -2576,7 +2576,7 @@
   "card": {
     "add": "Hisob-kitobga qo'shish",
     "added": "Hisob-kitobga qo'shildi",
-    "openRequest": "Hisob-kitobni ochish"
+    "openRequest": "Ochish"
   },
   "construction": {
     "title": "Shkaf nimadan yig'ilgan",
@@ -2718,8 +2718,8 @@
     "title": "Muzokara stollari qanday tuzilgan",
     "length": {
       "before": "",
-      "figure": "8000",
-      "after": " mm gacha",
+      "figure": "8",
+      "after": " m gacha",
       "text": "egilmaydigan uzunlik: tayanch tizimi kuchaytirilgan"
     },
     "seats": {

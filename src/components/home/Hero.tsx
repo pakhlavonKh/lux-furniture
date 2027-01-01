@@ -11,6 +11,7 @@ import { CATALOG_PATH } from "@/lib/catalogUrl";
 import { decorById } from "@/lib/decor";
 import { requestItem } from "@/lib/requestItem";
 import { parseSize } from "@/lib/shots";
+import { loadFirst } from "@/lib/utils";
 
 /** One picture for every width of the desk: hero/<desktop|phone>-<mm>.webp. */
 const FILES = import.meta.glob<string>("@/assets/hero/*.webp", { eager: true, query: "?url", import: "default" });
@@ -29,6 +30,9 @@ const FRAMES = {
 } as const;
 type Kind = keyof typeof FRAMES;
 
+/** How much the desk grows by itself, mm. */
+const NUDGE = 400;
+
 /** Once, a moment after the page opens, the desk grows and comes back: so it is seen to be pulled. */
 function useNudge(active: boolean, { start }: { start: number }, onStep: (width: number) => void) {
   const step = useRef(onStep);
@@ -40,7 +44,7 @@ function useNudge(active: boolean, { start }: { start: number }, onStep: (width:
     const move = (now: number) => {
       const progress = Math.min(1, (now - began) / 2200);
       const wave = (1 - Math.cos(2 * Math.PI * progress)) / 2;
-      step.current(start + Math.round((wave * 400) / STEP) * STEP);
+      step.current(start + Math.round((wave * NUDGE) / STEP) * STEP);
       if (progress < 1) frame = requestAnimationFrame(move);
     };
     frame = requestAnimationFrame(move);
@@ -55,7 +59,7 @@ export function Hero() {
   const [box, room] = useElementSize<HTMLElement>({ width: 1440, height: 900 });
   const [picked, setPicked] = useState<number>();
   const [touched, setTouched] = useState(false);
-  /** Pictures of all widths have arrived: the desk can move without a blank. */
+  /** The pictures it needs to grow have arrived: the desk can move without a blank. */
   const [ready, setReady] = useState(false);
 
   const kind: Kind = room.width / room.height < 0.85 ? "phone" : "desktop";
@@ -72,20 +76,26 @@ export function Hero() {
     // Who saves traffic gets the pictures one by one, when the desk is pulled.
     if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
     let gone = false;
-    const load = () =>
+    const load = (list: number[]) =>
       Promise.all(
-        widths.map((w) => {
+        list.map((w) => {
           const image = new Image();
           image.src = url(kind, w);
           return image.decode?.().catch(() => undefined);
         })
-      ).then(() => !gone && setReady(true));
-    const timer = window.setTimeout(load, 900);
+      );
+    const nudged = (w: number) => w >= frame.start && w <= frame.start + NUDGE;
+    const timer = window.setTimeout(async () => {
+      await load(widths.filter(nudged));
+      if (gone) return;
+      setReady(true);
+      await load(widths.filter((w) => !nudged(w)));
+    }, 900);
     return () => {
       gone = true;
       window.clearTimeout(timer);
     };
-  }, [kind, widths]);
+  }, [kind, widths, frame.start]);
 
   useNudge(ready && !touched, frame, setPicked);
 
@@ -124,8 +134,7 @@ export function Hero() {
           src={url("desktop", kind === "desktop" ? width : FRAMES.desktop.start)}
           alt={t("home.deskAlt", { width })}
           className="hero__room"
-          style={{ objectPosition: `${frame.focus * 100}% 100%` }}
-          fetchPriority="high"
+          {...loadFirst}
           draggable={false}
         />
       </picture>

@@ -73,8 +73,9 @@
 
 /* ---------- The head of the page of a type (TypeHead.tsx) ---------- */
 .type-head {
+  view-transition-name: head;
   position: relative;
-  height: clamp(440px, 37.5vw, 760px);
+  height: clamp(320px, 37.5vw, 760px);
   overflow: hidden;
   background: var(--wall);
   color: #ffffff;

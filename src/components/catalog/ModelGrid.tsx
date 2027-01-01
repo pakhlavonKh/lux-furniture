@@ -1,7 +1,7 @@
 // src/components/catalog/ModelGrid.tsx — pictures of furniture with a name under each. What is small
 // in life is smaller in the picture too, but never lost in its tile.
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useViewTransitionState } from "react-router-dom";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import type { Discount, ProductData } from "@/lib/api";
@@ -14,6 +14,8 @@ import { ProductPicture } from "./ProductPicture";
 import "./catalog.css";
 
 interface ModelGridProps {
+  /** Off on a page that has a stage of its own: a tile opens into the stage of its model. */
+  opens?: boolean;
   items: GridItem[];
   discounts?: Discount[];
 }
@@ -21,10 +23,10 @@ interface ModelGridProps {
 /** How much larger than in life, next to the largest one, a small piece may be drawn. */
 const GROWTH = 1.5;
 
-export function ModelGrid({ items, discounts = [] }: ModelGridProps) {
+export function ModelGrid({ items, discounts = [], opens = true }: ModelGridProps) {
   const [ref, width] = useElementWidth<HTMLUListElement>(1312);
-  const columns = width >= 1180 ? 4 : width >= 760 ? 3 : 2;
-  const gap = width >= 760 ? 16 : 10;
+  const columns = width >= 1180 ? 4 : width >= 700 ? 3 : 2;
+  const gap = width >= 700 ? 16 : 10;
   const tile = (width - gap * (columns - 1)) / columns;
   const room = { width: tile * 0.76, height: tile * 0.68 };
 
@@ -43,7 +45,15 @@ export function ModelGrid({ items, discounts = [] }: ModelGridProps) {
   return (
     <ul ref={ref} className="models" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: `${gap * 2.2}px ${gap}px` }}>
       {items.map((item, index) => (
-        <ModelTile key={item.key} item={item} discounts={discounts} room={room} scale={scale} priority={index < columns} />
+        <ModelTile
+          key={item.key}
+          item={item}
+          discounts={discounts}
+          room={room}
+          scale={scale}
+          priority={index < columns}
+          opens={opens}
+        />
       ))}
     </ul>
   );
@@ -55,12 +65,15 @@ interface ModelTileProps {
   room: { width: number; height: number };
   scale?: number;
   priority: boolean;
+  opens: boolean;
 }
 
-function ModelTile({ item, discounts, room, scale, priority }: ModelTileProps) {
+function ModelTile({ item, discounts, room, scale, priority, opens }: ModelTileProps) {
   const { t, language } = useLanguage();
   const { product, name, note, products = [product] } = item;
   const [variant] = activeVariants(product);
+  const href = item.href ?? `/product/${product.slug}`;
+  const opening = useViewTransitionState(href) && opens;
 
   // Models without a price are not told about it one by one: the page of the product does.
   const priced = products.flatMap((p) => {
@@ -74,8 +87,8 @@ function ModelTile({ item, discounts, room, scale, priority }: ModelTileProps) {
 
   return (
     <li>
-      <Link to={item.href ?? `/product/${product.slug}`} className="model">
-        <span className="model__stage">
+      <Link to={href} viewTransition className="model">
+        <span className="model__stage" style={{ viewTransitionName: opening ? "stage" : undefined }}>
           <ProductPicture
             product={product}
             size={variant?.size}

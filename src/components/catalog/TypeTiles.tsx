@@ -1,6 +1,6 @@
 // src/components/catalog/TypeTiles.tsx — the catalogue begins with pictures: every type of furniture in
 // a room of its own colour.
-import { Link } from "react-router-dom";
+import { Link, useViewTransitionState } from "react-router-dom";
 import wallPicture from "@/assets/rooms/type-wall.webp";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { furnitureTypes, typeById, type FurnitureTypeId } from "@/data/furnitureTypes";
@@ -37,10 +37,7 @@ export function TypeTiles({ known }: { known?: Set<string> }) {
     <ul className="type-tiles">
       {ORDER.filter((id) => furnitureTypes.some((type) => type.id === id) && (!known || known.has(id))).map((id, index) => (
         <li key={id}>
-          <Link to={catalogHref({ type: id })} className="type-tile">
-            <img src={typeTile(id)} alt="" loading={index < 8 ? "eager" : "lazy"} width={900} height={900} />
-            <span>{t(`furnitureTypes.${id}`)}</span>
-          </Link>
+          <TypeTile href={catalogHref({ type: id })} picture={typeTile(id)} name={t(`furnitureTypes.${id}`)} eager={index < 8} />
         </li>
       ))}
       <li className="type-tiles__wall">
@@ -50,5 +47,23 @@ export function TypeTiles({ known }: { known?: Set<string> }) {
         </Link>
       </li>
     </ul>
+  );
+}
+
+interface TypeTileProps {
+  href: string;
+  picture: string;
+  name: string;
+  eager?: boolean;
+}
+
+/** The tile opens into the head of its page. */
+function TypeTile({ href, picture, name, eager }: TypeTileProps) {
+  const opening = useViewTransitionState(href);
+  return (
+    <Link to={href} viewTransition className="type-tile" style={{ viewTransitionName: opening ? "head" : undefined }}>
+      <img src={picture} alt="" loading={eager ? "eager" : "lazy"} width={900} height={900} />
+      <span>{name}</span>
+    </Link>
   );
 }
