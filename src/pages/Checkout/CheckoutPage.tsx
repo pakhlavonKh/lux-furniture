@@ -421,6 +421,7 @@ export default function CheckoutPage() {
                         <ProductPicture
                           product={l.product}
                           size={l.item.size}
+                          sku={l.item.variantSku}
                           decor={decorOfSelection(l.item.selection)?.id}
                           maxWidth={72}
                           maxHeight={60}

@@ -188,7 +188,7 @@ export function WallTool({
           {row.map((piece, i) => {
             const left = x;
             x += piece.width * scale;
-            const shot = shotOf(piece.slug, piece.size);
+            const shot = shotOf(piece.slug, piece.size, piece.sku);
             if (!shot) return null;
             const name = nameOf(piece);
             const picture = <ShotImage shot={shot} decor={decor.id} scale={scale} width={piece.width} priority />;

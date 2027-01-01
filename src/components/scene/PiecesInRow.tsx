@@ -29,7 +29,7 @@ export function PiecesInRow({ lines }: { lines: CartLine[] }) {
   const length = total * scale;
   const digits = Math.max(40, Math.min(132, length / 5));
   const tops = pieces.map(({ item, size }) => {
-    const shot = shotOf(item.slug, item.size);
+    const shot = shotOf(item.slug, item.size, item.variantSku);
     return shot ? pulledBounds(shot, size!.width, size!.height).height : size!.height;
   });
   const tallest = Math.max(...tops) * scale;
@@ -44,7 +44,7 @@ export function PiecesInRow({ lines }: { lines: CartLine[] }) {
         const left = x;
         const width = line.size!.width;
         x += width * scale;
-        const shot = shotOf(line.item.slug, line.item.size);
+        const shot = shotOf(line.item.slug, line.item.size, line.item.variantSku);
         const name = `${line.name}, ${width} ${t("common.mm")}`;
         const place = { left, bottom: 26 };
         return shot ? (

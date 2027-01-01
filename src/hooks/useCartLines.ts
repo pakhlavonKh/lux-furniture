@@ -15,6 +15,7 @@ import {
   stockLeft,
   variantLabel,
   variantPrice,
+  versionNumber,
 } from "@/lib/catalog";
 import { MAX_QUANTITY, useCart, type CartItem } from "@/lib/cart";
 import { decorOfSelection } from "@/lib/decor";
@@ -34,7 +35,9 @@ export interface CartLine {
   name: string;
   /** How much place it takes, mm: the customer's own size or the one from the catalogue. */
   size?: Dimensions;
-  /** Size, material, chosen colour, own dimensions, comment, assembly. */
+  /** Number of the version when cabinets of this size have different fillings. */
+  version?: number;
+  /** Size, material, version, chosen colour, own dimensions, comment, assembly. */
   label: string;
   /** Price of one piece with the discount, without assembly. */
   unitPrice: number;
@@ -78,6 +81,7 @@ export function useCartLines() {
       const left = product && variant ? Math.max(0, stockLeft(product, variant) - inOtherLines) : Infinity;
       const enough = item.quantity <= left;
 
+      const version = versionNumber(product, variant);
       const decor = decorOfSelection(item.selection);
       const { width, depth, height } = item.selection ?? {};
       const usual = dimensionsOf(product ?? { slug: item.slug }, item.size);
@@ -93,10 +97,12 @@ export function useCartLines() {
           depth: Number(depth) || usual?.depth || 0,
           height: Number(height) || usual?.height || 0,
         },
+        version,
         label: [
           variant
             ? variantLabel(variant)
             : variantLabel({ size: item.size, material: item.material, sku: item.variantSku, price: 0, stock: 0 }),
+          version && t("cart.version", { number: version }),
           // Carts saved before the choice became structured keep it as plain text.
           item.selection ? selectionLabel(item.selection, language, decor && t(`decor.${decor.id}`)) : item.color,
           item.assembly && t("product.assembly"),
@@ -140,15 +146,16 @@ export function toOrderItem({ item }: CartLine): CheckoutItemInput {
 }
 
 /** The same line in words, for the manager. Like the orders, it is always in Russian. */
-export function toLeadItem({ item, product }: CartLine, seriesName: string): LeadItem {
+export function toLeadItem({ item, product, version }: CartLine, seriesName: string): LeadItem {
   const variant = product?.variants?.find((v) => v.sku === item.variantSku);
   const own = customSizeLabel(item.selection, "ru");
   const size = (variant?.size ?? item.size)?.replace(/\*/g, " × ");
+  const filling = version ? `, исполнение ${version}` : "";
   return {
     name: nameWithSeries(localized(product?.name ?? item.nameI18n, "ru") || item.name, seriesName),
     slug: item.slug,
     sku: item.variantSku,
-    size: own ? `свой размер ${own}` : size ? `${size} мм` : undefined,
+    size: own ? `свой размер ${own}${filling}` : size ? `${size} мм${filling}` : undefined,
     material: variant?.material ?? item.material,
     color: item.selection ? colorLabel(item.selection, "ru") : item.color,
     note: item.selection?.note,

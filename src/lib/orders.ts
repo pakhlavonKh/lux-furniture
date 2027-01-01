@@ -40,6 +40,7 @@ export function orderItemPicture(item: OrderItem) {
   return {
     product: { slug: product?.slug ?? "", images: product?.images, subcategory: undefined },
     size: item.variantSnapshot?.size,
+    sku: item.variantSnapshot?.sku,
     decor: decorOfSelection(cleanSelection(item.configuration?.selection))?.id,
   };
 }

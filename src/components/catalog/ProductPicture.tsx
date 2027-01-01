@@ -11,8 +11,9 @@ import { FurnitureIcon } from "./FurnitureIcon";
 
 interface ProductPictureProps {
   product: { slug: string; images?: { url: string; isPrimary?: boolean }[]; subcategory?: string };
-  /** Size of the variant: "1600*900*750". */
+  /** Size of the variant: "1600*900*750", and its article. */
   size?: string;
+  sku?: string;
   /** Pixels per millimetre. Without it the piece is fitted into the box below. */
   scale?: number;
   maxWidth: number;
@@ -28,6 +29,7 @@ interface ProductPictureProps {
 export function ProductPicture({
   product,
   size,
+  sku,
   scale,
   maxWidth,
   maxHeight,
@@ -38,7 +40,7 @@ export function ProductPicture({
 }: ProductPictureProps) {
   const common = useDecor();
   const [broken, setBroken] = useState<string>();
-  const shot = shotOf(product.slug, size);
+  const shot = shotOf(product.slug, size, sku);
 
   if (shot) {
     const real = width ?? dimensionsOf(product, size)?.width;

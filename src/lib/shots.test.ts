@@ -34,6 +34,21 @@ describe("studio pictures", () => {
     expect(Object.keys(manifest)).toHaveLength(products.length);
   });
 
+  it("show what is behind the article: cabinets of one size differ by their filling", () => {
+    const rift = "shkaf-dlya-dokumentov-na-metal-karkase-rift-145";
+    const versions = ["01", "02", "03", "04"].map((v) => shotOf(rift, "420*396*1648", `OFF-RIF-CBD-L16-4239164-${v}`)!.id);
+    expect(new Set(versions).size).toBe(4);
+    // The same version in the other material looks the same; without an article it is the first one.
+    expect(shotOf(rift, "420*396*1648", "OFF-RIF-CBD-M16-4239164-03")!.id).toBe(versions[2]);
+    expect(shotOf(rift, "420*396*1648")!.id).toBe(versions[0]);
+    // Every article named in the list of pictures is a variant of its product.
+    for (const [slug, { shots }] of Object.entries(manifest as unknown as Record<string, { shots: [unknown, unknown, unknown, unknown, unknown, string[]][] }>)) {
+      const product = products.find((p) => p.slug === slug)!;
+      const known = new Set((product.variants ?? []).flatMap((v) => [v.sku, v.size || ""]));
+      for (const row of shots) for (const key of row[5]) expect(known.has(key), `${slug} ${key}`).toBe(true);
+    }
+  });
+
   it("know which side of a cabinet is the front", () => {
     expect(parseSize("1600*900*750")).toEqual({ width: 1600, depth: 900, height: 750 });
     expect(parseSize("1200*375")).toEqual({ width: 1200, depth: 1200, height: 375 });

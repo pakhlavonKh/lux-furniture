@@ -50,6 +50,15 @@ export function activeVariants(product: ProductData): ProductVariantData[] {
   return (product.variants || []).filter((v) => v.isActive !== false);
 }
 
+/** Cabinets that differ in nothing but the article have different fillings. The number of such a version,
+ *  counted like on the page of the product; nothing when it is the only one. */
+export function versionNumber(product?: ProductData, variant?: ProductVariantData): number | undefined {
+  if (!product || !variant) return undefined;
+  const looks = (v: ProductVariantData) => [v.size, v.material, v.color].map((x) => x || "").join("|");
+  const same = activeVariants(product).filter((v) => looks(v) === looks(variant));
+  return same.length > 1 ? same.indexOf(variant) + 1 || undefined : undefined;
+}
+
 /** Effective price of a variant: its own price, otherwise the product base price. */
 export function variantPrice(product: ProductData, variant?: ProductVariantData | null): number {
   const own = Number(variant?.price) || 0;

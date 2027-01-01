@@ -34,6 +34,8 @@ export interface ShotFrame {
   height: number;
 }
 
+/** The last column: sizes that use this picture and, for cabinets of one size with different fillings,
+    the articles it belongs to. */
 type Row = [width: number, depth: number, height: number, top: number, flags: number, sizes: string[]];
 const products = manifest as unknown as Record<string, { id: number; shots: Row[] }>;
 
@@ -54,12 +56,14 @@ const toShot = (id: number, row: Row, index: number): Shot => ({
   approximate: Boolean(row[4] & APPROXIMATE),
 });
 
-/** The picture of a model in the given size ("1600*900*750"); the first one when the size is new. */
-export function shotOf(slug: string, size?: string): Shot | undefined {
+/** The picture of a model in the given size ("1600*900*750"); the first one when the size is new.
+ *  The article tells apart the versions of one size: with a door, with a niche, with shelves. */
+export function shotOf(slug: string, size?: string, sku?: string): Shot | undefined {
   const entry = products[slug];
   if (!entry) return undefined;
-  const found = size ? entry.shots.findIndex((row) => row[5].includes(size)) : 0;
-  const index = Math.max(0, found);
+  const find = (key?: string) => (key ? entry.shots.findIndex((row) => row[5].includes(key)) : -1);
+  const version = find(sku);
+  const index = Math.max(0, version >= 0 ? version : find(size));
   return toShot(entry.id, entry.shots[index], index);
 }
 

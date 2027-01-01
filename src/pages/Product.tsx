@@ -6,6 +6,7 @@ import { ArrowRight, ChevronDown, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { CatalogError } from "@/components/catalog/CatalogStates";
 import { Lineup } from "@/components/catalog/Lineup";
+import { ProductPicture } from "@/components/catalog/ProductPicture";
 import { RecentlyViewedSection } from "@/components/catalog/RecentlyViewedSection";
 import { CustomSelect } from "@/components/common/CustomSelect";
 import { QuantityInput } from "@/components/common/QuantityInput";
@@ -17,8 +18,8 @@ import { DecorPicker } from "@/components/scene/DecorPicker";
 import { NoIndex, SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/useLanguageHook";
 import { getAssortmentGroupForProduct, getSeriesProfile } from "@/data/catalogueConfig";
-import { typeOfSubcategory } from "@/data/furnitureTypes";
 import { PRODUCT_REFERENCE_QA } from "@/data/companyInfo";
+import { typeOfSubcategory } from "@/data/furnitureTypes";
 import { useDiscounts, useProduct, useProducts } from "@/hooks/useCatalog";
 import { useSeries } from "@/hooks/useSeries";
 import { resolveMediaUrl, type ProductData, type ProductVariantData } from "@/lib/api";
@@ -39,6 +40,7 @@ import {
   stockLeft,
   uploadedPhotos,
   variantPrice,
+  versionNumber,
 } from "@/lib/catalog";
 import { addToCart, MAX_QUANTITY } from "@/lib/cart";
 import { CATALOG_PATH, catalogHref } from "@/lib/catalogUrl";
@@ -50,7 +52,7 @@ import { productMaterial, productShortDescription } from "@/lib/productSummary";
 import { recordProductView } from "@/lib/recentlyViewed";
 import { requestItem } from "@/lib/requestItem";
 import { productSeo } from "@/lib/seo";
-import { dimensionsOf } from "@/lib/shots";
+import { dimensionsOf, shotOf } from "@/lib/shots";
 import { TELEGRAM_MANAGER } from "@/lib/site";
 import "@/components/catalog/catalog.css";
 import "./product-page.css";
@@ -82,12 +84,16 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
   const selected = variants.find((v) => v.sku === sku) ?? variants[0];
   const sizes = productSizes(product);
   const materials = [...new Set(variants.map((v) => v.material || ""))].filter(Boolean);
+  /** Cabinets of one size with different fillings. */
   const versions = variants.filter((v) => v.size === selected?.size && v.material === selected?.material);
+  const versionsDiffer = new Set(versions.map((v) => shotOf(product.slug, v.size, v.sku)?.id)).size > 1;
+  const hasVersions = variants.some((v) => versionNumber(product, v));
 
   /** The same model with one property changed; the others stay if such a variant exists. */
   const pick = (wanted: Partial<ProductVariantData>) => {
     const next = { size: selected?.size, material: selected?.material, ...wanted };
-    const exact = variants.find((v) => v.size === next.size && v.material === next.material);
+    const same = variants.filter((v) => v.size === next.size && v.material === next.material);
+    const exact = same[versions.findIndex((v) => v.sku === selected?.sku)] ?? same[0];
     const close = variants.find((v) =>
       wanted.size !== undefined ? v.size === wanted.size : v.material === wanted.material
     );
@@ -206,6 +212,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
           product={product}
           name={name}
           size={selected?.size}
+          sku={selected?.sku}
           own={isOwnSize ? { width: Number(own.width) || undefined, height: Number(own.height) || undefined } : undefined}
           photos={photos}
           openLabel={t(type && WITH_DOORS.includes(type.id) ? "product.viewOpenDoors" : "product.viewOpen")}
@@ -277,26 +284,6 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
               </div>
             )}
 
-            {versions.length > 1 && (
-              <div role="group" aria-label={t("product.version")}>
-                <p className="product__label">{t("product.version")}</p>
-                <div className="mk-chips">
-                  {versions.map((v, i) => (
-                    <button
-                      key={v.sku}
-                      type="button"
-                      className="mk-chip"
-                      aria-pressed={v.sku === selected?.sku}
-                      title={v.sku}
-                      onClick={() => setSku(v.sku)}
-                    >
-                      {v.color || i + 1}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <div role="group" aria-label={t("product.sizeLabel")} className="product__sizes">
               <p className="product__label">{t("product.sizeLabel")}</p>
               <div className="mk-chips">
@@ -335,6 +322,29 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                 </button>
               </div>
             </div>
+
+            {versions.length > 1 && (
+              <div role="group" aria-label={t("product.version")}>
+                <p className="product__label">{t("product.version")}</p>
+                <div className="mk-chips">
+                  {versions.map((v, i) => (
+                    <button
+                      key={v.sku}
+                      type="button"
+                      className={versionsDiffer ? "product__version" : "mk-chip"}
+                      aria-pressed={v.sku === selected?.sku}
+                      title={v.sku}
+                      onClick={() => setSku(v.sku)}
+                    >
+                      {versionsDiffer && (
+                        <ProductPicture product={product} size={v.size} sku={v.sku} maxWidth={88} maxHeight={104} />
+                      )}
+                      <span className={v.color ? undefined : "mk-num"}>{v.color || i + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {ownSize && (
@@ -485,10 +495,11 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
           <>
             <h3 className="mk-h3 product__subtitle">{t("product.allSizes")}</h3>
             <ScrollArea label={t("product.allSizes")} className="mk-table-wrap">
-              <table className="mk-table">
+              <table className="mk-table product__variants">
                 <thead>
                   <tr>
                     <th scope="col">{t("product.sizeColumn")}</th>
+                    {hasVersions && <th scope="col">{t("product.version")}</th>}
                     {materials.length > 0 && <th scope="col">{t("product.materialChoice")}</th>}
                     <th scope="col">{t("product.skuLabel")}</th>
                     {!onRequest && <th scope="col">{t("product.priceColumn")}</th>}
@@ -500,6 +511,7 @@ function ProductDetails({ product, offline }: { product: ProductData; offline: b
                     return (
                       <tr key={v.sku} aria-current={v.sku === selected?.sku ? "true" : undefined}>
                         <td className="mk-num">{sizeText(v.size) || "—"}</td>
+                        {hasVersions && <td className="mk-num">{versionNumber(product, v) ?? "—"}</td>}
                         {materials.length > 0 && <td>{v.material || "—"}</td>}
                         <td className="mk-num product__article">{v.sku}</td>
                         {!onRequest && <td>{own > 0 ? formatPrice(own, language) : t("common.priceOnRequest")}</td>}

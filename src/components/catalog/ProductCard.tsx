@@ -20,10 +20,14 @@ import {
 import { addToCart, cartLineId, removeFromCart, useCart } from "@/lib/cart";
 import { useDecor } from "@/lib/decor";
 import { formatPrice } from "@/lib/format";
+import { withSoftHyphens } from "@/lib/hyphens";
 import { requestItem } from "@/lib/requestItem";
 import { dimensionsOf } from "@/lib/shots";
 import { ProductPicture } from "./ProductPicture";
 import "./catalog.css";
+
+/** "1800 × 420 × 2063". Three numbers of four digits are set narrower to stay on one line. */
+const USUAL_LENGTH = 17;
 
 interface ProductCardProps {
   product: ProductData;
@@ -51,6 +55,7 @@ export function ProductCard({ product, discounts = [], scale, stage, room, span 
   const title = nameWithSeries(productName(product, language), seriesBySlug(productSeries(product))?.name ?? "");
   const variant = activeVariants(product)[0];
   const size = dimensionsOf(product, variant?.size);
+  const measures = size ? `${size.width} × ${size.depth} × ${size.height}` : "";
   const more = productSizes(product).length - 1;
   const href = `/product/${product.slug}`;
 
@@ -76,6 +81,7 @@ export function ProductCard({ product, discounts = [], scale, stage, room, span 
         <ProductPicture
           product={product}
           size={variant?.size}
+          sku={variant?.sku}
           width={size?.width}
           scale={scale}
           maxWidth={room}
@@ -94,14 +100,12 @@ export function ProductCard({ product, discounts = [], scale, stage, room, span 
         <div className="model__text">
           <h3 className="model__name">
             <Link to={href} className="mk-tap">
-              {title}
+              {withSoftHyphens(title)}
             </Link>
           </h3>
-          {size && (
+          {measures && (
             <p className="model__size">
-              <span className="mk-num">
-                {size.width} × {size.depth} × {size.height}
-              </span>
+              <span className={measures.length > USUAL_LENGTH ? "mk-num is-long" : "mk-num"}>{measures}</span>
               {more > 0 && ` ${plural("card.moreSizes", more)}`}
             </p>
           )}

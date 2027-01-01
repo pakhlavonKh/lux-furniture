@@ -23,6 +23,7 @@ interface ProductStageProps {
   product: ProductData;
   name: string;
   size?: string;
+  sku?: string;
   /** Size typed by the customer, mm: the picture follows it. */
   own?: { width?: number; height?: number };
   photos: string[];
@@ -42,11 +43,11 @@ function preload(urls: string[]) {
   return () => window.clearTimeout(timer);
 }
 
-export function ProductStage({ product, name, size, own, photos, openLabel }: ProductStageProps) {
+export function ProductStage({ product, name, size, sku, own, photos, openLabel }: ProductStageProps) {
   const { t } = useLanguage();
   const decor = useDecor();
   const [stage, stageWidth] = useElementWidth<HTMLDivElement>(840);
-  const shot = shotOf(product.slug, size);
+  const shot = shotOf(product.slug, size, sku);
   // The piece and the buttons under it fit into the window it was opened in.
   const [tallest] = useState(() => Math.max(460, Math.min(690, window.innerHeight - AROUND)));
   const [chosen, setView] = useState<View>("front");

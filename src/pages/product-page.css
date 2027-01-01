@@ -151,6 +151,29 @@
   font-size: 1.25rem;
 }
 
+/* Versions of one size: small pictures to choose from */
+.product__version {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 10px;
+  min-width: 64px;
+  padding: 12px 14px 8px;
+  border: 2px solid var(--mk-field-line);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.product__version:hover,
+.product__version[aria-pressed="true"] {
+  border-color: var(--mk-ink);
+}
+
+.product__version[aria-pressed="true"] {
+  background: var(--mk-paper);
+}
+
 .product__own-note {
   grid-column: 1 / -1;
 }
@@ -321,6 +344,10 @@
 
 .product__subtitle {
   margin: 48px 0 8px;
+}
+
+.product__variants td {
+  white-space: nowrap;
 }
 
 .product__specs [aria-current="true"] td {

@@ -25,6 +25,7 @@ import {
   subcategoriesWithProducts,
   uploadedPhotos,
   variantLabel,
+  versionNumber,
 } from "@/lib/catalog";
 import { clearRecentlyViewed, readRecentlyViewed, recordProductView } from "@/lib/recentlyViewed";
 import { formatPrice, interpolate } from "@/lib/format";
@@ -199,6 +200,18 @@ describe("manufacturer catalogue config and client feedback rules", () => {
     expect(uploadedPhotos({ images: photos })).toEqual(["https://x.uz/2.webp", "https://x.uz/1.webp"]);
     const variants = ["1600*900*750", "1600*900*750", "1800*900*750"].map((size, i) => ({ sku: String(i), size, price: 0, stock: 0 }));
     expect(productSizes(product({ variants }))).toEqual(["1600*900*750", "1800*900*750"]);
+  });
+
+  it("numbers the versions of one size, but not the colours", () => {
+    const variants = [
+      { sku: "A-01", size: "900*420*2063", material: "ЛДСП", price: 0, stock: 0 },
+      { sku: "A-02", size: "900*420*2063", material: "ЛДСП", price: 0, stock: 0 },
+      { sku: "B", size: "1400*420*2063", material: "ЛДСП", price: 0, stock: 0 },
+      { sku: "C-1", size: "800*420*800", color: "Дуб", price: 0, stock: 0 },
+      { sku: "C-2", size: "800*420*800", color: "Белый", price: 0, stock: 0 },
+    ];
+    const cabinet = product({ variants });
+    expect(variants.map((v) => versionNumber(cabinet, v))).toEqual([1, 2, undefined, undefined, undefined]);
   });
 
   it("lists Uzbekistan regions (12 regions + Tashkent + Karakalpakstan), 3 payment methods, and only confirmed showrooms", () => {

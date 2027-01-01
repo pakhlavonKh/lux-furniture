@@ -148,7 +148,12 @@ function RequestLine({ line, editable }: { line: CartLine; editable: boolean }) 
               {size.width} × {size.depth} × {size.height}
             </span>
           )}
-          {[isOwn && t("product.customSize").toLowerCase(), item.material, item.assembly && t("product.assembly")]
+          {[
+            isOwn && t("product.customSize").toLowerCase(),
+            line.version && t("cart.version", { number: line.version }),
+            item.material,
+            item.assembly && t("product.assembly"),
+          ]
             .filter(Boolean)
             .map((text) => ` · ${text}`)
             .join("")}

@@ -31,7 +31,7 @@ export interface LineupPiece {
 /** The first size of a model and its picture. */
 export function pieceOf(product: ProductData): LineupPiece[] {
   const [variant] = activeVariants(product);
-  const shot = shotOf(product.slug, variant?.size);
+  const shot = shotOf(product.slug, variant?.size, variant?.sku);
   const size = dimensionsOf(product, variant?.size);
   return shot && size ? [{ product, shot, size }] : [];
 }

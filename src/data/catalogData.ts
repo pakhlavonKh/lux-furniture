@@ -434,7 +434,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Греденция (3 двери) с нишей | series: UECLID | source sheet section: board
+  // Греденция (3 двери с нишей) | series: UECLID | source sheet section: board
   {
     id: "12",
     slug: "gredentsiya-3-dveri-s-nishey-ueclid-12",
@@ -466,7 +466,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф стеллаж (малый) | series: UECLID | source sheet section: board
+  // Шкаф-стеллаж (малый) | series: UECLID | source sheet section: board
   {
     id: "13",
     slug: "shkaf-stellazh-malyy-ueclid-13",
@@ -498,7 +498,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф стеллаж (средний) | series: UECLID | source sheet section: board
+  // Шкаф-стеллаж (средний) | series: UECLID | source sheet section: board
   {
     id: "14",
     slug: "shkaf-stellazh-sredniy-ueclid-14",
@@ -530,7 +530,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф стеллаж (большой) | series: UECLID | source sheet section: board
+  // Шкаф-стеллаж (большой) | series: UECLID | source sheet section: board
   {
     id: "15",
     slug: "shkaf-stellazh-bolshoy-ueclid-15",
@@ -658,7 +658,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (AL фасад) | series: UECLID | source sheet section: board
+  // Шкаф для документов (алюминиевый фасад) | series: UECLID | source sheet section: board
   {
     id: "19",
     slug: "shkaf-dlya-dokumentov-al-fasad-ueclid-19",
@@ -1058,7 +1058,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф стеллаж | series: RECTANGLE | source sheet section: board
+  // Шкаф-стеллаж | series: RECTANGLE | source sheet section: board
   {
     id: "30",
     slug: "shkaf-stellazh-rectangle-30",
@@ -1534,7 +1534,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (2 стекл. Двери) | series: ALTO | source sheet section: board
+  // Шкаф для документов (2 стеклянные двери) | series: ALTO | source sheet section: board
   {
     id: "43",
     slug: "shkaf-dlya-dokumentov-2-stekl-dveri-alto-43",
@@ -1598,7 +1598,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (4 вдери) | series: ALTO | source sheet section: board
+  // Шкаф для документов (4 двери) | series: ALTO | source sheet section: board
   {
     id: "45",
     slug: "shkaf-dlya-dokumentov-4-vderi-alto-45",
@@ -1978,7 +1978,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (2 двери, 2 стек.) | series: CORNER | source sheet section: board
+  // Шкаф для документов (2 сплошные и 2 стеклянные двери) | series: CORNER | source sheet section: board
   {
     id: "55",
     slug: "shkaf-dlya-dokumentov-2-dveri-2-stek-corner-55",
@@ -2010,7 +2010,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (2 стекл. двери) | series: CORNER | source sheet section: board
+  // Шкаф для документов (2 стеклянные двери) | series: CORNER | source sheet section: board
   {
     id: "56",
     slug: "shkaf-dlya-dokumentov-2-stekl-dveri-corner-56",
@@ -2042,7 +2042,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (2 сплошн.двери) | series: CORNER | source sheet section: board
+  // Шкаф для документов (2 сплошные двери) | series: CORNER | source sheet section: board
   {
     id: "57",
     slug: "shkaf-dlya-dokumentov-2-sploshn-dveri-corner-57",
@@ -2182,7 +2182,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (стекл.двери) | series: CORNER | source sheet section: board
+  // Шкаф для документов (стеклянные двери) | series: CORNER | source sheet section: board
   {
     id: "61",
     slug: "shkaf-dlya-dokumentov-stekl-dveri-corner-61",
@@ -2386,7 +2386,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол письменный (эргоном. Вырез) | series: NEW LINE | source sheet section: board
+  // Стол письменный (эргономичный вырез) | series: NEW LINE | source sheet section: board
   {
     id: "67",
     slug: "stol-pismennyy-ergonom-vyrez-new-line-67",
@@ -2538,7 +2538,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол письменный (на метал.каркасе) | series: NEW LINE | source sheet section: board
+  // Стол письменный (на металлокаркасе) | series: NEW LINE | source sheet section: board
   {
     id: "71",
     slug: "stol-pismennyy-na-metal-karkase-new-line-71",
@@ -2594,7 +2594,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол письменный (на мет.каркасе эрго) | series: NEW LINE | source sheet section: board
+  // Стол письменный (на металлокаркасе, эргономичный) | series: NEW LINE | source sheet section: board
   {
     id: "72",
     slug: "stol-pismennyy-na-met-karkase-ergo-new-line-72",
@@ -2638,7 +2638,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол бенч (на метал.каркасе) | series: NEW LINE | source sheet section: board
+  // Стол-бенч (на металлокаркасе) | series: NEW LINE | source sheet section: board
   {
     id: "73",
     slug: "stol-bench-na-metal-karkase-new-line-73",
@@ -2694,7 +2694,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол приставной (на метал.каркасе) | series: NEW LINE | source sheet section: board
+  // Стол приставной (на металлокаркасе) | series: NEW LINE | source sheet section: board
   {
     id: "74",
     slug: "stol-pristavnoy-na-metal-karkase-new-line-74",
@@ -2726,7 +2726,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол письменный (на м/к приставной) | series: NEW LINE | source sheet section: board
+  // Стол письменный приставной (на металлокаркасе) | series: NEW LINE | source sheet section: board
   {
     id: "75",
     slug: "stol-pismennyy-na-m-k-pristavnoy-new-line-75",
@@ -2782,7 +2782,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол приставной (на метал.каркас эрго) | series: NEW LINE | source sheet section: board
+  // Стол приставной (на металлокаркасе, эргономичный) | series: NEW LINE | source sheet section: board
   {
     id: "76",
     slug: "stol-pristavnoy-na-metal-karkas-ergo-new-line-76",
@@ -2814,7 +2814,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Модуль бенч-стола (на м/к) | series: NEW LINE | source sheet section: board
+  // Модуль бенч-стола (на металлокаркасе) | series: NEW LINE | source sheet section: board
   {
     id: "77",
     slug: "modul-bench-stola-na-m-k-new-line-77",
@@ -2870,7 +2870,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол приставной (на метал.каркас угл) | series: NEW LINE | source sheet section: board
+  // Стол приставной (на металлокаркасе, угловой) | series: NEW LINE | source sheet section: board
   {
     id: "78",
     slug: "stol-pristavnoy-na-metal-karkas-ugl-new-line-78",
@@ -3306,7 +3306,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Полка для клавитуры | series: NEW LINE | source sheet section: board
+  // Полка для клавиатуры | series: NEW LINE | source sheet section: board
   {
     id: "89",
     slug: "polka-dlya-klavitury-new-line-89",
@@ -3642,7 +3642,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 1 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 1 | series: NEW LINE | source sheet section: board
   {
     id: "95",
     slug: "kompanovka-komplekta-mebeli-1-new-line-95",
@@ -3671,7 +3671,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 2 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 2 | series: NEW LINE | source sheet section: board
   {
     id: "96",
     slug: "kompanovka-komplekta-mebeli-2-new-line-96",
@@ -3700,7 +3700,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 3 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 3 | series: NEW LINE | source sheet section: board
   {
     id: "97",
     slug: "kompanovka-komplekta-mebeli-3-new-line-97",
@@ -3729,7 +3729,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 4 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 4 | series: NEW LINE | source sheet section: board
   {
     id: "98",
     slug: "kompanovka-komplekta-mebeli-4-new-line-98",
@@ -3758,7 +3758,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 5 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 5 | series: NEW LINE | source sheet section: board
   {
     id: "99",
     slug: "kompanovka-komplekta-mebeli-5-new-line-99",
@@ -3787,7 +3787,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 6 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 6 | series: NEW LINE | source sheet section: board
   {
     id: "100",
     slug: "kompanovka-komplekta-mebeli-6-new-line-100",
@@ -3816,7 +3816,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 7 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 7 | series: NEW LINE | source sheet section: board
   {
     id: "101",
     slug: "kompanovka-komplekta-mebeli-7-new-line-101",
@@ -3845,7 +3845,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 8 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 8 | series: NEW LINE | source sheet section: board
   {
     id: "102",
     slug: "kompanovka-komplekta-mebeli-8-new-line-102",
@@ -3874,7 +3874,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 9 | series: NEW LINE | source sheet section: board
+  // Компоновка комплекта мебели 9 | series: NEW LINE | source sheet section: board
   {
     id: "103",
     slug: "kompanovka-komplekta-mebeli-9-new-line-103",
@@ -4247,7 +4247,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (1 дверь, 4 полок) | series: VELION | source sheet section: board
+  // Шкаф для документов (1 дверь, 4 полки) | series: VELION | source sheet section: board
   {
     id: "111",
     slug: "shkaf-dlya-dokumentov-1-dver-4-polok-velion-111",
@@ -4279,7 +4279,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (2 дверь, 2 полки) | series: VELION | source sheet section: board
+  // Шкаф для документов (2 двери, 2 полки) | series: VELION | source sheet section: board
   {
     id: "112",
     slug: "shkaf-dlya-dokumentov-2-dver-2-polki-velion-112",
@@ -4399,7 +4399,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (1 дверь, 1 ал. Проф) | series: VELION | source sheet section: board
+  // Шкаф для документов (1 дверь, 1 в алюминиевом профиле) | series: VELION | source sheet section: board
   {
     id: "115",
     slug: "shkaf-dlya-dokumentov-1-dver-1-al-prof-velion-115",
@@ -4699,7 +4699,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (2 дверь, 2 ал. Проф) | series: VELION | source sheet section: board
+  // Шкаф для документов (2 двери, 2 в алюминиевом профиле) | series: VELION | source sheet section: board
   {
     id: "124",
     slug: "shkaf-dlya-dokumentov-2-dver-2-al-prof-velion-124",
@@ -4731,7 +4731,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (6 дверц) | series: VELION | source sheet section: board
+  // Шкаф для документов (6 дверей) | series: VELION | source sheet section: board
   {
     id: "125",
     slug: "shkaf-dlya-dokumentov-6-dverts-velion-125",
@@ -4795,7 +4795,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 1 | series: VELION | source sheet section: board
+  // Компоновка комплекта мебели 1 | series: VELION | source sheet section: board
   {
     id: "127",
     slug: "kompanovka-komplekta-mebeli-1-velion-127",
@@ -4824,7 +4824,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 2 | series: VELION | source sheet section: board
+  // Компоновка комплекта мебели 2 | series: VELION | source sheet section: board
   {
     id: "128",
     slug: "kompanovka-komplekta-mebeli-2-velion-128",
@@ -4853,7 +4853,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 3 | series: VELION | source sheet section: board
+  // Компоновка комплекта мебели 3 | series: VELION | source sheet section: board
   {
     id: "129",
     slug: "kompanovka-komplekta-mebeli-3-velion-129",
@@ -5202,7 +5202,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол письменный (на метал.каркасе) | series: RIFT | source sheet section: board
+  // Стол письменный (на металлокаркасе) | series: RIFT | source sheet section: board
   {
     id: "137",
     slug: "stol-pismennyy-na-metal-karkase-rift-137",
@@ -5258,7 +5258,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол письменный с тумбой (на метал.каркасе) | series: RIFT | source sheet section: board
+  // Стол письменный с тумбой (на металлокаркасе) | series: RIFT | source sheet section: board
   {
     id: "138",
     slug: "stol-pismennyy-s-tumboy-na-metal-karkase-rift-138",
@@ -5302,7 +5302,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол бенч (на метал.каркасе) | series: RIFT | source sheet section: board
+  // Стол-бенч (на металлокаркасе) | series: RIFT | source sheet section: board
   {
     id: "139",
     slug: "stol-bench-na-metal-karkase-rift-139",
@@ -5406,7 +5406,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Брифинг-приставка (на метал.каркасе) | series: RIFT | source sheet section: board
+  // Брифинг-приставка (на металлокаркасе) | series: RIFT | source sheet section: board
   {
     id: "140",
     slug: "brifing-pristavka-na-metal-karkase-rift-140",
@@ -5450,7 +5450,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол для переговоров (на метал.каркасе) | series: RIFT | source sheet section: board
+  // Стол для переговоров (на металлокаркасе) | series: RIFT | source sheet section: board
   {
     id: "141",
     slug: "stol-dlya-peregovorov-na-metal-karkase-rift-141",
@@ -5690,7 +5690,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф комбинированный (на метал.каркасе) | series: RIFT | source sheet section: board
+  // Шкаф комбинированный (на металлокаркасе) | series: RIFT | source sheet section: board
   {
     id: "144",
     slug: "shkaf-kombinirovannyy-na-metal-karkase-rift-144",
@@ -5758,7 +5758,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (на метал.каркасе) | series: RIFT | source sheet section: board
+  // Шкаф для документов (на металлокаркасе) | series: RIFT | source sheet section: board
   {
     id: "145",
     slug: "shkaf-dlya-dokumentov-na-metal-karkase-rift-145",
@@ -5771,7 +5771,7 @@ const products: CatalogProduct[] = [
     shortDescriptionKey: "products.catalog.items.145.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
     sku: "OFF-RIF-CBD-L16-823992",
-    sizes: ["820*396*924", "420*396*924", "798*396*924", "420*396*1286", "420*396*1648", "420*396*2010", "798*396*2010", "798*396*1286", "798*396*1648", "420*396*925", "798*396*925", "420*396*1287", "420*396*1288", "420*396*1649", "420*396*1650", "420*396*1651", "420*396*2011", "420*396*2012", "420*396*2013", "798*396*2011", "798*396*2012", "798*396*2013", "798*396*1287", "798*396*1288", "798*396*1649", "798*396*1650", "798*396*1651"],
+    sizes: ["820*396*924", "420*396*924", "798*396*924", "420*396*1286", "420*396*1648", "420*396*2010", "798*396*2010", "798*396*1286", "798*396*1648"],
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -5952,7 +5952,7 @@ const products: CatalogProduct[] = [
       },
       {
         id: "145-30",
-        size: "420*396*925",
+        size: "420*396*924",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-423993",
       },
@@ -5964,7 +5964,7 @@ const products: CatalogProduct[] = [
       },
       {
         id: "145-32",
-        size: "798*396*925",
+        size: "798*396*924",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-793993",
       },
@@ -5976,13 +5976,13 @@ const products: CatalogProduct[] = [
       },
       {
         id: "145-34",
-        size: "420*396*1287",
+        size: "420*396*1286",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-4239128-02",
       },
       {
         id: "145-35",
-        size: "420*396*1288",
+        size: "420*396*1286",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-4239128-03",
       },
@@ -5994,19 +5994,19 @@ const products: CatalogProduct[] = [
       },
       {
         id: "145-37",
-        size: "420*396*1649",
+        size: "420*396*1648",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-4239164-02",
       },
       {
         id: "145-38",
-        size: "420*396*1650",
+        size: "420*396*1648",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-4239164-03",
       },
       {
         id: "145-39",
-        size: "420*396*1651",
+        size: "420*396*1648",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-4239164-04",
       },
@@ -6018,19 +6018,19 @@ const products: CatalogProduct[] = [
       },
       {
         id: "145-41",
-        size: "420*396*2011",
+        size: "420*396*2010",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-4239201-02",
       },
       {
         id: "145-42",
-        size: "420*396*2012",
+        size: "420*396*2010",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-4239201-03",
       },
       {
         id: "145-43",
-        size: "420*396*2013",
+        size: "420*396*2010",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-4239201-04",
       },
@@ -6042,19 +6042,19 @@ const products: CatalogProduct[] = [
       },
       {
         id: "145-45",
-        size: "798*396*2011",
+        size: "798*396*2010",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-7939201-02",
       },
       {
         id: "145-46",
-        size: "798*396*2012",
+        size: "798*396*2010",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-7939201-03",
       },
       {
         id: "145-47",
-        size: "798*396*2013",
+        size: "798*396*2010",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-7939201-04",
       },
@@ -6066,13 +6066,13 @@ const products: CatalogProduct[] = [
       },
       {
         id: "145-49",
-        size: "798*396*1287",
+        size: "798*396*1286",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-7939128-02",
       },
       {
         id: "145-50",
-        size: "798*396*1288",
+        size: "798*396*1286",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-7939128-03",
       },
@@ -6084,25 +6084,25 @@ const products: CatalogProduct[] = [
       },
       {
         id: "145-52",
-        size: "798*396*1649",
+        size: "798*396*1648",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-7939164-02",
       },
       {
         id: "145-53",
-        size: "798*396*1650",
+        size: "798*396*1648",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-7939164-03",
       },
       {
         id: "145-54",
-        size: "798*396*1651",
+        size: "798*396*1648",
         material: "ЛМДФ/МДФ",
         sku: "OFF-RIF-CBD-M16-7939164-04",
       },
     ],
   },
-  // Компановка комплекта мебели 1 | series: RIFT | source sheet section: board
+  // Компоновка комплекта мебели 1 | series: RIFT | source sheet section: board
   {
     id: "146",
     slug: "kompanovka-komplekta-mebeli-1-rift-146",
@@ -6131,7 +6131,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 2 | series: RIFT | source sheet section: board
+  // Компоновка комплекта мебели 2 | series: RIFT | source sheet section: board
   {
     id: "147",
     slug: "kompanovka-komplekta-mebeli-2-rift-147",
@@ -6160,7 +6160,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 3 | series: RIFT | source sheet section: board
+  // Компоновка комплекта мебели 3 | series: RIFT | source sheet section: board
   {
     id: "148",
     slug: "kompanovka-komplekta-mebeli-3-rift-148",
@@ -6189,7 +6189,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 4 | series: RIFT | source sheet section: board
+  // Компоновка комплекта мебели 4 | series: RIFT | source sheet section: board
   {
     id: "149",
     slug: "kompanovka-komplekta-mebeli-4-rift-149",
@@ -6218,7 +6218,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 5 | series: RIFT | source sheet section: board
+  // Компоновка комплекта мебели 5 | series: RIFT | source sheet section: board
   {
     id: "150",
     slug: "kompanovka-komplekta-mebeli-5-rift-150",
@@ -6247,7 +6247,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 6 | series: RIFT | source sheet section: board
+  // Компоновка комплекта мебели 6 | series: RIFT | source sheet section: board
   {
     id: "151",
     slug: "kompanovka-komplekta-mebeli-6-rift-151",
@@ -6276,7 +6276,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол рабочий (на метал.каркасе) | series: GENESIS | source sheet section: board
+  // Стол рабочий (на металлокаркасе) | series: GENESIS | source sheet section: board
   {
     id: "152",
     slug: "stol-rabochiy-na-metal-karkase-genesis-152",
@@ -6344,7 +6344,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Бенч-стол, двухсторонний (на метал.каркасе) | series: GENESIS | source sheet section: board
+  // Бенч-стол двухсторонний (на металлокаркасе) | series: GENESIS | source sheet section: board
   {
     id: "153",
     slug: "bench-stol-dvuhstoronniy-na-metal-karkase-genesis-153",
@@ -6412,7 +6412,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол рабочий с тумбой  (на метал.каркасе) | series: GENESIS | source sheet section: board
+  // Стол рабочий с тумбой (на металлокаркасе) | series: GENESIS | source sheet section: board
   {
     id: "154",
     slug: "stol-rabochiy-s-tumboy-na-metal-karkase-genesis-154",
@@ -6456,7 +6456,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Брифинг-приставка (на метал.каркасе) | series: GENESIS | source sheet section: board
+  // Брифинг-приставка (на металлокаркасе) | series: GENESIS | source sheet section: board
   {
     id: "155",
     slug: "brifing-pristavka-na-metal-karkase-genesis-155",
@@ -6488,7 +6488,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Рабочая станция (малая) (на метал.каркасе) | series: GENESIS | source sheet section: board
+  // Рабочая станция (малая, на металлокаркасе) | series: GENESIS | source sheet section: board
   {
     id: "156",
     slug: "rabochaya-stantsiya-malaya-na-metal-karkase-genesis-156",
@@ -6532,7 +6532,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Рабочая станция (на метал.каркасе) | series: GENESIS | source sheet section: board
+  // Рабочая станция (на металлокаркасе) | series: GENESIS | source sheet section: board
   {
     id: "157",
     slug: "rabochaya-stantsiya-na-metal-karkase-genesis-157",
@@ -6576,7 +6576,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Модуль двойной стол (на метал.каркасе) | series: GENESIS | source sheet section: board
+  // Модуль двойного стола (на металлокаркасе) | series: GENESIS | source sheet section: board
   {
     id: "158",
     slug: "modul-dvoynoy-stol-na-metal-karkase-genesis-158",
@@ -6820,7 +6820,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Тумба для документов (алюм. фасад) | series: GENESIS | source sheet section: board
+  // Тумба для документов (алюминиевый фасад) | series: GENESIS | source sheet section: board
   {
     id: "163",
     slug: "tumba-dlya-dokumentov-alyum-fasad-genesis-163",
@@ -6932,7 +6932,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф офисный (алюм. фасад) | series: GENESIS | source sheet section: board
+  // Шкаф офисный (алюминиевый фасад) | series: GENESIS | source sheet section: board
   {
     id: "165",
     slug: "shkaf-ofisnyy-alyum-fasad-genesis-165",
@@ -6945,7 +6945,7 @@ const products: CatalogProduct[] = [
     shortDescriptionKey: "products.catalog.items.165.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
     sku: "OFF-GEN-CBD-L16-9042206-02",
-    sizes: ["900*420*2063", "1400*420*2063", "900*420*2064", "900*420*2065"],
+    sizes: ["900*420*2063", "1400*420*2063"],
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -6976,13 +6976,13 @@ const products: CatalogProduct[] = [
       },
       {
         id: "165-5",
-        size: "900*420*2064",
+        size: "900*420*2063",
         material: "ЛМДФ/МДФ",
         sku: "OFF-GEN-CBD-M16-9042206-02",
       },
       {
         id: "165-6",
-        size: "900*420*2065",
+        size: "900*420*2063",
         material: "ЛМДФ/МДФ",
         sku: "OFF-GEN-CBD-M16-9042206-03",
       },
@@ -7032,7 +7032,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф комбинированный (алюм. фасад) | series: GENESIS | source sheet section: board
+  // Шкаф комбинированный (алюминиевый фасад) | series: GENESIS | source sheet section: board
   {
     id: "167",
     slug: "shkaf-kombinirovannyy-alyum-fasad-genesis-167",
@@ -7045,7 +7045,7 @@ const products: CatalogProduct[] = [
     shortDescriptionKey: "products.catalog.items.167.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
     sku: "OFF-GEN-CBD-L16-23042206-02",
-    sizes: ["2300*420*2063", "2300*420*2064", "2300*420*2065", "2300*420*2066"],
+    sizes: ["2300*420*2063"],
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
@@ -7070,19 +7070,19 @@ const products: CatalogProduct[] = [
       },
       {
         id: "167-4",
-        size: "2300*420*2064",
+        size: "2300*420*2063",
         material: "ЛМДФ/МДФ",
         sku: "OFF-GEN-CBD-M16-23042206-02",
       },
       {
         id: "167-5",
-        size: "2300*420*2065",
+        size: "2300*420*2063",
         material: "ЛМДФ/МДФ",
         sku: "OFF-GEN-CBD-M16-23042206-03",
       },
       {
         id: "167-6",
-        size: "2300*420*2066",
+        size: "2300*420*2063",
         material: "ЛМДФ/МДФ",
         sku: "OFF-GEN-CBD-M16-23042206-04",
       },
@@ -7220,7 +7220,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 1 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 1 | series: GENESIS | source sheet section: board
   {
     id: "171",
     slug: "kompanovka-komplekta-mebeli-1-genesis-171",
@@ -7249,7 +7249,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 2 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 2 | series: GENESIS | source sheet section: board
   {
     id: "172",
     slug: "kompanovka-komplekta-mebeli-2-genesis-172",
@@ -7278,7 +7278,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 3 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 3 | series: GENESIS | source sheet section: board
   {
     id: "173",
     slug: "kompanovka-komplekta-mebeli-3-genesis-173",
@@ -7307,7 +7307,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 4 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 4 | series: GENESIS | source sheet section: board
   {
     id: "174",
     slug: "kompanovka-komplekta-mebeli-4-genesis-174",
@@ -7336,7 +7336,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 5 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 5 | series: GENESIS | source sheet section: board
   {
     id: "175",
     slug: "kompanovka-komplekta-mebeli-5-genesis-175",
@@ -7365,7 +7365,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 6 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 6 | series: GENESIS | source sheet section: board
   {
     id: "176",
     slug: "kompanovka-komplekta-mebeli-6-genesis-176",
@@ -7394,7 +7394,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 7 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 7 | series: GENESIS | source sheet section: board
   {
     id: "177",
     slug: "kompanovka-komplekta-mebeli-7-genesis-177",
@@ -7423,7 +7423,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 8 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 8 | series: GENESIS | source sheet section: board
   {
     id: "178",
     slug: "kompanovka-komplekta-mebeli-8-genesis-178",
@@ -7452,7 +7452,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Компановка комплекта мебели 9 | series: GENESIS | source sheet section: board
+  // Компоновка комплекта мебели 9 | series: GENESIS | source sheet section: board
   {
     id: "179",
     slug: "kompanovka-komplekta-mebeli-9-genesis-179",
@@ -7481,7 +7481,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол с тумбой (на метал.каркасе) | series: DRIVE | source sheet section: board
+  // Стол с тумбой (на металлокаркасе) | series: DRIVE | source sheet section: board
   {
     id: "180",
     slug: "stol-s-tumboy-na-metal-karkase-drive-180",
@@ -7513,7 +7513,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол офисный (на метал.каркасе) | series: DRIVE | source sheet section: board
+  // Стол офисный (на металлокаркасе) | series: DRIVE | source sheet section: board
   {
     id: "181",
     slug: "stol-ofisnyy-na-metal-karkase-drive-181",
@@ -7545,7 +7545,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Брифинг-приставка (на метал.каркасе) | series: DRIVE | source sheet section: board
+  // Брифинг-приставка (на металлокаркасе) | series: DRIVE | source sheet section: board
   {
     id: "182",
     slug: "brifing-pristavka-na-metal-karkase-drive-182",
@@ -7577,7 +7577,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол переговоров (на метал.каркасе) | series: DRIVE | source sheet section: board
+  // Стол для переговоров (на металлокаркасе) | series: DRIVE | source sheet section: board
   {
     id: "183",
     slug: "stol-peregovorov-na-metal-karkase-drive-183",
@@ -7609,7 +7609,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Рабочая станция на 2 места (на метал.к-се) | series: DRIVE | source sheet section: board
+  // Рабочая станция на 2 места (на металлокаркасе) | series: DRIVE | source sheet section: board
   {
     id: "184",
     slug: "rabochaya-stantsiya-na-2-mesta-na-metal-k-se-drive-184",
@@ -7641,7 +7641,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Рабочая станция на 4 места (на метал.к-се) | series: DRIVE | source sheet section: board
+  // Рабочая станция на 4 места (на металлокаркасе) | series: DRIVE | source sheet section: board
   {
     id: "185",
     slug: "rabochaya-stantsiya-na-4-mesta-na-metal-k-se-drive-185",
@@ -7949,7 +7949,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф для документов (алюм. фасад) | series: DRIVE | source sheet section: board
+  // Шкаф для документов (алюминиевый фасад) | series: DRIVE | source sheet section: board
   {
     id: "192",
     slug: "shkaf-dlya-dokumentov-alyum-fasad-drive-192",
@@ -8081,7 +8081,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Стол офисный (на метал.каркасе) | series: ART VISION | source sheet section: board
+  // Стол офисный (на металлокаркасе) | series: ART VISION | source sheet section: board
   {
     id: "195",
     slug: "stol-ofisnyy-na-metal-karkase-art-vision-195",
@@ -8125,7 +8125,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Бенч-стол с тумбой (на метал.каркасе) | series: ART VISION | source sheet section: board
+  // Бенч-стол с тумбой (на металлокаркасе) | series: ART VISION | source sheet section: board
   {
     id: "196",
     slug: "bench-stol-s-tumboy-na-metal-karkase-art-vision-196",
@@ -8157,7 +8157,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Бенч-стол 2-ой с тумбой (на метал. каркасе) | series: ART VISION | source sheet section: board
+  // Бенч-стол двойной с тумбой (на металлокаркасе) | series: ART VISION | source sheet section: board
   {
     id: "197",
     slug: "bench-stol-2-oy-s-tumboy-na-metal-karkase-art-vision-197",
@@ -8277,7 +8277,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Модульный стол, двойной | series: ART VISION | source sheet section: board
+  // Модульный стол двойной | series: ART VISION | source sheet section: board
   {
     id: "200",
     slug: "modulnyy-stol-dvoynoy-art-vision-200",
@@ -8565,7 +8565,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Шкаф стеллаж | series: ART VISION | source sheet section: board
+  // Шкаф-стеллаж | series: ART VISION | source sheet section: board
   {
     id: "206",
     slug: "shkaf-stellazh-art-vision-206",
@@ -8686,7 +8686,7 @@ const products: CatalogProduct[] = [
     shortDescriptionKey: "products.catalog.items.209.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
     sku: "OFF-NEG-TMT-L16-32016075",
-    sizes: ["3200*1600*750", "4000*1600*750", "4800*1600*750", "6000*1600*750", "6400*1600*750", "8000*1600*750", "1600*3200*750", "3200*3200*750", "4800*3200*750", "1600*1600*750", "4000*4000*750", "4800*4800*750", "6000*400*750"],
+    sizes: ["3200*1600*750", "4000*1600*750", "4800*1600*750", "6000*1600*750", "6400*1600*750", "8000*1600*750", "1600*3200*750", "3200*3200*750", "4800*3200*750", "1600*1600*750", "4000*4000*750", "4800*4800*750", "6000*4000*750"],
     material: "ЛДСП",
     ikpuCode: "",
     packageCode: "",
@@ -8778,7 +8778,7 @@ const products: CatalogProduct[] = [
       },
       {
         id: "209-15",
-        size: "6000*400*750",
+        size: "6000*4000*750",
         material: "ЛДСП",
         sku: "OFF-NEG-TMT-L16-60040075",
       },
@@ -8862,7 +8862,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Проходной-угловой модуль | series: NEGOZIATORE | source sheet section: conference
+  // Проходной угловой модуль | series: NEGOZIATORE | source sheet section: conference
   {
     id: "212",
     slug: "prohodnoy-uglovoy-modul-negoziatore-212",
@@ -8940,7 +8940,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Завершающий-угловой модуль | series: NEGOZIATORE | source sheet section: conference
+  // Завершающий угловой модуль | series: NEGOZIATORE | source sheet section: conference
   {
     id: "214",
     slug: "zavershayuschiy-uglovoy-modul-negoziatore-214",
@@ -10623,7 +10623,7 @@ const products: CatalogProduct[] = [
     packageCode: "",
     vatPercent: 12,
   },
-  // Журнальные столы | series: GAU | source sheet section: coffeetable
+  // Журнальный стол | series: GAU | source sheet section: coffeetable
   {
     id: "248",
     slug: "zhurnalnye-stoly-gau-248",
@@ -10683,7 +10683,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Журнальные столы | series: CLICK | source sheet section: coffeetable
+  // Журнальный стол | series: CLICK | source sheet section: coffeetable
   {
     id: "249",
     slug: "zhurnalnye-stoly-click-249",
@@ -10915,7 +10915,7 @@ const products: CatalogProduct[] = [
     packageCode: "",
     vatPercent: 12,
   },
-  // Кровать двуспальная с выдв. 2 ящиками | series: MALM | source sheet section: bed
+  // Кровать двуспальная с 2 выдвижными ящиками | series: MALM | source sheet section: bed
   {
     id: "260",
     slug: "krovat-dvuspalnaya-s-vydv-2-yaschikami-malm-260",
@@ -10933,7 +10933,7 @@ const products: CatalogProduct[] = [
     packageCode: "",
     vatPercent: 12,
   },
-  // Кровать двуспальная с выдв. 4 ящиками | series: MALM | source sheet section: bed
+  // Кровать двуспальная с 4 выдвижными ящиками | series: MALM | source sheet section: bed
   {
     id: "261",
     slug: "krovat-dvuspalnaya-s-vydv-4-yaschikami-malm-261",
@@ -10951,7 +10951,7 @@ const products: CatalogProduct[] = [
     packageCode: "",
     vatPercent: 12,
   },
-  // Кровать двуспальная с мягк. Обивкой | series: MALM | source sheet section: bed
+  // Кровать двуспальная с мягкой обивкой | series: MALM | source sheet section: bed
   {
     id: "262",
     slug: "krovat-dvuspalnaya-s-myagk-obivkoy-malm-262",
@@ -10969,7 +10969,7 @@ const products: CatalogProduct[] = [
     packageCode: "",
     vatPercent: 12,
   },
-  // Кровать двуспальная с мягк выдв. 2 ящиками | series: MALM | source sheet section: bed
+  // Кровать двуспальная с мягкой обивкой и 2 выдвижными ящиками | series: MALM | source sheet section: bed
   {
     id: "263",
     slug: "krovat-dvuspalnaya-s-myagk-vydv-2-yaschikami-malm-263",
@@ -10982,14 +10982,14 @@ const products: CatalogProduct[] = [
     shortDescriptionKey: "products.catalog.items.263.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
     sku: "HOM-MLM-BED-M16-165210100-2DR",
-    sizes: ["1650*2100*1001", "1570*2120*950"],
+    sizes: ["1650*2100*1000", "1570*2120*950"],
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
     variants: [
       {
         id: "263-1",
-        size: "1650*2100*1001",
+        size: "1650*2100*1000",
         sku: "HOM-MLM-BED-M16-165210100-2DR",
       },
       {
@@ -10999,7 +10999,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Кровать двуспальная с мягк выдв. 4 ящиками | series: MALM | source sheet section: bed
+  // Кровать двуспальная с мягкой обивкой и 4 выдвижными ящиками | series: MALM | source sheet section: bed
   {
     id: "264",
     slug: "krovat-dvuspalnaya-s-myagk-vydv-4-yaschikami-malm-264",
@@ -11012,14 +11012,14 @@ const products: CatalogProduct[] = [
     shortDescriptionKey: "products.catalog.items.264.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
     sku: "HOM-MLM-BED-M16-165210100-4DR",
-    sizes: ["1650*2100*1002", "1570*2120*950"],
+    sizes: ["1650*2100*1000", "1570*2120*950"],
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
     variants: [
       {
         id: "264-1",
-        size: "1650*2100*1002",
+        size: "1650*2100*1000",
         sku: "HOM-MLM-BED-M16-165210100-4DR",
       },
       {
@@ -11047,7 +11047,7 @@ const products: CatalogProduct[] = [
     packageCode: "",
     vatPercent: 12,
   },
-  // Кровать односпальаня с выдв. 2 ящиками | series: MALM | source sheet section: bed
+  // Кровать односпальная с 2 выдвижными ящиками | series: MALM | source sheet section: bed
   {
     id: "266",
     slug: "krovat-odnospalanya-s-vydv-2-yaschikami-malm-266",
@@ -11059,13 +11059,13 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.266.description",
     shortDescriptionKey: "products.catalog.items.266.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
-    size: "1050*2090*1001",
+    size: "1050*2090*1000",
     sku: "HOM-MLM-BED-M16-105209100-2DR",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
   },
-  // Кровать односпальная с выдв. 4 ящиками | series: MALM | source sheet section: bed
+  // Кровать односпальная с 4 выдвижными ящиками | series: MALM | source sheet section: bed
   {
     id: "267",
     slug: "krovat-odnospalnaya-s-vydv-4-yaschikami-malm-267",
@@ -11077,13 +11077,13 @@ const products: CatalogProduct[] = [
     descriptionKey: "products.catalog.items.267.description",
     shortDescriptionKey: "products.catalog.items.267.shortDescription",
     basePrice: 0, // TODO: price not present in source spreadsheet
-    size: "1050*2090*1002",
+    size: "1050*2090*1000",
     sku: "HOM-MLM-BED-M16-105209100-4DR",
     ikpuCode: "",
     packageCode: "",
     vatPercent: 12,
   },
-  // Кровать односпальная с мягк. обивкой | series: MALM | source sheet section: bed
+  // Кровать односпальная с мягкой обивкой | series: MALM | source sheet section: bed
   {
     id: "268",
     slug: "krovat-odnospalnaya-s-myagk-obivkoy-malm-268",
@@ -11119,7 +11119,7 @@ const products: CatalogProduct[] = [
     packageCode: "",
     vatPercent: 12,
   },
-  // Пиьсменный стол с выдв.панелью | series: MALM | source sheet section: bed
+  // Письменный стол с выдвижной панелью | series: MALM | source sheet section: bed
   {
     id: "270",
     slug: "pismennyy-stol-s-vydv-panelyu-malm-270",
@@ -11270,7 +11270,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Кровать монтессори | series: COZY | source sheet section: bed
+  // Кровать Монтессори | series: COZY | source sheet section: bed
   {
     id: "275",
     slug: "krovat-montessori-cozy-275",
@@ -11496,7 +11496,7 @@ const products: CatalogProduct[] = [
       },
     ],
   },
-  // Кровать монтессори | series: DILIA | source sheet section: bed
+  // Кровать Монтессори | series: DILIA | source sheet section: bed
   {
     id: "285",
     slug: "krovat-montessori-dilia-285",
@@ -11550,7 +11550,7 @@ const products: CatalogProduct[] = [
     packageCode: "",
     vatPercent: 12,
   },
-  // Кровать монтессори | series: MIA | source sheet section: bed
+  // Кровать Монтессори | series: MIA | source sheet section: bed
   {
     id: "288",
     slug: "krovat-montessori-mia-288",

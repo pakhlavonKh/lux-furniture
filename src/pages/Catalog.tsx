@@ -66,14 +66,15 @@ function inOtherCategory(product: ProductData, category: string): boolean {
   return product.category === category;
 }
 
-/** Every size of a model that has a picture, ready to be put against the wall. */
+/** Every size and version of a model that has its own picture, ready to be put against the wall. */
 function piecesOf(product: ProductData): WallPiece[] {
   const seen = new Set<string>();
   return activeVariants(product).flatMap((variant) => {
     const size = variant.size ?? "";
     const box = dimensionsOf(product, size);
-    if (!box || seen.has(size) || !shotOf(product.slug, size)) return [];
-    seen.add(size);
+    const key = `${size}|${shotOf(product.slug, size, variant.sku)?.id ?? ""}`;
+    if (!box || key.endsWith("|") || seen.has(key)) return [];
+    seen.add(key);
     return [{ slug: product.slug, sku: variant.sku, size, ...box }];
   });
 }

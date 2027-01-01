@@ -209,6 +209,23 @@ describe("series and product", () => {
     expect(article()).toContain("OFF-ALT-TBL-M16-1809075");
   });
 
+  it("lets choose the filling of a cabinet of the same size by its picture", () => {
+    const { container } = open("/product/shkaf-ofisnyy-alyum-fasad-genesis-165");
+    const article = () => container.querySelector(".product__sku")!.textContent;
+    const picture = () => container.querySelector(".pstage img")!.getAttribute("src");
+    const versions = within(screen.getByRole("group", { name: "Version" })).getAllByRole("button");
+    expect(versions).toHaveLength(2);
+    expect(article()).toContain("9042206-02");
+    const first = picture();
+    fireEvent.click(versions[1]);
+    expect(article()).toContain("9042206-03");
+    expect(picture()).not.toBe(first);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add to quote" }));
+    open("/cart");
+    expect(screen.getByText(/version 2/)).toBeInTheDocument();
+  });
+
   it("sends own dimensions and a special decor with the model", () => {
     open("/product/stol-ofisnyy-alto-31");
     fireEvent.click(screen.getByRole("button", { name: "My own size" }));

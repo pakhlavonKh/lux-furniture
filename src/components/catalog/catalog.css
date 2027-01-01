@@ -73,24 +73,12 @@
   min-width: 0;
 }
 
-/* In a narrow column only the name stands beside the button: the size and the price need the width. */
-@container caption (max-width: 200px) {
-  .model__name {
-    min-height: 44px;
-    padding-right: 50px;
-  }
-  .model__caption .mk-round {
-    position: absolute;
-    top: 14px;
-    right: 12px;
-  }
-}
-
 .model__name {
   font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: break-word;
+  hyphens: none;
 }
 
 .model__name a:hover {
@@ -108,6 +96,10 @@
   font-weight: 500;
   color: var(--mk-ink);
   white-space: nowrap;
+}
+
+.model__size .is-long {
+  font-stretch: 86%;
 }
 
 .model__note {
@@ -142,6 +134,42 @@
   .model__caption .mk-round {
     width: 44px;
     height: 44px;
+  }
+}
+
+/* In a narrow column only the name stands beside the button and flows around it: the size and the price
+   need the width. */
+@container caption (max-width: 200px) {
+  .model__name {
+    min-height: 44px;
+    font-size: 0.9375rem;
+    hyphens: manual;
+  }
+  .model__name::before {
+    content: "";
+    float: right;
+    width: 48px;
+    height: 2.5em;
+  }
+  .model__caption .mk-round {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+  }
+}
+
+@container caption (max-width: 160px) {
+  .model__text {
+    margin-right: -8px;
+  }
+  .model__name {
+    font-size: 0.875rem;
+  }
+  .model__size .mk-num {
+    font-stretch: 84%;
+  }
+  .model__caption .mk-round {
+    right: 4px;
   }
 }
 
