@@ -19,7 +19,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 150px;
-  background: linear-gradient(rgba(20, 36, 43, 0.36), rgba(20, 36, 43, 0));
+  background: linear-gradient(rgba(20, 36, 43, 0.44), rgba(20, 36, 43, 0));
 }
 
 .room__name {

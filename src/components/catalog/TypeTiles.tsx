@@ -3,7 +3,7 @@
 import { Link, useViewTransitionState } from "react-router-dom";
 import wallPicture from "@/assets/rooms/type-wall.webp";
 import { useLanguage } from "@/contexts/useLanguageHook";
-import { furnitureTypes, typeById, type FurnitureTypeId } from "@/data/furnitureTypes";
+import { furnitureTypes, typeById, type FurnitureType, type FurnitureTypeId } from "@/data/furnitureTypes";
 import { catalogHref } from "@/lib/catalogUrl";
 import { typeTile } from "@/lib/typePictures";
 import "./type-tiles.css";
@@ -33,11 +33,12 @@ const wall = typeById(FITTED)!.place!;
 
 export function TypeTiles({ known }: { known?: Set<string> }) {
   const { t } = useLanguage();
+  const types = ORDER.flatMap((id) => furnitureTypes.find((type) => type.id === id && (!known || known.has(id))) ?? []);
   return (
     <ul className="type-tiles">
-      {ORDER.filter((id) => furnitureTypes.some((type) => type.id === id) && (!known || known.has(id))).map((id, index) => (
-        <li key={id}>
-          <TypeTile href={catalogHref({ type: id })} picture={typeTile(id)} name={t(`furnitureTypes.${id}`)} eager={index < 8} />
+      {types.map((type, index) => (
+        <li key={type.id}>
+          <TypeTile type={type} eager={index < 8} />
         </li>
       ))}
       <li className="type-tiles__wall">
@@ -50,20 +51,21 @@ export function TypeTiles({ known }: { known?: Set<string> }) {
   );
 }
 
-interface TypeTileProps {
-  href: string;
-  picture: string;
-  name: string;
-  eager?: boolean;
-}
-
 /** The tile opens into the head of its page. */
-function TypeTile({ href, picture, name, eager }: TypeTileProps) {
+function TypeTile({ type, eager }: { type: FurnitureType; eager?: boolean }) {
+  const { t } = useLanguage();
+  const href = catalogHref({ type: type.id });
   const opening = useViewTransitionState(href);
   return (
-    <Link to={href} viewTransition className="type-tile" style={{ viewTransitionName: opening ? "head" : undefined }}>
-      <img src={picture} alt="" loading={eager ? "eager" : "lazy"} width={900} height={900} />
-      <span>{name}</span>
+    <Link
+      to={href}
+      viewTransition
+      className="type-tile"
+      data-pigment={type.pigment}
+      style={{ viewTransitionName: opening ? "head" : undefined }}
+    >
+      <img src={typeTile(type.id)} alt="" loading={eager ? "eager" : "lazy"} width={900} height={900} />
+      <span>{t(`furnitureTypes.${type.id}`)}</span>
     </Link>
   );
 }
