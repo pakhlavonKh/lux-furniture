@@ -263,8 +263,9 @@ a {
   min-width: 0;
 }
 
+/* Not under the camera of a phone that lies on its side */
 .mk-container {
-  padding-inline: var(--mk-gutter);
+  padding-inline: max(var(--mk-gutter), env(safe-area-inset-left)) max(var(--mk-gutter), env(safe-area-inset-right));
 }
 
 .mk-section {
@@ -326,7 +327,7 @@ a {
 
 .boot {
   overflow: hidden;
-  background: var(--mk-stage);
+  background: var(--wall);
 }
 
 .boot__image {

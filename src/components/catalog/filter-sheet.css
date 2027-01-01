@@ -46,7 +46,7 @@
   align-items: center;
   gap: 24px;
   margin-top: auto;
-  padding-block: 16px 24px;
+  padding-block: 16px max(24px, env(safe-area-inset-bottom));
   background: var(--mk-ground);
 }
 

@@ -3,7 +3,7 @@
 // each page without running the app.
 import { getNestedTranslation, getTranslations } from "@/contexts/LanguageContext";
 import { ASSORTMENT_GROUPS } from "@/data/catalogueConfig";
-import { furnitureTypes } from "@/data/furnitureTypes";
+import { furnitureTypes, type Pigment } from "@/data/furnitureTypes";
 import { loadStaticProducts } from "@/data/staticCatalog";
 import type { Collection, ProductData } from "@/lib/api";
 import { categories, productSeries } from "@/lib/catalog";
@@ -82,17 +82,22 @@ interface FirstPicture {
   /** Classes of the block and of the picture: home.css, and .boot in base.css. */
   block: string;
   image: string;
+  /** The colour of the wall until the picture has arrived. */
+  pigment?: Pigment;
 }
 
 export function firstPicture(path: string): FirstPicture | undefined {
-  const type = furnitureTypes.find(({ id }) => path === `/category/${id}`)?.id;
+  const type = furnitureTypes.find(({ id }) => path === `/category/${id}`);
   const boot = (kind: string) => ({ block: `boot boot--${kind}`, image: "boot__image" });
   if (path === "/") {
     return { wide: "desktop-1600", tall: "phone-1300", isTall: "(max-aspect-ratio: 85/100)", block: "hero", image: "hero__room" };
   }
-  if (type) return { wide: `wide-${type}`, tall: `head-${type}`, isTall: "(max-width: 700px)", ...boot("type") };
+  if (type) {
+    const { id, pigment } = type;
+    return { wide: `wide-${id}`, tall: `head-${id}`, isTall: "(max-width: 700px)", pigment, ...boot("type") };
+  }
   if (path === "/rooms") {
-    return { wide: "room-office", tall: "room-office-tall", isTall: "(max-aspect-ratio: 1/1)", ...boot("room") };
+    return { wide: "room-office", tall: "room-office-tall", isTall: "(max-aspect-ratio: 1/1)", pigment: "rust", ...boot("room") };
   }
   return undefined;
 }
@@ -104,8 +109,10 @@ function bootHtml(path: string, assets: string[]): string {
     assets.find((name) => name.startsWith(`${file}-`) && /^-[\w-]{8}\.webp$/.test(name.slice(file.length)));
   const [wide, tall] = picture ? [built(picture.wide), built(picture.tall)] : [];
   if (!picture || !wide || !tall) return "";
+  const wall = picture.pigment ? ` data-pigment="${picture.pigment}"` : "";
   const html =
-    `<div id="boot" class="${picture.block}"><picture><source media="${picture.isTall}" srcset="/assets/${tall}">` +
+    `<div id="boot" class="${picture.block}"${wall}>` +
+    `<picture><source media="${picture.isTall}" srcset="/assets/${tall}">` +
     `<img class="${picture.image}" src="/assets/${wide}" alt="" fetchpriority="high"></picture></div>`;
   // index.html also answers for addresses that have no file of their own.
   return path === "/" ? `${html}<script>location.pathname==="/"||document.getElementById("boot").remove()</script>` : html;

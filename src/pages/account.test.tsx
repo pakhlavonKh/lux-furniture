@@ -99,7 +99,7 @@ describe("customer account", () => {
   it("leaves nothing of the customer after signing out", async () => {
     localStorage.setItem("checkoutContact", JSON.stringify({ name: "Ali", phone: "+998901234567", address: "" }));
     const router = open("/account");
-    fireEvent.click(await screen.findByRole("button", { name: "Выход" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Выйти" }));
     await waitFor(() => expect(router.state.location.pathname).not.toBe("/account"));
     expect(localStorage.getItem("authToken")).toBeNull();
     expect(localStorage.getItem("checkoutContact")).toBeNull();

@@ -63,6 +63,7 @@ describe("pages for search engines and link previews", () => {
     expect(root("/")).toContain('src="/assets/desktop-1600-AbCd_123.webp"');
     expect(root("/")).toContain('<source media="(max-aspect-ratio: 85/100)" srcset="/assets/phone-1300-AbCd-123.webp">');
     expect(root("/category/desks")).toContain("/assets/wide-desks-12345678.webp");
+    expect(root("/category/desks")).toContain('data-pigment="teal"');
     expect(root("/contact")).toBe("");
     // index.html is also shown for a product added after the build: the picture of the home page is not for it.
     expect(root("/")).toContain('location.pathname==="/"||');
